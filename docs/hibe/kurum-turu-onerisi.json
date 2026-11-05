@@ -1,0 +1,3528 @@
+[
+  {
+    "id": "8a7c798e-a816-4298-8857-a7ec2817b6e5",
+    "name": "TAP Vakfı 1 Aralık Gençlik Fonu (11. Dönem)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Üniversite kulüpleri/toplulukları",
+      "Ulusal veya uluslararası gençlik kuruluşlarının şubeleri/yerel grupları",
+      "Ulusal veya yerel sivil toplum kuruluşlarının gençlik grupları",
+      "Yerel gençlik kuruluşları",
+      "Yerel yönetimlerin ve kent konseylerinin gençlik yapıları",
+      "Belirli bir amaçla bir araya gelmiş, tüzel kişiliği olmayan gençlik grupları (bireysel başvuru kabul edilmez)"
+    ],
+    "note": "Üniversite kulüpleri/toplulukları açıkça Kulüp; gençlik kuruluşları ve STK gençlik grupları genel STK sayıldı. Tüzel kişiliği olmayan gruplar (bireysel başvuru kabul edilmez) platform dışı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "388422b2-e247-4024-8b51-340be59d10a0",
+    "name": "EIT Culture & Creativity Shape Acceleration ve Scale Post-Acceleration",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devletlerinde veya Ufuk Avrupa ortak ülkelerinde (Türkiye dâhil) kurulu kâr amaçlı tüzel kişiler (startup/scaleup)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "715fdb17-ce17-46a9-8fa2-cdb68a9993ab",
+    "name": "Göç Bağlamında Adalete, Hukuki ve Diğer Hizmetlere Erişimi Artırma Hibe Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de kayıtlı ve faaliyet gösteren sivil toplum kuruluşları (ulusal ve yerel)"
+    ],
+    "note": "[Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "06aebdff-96a1-400b-859d-ca9f522a09c5",
+    "name": "Kadınların Adalete Erişimini Güçlendirme STK Hibe Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de kayıtlı ve faaliyet gösteren ulusal ve yerel sivil toplum kuruluşları"
+    ],
+    "note": "[Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "cb356854-3c35-4fef-8aca-9b3d4381ac93",
+    "name": "ÜNİDES - Üniversite Öğrenci Toplulukları İş Birliği ve Destek Programı (7. Dönem)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Kulup"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Üniversiteler tarafından ilgili mevzuata uygun olarak onaylanmış öğrenci kulüp ve toplulukları (dönem başına tek proje)"
+    ],
+    "note": "Üniversitece onaylı öğrenci kulüp ve toplulukları."
+  },
+  {
+    "id": "48d9da42-eed0-4c1f-8032-e70428f30a95",
+    "name": "Ortaklaşa AB-Türkiye Kültürel İşbirliği Proje Teklif Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Başvuru sahibi: ana faaliyet alanı kültür-sanat olan, kâr amacı gütmeyen Türkiye STK'sı (dernek, vakıf veya kâr amacı gütmeyen kooperatif)",
+      "Eş-başvuran: AB üyesi veya aday ülkeden (Arnavutluk, İzlanda, Karadağ, Kosova, Kuzey Makedonya, Sırbistan, Bosna Hersek) kültür STK'sı",
+      "İştirakçiler: Türkiye'den bir belediye ve AB üyesi/aday ülkeden bir belediye (yalnız harcırah ve seyahat gideri alabilir)"
+    ],
+    "note": "Başvuran: kâr amacı gütmeyen STK (dernek, vakıf veya kâr amacı gütmeyen kooperatif); belediye yalnız iştirakçi."
+  },
+  {
+    "id": "c6780461-3f98-42c9-8a8c-dd1f0c56a45e",
+    "name": "Avustralya Büyükelçiliği Doğrudan Yardım Programı (DAP) 2026-2027",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "belediye/mahalli idare"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kâr amacı gütmeyen topluluk grupları",
+      "Ulusal ve uluslararası STK'lar",
+      "Akademik kurumlar ve üniversiteler",
+      "Araştırma kuruluşları",
+      "Yerel yönetim kurumları"
+    ],
+    "note": "STK + kâr amacı gütmeyen topluluk grupları. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "8d07b74a-2a3a-4cfc-8e07-8d5041836a0b",
+    "name": "Uluslararası Ortak Yapım Fonu (IKF) 2026",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Almanya dışında yerleşik tüzel kişiler (bağımsız sanatçı kolektifleri, kültür kuruluşları, girişimler)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. Almanya dışında yerleşik \"tüzel kişiler (sanatçı kolektifleri, kültür kuruluşları, girişimler)\": tür kısıtı yok sayıldı."
+  },
+  {
+    "id": "662c0fff-3c3a-45c0-80bf-f309b1f03044",
+    "name": "Global EbA Fonu 2026 Küçük ve Orta Ölçekli Hibeler",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "hükümetler arası kuruluş",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Ulusal ve uluslararası STK'lar, hükümetler arası kuruluşlar, topluluk temelli örgütler, yerli halk örgütleri",
+      "Üniversiteler, akademik kurumlar, araştırma enstitüleri ve düşünce kuruluşları",
+      "Özel sektör şirketleri (sektörel yükümlülük, telafi tedbiri veya kâr amaçlı faaliyet finanse edilmez)"
+    ],
+    "note": "STK/topluluk temelli örgütler kesin. Özel sektör şirketleri \"koşullu\" (kâr amaçlı faaliyet finanse edilmez) → Şirket tahmin olarak dahil. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "f1a812af-74f9-4349-87c1-d7a169daa156",
+    "name": "İSTKA 2026 Yaratıcı Ekonominin Güçlendirilmesi Mali Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "birlikler",
+      "üniversite/araştırma kurumu",
+      "sendika/baro (kurum türü karşılığı yok)"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Valilik, Kaymakamlıklar, Kamu Kurumlarının İl ve Bölge Müdürlükleri ve Başkanlıkları, diğer kamu kurumlarının ilde bulunan en üst birimleri",
+      "İstanbul Büyükşehir Belediyesi, İlçe Belediyeleri",
+      "İstanbul Ticaret Odası, İstanbul Sanayi Odası, Deniz Ticaret Odası, İstanbul Ticaret Borsası",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları, Birlikler, Odalar, Meslek Örgütleri",
+      "Organize Sanayi Bölgeleri, Kâr Amacı Gütmeyen Kooperatifler",
+      "Sivil Toplum Örgütleri (Dernekler, Vakıflar, Birlikler, Sendikalar, Federasyonlar, Konfederasyonlar)",
+      "Üniversiteler, Enstitüler, Fakülteler, 6550 sayılı Kanun kapsamındaki kamu tüzel kişiliği haiz araştırma altyapıları",
+      "Teknoloji Geliştirme Bölgesi Yönetici Şirketleri, Teknoloji Transfer Ofisi Şirketleri"
+    ],
+    "note": "Sivil toplum örgütleri listesi açık: dernek, vakıf, birlik, sendika, federasyon, konfederasyon + kâr amacı gütmeyen kooperatif. Şirket listede yok."
+  },
+  {
+    "id": "3949536e-8434-4c85-8e3d-90f57bdd259b",
+    "name": "Trakya KA 2026 Tarım ve Kırsal Kalkınma Teknik Destek Programı-02",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "birlikler",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "belediye/mahalli idare",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Birlik ve Kooperatifler (Öncelik 1 ve 2)",
+      "Mikro ve Küçük İşletmeler (yalnız Öncelik 1; en az 1 yıldır aktif, tarımsal ürün işleme/katma değer faaliyeti şart; salt toptan/perakende ticaret uygun değil)",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları (Öncelik 2)",
+      "Yerel Yönetimler ve Mahalli İdare Birlikleri (Öncelik 2)",
+      "Sivil Toplum Kuruluşları (Öncelik 2)",
+      "Kamu Kurumları (Öncelik 2)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. Birlik ve kooperatifler (Ö1-2); mikro/küçük işletmeler (yalnız Ö1); STK (Ö2)."
+  },
+  {
+    "id": "40ccffad-1dd1-45c5-8e87-ff30ea2584f4",
+    "name": "Ahiler KA 2026 Sanayide Verimlilik, Kalite ve Kurumsallaşma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "TR71 Bölgesinde kayıtlı, imalat sanayiinde/ilgili sektörde faaliyet gösteren, KOBİ tanımına uyan tüzel kişiliği haiz işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "fec47e18-2c35-43f9-85af-9d277926165a",
+    "name": "Internet Freedom Fund",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "18 yaş üzeri bireyler",
+      "Kâr amacı güden veya gütmeyen kuruluşlar (ABD yaptırımı/OFAC kapsamındaki ülkeler hariç)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. \"Kâr amacı güden veya gütmeyen kuruluşlar\" → tüm kurum türleri uygun (kısıt yok); bireyler ayrıca platform dışı."
+  },
+  {
+    "id": "9d5b2fba-1b86-49a5-8b79-cf9e352d0d0d",
+    "name": "KOSGEB İstihdamı Koruma Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "NACE Kısım C – İmalat kapsamında merkez veya şube ana/yan faaliyeti olan KOBİ'ler",
+      "NACE Kısım C – İmalat kapsamında faaliyet gösteren büyük işletmeler",
+      "KOSGEB Veri Tabanında kayıtlı, güncel İşletme Beyanı olan, TTK'da tanımlı gerçek veya tüzel kişi işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "84579860-a8c0-4cf9-8074-d2fbfdb8e9e6",
+    "name": "ETKİNİZ AB Programı Destekleri",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "sendika/baro (kurum türü karşılığı yok)"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de tüzel kişiliği olan, en az bir yıldır faal dernek, vakıf, federasyon/konfederasyon, sendika, baro ve kâr amacı gütmeyen kooperatifler",
+      "Açık insan hakları yetkisi olan akademik kurumlar",
+      "Üye bir tüzel kişilikçe temsil edilen platform, ağ ve kolektifler (bireysel talepler desteklenmez)"
+    ],
+    "note": "Dernek, vakıf, federasyon/konfederasyon, sendika, baro, kâr amacı gütmeyen kooperatif (en az 1 yıldır faal)."
+  },
+  {
+    "id": "bf11296d-8d52-4c22-8fb9-0b128c0e2aea",
+    "name": "Ankara KA Kreatif Endüstriler Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Üniversiteler",
+      "Kamu Kurumları",
+      "Yerel Yönetimler",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Sivil Toplum Kuruluşları",
+      "Teknoloji Geliştirme Bölgeleri",
+      "Organize Sanayi Bölgeleri",
+      "İşletmeler"
+    ],
+    "note": "STK + işletmeler. Kooperatif listede yok. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "bbfe3c1e-e223-4d76-8299-87bd6ff467d4",
+    "name": "EIT Urban Mobility 2026 Startup Finansal Destek Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devletlerinde ve/veya Ufuk Avrupa ortak üçüncü ülkelerinde kurulu, aktif bir pre-seed/seed veya Seri A turunda olan startup'lar",
+      "Prototip, pilot veya MVP'si olan; yatırım öncesi değerlemesi 50 M€'yu aşmayan; kurucu/yöneticilerin tur öncesi >%40 hisseye sahip olduğu; EIT Urban Mobility portföyünde olmayan şirketler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "5772c7c8-4376-4801-87f4-113a833c133c",
+    "name": "EED Demokrasi Aktörlerine Hibe Desteği",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "tüzel kişiliği olmayan grup",
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kayıtlı sivil toplum kuruluşları",
+      "Yeni kurulmuş veya kayıtsız kuruluşlar ve gayriresmî platformlar",
+      "Gençlik grupları",
+      "Bireysel aktivistler (resmî kayıt şart değil)"
+    ],
+    "note": "Kayıtlı STK; kayıtsız/gayriresmî platformlar, gençlik grupları ve bireysel aktivistler tüzel kişilik değil. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "0360f5d9-dbe0-45f8-874c-ddcbf68ca7ce",
+    "name": "ORAN 2026 Orta Anadolu'yu Keşfet Alternatif Mali Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "TÜRSAB A, B ve C Grubu Seyahat Acentesi İşletme Belgesi'ne sahip seyahat acenteleri"
+    ],
+    "note": ""
+  },
+  {
+    "id": "0eb70ee3-959a-4a02-892d-1a61c510cd29",
+    "name": "Pulitzer Center Toplumsal Cinsiyet Eşitliği Hibe Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Vakif"
+    ],
+    "outsidePlatform": [
+      "bireyler",
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Serbest gazeteciler",
+      "Kadrolu gazeteciler ve haber odaları",
+      "Belirli bir proje etrafında bir araya gelen gazetecilik ekipleri (ABD ve dünya genelinden; Türkiye dahil)"
+    ],
+    "note": "Serbest gazeteciler/ekipler bireysel; \"haber odaları\" (medya kuruluşu) için Şirket+Dernek+Vakıf tahmin edildi."
+  },
+  {
+    "id": "3d04573f-8d8a-44c5-8bf3-37b658ed9880",
+    "name": "Eureka Celtic-Next 2026 Sonbahar Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'den: TÜBİTAK 1509 kapsamında Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük); proje ekibinde en az bir lisans mezunu"
+    ],
+    "note": ""
+  },
+  {
+    "id": "da482a5f-48fa-4302-8f6e-9247cf91301d",
+    "name": "DAKA 2026 Fizibilite Desteği Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "birlikler",
+      "sendika/baro (kurum türü karşılığı yok)",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler (Büyükşehir, il/ilçe/belde belediyeleri, il özel idareleri, mahalli idare birlikleri, köylere hizmet götürme birlikleri, YİKOB)",
+      "Diğer kamu kurum ve kuruluşları (valilikler, il/bölge müdürlükleri, kaymakamlıklar, ilçe müdürlükleri, üniversiteler, bölge kalkınma idareleri)",
+      "Kamu kurumu niteliğinde meslek kuruluşları (TOBB'a bağlı oda ve borsalar, esnaf ve sanatkâr odaları, meslek odaları ve birlikler)",
+      "Sivil toplum kuruluşları (Bitlis, Hakkâri, Muş, Van'da merkezi veya yasal şubesi bulunan dernek, vakıf, federasyon ve sendikalar)",
+      "Organize sanayi bölgeleri (TRB2'de yerleşik OSB müdürlükleri)",
+      "Küçük sanayi siteleri (KSS başkanlıkları)",
+      "Teknoparklar ve teknoloji geliştirme bölgeleri",
+      "Endüstri bölgeleri",
+      "İş geliştirme merkezleri (TRB2'de yerleşik İŞGEM müdürlükleri)",
+      "Kâr amacı gütmeyen birlikler ve kooperatifler"
+    ],
+    "note": "STK: dernek, vakıf, federasyon, sendika; kâr amacı gütmeyen birlik ve kooperatifler."
+  },
+  {
+    "id": "ef764094-62b1-4859-8ee7-29d9872a3f99",
+    "name": "DAKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler",
+      "Üniversiteler",
+      "Diğer kamu kurum ve kuruluşları",
+      "Kamu kurumu niteliğinde meslek kuruluşları",
+      "Sivil toplum kuruluşları",
+      "Organize sanayi bölgeleri",
+      "Küçük sanayi siteleri",
+      "Teknoloji geliştirme bölgeleri",
+      "İş geliştirme merkezleri gibi kurum ve kuruluşlar",
+      "Birlikler ve kooperatifler",
+      "Yukarıdaki kurumların kurduğu veya ortağı olduğu tüzel kişiliği haiz işletmeler",
+      "Kâr amacı güden gerçek ve tüzel kişiler (limited, anonim, komandit, kolektif şirketler, şahıs işletmeleri, kâr amacı güden kooperatifler)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. STK, birlik ve kooperatifler, kâr amacı güden gerçek/tüzel kişiler (kâr amacı güden kooperatif dahil) → tüm türler uygun."
+  },
+  {
+    "id": "69127840-3761-4dd5-8db2-6fb66fe3e52d",
+    "name": "Urgent Action Fund Güvenlik Hibesi",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Kadın, trans ve non-binary liderliğindeki aktivist grupları ve örgütler (yıllık bütçesi US$1 milyonun altında)"
+    ],
+    "note": "\"Aktivist grupları ve örgütler\" (bütçesi < US$1M): örgüt kısmı genel STK sayıldı; gayriresmî gruplar platform dışı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "ff18da78-184e-4827-8112-c4833bc6e53c",
+    "name": "Urgent Action Fund Fırsat Hibesi",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Kadın, trans ve non-binary liderliğindeki aktivist grupları ve örgütler (yıllık bütçesi US$1 milyonun altında)"
+    ],
+    "note": "Urgent Action Fund Güvenlik Hibesi ile aynı başvuru sahibi ifadesi. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "c46a8dc0-c744-48f8-8529-3dc2f0772feb",
+    "name": "Women TechEU 2 EIC Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devleti veya Ufuk Avrupa ortak ülkesinde (Türkiye açıkça listede) kayıtlı, en az 6 ay – en fazla 5 yıllık, bağımsız KOBİ niteliğindeki ticari şirketler",
+      "1 M€'dan az öz sermaye yatırımı almış, TRL 4-6 arasında, henüz yüksek doğruluklu MVP'ye ulaşmamış startup'lar",
+      "Daha önce Women TechEU veya EIC Accelerator desteği almamış olanlar; vakıf/dernek uygun değildir"
+    ],
+    "note": "Metin açıkça: \"vakıf/dernek uygun değildir\"."
+  },
+  {
+    "id": "e45def71-8011-4f77-8b26-31e061eff34e",
+    "name": "EIT Urban Mobility Öğrenci Girişimci Hibe Programı (SEGS)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "EIT Urban Mobility kapsamındaki herhangi bir EIT etiketli programa kayıtlı öğrenciler veya yeni mezunları"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Yalnız öğrenciler/yeni mezunlar."
+  },
+  {
+    "id": "d438b58b-cf0f-4f57-859c-fe11c8e7c66b",
+    "name": "DİKA 2026 Fizibilite Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "üniversite/araştırma kurumu",
+      "belediye/mahalli idare",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Üniversite rektörlükleri",
+      "Mahalli idareler",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları",
+      "OSB ve KSS yönetimleri",
+      "Birlikler ve kooperatifler",
+      "Serbest bölge / teknoloji transfer ofisi yönetici şirketleri"
+    ],
+    "note": "STK + birlikler ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "13071c23-87a2-46cd-87b0-52ba9db8975b",
+    "name": "KOSGEB Yapay Zekâ Kredi Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Başvuru tarihinde geçerli Teknogirişim Rozeti'ne sahip, TTK'da tanımlı gerçek veya tüzel kişi KOBİ'ler",
+      "KOSGEB Veri Tabanında kayıtlı, aktif ve güncel İşletme Beyanı olan işletmeler",
+      "GO Dijital Cüzdan hesabı bulunan işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "f0fb07a2-09f4-4e82-86a8-a4dc6f1e48ab",
+    "name": "ETKİNİZ Çevresel Haklar ve İklim Adaleti Tematik Desteği",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "sendika/baro (kurum türü karşılığı yok)"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de tüzel kişiliği olan, en az bir yıldır faal dernek, vakıf, federasyon/konfederasyon, sendika, baro ve kâr amacı gütmeyen kooperatifler",
+      "Açık insan hakları yetkisi olan akademik kurumlar",
+      "Üye bir tüzel kişilikçe temsil edilen platform, ağ ve kolektifler"
+    ],
+    "note": "ETKİNİZ ile aynı kapsam (dernek, vakıf, federasyon/konfederasyon, sendika, baro, kâr amacı gütmeyen kooperatif)."
+  },
+  {
+    "id": "ad01f38c-1c62-404a-852d-34561be7385e",
+    "name": "Interreg NEXT MED 2026 Üçüncü Teklif Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "birlikler",
+      "hükümetler arası kuruluş"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurumları, merkezi yönetim birimleri, belediyeler, sektörel kuruluşlar, üniversiteler, araştırma merkezleri, dernek, vakıf, birlik ve STK'lar, KOBİ'ler ve özel sektör, uluslararası kuruluşlar"
+    ],
+    "note": "Dernek, vakıf, birlik, STK, KOBİ ve özel sektör açıkça sayılmış. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "5548aa2b-b0bc-4517-8c59-8f26e0db50bc",
+    "name": "Trakya KA 2026 Teknik Destek-01 Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "birlikler",
+      "üniversite/araştırma kurumu",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel Yönetimler ve Mahalli İdare Birlikleri",
+      "Üniversiteler ve Araştırma Enstitüleri",
+      "Diğer Kamu Kurum ve Kuruluşları (İl Milli Eğitim Müdürlükleri uygun; İlçe MEM, okul vb. değil)",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Sivil Toplum Kuruluşları (GSİM sicilli spor kulüpleri dâhil)",
+      "Organize Sanayi Bölgeleri",
+      "Küçük Sanayi Siteleri",
+      "Teknoloji Geliştirme Bölgeleri (Teknoparklar), Teknoloji Transfer Ofisleri",
+      "Serbest Bölge İşleticileri",
+      "Birlik ve Kooperatifler"
+    ],
+    "note": "STK (GSİM sicilli spor kulüpleri dahil → Kulüp açıkça) + birlik ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "75ec7ab6-88b8-406f-85a4-8f29132da230",
+    "name": "AI4Gov-X Mali Destek Çağrısı (Cascade Funding)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Yalnız gerçek kişiler: AB üyesi ülke veya Arnavutluk, İzlanda, Kosova, Lihtenştayn, Karadağ, Norveç, Kuzey Makedonya, Sırbistan, Türkiye, Ukrayna vatandaşları",
+      "Hedef 1: resmî AI4Gov-X ders dışı etkinliğine kayıtlı/kabul edilmiş kişiler",
+      "Hedef 2: MagiX yüksek lisans programına kayıtlı, staj başlangıcında işsiz olan ve uygun ülkedeki bir kurumla staj sözleşmesi bulunan kişiler"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Yalnız gerçek kişiler / kayıtlı öğrenciler."
+  },
+  {
+    "id": "e4c88672-7296-41fc-8018-ef4d659c2d3a",
+    "name": "DOKA Yalın Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "TR90'da merkezi veya yasal şubesi bulunan, NACE Rev.2 C-İmalat sektöründe aktif üretim yapan, KOBİ Yönetmeliği kapsamındaki tüzel kişiliğe sahip işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "c5b08132-d354-4af8-8133-44c9613996a3",
+    "name": "DOKA Mavi Ekonomi Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler",
+      "Kamu kurum ve kuruluşları",
+      "Üniversiteler",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "OSB, sanayi siteleri, serbest bölge işleticileri, teknoloji geliştirme bölgeleri, araştırma enstitüleri",
+      "Türkiye Yelken Federasyonu tarafından akredite yelken kulübü dernekleri"
+    ],
+    "note": "Yalnız \"akredite yelken kulübü dernekleri\" sivil toplum tarafı (Kulüp+Dernek)."
+  },
+  {
+    "id": "1a77b8a5-5d08-4d64-8542-ad98769cf466",
+    "name": "Eureka Network Afetlerde Dirençlilik 2026 Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Sermaye şirketleri (KOBİ ve büyük ölçekli); projede sermaye şirketi Yürütücü (Muhatap) Kuruluş olmalı",
+      "Yükseköğretim kurumları, kamu araştırma merkez ve enstitüleri, eğitim ve araştırma hastaneleri, 6550 sayılı Kanun kapsamındaki araştırma altyapıları — yalnız en az bir sermaye şirketi ortaklığında"
+    ],
+    "note": "Sermaye şirketi yürütücü olmalı; üniversite/kamu yalnız şirket ortaklığıyla."
+  },
+  {
+    "id": "1520121f-2593-4682-8510-847f1d68cd64",
+    "name": "Ahiler KA Tarımsal Üretimde Kapasite Geliştirme Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "İl ve İlçe Tarım ve Orman Müdürlükleri",
+      "Veteriner Hekimleri Odaları",
+      "Tarımsal Kooperatifler (1163 sayılı Kanun)",
+      "Kadın Kooperatifleri (1163 sayılı Kanun)",
+      "Tarımsal Üretici Birlikleri (5200 sayılı Kanun)",
+      "Ziraat Odaları",
+      "Tarımsal faaliyetler yürütmek üzere kurulmuş Sivil Toplum Kuruluşları"
+    ],
+    "note": "Tarımsal STK + tarımsal ve kadın kooperatifleri; üretici birlikleri ve odalar platform dışı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "e09bd00c-ab63-4e1d-87a1-875abf5755c2",
+    "name": "Türkiye-Ermenistan Seyahat Fonu 2026-2027",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye veya Ermenistan'da yaşayan bireyler (müzisyen, mimar, akademisyen, öğrenci, yönetmen, araştırmacı, sivil toplum gönüllüsü vb.); gruplarda her üye ayrı başvurur, gruptan en fazla 3 kişi desteklenir"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Türkiye/Ermenistan'da yaşayan bireyler."
+  },
+  {
+    "id": "372301eb-10a5-43e0-87cd-269ef9b677c1",
+    "name": "TÜBİTAK 2224 Bilimsel Etkinliklere Katılımı Destekleme Programları",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "En az ön lisans öğrenimi görmüş/görmekte olan, yurt içi bir kuruma bağlı ya da Türkiye'de ikamet eden araştırmacılar (öğrenciler, kamu/özel sektör çalışanları, lisansüstü öğrenciler, doktoralı araştırmacılar; kategoriye göre not ortalaması ya da Tablo 1 yayın puanı şartı)"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Araştırmacılar (bireysel başvuru)."
+  },
+  {
+    "id": "cc156473-17c3-437b-8cea-a23d749a86ad",
+    "name": "Ankara KA 2026 Türk Dünyası Turizm Başkenti Ankara Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "birlikler",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Yerel yönetimler ve mahalli idare birlikleri",
+      "Üniversiteler, araştırma merkezleri ve öğrenci/mezun yapılarıyla çalışan kurumlar",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları, dernekler ve vakıflar",
+      "Kooperatifler, üretici birlikleri"
+    ],
+    "note": "STK, dernekler, vakıflar + kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "175b1d1a-25c8-4538-85d1-316b617b34b6",
+    "name": "DİKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "birlikler",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Mahalli idareler (il özel idareleri, belediyeler, mahalli idare birlikleri)",
+      "Üretici birlikleri ve kooperatifler",
+      "İş dünyası STK'ları",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "OSB müdürlükleri",
+      "Üniversiteler",
+      "Teknoloji geliştirme bölgeleri",
+      "Kâr amacı güden gerçek/tüzel kişiler"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. İş dünyası STK'ları, kooperatifler, kâr amacı güden gerçek/tüzel kişiler → tüm türler."
+  },
+  {
+    "id": "87e724be-7c13-4657-8d58-e0a681b6cce2",
+    "name": "Çukurova KA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "birlikler",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Mahalli idareler ve mahalli idare birlikleri",
+      "Üniversiteler",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları",
+      "Organize sanayi bölgeleri",
+      "Küçük sanayi siteleri",
+      "Teknoparklar, teknoloji geliştirme bölgeleri, endüstri bölgeleri",
+      "Serbest bölge işleticileri ve iş geliştirme merkezleri",
+      "Birlik ve kooperatifler"
+    ],
+    "note": "STK + birlik ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "02f8c35b-f07a-4e1e-8e40-2a2eee07c8fc",
+    "name": "Eureka Network Biyoteknoloji 2026 Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Sermaye şirketleri (KOBİ ve büyük ölçekli); projede sermaye şirketi Yürütücü (Muhatap) Kuruluş olmalı",
+      "Yükseköğretim kurumları, kamu araştırma merkez ve enstitüleri, eğitim ve araştırma hastaneleri, 6550 sayılı Kanun kapsamındaki araştırma altyapıları — yalnız en az bir sermaye şirketi ortaklığında"
+    ],
+    "note": "Sermaye şirketi yürütücü olmalı."
+  },
+  {
+    "id": "1fce25a0-d2a8-48ae-8c31-1d3e2e5073ee",
+    "name": "Ankara KA 2026 Kırsal İşletmeler Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "kamu kurumu",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "belediye/mahalli idare",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Ankara'nın çevre ilçelerinde faaliyet gösteren tarım ve gıda işletmeleri ile ÇKS kayıtlı çiftçiler",
+      "Teknoparklarda faaliyet gösteren start-up'lar (çevre ilçelerden en az bir tarım/gıda işletmesini ortak almak şartıyla)",
+      "Kamu kurum ve kuruluşları (kırsal işletmelere fayda sağlayacak faaliyet)",
+      "Üniversiteler",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Yerel yönetimler",
+      "Birlikler ve kooperatifler",
+      "Sivil toplum kuruluşları",
+      "Organize sanayi bölgeleri ve sanayi siteleri",
+      "TTO şirketleri ve Teknoloji Geliştirme Bölgesi yönetici şirketleri",
+      "Haller, zincir marketler (Ankara'nın tüm ilçeleri)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. İşletmeler/çiftçiler/startup + STK + birlik ve kooperatifler → tüm türler."
+  },
+  {
+    "id": "892ae8dc-89cb-4752-8886-cea404af75fd",
+    "name": "ORAN TR72 İmalat Sanayi Ekosistemini Geliştirme Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "üniversite/araştırma kurumu",
+      "belediye/mahalli idare",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Milli Eğitim Müdürlükleri (Öncelik 1)",
+      "Bünyesinde teknik kolej bulunduran OSB'ler (Öncelik 1)",
+      "İmalat sanayine yönelik MYO/fakültesi olan üniversiteler",
+      "Belediyeler ve il/ilçe özel idareleri (yalnız Öncelik 2, OSB/KSS fizibilitesi için)",
+      "İmalat yapan işletmeleri temsil eden meslek odaları",
+      "Organize sanayi bölgeleri, küçük sanayi siteleri",
+      "Teknoparklar ve teknoloji geliştirme bölgeleri, iş geliştirme merkezleri",
+      "İmalat sanayi şirketlerini temsil eden STK'lar",
+      "TR72 imalat sanayinde faaliyet gösteren işletmeler (yalnız Öncelik 4, NACE 10-33)",
+      "Kamu kurumu niteliğinde imalat yapan tüzel kişilikler",
+      "İmalat sanayinde faaliyet gösteren kâr amacı gütmeyen kurum iştirakleri"
+    ],
+    "note": "İmalat sanayi şirketlerini temsil eden STK'lar + imalat işletmeleri. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "0aa3e3dc-c760-483a-8ad5-a05afc704178",
+    "name": "DOĞAKA 2026 Yeşil Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kâr amacı güden işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "802c7104-182c-40fc-877d-5d5870b849a0",
+    "name": "ORAN Anadoludakiler - Kırsal Kalkınma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "birlikler",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Valilikler",
+      "Kaymakamlıklar",
+      "İl özel idareleri ve belediyeler",
+      "5355 sayılı Kanun kapsamında mahalli idare birlikleri",
+      "Diğer kamu kurum ve kuruluşları (bölge, il, ilçe müdürlükleri)",
+      "Üniversiteler",
+      "Kamu kurumu niteliğinde meslek kuruluşları",
+      "Sivil toplum kuruluşları (en az 3 ay önce kurulmuş)",
+      "Birlikler ve kooperatifler (kooperatifler en az 1 ay önce kurulmuş)",
+      "OSB, küçük sanayi siteleri, teknoparklar, teknoloji geliştirme bölgeleri, iş geliştirme merkezi",
+      "Sayılan kurumların kurduğu veya ortağı olduğu işletmeler (kamu iştirakleri)"
+    ],
+    "note": "STK (en az 3 ay önce kurulmuş) + birlik ve kooperatifler. \"Kamu iştirakleri işletmeler\" kamu bağlantılı olduğundan Şirket sayılmadı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "d55b781e-1258-4504-84ae-eac9c7f01749",
+    "name": "MEVKA 2026 Kırsal Kalkınma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Birlik ve kooperatifler (Öncelik 1-2; belirtilen ilçelerde kayıtlı, en az 3 ay önce kurulmuş)",
+      "Kamu kurum ve kuruluşları (Öncelik 2-4)",
+      "Yerel yönetimler ve mahalli idare birlikleri",
+      "İl ve ilçe özel idareleri",
+      "Üniversiteler",
+      "Kamu kurumu niteliğinde meslek kuruluşları",
+      "Sivil toplum kuruluşları (vakıf, dernek vb.)",
+      "Konya ve Karaman Valilikleri (Öncelik 5)"
+    ],
+    "note": "\"Sivil toplum kuruluşları (vakıf, dernek vb.)\" genel STK; birlik ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "e323ba32-1c0c-4f1d-82ea-1c5c04d2a027",
+    "name": "FKA 2026 Yönetim Danışmanlığı Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları (Bölge/İl/İlçe Müdürlükleri)",
+      "Mahalli idareler (Belediyeler, İl Özel İdareleri, YİKOB, Köylere Hizmet Götürme Birlikleri, Altyapı Hizmet Birlikleri, Mahalli İdare Birlikleri) ve kurdukları/ortak oldukları şirketler",
+      "Üniversiteler, Araştırma Enstitüleri/İstasyonları",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Organize Sanayi Bölgeleri ve Küçük Sanayi Siteleri",
+      "TTO şirketleri, Teknoloji Geliştirme Bölgeleri, İŞGEM yönetici şirketleri",
+      "Birlik ve kooperatifler, Sivil toplum kuruluşları",
+      "Tarımsal kalkınma kooperatifleri, Kadın kooperatifleri, Üretici birlikleri",
+      "Yöresel ürünleri üreten ve/veya işleyen işletmeler (Öncelik 1)",
+      "İmalat sanayinde faaliyet gösteren işletmeler (Öncelik 2)",
+      "Yazılım ve dijital teknoloji geliştiren işletmeler (Öncelik 2)",
+      "Turizm işletme belgesine sahip turizm işletmeleri (Öncelik 3)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. İşletmeler (Ö1-3) + STK + kooperatifler → tüm türler."
+  },
+  {
+    "id": "99394a88-144e-4912-872e-06a0c2c1d539",
+    "name": "IPARD III Programı 2026 Yılı Çağrı Takvimi",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "IPARD III Programı'nın uygulandığı 81 ilden tedbir bazında belirlenen tarımsal işletmeler, işleme-pazarlama tesisleri, kırsal işletmeler ve (M6) kamu kurumları"
+    ],
+    "note": "Tarımsal işletmeler, işleme-pazarlama tesisleri, kırsal işletmeler; M6 için kamu kurumları."
+  },
+  {
+    "id": "33b93069-6643-4075-8c0d-c8296e30ae5e",
+    "name": "Erasmus for Young Entrepreneurs",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Katılımcı ülkelerde (Türkiye dâhil, 45 ülke) ikamet eden, işini en fazla 3 yıl önce kurmuş veya kurmayı planlayan yeni girişimciler",
+      "Katılımcı ülkelerdeki KOBİ sahibi/yöneticisi deneyimli ev sahibi girişimciler (AB finansmanı almaz)"
+    ],
+    "note": "Yeni girişimciler/KOBİ sahibi girişimciler: kişiler, ancak \"girişimci → Şirket\" kuralı uygulandı."
+  },
+  {
+    "id": "6a23d6a2-fb04-421a-8340-64b9b3d11e28",
+    "name": "MATRA Toplumsal Dönüşüm Programı 2026",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'deki yerel kuruluşlar ve sivil toplum örgütleri",
+      "Uluslararası sivil toplum örgütleri",
+      "Kâr amacı gütmeyen eğitim kurumları",
+      "Yarı devlet kurumları ve yerel yönetimler (belediyeler)"
+    ],
+    "note": "Sivil toplum örgütleri/yerel kuruluşlar. \"Kâr amacı gütmeyen eğitim kurumları\" ayrıca belirtilmiş (Vakıf kapsamında). [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "7306790e-8373-4c98-84c4-d127cbbb8b04",
+    "name": "Eureka Network Projects Açık Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik, firma düzeyinde katma değer yaratan sermaye şirketleri (KOBİ ve büyük ölçekli)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "13926ab6-eaec-4472-8ca4-ca2ccb778c57",
+    "name": "GEKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "birlikler",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Valilikler, Kaymakamlıklar, Belediyeler (Öncelik 1-2)",
+      "Tarım ve Orman, Kültür ve Turizm, Sanayi ve Teknoloji, Çevre Şehircilik İl Müdürlükleri; Orman ve DSİ Bölge Müdürlükleri (Öncelik 1)",
+      "Kamu kurum ve kuruluşlarının il ve bölge müdürlükleri (Öncelik 2-3)",
+      "Bakanlıklara bağlı enstitüler ve müdürlükler (Öncelik 1-2)",
+      "Kamu kurumu niteliğinde meslek kuruluşları (Öncelik 1-3)",
+      "OSB'ler, Sanayi Sitesi Yönetimleri, Birlikler, TGB Yönetici Şirketleri (Öncelik 1; OSB'ler Öncelik 3)",
+      "Sanayiye yönelik faaliyet gösteren STK'lar (Öncelik 1, 3)",
+      "Kooperatifler, Birlikler (Öncelik 2)",
+      "KOBİ'ler ve Büyük Ölçekli İşletmeler (Öncelik 4)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. Sanayiye yönelik STK'lar + kooperatifler + KOBİ ve büyük işletmeler → tüm türler."
+  },
+  {
+    "id": "5134561e-5983-46bc-8e83-1d995e1bc262",
+    "name": "Ankara KA 2026 Ankara Sağlık Turizmi Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Sağlık Kuruluşları (özel/kamu/üniversite hastaneleri, tıp merkezleri, diyaliz merkezleri, laboratuvarlar, poliklinikler, muayenehaneler, diş klinikleri, konaklamalı FTR merkezleri, aracı kurumlar)",
+      "Sağlık turizmi alanında faaliyet gösteren işletmeler (Uluslararası Sağlık Turizm Yetki Belgesi sunulacak)",
+      "Kamu kurum ve kuruluşları",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları (sağlık, sağlık turizmi ve ilgili konularda faaliyet gösteren)"
+    ],
+    "note": "Sağlık kuruluşları (özel hastane, klinik, laboratuvar…) ve işletmeler → Şirket; STK. Kamu/üniversite hastaneleri platform dışı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "3a4e8184-8e66-4cc8-86ed-d09b9a9d6c57",
+    "name": "Karacadağ KA 2026 İmalat Sektörlerinde Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "İmalat sektörlerinde faaliyet gösteren kâr amacı güden küçük, orta ve büyük ölçekli gerçek veya tüzel kişiler (Öncelik 1-3)",
+      "Hazır giyim ve ayakkabı imalat sektörlerinde faaliyet gösteren kâr amacı güden küçük, orta ve büyük ölçekli gerçek veya tüzel kişiler (Öncelik 4)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "51e32fda-9cc6-48f9-822c-ad89e668358f",
+    "name": "Ankara KA 2026 Sosyal Yenilik ve Sosyal Kalkınma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "belediye/mahalli idare",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Üniversiteler",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Yerel yönetimler",
+      "Birlikler ve kooperatifler",
+      "Sivil toplum kuruluşları",
+      "Organize sanayi bölgeleri ile sanayi siteleri",
+      "Teknoloji transfer ofisi şirketleri ile teknoloji geliştirme bölgeleri",
+      "Endüstri Bölgesi ve İş Geliştirme Merkezi gibi kuruluşların yönetici şirketleri"
+    ],
+    "note": "Birlikler ve kooperatifler + STK. İşletme listede yok. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "37ad1d41-c7a4-4747-8f2d-3a5050cf38b3",
+    "name": "GMKA 2026 Teknik Destek Programları (3 Program)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "birlikler",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "İşletmeler",
+      "Ekonomik faaliyet gösteren kooperatifler ve birlikler (mahalli idare birlikleri hariç)",
+      "Kamu iktisadi teşebbüsleri ile kamu kurumlarının ortağı olduğu işletmeler"
+    ],
+    "note": "İşletmeler + ekonomik faaliyet gösteren kooperatifler ve birlikler (mahalli idare birlikleri hariç)."
+  },
+  {
+    "id": "3f461312-cd72-4470-8f18-08bf81597cef",
+    "name": "MARKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "üniversite/araştırma kurumu",
+      "belediye/mahalli idare",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Sanayi ve/veya Ticaret Odaları (Öncelik 1-4, 6, 7)",
+      "Organize Sanayi Bölgeleri (Öncelik 1-6)",
+      "Teknoloji Geliştirme Bölgeleri (Öncelik 1-7)",
+      "Teknoloji Transfer Ofisleri (Öncelik 1-5)",
+      "Çatı kuruluş niteliğindeki sektörel birlik ve dernekler (Öncelik 1-4, 7)",
+      "Büyükşehir ve İl Belediyeleri (Öncelik 4.8, 7)",
+      "Yerel yönetimler ve mahalli idare birlikleri (Öncelik 5)",
+      "Üniversiteler, meslek okulları, araştırma enstitüleri (Öncelik 5, 7)",
+      "Kamu kurum ve kuruluşları, kamu kurumu niteliğindeki meslek kuruluşları, merkezi/yerel kamu kurumlarına bağlı müdürlükler (Öncelik 5)",
+      "Sivil toplum kuruluşları, KSS'ler, Endüstri Bölgeleri, İŞGEM'ler, Birlik ve Kooperatifler (Öncelik 5)",
+      "Meslek odaları, Esnaf ve Sanatkâr Odaları (Öncelik 6)",
+      "Valilikler, kamuya bağlı araştırma merkezleri, ilgili İl Müdürlükleri (Öncelik 7)"
+    ],
+    "note": "Çatı sektörel birlik ve dernekler, STK (Ö5), birlik ve kooperatifler. İşletme listede yok. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "8d9dd44b-c954-4686-89c3-d13701c60dd6",
+    "name": "MARKA 2026 Fizibilite Desteği Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "üniversite/araştırma kurumu",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler",
+      "İl Özel İdareleri",
+      "Yatırım İzleme ve Koordinasyon Başkanlıkları",
+      "Diğer kamu kurum ve kuruluşları (valilik, kaymakamlık, bölge/il/ilçe müdürlüğü; okul, hastane, müze gibi bağlı birimler hariç)",
+      "Kamu kurumu niteliğinde meslek kuruluşları",
+      "Üniversiteler (fakülte/yüksekokul/enstitü başvuruları üniversite adına)",
+      "Sivil toplum kuruluşları",
+      "Organize sanayi bölgeleri",
+      "Teknoloji geliştirme bölgeleri (Teknoparklar)",
+      "Endüstri bölgeleri",
+      "İş geliştirme merkezleri gibi kurum ve kuruluşlar",
+      "Birlikler ve kooperatifler"
+    ],
+    "note": "STK + birlikler ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "475efa8d-bff0-4e3c-8b1c-be7e66edabeb",
+    "name": "BEBKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "üniversite/araştırma kurumu",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "birlikler",
+      "sendika/baro (kurum türü karşılığı yok)"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler (Büyükşehir, il, ilçe, belde belediyeleri; İl Özel İdareleri; Mahalli İdare Birlikleri)",
+      "Kamu kurum ve kuruluşları (Valilikler, İl/İlçe/Bölge Müdürlükleri, Kaymakamlıklar, Üniversite rektörlükleri, diğer kamu kurumları)",
+      "Kamu kurumu niteliğindeki meslek kuruluşları (TOBB'a bağlı odalar ve borsalar, esnaf ve sanatkârlar odaları, meslek odaları ve birlikleri)",
+      "Sivil toplum kuruluşları (dernek, kulüp, vakıf, sendika, federasyon, konfederasyon)",
+      "Organize Sanayi Bölgeleri, Küçük Sanayi Siteleri",
+      "Teknoloji Transfer Ofisi şirketleri, Teknoloji Geliştirme Bölgeleri, İŞGEM'ler",
+      "Birlikler ve Kooperatifler",
+      "Serbest Bölge İşleticileri, Endüstri Bölgesi Yönetici Şirketleri"
+    ],
+    "note": "STK listesi açık: dernek, kulüp, vakıf, sendika, federasyon, konfederasyon; + kooperatifler."
+  },
+  {
+    "id": "87620271-0b86-4295-8c6d-d4437ba67194",
+    "name": "GEKA 2026 Rekabetçi Sanayi İşletmeleri Alternatif Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "NACE C İmalat sınıflamasında faaliyet gösteren Küçük, Orta ve Büyük ölçekli işletmeler (Mikro işletmeler uygun değil); Aydın, Denizli veya Muğla'da kayıtlı veya yasal şubesi bulunan"
+    ],
+    "note": "Küçük/orta/büyük işletmeler (mikro uygun değil)."
+  },
+  {
+    "id": "0745f21e-45c6-4e4e-82da-c08dbb1a2ca5",
+    "name": "SERKA 2026 Fizibilite Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "birlikler",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Mahalli idareler",
+      "Mahalli idare birlikleri",
+      "Üniversiteler (fakülte/yüksekokul/enstitü başvuruları üniversite adına, rektörlük kararıyla)",
+      "Diğer kamu kurum ve kuruluşları",
+      "Organize sanayi bölgeleri",
+      "Küçük sanayi siteleri",
+      "Kamu kurumu niteliğinde meslek kuruluşları",
+      "Sivil toplum kuruluşları"
+    ],
+    "note": "Yalnız STK sivil taraf. İşletme ve kooperatif listede yok. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "ef8c6952-cfa0-40e2-8999-5af669cc2e23",
+    "name": "MEVKA 2026 İmalat Sanayinde Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "TR52 Bölgesindeki imalatçı işletmeler/kooperatifler",
+      "Organize sanayi bölgeleri ve sanayi siteleri",
+      "Bu kurum/kuruluşlarla ilgili faaliyet gösteren kamu kurum ve kuruluşları, odalar ve dernekler"
+    ],
+    "note": "İmalatçı işletmeler/kooperatifler; \"ilgili faaliyet gösteren … dernekler\" → Dernek."
+  },
+  {
+    "id": "d8915764-4f30-40e4-8d6f-451df659e3f5",
+    "name": "OKA 2026 Anadoludakiler: Turizm ve Yöresel Değerler Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel Yönetimler (İl Özel İdareleri, Belediye Başkanlıkları)",
+      "Kamu Kurum ve Kuruluşları",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Birlikler (Tarımsal Üretici Birlikleri, Mahalli İdare Birlikleri vb.)",
+      "Kooperatifler",
+      "Sivil Toplum Kuruluşları",
+      "Kar amacı güden diğer gerçek veya tüzel kişiler",
+      "Kamu kurum/kuruluşlarının kurduğu veya ortağı olduğu işletmeler (Belediye şirketleri, Özel İdare Şirketleri, TTO vb.)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. STK, kooperatifler, kâr amacı güden gerçek/tüzel kişiler → tüm türler."
+  },
+  {
+    "id": "c25a7c71-31b4-4e78-8377-f9f55dab0ab0",
+    "name": "OKA 2026 İhracatta İkiz Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "belediye/mahalli idare",
+      "birlikler",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu Kurum ve Kuruluşları",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Yerel Yönetimler (İl Özel İdareleri, Belediye Başkanlıkları, Köy Muhtarlıkları)",
+      "Birlikler (Tarımsal Üretici Birlikleri, Mahalli İdare Birlikleri vb.)",
+      "Kooperatifler",
+      "Sivil Toplum Kuruluşları",
+      "Organize Sanayi Bölgeleri",
+      "Sanayi Siteleri",
+      "Serbest Bölge İşleticileri",
+      "Teknoloji Transfer Ofisi Şirketleri",
+      "Teknoloji Geliştirme Bölgesi Yönetici Şirketi",
+      "Endüstri Bölgesi Yönetici Şirketi",
+      "İş Geliştirme Merkezi Yönetici Şirketi",
+      "Kâr amacı güden diğer gerçek ve tüzel kişiler (TR83'te kayıtlı/merkez veya şube)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. STK, kooperatifler, kâr amacı güden gerçek/tüzel kişiler → tüm türler."
+  },
+  {
+    "id": "4a3ff82e-296f-433b-8a71-d0cbebb5266c",
+    "name": "UN Women Kadın Haklarını Güçlendirmeye Yönelik Teknik ve Lojistik Destek Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Türkiye'de faaliyet gösteren mevcut ve kurulmakta olan kadın ağları ve platformları",
+      "Türkiye'de yerleşik kadın STK'larının bireysel üyeleri/iştirakleri ve kadın hakları savunucuları"
+    ],
+    "note": "Kadın ağları/platformları ve kadın STK'ları; bireysel üyeler platform dışı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "8c5b438f-4b6c-41eb-8b75-fe9ba623d7e9",
+    "name": "Erasmus+ 2023 Yılı Teklif Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "okul/eğitim kurumu",
+      "üniversite/araştırma kurumu",
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "belirsiz",
+    "sources": [
+      "Program ülkelerinde (Türkiye program ülkesidir) kurulu eğitim, öğretim, gençlik ve spor alanındaki kurum ve kuruluşlar",
+      "Katılımcılar: öğrenci, stajyer, öğretmen, gençlik çalışanı, gönüllü"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. \"Eğitim, öğretim, gençlik ve spor alanındaki kurum ve kuruluşlar\": tür kısıtı yok sayıldı. (2023 çağrısı: güncelliği ayrıca kontrol edilmeli.)"
+  },
+  {
+    "id": "3c5e8f64-7be9-539c-8ede-d521f2bab00d",
+    "name": "EIC Accelerator 2026 (Open ve Challenges)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devletleri ve Ufuk Avrupa ortak ülkelerinde (Türkiye dâhil) kurulu tekil startup ve KOBİ'ler (spin-off dâhil)",
+      "Yalnız yatırım bileşeni için 499 çalışana kadar küçük orta ölçekli şirketler (small mid-cap)",
+      "KOBİ kurmayı planlayan gerçek kişiler (tam başvurudan önce şirketi kurmak kaydıyla)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "28a84d03-d0e7-5035-9a3c-b9b92ae19cd4",
+    "name": "EIC Pathfinder Challenges 2026",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Üç veya daha fazla bağımsız tüzel kişiden oluşan konsorsiyumlar: en az biri AB üye devletinde, en az ikisi farklı üye/ortak ülkelerde (Türkiye dâhil) kurulu üniversite, araştırma kuruluşu, KOBİ, sanayi",
+      "Challenges'a özgü olarak tek başvuran ve iki ortaklı konsorsiyumlar da uygundur (tek yararlanıcılı projelerde büyük şirketler/mid-cap hariç)"
+    ],
+    "note": "Konsorsiyum üyeleri: üniversite, araştırma kuruluşu, KOBİ, sanayi → Şirket tahmin; tek başvuran büyük şirket hariç."
+  },
+  {
+    "id": "91b6fb9f-8377-5817-bd5d-bf171ed6eb0f",
+    "name": "EIC STEP Scale Up 2026",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devletinde veya Ufuk Avrupa ortak ülkesinde (Türkiye dâhil) kurulu, STEP alanlarında faaliyet gösteren KOBİ'ler ve küçük orta ölçekli şirketler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "723270f3-9860-57fd-a997-ad7778bfe415",
+    "name": "EIC Transition 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Üye veya ortak ülkede (Türkiye dâhil) kurulu tekil startup, KOBİ, spin-off, üniversite ve araştırma/teknoloji kuruluşları (KOBİ olmayan büyük şirketler tek başına başvuramaz)",
+      "İki farklı üye/ortak ülkeden 2 bağımsız kuruluş ya da en az biri üye devletten olmak üzere 3-5 kuruluşlu konsorsiyumlar"
+    ],
+    "note": "Startup, KOBİ, spin-off (+ üniversite/araştırma kuruluşları platform dışı)."
+  },
+  {
+    "id": "5f7285f3-8cbb-595c-b1f7-6672e165b75b",
+    "name": "Innowwide 5. Çağrı – Uluslararası Pazar Fizibilite Projeleri",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devletlerinde, İzlanda, İsrail, Norveç, İsviçre, Türkiye veya Birleşik Krallık'ta en az iki yıldır (1 Aralık 2026 itibarıyla) kurulu, kâr amaçlı yenilikçi KOBİ'ler (startup dâhil)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "c59d8b94-d207-57ca-a035-a40467ee5dbb",
+    "name": "EIT Urban Mobility KOBİ Pazar Genişleme Açık Çağrısı 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Çözümü test ve demonstrasyon için taahhütte bulunan bir son müşteri (kamu/özel kurum) tarafından desteklenen KOBİ'ler (tek yararlanıcılı çağrı)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "9f83d8aa-432a-538e-9ff0-27f8133cfb7d",
+    "name": "EIT Community Enhance NEB 2027 Açık Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "belirsiz",
+    "sources": [
+      "2-4 tüzel kişiden oluşan, en az ikisi birbirinden bağımsız konsorsiyumlar",
+      "Konsorsiyumda en az bir şehir/yerel-bölgesel kamu otoritesi veya bağlı kuruluşu; diğer ortaklar için önceki NEB katılımı şart değil"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. Yalnız \"tüzel kişilerden oluşan konsorsiyumlar\" + yerel kamu otoritesi ortağı: tür kısıtı yok sayıldı."
+  },
+  {
+    "id": "3a017e07-487f-5a60-940c-fde8403b36c6",
+    "name": "EIT Health İnovasyon Doğrulama Çağrısı 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Farklı ülkelerden en az iki kuruluştan oluşan ve bir ticarileştirici şirketin liderlik ettiği konsorsiyumlar",
+      "Mikro/küçük işletme ticarileştirici ise hibenin 400.000-500.000 €'luk kısmını almalıdır"
+    ],
+    "note": "Ticarileştirici şirket liderliğinde konsorsiyum (ortaklar farklı türde olabilir)."
+  },
+  {
+    "id": "1f71977b-ccdb-5ae2-9f93-f93a2e8bbd92",
+    "name": "EIT Yükseköğretim Girişimi (EIT HEI) 2026 Teklif Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Bir yükseköğretim kurumunun liderliğinde, Ufuk Avrupa'ya uygun ülkelerden (Türkiye dâhil) en az 5 finanse edilen ortak",
+      "En az biri AB üye devletinden olmak üzere 3 farklı ülkeden en az 3 yükseköğretim kurumu",
+      "En az 2 iş dünyası/sanayi ortağı veya sektör temsil kuruluşu; ayrıca araştırma kuruluşları, TTO'lar, kamu kurumları, STK'lar"
+    ],
+    "note": "Lider yükseköğretim kurumu olmalı (platform dışı); ortaklar: iş dünyası/sanayi, STK → Şirket+STK tahmin. Yalnız ortak olarak girilebilir. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "5d082801-8d8d-5a54-adfc-5c17b06b47ee",
+    "name": "EIT Culture & Creativity İnovasyon Projeleri Açık Çağrısı 2026",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "AB üye devletleri, bağlı denizaşırı ülke ve topraklar, Ufuk Avrupa ortak ülkeleri (Türkiye dâhil) ve belirli düşük/orta gelirli ülkelerde kurulu tüzel kişiler",
+      "1. aşama tek bir şirket tarafından sunulur; 2. aşama konsorsiyum kuralları çağrı rehberinde"
+    ],
+    "note": "1. aşama \"tek bir şirket\" teklif sunar; 2. aşama konsorsiyum kuralları metinde yok."
+  },
+  {
+    "id": "2566ae34-f5c0-5db5-91d8-aed6b66024bf",
+    "name": "EIT Culture & Creativity Yaratıcı Teknolojide Yeni Girişimler (Spark) Kuluçka Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler",
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "AB üye devletinde veya Ufuk Avrupa ortak ülkesinde (Türkiye dâhil) yerleşik, kayıtlı şirketi OLMAYAN bireyler veya küçük çok disiplinli ekipler"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Kayıtlı şirketi OLMAYAN bireyler veya küçük ekipler."
+  },
+  {
+    "id": "d67eb040-0a89-55d4-b031-93806b91bc1b",
+    "name": "Global EbA Fonu Orta Ölçekli Hibeler – 1. Çağrı (2026)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "hükümetler arası kuruluş",
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Ulusal ve uluslararası STK'lar, hükümetler arası kuruluşlar, topluluk temelli örgütler, yerli halk örgütleri",
+      "Üniversiteler, araştırma enstitüleri ve düşünce kuruluşları",
+      "Özel sektör şirketleri (koşullu; sektörel yükümlülük, telafi tedbiri veya kâr amaçlı faaliyet finanse edilmez)",
+      "Lider kuruluşu belirli konsorsiyumlar; kamu kurumları fon alamaz ama ortak olabilir; yalnız ODA uygun ülkeleri (Türkiye dâhil) hedefleyen projeler"
+    ],
+    "note": "STK/topluluk örgütleri; özel sektör şirketleri koşullu → Şirket tahmin. Kamu kurumları fon alamaz. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "ab8c22bb-36c4-5ee9-9d00-b102272fac23",
+    "name": "EIT Food Seedbed Venture Catalyst Startup Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Yalnız Seedbed Venture Catalyst ortaklarının (Carbon13, Enviu, FOOD FOUNDERS, Fresh Ventures, Ivoro, Kost Studio, Zinc) güncel kohort/programlarına kayıtlı, henüz tüzel kişilik olarak kurulmamış kurucu ekipler (tek yararlanıcı/bireyler)"
+    ],
+    "note": "Henüz tüzel kişilik kurulmamış kurucu ekipler (startup çağrısı) → \"girişimci → Şirket\" kuralı."
+  },
+  {
+    "id": "6cdb6da6-cc47-5f4d-a2ae-e57a71a8f739",
+    "name": "2027 Avrupa Kadın Yenilikçiler Ödülü",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "AB üye devletleri ve Ufuk Avrupa ortak ülkelerinde (Türkiye dâhil) kurulu şirketlerin kadın kurucu/eş-kurucuları",
+      "Rising Innovators için 35 yaş altı kadın yenilikçiler",
+      "EIT Women Leadership için EIT Topluluğu üyeleri"
+    ],
+    "note": "Şirketlerin kadın kurucu/eş-kurucuları (kişi başvurur, şirket temelli) → Şirket tahmin."
+  },
+  {
+    "id": "8ecdb24d-cc45-5671-8088-cb6359f04a94",
+    "name": "Alanı Genişlet Cansuyu Desteği (Dönem I)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "En az 3 kişilik, kâr amacı gütmeyen, tüzel kişiliği olmayan gençlik inisiyatifleri/kolektifleri (üniversite kulüpleri, gençlik meclisleri, STÖ gençlik yapıları bu statüde başvurabilir)",
+      "2023 ve sonrasında kurulmuş, tüzüğünde gençlik çalışması yazan, yönetim kurulunun en az üçte biri 35 yaş altı dernek, vakıf ve kâr amacı gütmeyen kooperatifler",
+      "Şirketler, kamu kurumları, belediyeler, siyasi parti uzantıları ve kâr dağıtan kooperatifler başvuramaz"
+    ],
+    "note": "Tüzel kişiliği olmayan gençlik inisiyatifleri (üniversite kulüpleri → Kulüp); dernek, vakıf, kâr amacı gütmeyen kooperatif. Şirket başvuramaz."
+  },
+  {
+    "id": "a57d3ee0-8194-5f6e-a413-5163e3d251c4",
+    "name": "Alanı Genişlet Çekirdek Destek (Dönem I)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de dernek, vakıf veya kâr amacı gütmeyen kooperatif olarak kayıtlı gençlik örgütleri",
+      "2025 beyan edilmiş geliri 50.000 Avro'nun (≈2.235.500 TL) altında olanlar",
+      "Tüzüğünde gençlik çalışması yazan ve yönetim kurulunun en az üçte biri 35 yaş altı olanlar; en az 3 yıllık örgütsel geçmiş",
+      "Şirketler, kamu kurumları (vakıf üniversiteleri dahil), belediyeler, siyasi partiler ve kâr dağıtan kooperatifler başvuramaz"
+    ],
+    "note": "Dernek, vakıf veya kâr amacı gütmeyen kooperatif olarak kayıtlı gençlik örgütleri. Şirket başvuramaz."
+  },
+  {
+    "id": "5b5ff2d8-039b-5e31-aa59-9c259e837f34",
+    "name": "Alanı Genişlet Köklenme Desteği",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de kayıtlı, kâr amacı gütmeyen dernek, vakıf veya kooperatifler; en az 3 yıllık faaliyet geçmişi ve 2025 bütçesi 50.000 Avro'nun üzerinde",
+      "Gençlik örgütleri: kuruluş belgesinde gençlik çalışması ve yönetim kurulunun en az üçte biri 35 yaş altı",
+      "Diğer STÖ'ler: son iki yılda gençlik hakları/katılımı programı yürütmüş olanlar",
+      "Şirketler, kamu kurumları, belediyeler, siyasi partiler ve kâr dağıtan kooperatifler başvuramaz"
+    ],
+    "note": "Dernek, vakıf, kooperatif + \"diğer STÖ'ler\". Şirket başvuramaz. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "ae8c001d-64f0-5138-a74b-15182366e695",
+    "name": "Wikimedia Rapid Fund (Hızlı Fon) 2026/3",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "bireyler",
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Bireyler, gruplar, Wikimedia bağlı kuruluşları ve hareket kuruluşları (Wikimedia topluluğuna aktif katılmayanlar ekibe topluluk üyesi dahil etmeli)"
+    ],
+    "note": "Bireyler/gruplar + Wikimedia bağlı kuruluşları (çoğunlukla dernek/vakıf) → genel STK tahmin. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "71a81335-c407-56e1-87de-05f05ee69aa7",
+    "name": "NED (National Endowment for Democracy) Hibe Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "bireyler",
+      "kamu kurumu",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Sivil toplum kuruluşları, dernekler, bağımsız medya ve benzeri bağımsız örgütler",
+      "Bireyler, devlet kurumları ve devlet destekli kurumlar (devlet üniversiteleri dahil) uygun değil"
+    ],
+    "note": "STK, dernekler, \"bağımsız medya ve benzeri bağımsız örgütler\"; medya şirketleri ihtimali için Şirket tahmin. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "092bceef-01bc-51ff-9d30-c3e69637aab0",
+    "name": "Front Line Defenders Koruma Hibeleri",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Risk altındaki insan hakları savunucuları ve yerel insan hakları kuruluşları (uluslararası kuruluşlar desteklenmez)"
+    ],
+    "note": "Yerel insan hakları kuruluşları (uluslararası kuruluşlar hariç) + bireysel savunucular. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "a5c31d06-dce3-5532-9d58-53649d10a243",
+    "name": "MIT Solve 2027 Küresel Ekonomik Refah Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "belirsiz",
+    "sources": [
+      "Prototip, pilot, büyüme veya ölçek aşamasındaki teknoloji tabanlı çözümler (kuruluş, ekip veya birey; coğrafi kısıt yok)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. \"Kuruluş, ekip veya birey\" teknoloji çözümleri: tür kısıtı yok sayıldı."
+  },
+  {
+    "id": "dd89fb1b-62a9-54cd-9d07-78130c0f027a",
+    "name": "Awesome Foundation Doğa Koruma ve İklim Mikro Hibesi",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Dünyanın her yerinden bireyler ve küçük ekipler (PayPal, Wise veya Venmo hesabı gerekir)"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Bireyler ve küçük ekipler."
+  },
+  {
+    "id": "f239946e-3c3f-5007-8f4a-337edf1c5794",
+    "name": "FMSH THEMIS Araştırma Hareketliliği Programı 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Doktora derecesine sahip, 65 yaş altı, Fransa'da ikamet etmeyen, sosyal/beşeri bilimlerde çalışan her uyruktan araştırmacılar (bağımsız araştırmacılar dahil); Fransa'da ev sahibi kurum bulunmalı"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Doktoralı bireysel araştırmacılar."
+  },
+  {
+    "id": "319d5064-5bed-5845-beac-ba1774d64f41",
+    "name": "POLICY ENLARGE Halklar Arası İş Birliği Küçük Hibeleri (Araç 3)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "belirsiz",
+    "sources": [
+      "Türkiye, Arnavutluk, Bosna-Hersek, Gürcistan, Kosova, Moldova, Karadağ, Kuzey Makedonya, Sırbistan ve Ukrayna'daki tüzel kişiliğe bağlı araştırmacılar, sanatçılar ve girişimciler"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. \"Tüzel kişiliğe bağlı araştırmacılar, sanatçılar, girişimciler\": başvuru kişi, bağlı kurum türü belirtilmemiş → kısıt yok."
+  },
+  {
+    "id": "ee50c0c0-74b4-597b-b234-ab95215d0469",
+    "name": "Mohamed bin Zayed Tür Koruma Fonu — Ocak 2027 Dönemi",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "belirsiz",
+    "sources": [
+      "Tür koruma çalışması yürüten bireyler ve kuruluşlar (dünya genelinden; resmî sayfada ek kısıt belirtilmemiş)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. \"Bireyler ve kuruluşlar\": kuruluş türü belirtilmemiş → kısıt yok."
+  },
+  {
+    "id": "3e139d0a-d192-5020-bf28-31d5f4e19365",
+    "name": "National Geographic Society — The Human Thread Hikâye Anlatımı Hibesi",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "18 yaş üzeri, projeyi fiilen yürütecek proje liderleri (aynı anda yalnız bir projede lider olunabilir; önceki NGS hibesinin final raporu teslim edilmiş olmalı)"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. 18 yaş üzeri proje liderleri (bireysel)."
+  },
+  {
+    "id": "04170776-319e-5056-8265-dd21ee3a106e",
+    "name": "TÜBİTAK 1007 Balistik Kıyafet Geliştirilmesi Projesi Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Firmalar (1007 Programı: üniversiteler, kamu Ar-Ge birimleri, özel kuruluşlar veya konsorsiyumları proje yürütücüsü olabilir)"
+    ],
+    "note": "\"Firmalar … özel kuruluşlar\"; üniversite/kamu Ar-Ge birimleri platform dışı."
+  },
+  {
+    "id": "c0c5e321-8a40-5244-a530-465425493299",
+    "name": "TÜBİTAK 1007 Balistik Amaçlı Aromatik Poliamid Geliştirilmesi Projesi Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Firmalar (1007 Programı: üniversiteler, kamu Ar-Ge birimleri, özel kuruluşlar veya konsorsiyumları proje yürütücüsü olabilir)"
+    ],
+    "note": "\"Firmalar … özel kuruluşlar\"; üniversite/kamu Ar-Ge birimleri platform dışı."
+  },
+  {
+    "id": "3d2c65e7-3157-5bda-bb2e-786448d0e2b0",
+    "name": "Ufuk Avrupa BiodivERsA+ 2026 Ortak Çağrısı (BiodivFuture)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yükseköğretim kurumları, eğitim ve araştırma hastaneleri, araştırma altyapıları ve diğer kamu kurum ve kuruluşları",
+      "Ticaret sicil belgesi olan Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": "Ticaret sicilli sermaye şirketleri; yükseköğretim/kamu ayrı."
+  },
+  {
+    "id": "054078ac-cacb-51e1-93bd-da003d8a62d0",
+    "name": "TÜBİTAK 1831 Yeşil İnovasyon Teknoloji Mentörlük Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Sermaye şirketi niteliğindeki tüm KOBİ'ler"
+    ],
+    "note": "Sermaye şirketi niteliğindeki KOBİ'ler (mentör kuruluşlar başvuran değil)."
+  },
+  {
+    "id": "6073a4db-f895-5004-ba3b-d5a32857fa8c",
+    "name": "Teknoloji Hamlesi Programı – İleri Malzeme Teknolojileri ve Kritik Hammaddeler Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik sermaye şirketleri (ödenmiş sermaye/özkaynak proje büyüklüğünün en az %10'u olmalı)",
+      "Ar-Ge kısmı için bir veya daha fazla Ar-Ge yüklenicisiyle ortaklı proje sunabilen yatırımcılar",
+      "Proje paydaşı (ürünü satın alma niyeti olan kuruluş) ile iş birliği yapan yatırımcılar (puanlama kriteri)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "74c6f62e-07f6-5847-ad0a-2a7fb068b7bc",
+    "name": "KOSGEB Stratejik Ürün Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik sermaye şirketi statüsündeki işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "f50f9c52-d8e3-5f10-bf79-f9095836dc11",
+    "name": "KOSGEB Girişimci Destek Programı – İş Kurma Desteği",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "KOSGEB destekli sektörlerde faaliyet gösteren 0-1 yaşındaki işletmeler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "5a824ebc-1bec-5564-94dd-56270a37c4ed",
+    "name": "KOSGEB KOBİ Dijital Dönüşüm Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "NACE C-İmalat sektöründe faaliyet gösteren küçük ve orta ölçekli işletmeler (mikro işletmeler uygun değil)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "685162bb-914e-5e47-ad61-2b9d24d54fdb",
+    "name": "KOSGEB YÖNDE – Yönderlik ve Değerlendirme Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "TTK'ya göre gerçek veya tüzel kişi, KOSGEB Veri Tabanında kayıtlı ve aktif, İşletme Beyanı güncel KOBİ'ler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "f4e978f1-78c5-5279-98dc-3727556c6662",
+    "name": "KOSGEB Sektörel Gelişim Merkezi (SEGEM) Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "yönetici/işletici A.Ş. (SEGEM/TEKMER/model fabrika)",
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": true,
+    "confidence": "tahmin",
+    "sources": [
+      "Bakanlıkla protokol imzalamış veya Bakanlıkça statü verilmiş anonim şirket statüsündeki model fabrikalar",
+      "Rekabetçi Sektörler Programı kapsamında Bakanlık onayıyla yürütücü olan anonim şirket statüsündeki merkezler",
+      "Sermayesinin çoğunluğu kamu kurumu, üniversite ya da bunların vakıf/şirketlerine ait anonim şirketler (NACE 70.22.02 veya 70.20.01, en az 10 nitelikli çalışan; yeni kurulacak A.Ş. için en az 5 Düzey-1 bölge ve 30 nitelikli çalışan)",
+      "KOSGEB veri tabanında kayıtlı ve aktif kuruluşlar"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Model fabrika/SEGEM işletici A.Ş.'ler (Bakanlık protokollü, çoğunluğu kamu/üniversite sermayeli) → platform müşterisi değil sayıldı."
+  },
+  {
+    "id": "335711c4-c3b1-5294-aa0a-e958f0ff4841",
+    "name": "KOSGEB Teknoloji Merkezi (TEKMER) Destek Programı – Kuruluş Desteği",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "yönetici/işletici A.Ş. (SEGEM/TEKMER/model fabrika)",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi",
+      "üniversite/araştırma kurumu",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "tahmin",
+    "sources": [
+      "Anonim şirket statüsündeki TEKMER işletici kuruluşları (3 yaşın altında)",
+      "Teknoloji Geliştirme Bölgesi yönetici şirketleri",
+      "Kurucu olarak üniversiteler, TTO'lar, OSB yönetimleri, kamu kurumları, TOBB ve odalar, TİM ve birlikler, Ar-Ge merkezleri, vakıf/dernek/kooperatifler, bireysel yatırımcılar ve tüzel kişi firmalar (üniversite veya TGB yönetici şirketi dışındakiler en az bir üniversite ve/veya TGB ile iş birliği yapmalı)"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Başvuran TEKMER işletici A.Ş./TGB yönetici şirketi; vakıf/dernek/kooperatif/firma yalnız kurucu ortak olarak anılıyor → kapalı sayıldı."
+  },
+  {
+    "id": "873dd1de-0276-5ffd-baa6-4b90fde49e37",
+    "name": "Ticaret Bakanlığı Pazara Giriş Belgesi Desteği (5973 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik, ihracat yapan şirketler (DYS'de tanımlı)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "f1ebd5ca-8d41-5e96-86eb-a6a3afaa33b2",
+    "name": "Ticaret Bakanlığı Yurt Dışı Fuar Katılım Desteği (5973 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik ihracatçı şirketler",
+      "Yetkilendirilmiş yurt dışı fuar organizatörleri",
+      "İş birliği kuruluşları (sanal fuar katılım/organizasyonu)"
+    ],
+    "note": "İhracatçı şirketler, fuar organizatörleri; iş birliği kuruluşları (birlikler) platform dışı."
+  },
+  {
+    "id": "ebf1067f-88c7-50f6-b9ee-cdcda67ea842",
+    "name": "Ticaret Bakanlığı Marka ve TURQUALITY® Desteği (5973 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik, markasını tescil ettirmiş ve Bakanlıkça Marka ya da TURQUALITY® Destek Programı'na alınan şirketler",
+      "TURQUALITY® tanıtım projesi için ihracatçı birlikleri ve TİM (madde 27)"
+    ],
+    "note": "Markasını tescil ettirmiş şirketler; ihracatçı birlikleri/TİM platform dışı."
+  },
+  {
+    "id": "1fb6921e-9069-51ef-bf3f-1657cfaae6de",
+    "name": "Ticaret Bakanlığı E-İhracat Destekleri (5986 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Şirketler (şahıs firmaları hariç)",
+      "Perakende e-ticaret siteleri",
+      "B2B platformları",
+      "Pazaryerleri",
+      "E-ihracat konsorsiyumları",
+      "İş birliği kuruluşları (E-İhracat Tanıtım Projesi Desteği)"
+    ],
+    "note": "Şirketler (şahıs firmaları HARİÇ); e-ticaret siteleri, pazaryerleri; iş birliği kuruluşları platform dışı."
+  },
+  {
+    "id": "d1a040b3-059d-5e99-8b5a-c28028701b7d",
+    "name": "İŞKUR İşbaşı Eğitim Programı (İşveren Desteği)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "İŞKUR'a kayıtlı, en az 5 sigortalı çalışanı olan, kamu kurumu olmayan işverenler",
+      "Kısa çalışma ödeneği ve ücret garanti fonundan yararlanmayan işverenler",
+      "Programın uygulanabildiği sektörlerde faaliyet gösteren işyerleri"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. \"Kamu kurumu olmayan işverenler\" (≥5 sigortalı): kurum türü kısıtı yok sayıldı."
+  },
+  {
+    "id": "5ec5b72b-1720-5943-aa16-21b3a5e4fc44",
+    "name": "Kültür ve Turizm Bakanlığı Sinema Genel Müdürlüğü Etkinlik ve Proje Destekleri",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "bireyler",
+      "sendika/baro (kurum türü karşılığı yok)"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yurt içinde kurulu dernekler, vakıflar, sendikalar, kamu kurum ve kuruluşları, kamu niteliğindeki meslek kuruluşları ve meslek birlikleri (yurt içi ve yurt dışı etkinlikler)",
+      "Yurt içinde yerleşik gerçek kişiler ve özel hukuk tüzel kişileri (yalnız yurt dışı uluslararası festival ve yarışmalara katılım)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. Dernek, vakıf, sendika + yurt dışı festival katılımı için \"özel hukuk tüzel kişileri\" → tüm türler."
+  },
+  {
+    "id": "0e407df0-6559-545d-b141-b4c9614d2f33",
+    "name": "Teknogirişim Rozeti (Sanayi ve Teknoloji Bakanlığı)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de kurulmuş gerçek kişi işletmesi veya sermaye şirketi",
+      "KOBİ niteliği taşıyan ve bağımsız işletme statüsündeki girişimler"
+    ],
+    "note": ""
+  },
+  {
+    "id": "78a5de12-6a92-52dd-a264-22ad2bda00ae",
+    "name": "Yatırım Teşvik Belgesi – 9903 sayılı Yatırımlarda Devlet Yardımları Hakkında Karar",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Gerçek kişiler, adi ortaklıklar, sermaye şirketleri, kooperatifler, birlikler, iş ortaklıkları",
+      "Belirli kamu kurum ve kuruluşları, kamu niteliğindeki meslek kuruluşları, dernekler ve vakıflar",
+      "Yabancı şirketlerin Türkiye'deki şubeleri (kuruluşu tamamlanmamış tüzel kişiler başvuramaz)"
+    ],
+    "note": "Sermaye şirketleri, gerçek kişi, kooperatifler; \"belirli … dernekler ve vakıflar\" açıkça sayılmış."
+  },
+  {
+    "id": "2503a5be-ee7d-5cfe-9718-3d96a9cade91",
+    "name": "IPARD III M7 – Çiftlik Faaliyetlerinin Çeşitlendirilmesi ve İş Geliştirme 2026 Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "81 ilde kırsal alanda faaliyet gösteren gerçek kişiler ve tüzel kişiler (alt tedbir bazında çağrı rehberinde tanımlanır)"
+    ],
+    "note": "\"Gerçek ve tüzel kişiler\" (kırsal faaliyet): tür belirtilmemiş, işletme varsayıldı."
+  },
+  {
+    "id": "461717ee-9d9c-5c79-99e0-bb9a81d07e2c",
+    "name": "OKA 2026 Katma Değerli Üretim ve İhracat Odaklı Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu Kurum ve Kuruluşları",
+      "Yerel Yönetimler (İl Özel İdareleri, Belediye Başkanlıkları)",
+      "Üniversiteler",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Birlikler (Tarımsal Üretici Birlikleri, Mahalli İdare Birlikleri vb.)",
+      "Kooperatifler",
+      "Sivil Toplum Kuruluşları",
+      "Organize Sanayi Bölgeleri",
+      "Sanayi Siteleri",
+      "Serbest Bölge İşleticileri",
+      "Teknoloji Transfer Ofisi Şirketleri",
+      "Teknoloji Geliştirme Bölgesi Yönetici Şirketi",
+      "Endüstri Bölgesi Yönetici Şirketi",
+      "İş Geliştirme Merkezi Yönetici Şirketi"
+    ],
+    "note": "STK + kooperatifler. İşletme listede yok. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "184b1bc3-ace6-5a61-b317-5e463678a452",
+    "name": "OKA 2026 Turizm Odaklı Yatırım Projeleri Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu Kurum ve Kuruluşları",
+      "Yerel Yönetimler (İl Özel İdareleri, Belediye Başkanlıkları)",
+      "Üniversiteler",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Birlikler (Tarımsal Üretici Birlikleri, Mahalli İdare Birlikleri vb.)",
+      "Sivil Toplum Kuruluşları"
+    ],
+    "note": "Yalnız STK sivil taraf; kooperatif ve işletme listede yok. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "7c889b04-3702-5d48-8f96-6bded3ec0195",
+    "name": "OKA 2026 Sosyal Kalkınma ve Girişimcilik Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "belediye/mahalli idare",
+      "birlikler",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu Kurum ve Kuruluşları",
+      "Üniversiteler",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Yerel Yönetimler (İl Özel İdareleri, Belediye Başkanlıkları)",
+      "Birlikler (Tarımsal Üretici Birlikleri, Mahalli İdare Birlikleri vb.)",
+      "Kooperatifler",
+      "Sivil Toplum Kuruluşları",
+      "Organize Sanayi Bölgeleri",
+      "Sanayi Siteleri",
+      "Serbest Bölge İşleticileri",
+      "Teknoloji Transfer Ofisi Şirketleri",
+      "Teknoloji Geliştirme Bölgesi Yönetici Şirketi",
+      "Endüstri Bölgesi Yönetici Şirketi",
+      "İş Geliştirme Merkezi Yönetici Şirketi",
+      "Kâr amacı güden diğer gerçek ve tüzel kişiler"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. STK + kooperatifler + kâr amacı güden gerçek/tüzel kişiler → tüm türler."
+  },
+  {
+    "id": "c4650853-d173-54fb-b809-ac09a56e0310",
+    "name": "KUZKA 2026 Destinasyon Geliştirme Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "birlikler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu Kurum ve Kuruluşları (Valilikler, İl Özel İdareleri, Belediyeler, Köyler, Bölge Müdürlükleri, Üniversiteler, Kaymakamlıklar, İl Müdürlükleri, Mahalli İdare Birlikleri)",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları (TOBB'a bağlı odalar ve borsalar, Esnaf ve Sanatkârlar Odaları ve üst birlikleri, meslek odaları ve üst birlikleri)",
+      "Sivil Toplum Kuruluşları (dernekler, vakıflar)",
+      "Kooperatifler ve Birlikler (kooperatifler, üretici ve yetiştirici birlikleri)",
+      "Kar amacı güden gerçek ve tüzel kişiler (TSO veya Esnaf ve Sanatkârlar Odasına kayıtlı işletmeler)"
+    ],
+    "note": "STK (dernekler, vakıflar), kooperatifler, kâr amacı güden gerçek/tüzel kişiler."
+  },
+  {
+    "id": "1d771135-4e91-5489-a99f-0a002538bc94",
+    "name": "KUZKA 2026 Tarımda Verimlilik ve Katma Değerin Artırılması Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "birlikler",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Ticaret ve Sanayi Odasına kayıtlı tarımsal üretim yapan işletmeler",
+      "İl Özel İdareleri",
+      "Üniversiteler",
+      "Köylere Hizmet Götürme Birlikleri",
+      "İl ve İlçe Tarım ve Orman Müdürlükleri",
+      "Belediyeler",
+      "İl Müdürlükleri",
+      "Meslek Odaları ve Üst Birlikleri",
+      "Organize Sanayi Bölgeleri (Tarımsal)",
+      "Tarımsal Amaçlı Kooperatifler ve Üst Kuruluşları",
+      "Tarımsal Amaçlı Üretici ve Yetiştirici Birlikleri"
+    ],
+    "note": "TSO'ya kayıtlı tarımsal işletmeler; tarımsal amaçlı kooperatifler."
+  },
+  {
+    "id": "4ef474eb-d82c-5990-bb8c-23e3fb1fabf6",
+    "name": "KUZKA 2026 Yerel Ürün Ticarileştirme ve KOBİ Destek Merkezi Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "okul/eğitim kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Üniversiteler",
+      "Döner sermayesi olan mesleki eğitim kurumları",
+      "TOBB'a bağlı odalar ve borsalar",
+      "Esnaf ve Sanatkârlar Odaları ve üst birlikleri",
+      "Meslek odaları ve üst birlikleri",
+      "Ticaret ve Sanayi Odası veya Esnaf ve Sanatkârlar Odasına kayıtlı işletmeler",
+      "Teknokent Yönetici Şirketi",
+      "Teknoloji Transfer Ofisi Yönetici Şirketi",
+      "İŞGEM Yönetici Şirketi",
+      "Kooperatifler ve üst birlikleri (tarım ve hayvancılık kooperatifleri hariç; su ürünleri dâhil)"
+    ],
+    "note": "TSO/esnaf odasına kayıtlı işletmeler; kooperatifler (tarım/hayvancılık hariç)."
+  },
+  {
+    "id": "1f0bc60a-0f50-524b-9da2-ea234badcf0d",
+    "name": "MEVKA 2026 Sosyal Kalkınma ve Girişimcilik Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "üniversite/araştırma kurumu",
+      "belediye/mahalli idare"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "1 Ocak 2021 sonrası kurulmuş teknoloji tabanlı KOBİ'ler (Öncelik 2)",
+      "Kamu kurum ve kuruluşları (Öncelik 4)",
+      "Kamu kurumu niteliğinde meslek kuruluşları (Öncelik 4)",
+      "Üniversiteler (Öncelik 4)",
+      "Yerel yönetimler (Öncelik 4)",
+      "STK'lar (Öncelik 4)"
+    ],
+    "note": "Teknoloji tabanlı KOBİ'ler (Ö2) + STK'lar (Ö4). [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "468182b3-d1b5-5d58-a303-86fe6ece496d",
+    "name": "MEVKA 2026 Turizm Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "okul/eğitim kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları (valilik, kaymakamlık, bölge/il/ilçe müdürlükleri; tematik okullar, BİLSEM ve mesleki eğitim merkezleri müstakil)",
+      "Yerel yönetimler ve mahalli idare birlikleri",
+      "İl ve ilçe özel idareleri",
+      "Üniversiteler",
+      "Kamu kurumu niteliğinde meslek kuruluşları",
+      "Sivil toplum kuruluşları (vakıf, dernek vb.)"
+    ],
+    "note": "\"Sivil toplum kuruluşları (vakıf, dernek vb.)\" → genel STK. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "da393418-ce2f-54b8-9857-ed928a663aec",
+    "name": "DOKA 2026 Turizm Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler",
+      "Kamu kurum ve kuruluşları",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları (kooperatifler hariç)"
+    ],
+    "note": "STK (kooperatifler açıkça hariç). [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "b599401a-de52-5c82-b567-161c1bff4d0f",
+    "name": "Çukurova KA 2026 Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu Kurum ve Kuruluşları",
+      "Mahalli İdareler ve Mahalli İdare Birlikleri",
+      "Üniversiteler",
+      "Kamu Kurumu Niteliğindeki Meslek Kuruluşları",
+      "Sivil Toplum Kuruluşları",
+      "Organize Sanayi Bölgeleri",
+      "Küçük Sanayi Siteleri",
+      "Teknoparklar, Teknoloji Geliştirme Bölgeleri, Endüstri Bölgeleri",
+      "Serbest Bölge İşleticileri ve İş Geliştirme Merkezleri",
+      "Birlik ve Kooperatifler"
+    ],
+    "note": "STK + birlik ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "48d0272a-9f03-5de3-a1ec-4d95d9e56a93",
+    "name": "SERKA 2026 Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları (Valilikler, il/ilçe müdürlükleri, kaymakamlıklar)",
+      "Yerel yönetimler ve mahalli idare birlikleri (Belediyeler, il özel idareleri, köy muhtarlıkları)",
+      "Üniversiteler (rektörlük üzerinden)",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları",
+      "Organize sanayi bölgeleri, sanayi siteleri, serbest bölge işleticileri",
+      "Birlik ve kooperatifler",
+      "TTO şirketleri, Teknoloji Geliştirme Bölgesi, Endüstri Bölgesi ve İŞGEM yönetici şirketleri",
+      "Kâr amacı güden tüzel kişiler (bireysel başvuru kabul edilmez)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. STK + birlik/kooperatifler + kâr amacı güden tüzel kişiler → tüm türler."
+  },
+  {
+    "id": "0d4da783-af47-53c3-acc0-b62fe0a7985f",
+    "name": "MARKA 2026 Yenilikçi Tarım Faizsiz Kredi Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "KOBİ statüsündeki işletmeler (mikro, küçük, orta); başvuru tarihi itibarıyla kurulmuş ve tescil edilmiş, merkez veya faaliyet/üretim yeri TR42 Bölgesi'nde kayıtlı; proje konusu iştigal konularıyla uyumlu; Vakıf Katılım Bankası'ndan en az proje bütçesi kadar Finansman Uygunluk Belgesi almış"
+    ],
+    "note": ""
+  },
+  {
+    "id": "e52f4149-a666-59d8-8312-7bceacca5665",
+    "name": "BAKKA 2026 Yönetim Danışmanlığı Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "İmalat sanayi veya bitkisel üretimde faaliyet gösteren KOBİ statüsündeki işletmeler",
+      "Ticaret ve Sanayi Odaları",
+      "OSB Müdürlükleri",
+      "Küçük Sanayi Siteleri",
+      "Esnaf ve Sanatkârlar Odaları ve Birlikleri",
+      "Teknoparklar ve Teknoloji Geliştirme Bölgeleri"
+    ],
+    "note": "KOBİ statüsündeki işletmeler."
+  },
+  {
+    "id": "0c93d2b2-9cdf-56e9-bc4b-de0455756f63",
+    "name": "BAKKA 2026 Yerel Ürünlerin Markalaşması Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "birlikler",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları (KİT'ler dâhil)",
+      "Yerel yönetimler (il özel idareleri, belediyeler, KHGB)",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Turizm altyapı hizmet birlikleri",
+      "Sivil toplum kuruluşları (vakıf, dernek)",
+      "Üretici birlikleri ve kooperatifler",
+      "Üniversiteler (rektörlük, MYO)",
+      "İşletmeler"
+    ],
+    "note": "\"Sivil toplum kuruluşları (vakıf, dernek)\" yalnız iki tür sayıldı; üretici birlikleri ve kooperatifler; işletmeler."
+  },
+  {
+    "id": "4e5e6dd1-4f50-558d-ab20-039b3506e3e4",
+    "name": "BAKKA 2026 Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda",
+      "OSB/KSS/teknopark/TTO/İŞGEM/serbest bölge yönetimi"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yerel yönetimler",
+      "Üniversiteler",
+      "Diğer kamu kurum ve kuruluşları",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "OSB'ler ve KSS'ler",
+      "Teknoloji transfer ofisi, teknoloji geliştirme bölgesi ve endüstri bölgesi yönetici şirketleri",
+      "Serbest bölge işleticileri",
+      "İş geliştirme merkezi yönetici şirketleri",
+      "Sivil toplum kuruluşları",
+      "Birlikler ve kooperatifler"
+    ],
+    "note": "STK + birlikler ve kooperatifler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "83e8d687-9581-58ab-aa51-0de844b2c1ac",
+    "name": "KUDAKA 2026 Anadoludakiler Coğrafi İşaretli Ürünlerin Üretimi ve Tanıtımı Mali Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kamu kurum ve kuruluşları",
+      "Mahalli idareler",
+      "Üniversiteler",
+      "Kamu kurumu niteliğindeki meslek kuruluşları",
+      "Sivil toplum kuruluşları",
+      "Kooperatifler ve birlikler"
+    ],
+    "note": "STK + kooperatifler ve birlikler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "e314c1df-62e2-5a01-8329-eace8ade8d62",
+    "name": "FKA 2026 Uygulamalı Dış Ticaret Danışmanlığı Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "TRB1 Bölgesi'nde yerleşik işletmeler (yabancı dil bilen ihracat sorumlusu personel/birim şartıyla)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "6b0a1a42-66e9-5282-86d4-27feb9d2237b",
+    "name": "İSTKA GovTech İstanbul Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu",
+      "kamu niteliğindeki meslek kuruluşu/oda"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "İhtiyaç sahibi kamu kurumları: merkezi yönetim kuruluşları, bakanlıklar ve bağlı kuruluşlar, İBB ve ilçe belediyeleri, İSKİ, İETT, İstanbul Valiliği ve kaymakamlıkları, devlet üniversiteleri, düzenleyici ve denetleyici kurumlar, İstanbul merkezli meslek kuruluşları",
+      "Çözüm geliştiren teknoloji girişimleri (startup)"
+    ],
+    "note": "Çözüm geliştiren teknoloji girişimleri (startup); ihtiyaç sahibi kamu kurumları platform dışı."
+  },
+  {
+    "id": "766724c8-4fed-4410-8a97-80583376d2cf",
+    "name": "Alanı Genişlet Gençlik Örgütleri Destek Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Tüzel kişiliği olmayan, en az 3 kişilik, kâr amacı gütmeyen gençlik inisiyatifleri/kolektifleri",
+      "Tüzüğünde gençlik çalışması yazan ve yönetim kurulunun en az üçte biri 35 yaş altı dernek, vakıf ve kâr amacı gütmeyen kooperatifler",
+      "Gençlere yönelik program yürüten STÖ'ler (Köklenme)",
+      "Şirketler, kamu kurumları, belediyeler, siyasi partiler ve kâr dağıtan kooperatifler başvuramaz"
+    ],
+    "note": "Dernek, vakıf, kâr amacı gütmeyen kooperatif + \"gençlere yönelik STÖ'ler\"; tüzel kişiliği olmayan inisiyatifler platform dışı. Şirket başvuramaz. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "e5b71c13-ee84-4c84-8812-460ed537fb29",
+    "name": "Selanik Belgesel Festivali Docs in Progress Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Uygun ülkelerden (Türkiye dahil) yönetmen ve yapımcılar; bir yapımcı/şirket en fazla iki proje sunabilir"
+    ],
+    "note": "Yönetmen ve yapımcılar; \"bir yapımcı/şirket en fazla iki proje\" → Şirket tahmin."
+  },
+  {
+    "id": "3229c14f-477d-4ebb-8709-89ff2105063d",
+    "name": "Sumitomo Vakfı Yurt Dışı Kültürel Miras Koruma Hibesi",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif"
+    ],
+    "outsidePlatform": [
+      "kamu kurumu",
+      "bireyler"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kültür varlıklarının sahipleri veya yöneticileri (müze, dernek, vakıf, kamu kurumu)",
+      "Ön araştırmayı fiilen yürütecek araştırmacılar",
+      "Kâr amacı güden şirketler ve varlığı kâr amacıyla elinde tutan bireyler uygun değil"
+    ],
+    "note": "Kültür varlıklarının sahipleri: müze, dernek, vakıf, kamu kurumu; kâr amacı güden şirketler uygun değil."
+  },
+  {
+    "id": "578731a1-f2b4-4f9d-8647-8d9e2d5aad5c",
+    "name": "Cold Noses Vakfı Hayvan Refahı Hibesi",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Son mali yılda geliri US$200.000 veya altında olan kuruluşlar (bireyler ve özel vakıflar hariç)"
+    ],
+    "note": "Yalnız \"gelir ≤ US$200.000 kuruluşlar (bireyler ve özel vakıflar hariç)\" yazıyor; hayvan refahı STK'sı varsayıldı. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "77d3a820-8f60-4a0e-8fef-311739307834",
+    "name": "EFCSN Doğruluk Kontrolü Kuruluşları Koruma Hibesi",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "AB'de veya Dijital Avrupa Programı ortak ülkesinde (Türkiye DEP ortağıdır) yerleşik, kâr amaçlı veya kâr amacı gütmeyen tüzel kişilik olan doğruluk kontrolü kuruluşları",
+      "EFCSN sertifikalı ya da Avrupa Standartlar Kodu'na uyumu kanıtlayabilen kuruluşlar; yalnız tek başvuran (konsorsiyum başvuramaz)"
+    ],
+    "note": "KISIT YOK — tüm kurum türleri uygun. Kâr amaçlı veya kâr amacı gütmeyen tüzel kişilik olan doğruluk kontrolü kuruluşları → tüm türler."
+  },
+  {
+    "id": "81b44b1d-f341-4405-8846-a6ef06191b4d",
+    "name": "Akdeniz Tatlı Su Ekosistemleri Donörler Girişimi (DIMFE) 2026 Hibe Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "belediye/mahalli idare",
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "STK'lar",
+      "Yerel yönetimler ve belediyeler",
+      "Ekolojik dönüşüme katılan, 20'den az çalışanı olan özel şirketler",
+      "Bilimsel kurumlar"
+    ],
+    "note": "STK + 20'den az çalışanlı özel şirketler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "fc3259eb-0b42-4cc6-8609-d4265997bb9b",
+    "name": "Ankara KA Sosyal Girişimcilik Ekosistemi Kapasite Geliştirme Mali Destek Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket",
+      "Dernek",
+      "Vakif",
+      "Kooperatif"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Öncelik 1: Kooperatifler (yapı, motorlu taşıyıcılar, gayrimenkul, sigorta, site işletme, taşıma, esnaf-sanatkâr, kredi-kefalet kooperatifleri hariç)",
+      "Öncelik 1: İktisadi işletmesi olan dernek ve vakıflar (Sosyal Yardımlaşma ve Dayanışma Vakıfları hariç)",
+      "Öncelik 1: Sosyal işletmeler (kârının en az %50'sini sosyal amaca geri yatıran şahıs/limited/anonim şirketler)",
+      "Öncelik 2: İktisadi işletmesi olmayan ancak iktisadi işletme kurmak isteyen dernek ve vakıflar"
+    ],
+    "note": "Kooperatifler, iktisadi işletmeli dernek/vakıflar, sosyal işletmeler (şahıs/limited/anonim)."
+  },
+  {
+    "id": "b87559bc-af4b-4102-88b7-b1f25dc24650",
+    "name": "Oneness Revival Team Yerel ve Taban Örgütleri Hibesi (2026)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kendi ülkesinde kayıtlı, kâr amacı gütmeyen, küçük bütçeli STÖ'ler (dünya genelinden)"
+    ],
+    "note": "Kâr amacı gütmeyen küçük bütçeli STÖ'ler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "609f2d58-40ee-4a2b-8873-ee848ccf0771",
+    "name": "CIVICUS Kriz Müdahale Fonu 2026",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [
+      "tüzel kişiliği olmayan grup"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Sivil ve demokratik özgürlükleri genişletmeye çalışan resmî veya gayriresmî sivil toplum kuruluşları, gruplar ve toplumsal hareketler"
+    ],
+    "note": "Resmî veya gayriresmî sivil toplum kuruluşları, gruplar, toplumsal hareketler. [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "3c0598f4-f4c9-4957-83bf-e18844fe6190",
+    "name": "Wildlife Acoustics Ekipman Hibesi 2026",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Vakif"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Kâr amacı gütmeyen dernek ve vakıflar",
+      "Akademik araştırma projesi yürüten üniversiteler",
+      "Bireysel başvurular genellikle kabul edilmez (bir STK/üniversite çatısı altında)"
+    ],
+    "note": "Kâr amacı gütmeyen dernek ve vakıflar."
+  },
+  {
+    "id": "25cddf28-e126-4616-8702-cbfb39ca986e",
+    "name": "Sense Foundation Brussels 2026 Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Dernek",
+      "Kulup",
+      "Vakif",
+      "Federasyon"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "En az 2 yıldır kayıtlı ve en az 24 ay faaliyet geçmişi olan kâr amacı gütmeyen kuruluşlar (1 Ocak 2024 sonrası kayıt olanlar hariç)"
+    ],
+    "note": "Kâr amacı gütmeyen kuruluşlar (≥24 ay faaliyet). [Genel STK ifadesi → Dernek+Vakıf+Federasyon+Kulüp]"
+  },
+  {
+    "id": "d5f9c648-601d-48c8-89cd-47eaffb7b8b0",
+    "name": "Generations Global Grant — Çocuk İstismarını Önleme Öğrenci Projeleri",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Her yaştan öğrenciler (evde eğitim, lise sonrası, üniversite dahil); bireysel veya ekip olarak; aynı anda en fazla iki fikir"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Her yaştan öğrenciler (bireysel/ekip)."
+  },
+  {
+    "id": "c46ec97e-d232-458c-85be-f65138e0db56",
+    "name": "TÜBİTAK 2531 TÜBİTAK–DAAD (Almanya) İkili İş Birliği Seyahat Desteği 7. Çağrı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye tarafı: kamu Ar-Ge kuruluşları, yükseköğretim kurumları, üniversite dışı kamu araştırma kuruluşları ve özel sektör (ARBİS kaydı zorunlu)"
+    ],
+    "note": "Türkiye tarafı: kamu, yükseköğretim ve \"özel sektör\" (araştırmacı seyahat desteği)."
+  },
+  {
+    "id": "fd923a54-5e63-43db-8bf7-33cecdfca71e",
+    "name": "TÜBİTAK 2247-A Ulusal Lider Araştırmacılar ve 2247-D Ulusal Genç Liderler Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Yurt içinde çalışan, doktora sonrası deneyim şartlarını sağlayan araştırmacılar (2247-A: doktoradan sonra 7 yıl geçmiş ve en az 4 yıl araştırma deneyimi; 2247-D: doktoradan sonra 7 yıl geçmemiş, en az 1 yıl deneyim, 40 yaş altı)",
+      "Özel sektör araştırmacıları (2247-A: lisans sonrası toplam 6 yıl, en az 3'ü özel sektörde; 2247-D: 4 yıl, en az 1'i özel sektörde); KOBİ/büyük firma, vakıf üniversitesi, kamu kurumu ve devlet üniversitesi ev sahibi kurum olabilir"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Bireysel araştırmacılar; kurum yalnız ev sahibi."
+  },
+  {
+    "id": "4f93e10a-9547-4226-830c-778dec2b1097",
+    "name": "Eureka Globalstars Japonya 2026 Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de kurulmuş sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "12a5e73a-118a-43bc-84b7-3f6cb2acc24a",
+    "name": "TÜBİTAK 2572 TÜBİTAK–Ürdün (NCRD) İkili İşbirliği Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye tarafı: üniversiteler, kamu kurum ve kuruluşları, araştırma kurumları, eğitim ve araştırma hastaneleri veya sanayi/özel sektör (1071 kuralları, ARBİS kaydı zorunlu)",
+      "Ürdün tarafı: kamu/özel üniversiteler ve araştırma kurumları"
+    ],
+    "note": "Türkiye tarafı: üniversite, kamu, araştırma kurumları veya sanayi/özel sektör."
+  },
+  {
+    "id": "43c377e6-a42d-4a28-86b1-b25b09e7b4dc",
+    "name": "TÜBİTAK 2223 Yurt İçi Bilimsel Etkinlikleri Destekleme Programları",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "Üniversite, eğitim ve araştırma hastanesi, kamu araştırma enstitüsü veya araştırma altyapısında çalışan, doktorasını tamamlamış, yurt içinde ikamet eden ve düzenleme kurulunda yer alan etkinlik yürütücüsü"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Kurumda çalışan doktoralı etkinlik yürütücüsü."
+  },
+  {
+    "id": "0d49f7e2-9170-4f78-8b64-a7ebe5a89ea6",
+    "name": "TÜBİTAK 1007 Alternatif Haberleşme Sistemi Geliştirilmesi Projesi Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Proje Yürütücüsü Kuruluş: üniversiteler, kamu Ar-Ge birimleri, özel kuruluşlar veya bunların konsorsiyumları (1007 Programı)"
+    ],
+    "note": "\"Özel kuruluşlar\" (1007)."
+  },
+  {
+    "id": "3aeaba1d-909f-4880-872c-b15909d0c5fc",
+    "name": "Innowwide 5. Çağrısı (Yenilikçi KOBİ’ler İçin Avrupa Ortaklığı)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "1 Aralık 2024 ve öncesinde kurulmuş, daha önce Innowwide desteği almamış KOBİ'ler (firma adına tek başvuru)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "c7d8b6ec-0fa8-4632-800e-240b2f6648d6",
+    "name": "Ufuk Avrupa Sürdürülebilir Mavi Ekonomi Ortaklığı (SBEP) 2026 Ortak Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yükseköğretim kurumları, eğitim ve araştırma hastaneleri, 6550 sayılı Kanun kapsamındaki araştırma altyapıları ve diğer kamu kurum ve kuruluşları",
+      "Ticaret sicil belgesi olan Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük); vakıf, dernek, kooperatif, birlik, şahıs şirketi ve adi ortaklık başvuramaz"
+    ],
+    "note": "Metin açıkça: vakıf, dernek, kooperatif, birlik, şahıs şirketi ve adi ortaklık başvuramaz."
+  },
+  {
+    "id": "34359703-6065-46ae-87c7-f911e87ef752",
+    "name": "Ufuk Avrupa FOREST Ortaklığı 2026 Ortak Çağrısı (FORESTPathways)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yükseköğretim kurumları, eğitim ve araştırma hastaneleri, araştırma altyapıları ve diğer kamu kurum ve kuruluşları",
+      "Ticaret sicil belgesi olan Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "8cfbe5ec-ad48-48f4-89c6-faa21f711c0a",
+    "name": "TÜBİTAK 4006 Bilim Fuarları Destekleme Programı (13. Dönem)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "okul/eğitim kurumu"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "5-12. sınıflarda eğitim veren resmî okullar, Özel Eğitim Uygulama Okulları (II. ve III. kademe), Özel Eğitim Meslek Okulları ve Bilim ve Sanat Merkezleri (BİLSEM)"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Resmî ve özel eğitim okulları."
+  },
+  {
+    "id": "06ae482e-e0fa-429a-8659-7c99e8807957",
+    "name": "TÜBİTAK 2518 TÜBİTAK–Özbekistan (MHESI) İkili İşbirliği Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "tahmin",
+    "sources": [
+      "Türkiye tarafı: üniversiteler, araştırma kuruluşları, araştırma enstitüleri ve sanayi kuruluşları (1071 kuralları)",
+      "Özbekistan tarafı: üniversiteler, araştırma merkezleri ve enstitüler"
+    ],
+    "note": "\"Sanayi kuruluşları\" Şirket olarak yorumlandı."
+  },
+  {
+    "id": "606fb1a2-5cb9-4649-80fe-42ecda745ab6",
+    "name": "Ufuk Avrupa Su Güvenliği Ortaklığı (Water4All) 2026 Ortak Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yükseköğretim kurumları, eğitim ve araştırma hastaneleri, araştırma altyapıları ve diğer kamu kurum ve kuruluşları",
+      "Ticaret sicil belgesi olan Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "816b6af9-4803-4cf2-8291-3ec700252a06",
+    "name": "Ufuk Avrupa Kentsel Geçişler Ortaklığı (DUT) 2026 Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yükseköğretim kurumları, eğitim ve araştırma hastaneleri, araştırma altyapıları ve diğer kamu kurum ve kuruluşları",
+      "Ticaret sicil belgesi olan Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "fc3e1045-ec8c-4285-80aa-e4c9f665596c",
+    "name": "TÜBİTAK 1707 Siparişe Dayalı Ar-Ge KOBİ Destekleme Çağrısı (2026/3)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Müşteri Kuruluş: Türkiye'de yerleşik sermaye şirketi (KOBİ veya büyük ölçekli; sektör sınırı yok), Ar-Ge'ye dayalı çözüme ihtiyaç duyan ve tedarikçi ile iş birliği sözleşmesi imzalayan taraf; başvuru ve destek süreçlerinde muhatap",
+      "Tedarikçi Kuruluş: Türkiye'de yerleşik, KOBİ ölçeğinde sermaye şirketi; Ar-Ge çalışmasını yürütür (en az bir tedarikçi zorunlu)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "bc2c7522-af99-4942-8021-27cf85f36137",
+    "name": "BiGG+ Tohum Yatırım 2026 Yılı 1. Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "1812 programının tohum öncesi yatırım aşamasında yatırım almış ve projesini tamamlamış, Türkiye'de yerleşik sermaye şirketleri",
+      "1512 Girişimcilik Destek Programı ile desteklenen projesini tamamlamış, Türkiye'de yerleşik sermaye şirketleri"
+    ],
+    "note": ""
+  },
+  {
+    "id": "ada2a97f-f366-47de-8dff-eba3a4f33df6",
+    "name": "Eureka EUROGIA2030 Kümesi 31. Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'den: TÜBİTAK 1509 kapsamında Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "33b39068-2df9-4292-8cf1-d279ba5a9cfe",
+    "name": "TÜBİTAK 1501 Sanayi Ar-Ge Destek Programı (2026/2)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik, KOBİ ölçeğindeki sermaye şirketleri"
+    ],
+    "note": "Metin açıkça: vakıf, dernek ve iktisadi işletmeler başvuramaz."
+  },
+  {
+    "id": "eb8cfcb6-0cad-4f04-8679-cfb171f97471",
+    "name": "TÜBİTAK 1507 KOBİ Ar-Ge Başlangıç Destek Programı (2026/2)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'de yerleşik, KOBİ ölçeğindeki sermaye şirketleri"
+    ],
+    "note": ""
+  },
+  {
+    "id": "dbfe4bbe-8633-47fc-89b6-07668278fdc7",
+    "name": "Eureka Xecs 2026 Uygulamalı Kuantum Teknolojileri Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'den sermaye şirketleri (KOBİ ve büyük) proje yürütücü kuruluş olmalı",
+      "Üniversiteler, kamu araştırma merkezleri, araştırma altyapıları ve eğitim-araştırma hastaneleri en az bir sermaye şirketiyle ortak olarak katılabilir"
+    ],
+    "note": ""
+  },
+  {
+    "id": "82420e3c-0298-4775-8e9f-d5cd1f0e2e39",
+    "name": "Eureka SMART Kümesi 10. Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Türkiye'den: TÜBİTAK 1509 kapsamında Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "ab87050d-729d-4a4d-861e-0798b29293d5",
+    "name": "Temiz Enerji Geçişi Ortaklığı (CETPartnership) 2026 Ortak Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [
+      "Sirket"
+    ],
+    "outsidePlatform": [
+      "üniversite/araştırma kurumu",
+      "kamu kurumu"
+    ],
+    "closedToPlatform": false,
+    "confidence": "kesin",
+    "sources": [
+      "Yükseköğretim kurumları, eğitim ve araştırma hastaneleri, araştırma altyapıları ve diğer kamu kurum ve kuruluşları",
+      "Ticaret sicil belgesi olan Türkiye'de yerleşik sermaye şirketleri (KOBİ ve büyük)"
+    ],
+    "note": ""
+  },
+  {
+    "id": "372301eb-10a5-43e0-87cd-269ef9b677c1",
+    "name": "TÜBİTAK 2224 Bilimsel Etkinliklere Katılımı Destekleme Programları",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "proposedTypes": [],
+    "outsidePlatform": [
+      "bireyler"
+    ],
+    "closedToPlatform": true,
+    "confidence": "kesin",
+    "sources": [
+      "En az ön lisans öğrenimi görmüş/görmekte olan, yurt içi bir kuruma bağlı ya da Türkiye'de ikamet eden araştırmacılar (öğrenciler, kamu/özel sektör çalışanları, lisansüstü öğrenciler, doktoralı araştırmacılar; kategoriye göre not ortalaması ya da Tablo 1 yayın puanı şartı)"
+    ],
+    "note": "PLATFORM MÜŞTERİSİNE KAPALI — tür kümesi boş. Araştırmacılar (bireysel başvuru)."
+  }
+]
