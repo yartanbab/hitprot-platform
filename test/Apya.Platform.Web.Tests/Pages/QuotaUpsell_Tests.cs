@@ -1,4 +1,5 @@
 using System.IO;
+using Apya.Platform.Features;
 using Apya.Platform.Tenants;
 using Shouldly;
 using Xunit;
@@ -53,5 +54,18 @@ public class QuotaUpsell_Tests
     public void Yukseltme_betigi_dugmeyi_izne_bagliyor()
     {
         ReadUpsellScript().ShouldContain("Platform.TenantSettings");
+    }
+
+    /// <summary>
+    /// Salt okunur kip: sunucunun 403 kodu ve feature adı betikte birebir geçmeli. Ayrışırsa
+    /// kullanıcı paket penceresi yerine düz "yetkisiz" kutusunu görür, pencereler de açılır.
+    /// </summary>
+    [Fact]
+    public void Yukseltme_betigi_salt_okunur_kodunu_ve_bayragini_taniyor()
+    {
+        var script = ReadUpsellScript();
+
+        script.ShouldContain(PlatformDomainErrorCodes.SubscriptionReadOnly);
+        script.ShouldContain(PlatformFeatures.ReadOnly);
     }
 }
