@@ -233,6 +233,8 @@ public class PlatformWebModule : AbpModule
         Configure<Volo.Abp.Ui.LayoutHooks.AbpLayoutHookOptions>(options =>
         {
             options.Add(Volo.Abp.Ui.LayoutHooks.LayoutHooks.Body.First, typeof(Apya.Platform.Web.Components.ImpersonationAlert.ImpersonationAlertViewComponent));
+            // Salt okunur hesap şeridi — bürünme şeridinin ARDINDAN (ikisi birlikte görünebilir).
+            options.Add(Volo.Abp.Ui.LayoutHooks.LayoutHooks.Body.First, typeof(Apya.Platform.Web.Components.ReadOnlyBanner.ReadOnlyBannerViewComponent));
             // Body.Last: sidebar (#lpx-sidebar .lpx-logo-container) bu noktada DOM'da zaten
             // hazır → bileşenin kendi senkron script'i ilk paint'ten ÖNCE taşıyabiliyor
             // (bkz. TenantBadge/Default.cshtml). Body.First'te sidebar henüz yok, taşıma

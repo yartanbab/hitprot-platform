@@ -81,4 +81,18 @@ public class SubscriptionPage_Tests : PlatformWebTestBase
         PlatformNavigationResolver.LockedFeaturesItemName.ShouldNotContain("_");
         PlatformNavigationResolver.LockedFeaturesItemName.ShouldStartWith("Apya.");
     }
+
+    /// <summary>
+    /// Salt okunur şeridi host'ta basılmaz; açıklama sayfası host'ta da patlamadan açılır
+    /// (form yönlendirmesinin hedefi).
+    /// </summary>
+    [Fact]
+    public async Task Salt_okunur_seridi_hostta_yok_aciklama_sayfasi_acilir()
+    {
+        var page = await GetResponseAsStringAsync("/Subscription");
+        page.ShouldNotContain("apya-readonly-bar");
+
+        var explanation = HtmlEntity.DeEntitize(await GetResponseAsStringAsync("/Subscription/ReadOnly"));
+        explanation.ShouldContain("Hesabınız açık");
+    }
 }

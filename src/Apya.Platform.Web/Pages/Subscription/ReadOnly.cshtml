@@ -1,0 +1,27 @@
+@page "/Subscription/ReadOnly"
+@model Apya.Platform.Web.Pages.Subscription.ReadOnlyModel
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Volo.Abp.Authorization.Permissions.IPermissionChecker PermissionChecker
+@{
+    ViewBag.Title = L["ReadOnly:Page.Title"].Value;
+    var canViewSubscription = await PermissionChecker.IsGrantedAsync(
+        Apya.Platform.Permissions.PlatformPermissions.TenantSettings.Default);
+}
+
+<div class="apya-page--narrow">
+    <abp-card>
+        <abp-card-body>
+            <h2 class="h4"><i class="fa fa-lock me-2"></i>@L["ReadOnly:Page.Title"]</h2>
+            <p class="mb-3">
+                @(Model.State.IsReadOnly ? L["ReadOnly:Modal.Message"] : L["ReadOnly:Page.NotReadOnly"])
+            </p>
+            <div class="d-flex flex-wrap gap-2">
+                <a class="btn btn-outline-secondary" href="/">@L["ReadOnly:Page.Back"]</a>
+                @if (Model.State.IsReadOnly && canViewSubscription)
+                {
+                    <a class="btn btn-primary" href="/Subscription">@L["ReadOnly:Modal.Cta"]</a>
+                }
+            </div>
+        </abp-card-body>
+    </abp-card>
+</div>

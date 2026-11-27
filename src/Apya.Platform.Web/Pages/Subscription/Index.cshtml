@@ -43,7 +43,12 @@ else
                     <div class="fs-3 fw-semibold">@sub.PackageName</div>
                 </div>
                 <div class="text-md-end">
-                    @if (sub.IsInGrace)
+                    @if (Model.ReadOnlyState.IsReadOnly)
+                    {
+                        @* Deneme bitince yürürlükte satır kalmaz; "Süresiz" demek yanlış olurdu. *@
+                        <span class="badge bg-danger fs-6">@L["Subscription:Status.ReadOnly"]</span>
+                    }
+                    else if (sub.IsInGrace)
                     {
                         <span class="badge bg-danger fs-6">@L["Subscription:Status.InGrace"]</span>
                     }
@@ -57,6 +62,13 @@ else
                     }
                 </div>
             </div>
+
+            @if (Model.ReadOnlyState.IsReadOnly)
+            {
+                <div class="alert alert-danger mt-3 mb-0" role="alert">
+                    <i class="fa fa-lock me-2"></i>@L["ReadOnly:Modal.Message"]
+                </div>
+            }
 
             @if (sub.IsInGrace && sub.EndDate.HasValue)
             {
