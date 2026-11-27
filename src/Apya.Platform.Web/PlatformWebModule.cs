@@ -844,6 +844,10 @@ public class PlatformWebModule : AbpModule
         app.UseDynamicClaims();
         app.UseAuthorization();
 
+        // Salt okunur hesap (deneme bitti): yazmaları keser. UseDynamicClaims'ten SONRA — kiracı ve
+        // bürünme claim'i ancak burada okunur; UseUnitOfWork'ten SONRA — feature okuması DB'ye inebilir.
+        app.UseMiddleware<Middleware.ReadOnlyTenantMiddleware>();
+
         // ANTIFORGERY REFRESH: abp.ajax / abp.ModalManager, POST'larda antiforgery token'ını
         // JS-okunur 'XSRF-TOKEN' cookie'sinden okuyup 'RequestVerificationToken' header'ı olarak
         // gönderir. Bu cookie bayatlarsa (eski instance/DP-purpose, restart, worktree) POST

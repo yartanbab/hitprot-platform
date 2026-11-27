@@ -353,6 +353,7 @@
         "Platform:Error:MaxProjectsReached": "Paket sınırınıza ulaştınız: en fazla {Max} proje oluşturabilirsiniz. Daha fazlası için paketinizi yükseltin.",
         "Platform:Error:MaxUsersReached": "Paket sınırınıza ulaştınız: en fazla {Max} kullanıcı oluşturabilirsiniz. Daha fazlası için paketinizi yükseltin.",
         "Platform:Subscription:TrialDaysOutOfRange": "Deneme süresi {Min} ile {Max} gün arasında olmalı.",
+        "Platform:Subscription:ReadOnly": "Deneme süreniz bitti; hesabınız salt okunur. Verilerinizi görmeye ve dışa aktarmaya devam edebilirsiniz; kayıt eklemek, değiştirmek ve silmek için paket seçin.",
         "Connection:Reconnecting": "Bağlantı geçici olarak kesildi, yeniden bağlanıyor...",
         "Connection:Reconnected": "Bağlantı geri sağlandı.",
         "Connection:Lost": "Sunucu bağlantısı koptu. Lütfen sayfayı yenileyin.",
