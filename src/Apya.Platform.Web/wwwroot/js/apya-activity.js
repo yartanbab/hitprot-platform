@@ -9,7 +9,8 @@
      gelmezse ekranı örten yarı saydam katman + ortada APYA işareti ("düşünüyor") + "Yükleniyor…".
      Hızlı sayfada hiç görünmez. Yeni sayfa gelince biter; bfcache dönüşünde (pageshow), Esc ile
      ya da 10 sn emniyetle kapanır (gezinme hiç olmazsa: kirli form uyarısında "Kal").
-     İndirme gibi görünen adres (işleyici adı Export…/Download…, /api/, dosya uzantısı) ve
+     İndirme gibi görünen adres (işleyici adı Export…/Download… ya da …Excel/…Csv/…Pdf, /api/,
+     dosya uzantısı) ve
      data-apya-no-overlay taşıyan bağlantı/form katman AÇMAZ — sayfa yenilenmeyeceği için
      katman ekranı kilitlerdi; onlarda yalnız üst çubuk.
      Kodla yapılan gezinme (location.href, satır/kart dokunuşu, geri-ileri) de aynı katmanı açar
@@ -24,7 +25,8 @@
      (dönen simge apya-shell.css'te). apya.busy ile zaten kilitli düğmeye ve açılır menü
      düğmesine (dropdown-toggle, ::after oku) dokunulmaz.
    • ÇİFT TIKLAMA (Y-02): düğmenin isteği sürerken aynı düğmeye ikinci tıklama yutulur; klasik
-     form gezinme sürerken ikinci kez gönderilmez. Bilinçli tekrar isteyen düğme
+     form gezinme sürerken ikinci kez gönderilmez (indirme formu hariç: sayfa değişmez, Excel'in
+     ardından CSV istenebilir). Bilinçli tekrar isteyen düğme
      data-apya-repeat ile muaf tutulur.
    • EMNİYET: istek göstergesi 30 sn'de kendiliğinden kapanır (asılı kalan istek).
    • window.apya.activity.track(söz) — etkileşim dışı ama kullanıcının beklediği uzun iş için
@@ -45,7 +47,8 @@
     var REQUEST_SAFETY_MS = 30000;
     var NAV_SAFETY_MS = 10000;
     // Sayfa yenilenmeyecek (dosya dönen) adresler: katman yerine yalnız çubuk.
-    var DOWNLOAD_URL = /[?&]handler=(download|export|attachment|screenshot|file|pdf|excel|csv)|\/api\/|\/(download|export)s?(\/|\?|$)|\.(pdf|xlsx?|csv|zip|docx?|pptx?|png|jpe?g|gif|txt)(\?|$)/i;
+    // İşleyici adı ya bu kelimelerle başlar (ExportPdf) ya da Excel/Csv/Pdf ile biter (FeedExcel, CallsExcel).
+    var DOWNLOAD_URL = /[?&]handler=(download|export|attachment|screenshot|file|pdf|excel|csv|\w+(excel|csv|pdf)(&|$))|\/api\/|\/(download|export)s?(\/|\?|$)|\.(pdf|xlsx?|csv|zip|docx?|pptx?|png|jpe?g|gif|txt)(\?|$)/i;
     var PENDING = 'data-apya-pending';
     var BUTTONS = 'button, [role=button], input[type=submit], input[type=button], a.btn';
 
@@ -302,10 +305,11 @@
             if (e.defaultPrevented || !form || form.nodeName !== 'FORM') { return; }
             var target = (form.getAttribute('target') || '').toLowerCase();
             if (target && target !== '_self') { return; }
-            form.__apyaSubmitted = true;
             // form.action DEĞİL: formda name="action" alanı varsa o alanı döndürür.
             var action = null;
             try { action = new URL(form.getAttribute('action') || location.href, location.href); } catch (err) { action = null; }
+            // İndirme formu sayfayı değiştirmez: kilitlenirse Excel'in ardından CSV 10 sn yutulur.
+            if (!isDownload(action)) { form.__apyaSubmitted = true; }
             startNavigation(action, form);
         }, 0);
     });

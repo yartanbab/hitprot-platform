@@ -123,6 +123,30 @@ describe('apya-activity: çift tıklama koruması (Y-02)', () => {
         Object.defineProperty(e, 'persisted', { value: true });
         window.dispatchEvent(e);
     });
+
+    // Fırsatlar: indirmede sayfa değişmez. Katman 10 sn ekranı kilitliyor, Excel'in ardından
+    // aynı formdan istenen CSV yutuluyordu (işleyici adı FeedExcel, "Excel…" ile başlamıyor).
+    it('dışa aktarma formu katman açmaz ve hemen yeniden gönderilir (Excel ardından CSV)', async () => {
+        const form = document.createElement('form');
+        form.setAttribute('action', '/Grants?handler=FeedExcel');
+        document.body.appendChild(form);
+        let submitted = 0;
+        form.addEventListener('submit', () => { submitted++; });
+
+        form.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        await vi.advanceTimersByTimeAsync(300);
+        expect(document.querySelector('.apya-nav-overlay')).toBeNull();
+        expect(isActive()).toBe(true);
+
+        const second = new Event('submit', { bubbles: true, cancelable: true });
+        form.dispatchEvent(second);
+        expect(submitted).toBe(2);
+        expect(second.defaultPrevented).toBe(false);
+
+        const e = new Event('pageshow');
+        Object.defineProperty(e, 'persisted', { value: true });
+        window.dispatchEvent(e);
+    });
 });
 
 const overlay = () => document.querySelector('.apya-nav-overlay');
@@ -184,6 +208,9 @@ describe('apya-activity: sayfa geçişi', () => {
         ['/Share/?handler=Download&fileId=1'],
         ['/api/app/document/abc/download'],
         ['/files/rapor.pdf'],
+        // İşleyici adı Excel/Csv/Pdf ile BİTEN dışa aktarmalar (Kasa hareketleri, Finans defteri).
+        ['/CashAccounts?handler=MovementsExcel&cashAccountId=1'],
+        ['/Finance?handler=LedgerExcel'],
     ])('indirme adresi (%s) ekranı kilitlemez: katman yerine çubuk', async (href) => {
         clickLink({ href });
         await vi.advanceTimersByTimeAsync(300);
@@ -264,6 +291,14 @@ describe('apya-activity: kodla yapılan gezinme (mobilde satır/kart dokunuşu)'
 
     it('kodla indirme adresine gidiş ekranı kilitlemez: katman yerine çubuk', async () => {
         codeNavigate({ url: '/Admin/Feedback?handler=Excel&q=1' });
+        await vi.advanceTimersByTimeAsync(300);
+        expect(overlay()).toBeNull();
+        expect(isActive()).toBe(true);
+        backFromCache();
+    });
+
+    it('host Çağrılar dışa aktarması (location.href, handler=CallsExcel) ekranı kilitlemez', async () => {
+        codeNavigate({ url: '/Grants?handler=CallsExcel&tab=0&sort=0&format=csv' });
         await vi.advanceTimersByTimeAsync(300);
         expect(overlay()).toBeNull();
         expect(isActive()).toBe(true);
