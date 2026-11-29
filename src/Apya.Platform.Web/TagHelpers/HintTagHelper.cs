@@ -21,15 +21,30 @@ public class HintTagHelper : TagHelper
     /// <summary>Kutunun yönü: top (varsayılan) / bottom / left / right.</summary>
     public string Placement { get; set; } = "top";
 
+    /// <summary>
+    /// Doluysa küçük kutu yerine başlıklı KART açılır (Bootstrap popover): birkaç satırlık
+    /// metin için. <see cref="Text"/>'teki satır sonları korunur.
+    /// </summary>
+    public string? Title { get; set; }
+
     public override void Process(TagHelperContext context, TagHelperOutput output)
     {
         output.TagName = "span";
         output.TagMode = TagMode.StartTagAndEndTag;
 
         output.Attributes.SetAttribute("class", "apya-hint");
-        output.Attributes.SetAttribute("data-bs-toggle", "tooltip");
         output.Attributes.SetAttribute("data-bs-placement", Placement);
-        output.Attributes.SetAttribute("data-bs-title", Text);
+        if (string.IsNullOrEmpty(Title))
+        {
+            output.Attributes.SetAttribute("data-bs-toggle", "tooltip");
+            output.Attributes.SetAttribute("data-bs-title", Text);
+        }
+        else
+        {
+            output.Attributes.SetAttribute("data-bs-toggle", "popover");
+            output.Attributes.SetAttribute("data-bs-title", Title);
+            output.Attributes.SetAttribute("data-bs-content", Text);
+        }
         // tabindex → klavye (Tab) ve dokunmatik erişim; metnin kendisini Bootstrap
         // açılışta aria-describedby ile bağlar, aria-label yalnız ikonu adlandırır.
         output.Attributes.SetAttribute("tabindex", "0");
