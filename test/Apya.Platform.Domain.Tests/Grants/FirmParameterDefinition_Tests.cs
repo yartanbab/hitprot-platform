@@ -83,6 +83,19 @@ public class FirmParameterDefinition_Tests
     }
 
     [Fact]
+    public void Yardim_metinleri_kirpilir_bos_metin_gosterilmez()
+    {
+        var definition = New();
+
+        definition.SetHelp("  Tek proje için ayrılabilecek tutar.  ", " ", null);
+
+        definition.Guidance.ShouldBe("Tek proje için ayrılabilecek tutar.");
+        definition.Example.ShouldBeNull();
+        definition.Placeholder.ShouldBeNull();
+        Should.Throw<ArgumentException>(() => definition.SetHelp(null, null, new string('x', FirmParameterConsts.MaxPlaceholderLength + 1)));
+    }
+
+    [Fact]
     public void Kurum_turune_uymayan_parametre_o_kurum_icin_gecerli_degildir()
     {
         var companyOnly = New();
@@ -139,6 +152,34 @@ public class FirmParameterCatalog_Tests
         definition.IsSystem.ShouldBeFalse();
         definition.AllowedSources.HasFlag(FirmParameterSource.Kullanici).ShouldBeTrue();
         definition.Description.ShouldNotBeNullOrWhiteSpace("eksik veri uyarısı bu gerekçeyi gösterir");
+    }
+
+    /// <summary>
+    /// Kurumsal Veriler formundaki her alan "nasıl doldurulur" kartını taşır; serbest metinlerde
+    /// örnek ve kutu içi örnek de vardır. Kutu içi örnek yalnız yazılan kutuda anlamlıdır.
+    /// </summary>
+    [Fact]
+    public void Kurumun_doldurdugu_her_alanin_nasil_doldurulur_metni_vardir()
+    {
+        var editable = FirmParameterCatalog.Build()
+            .Where(d => !d.IsSystem && d.AllowedSources.HasFlag(FirmParameterSource.Kullanici))
+            .ToList();
+        editable.Count.ShouldBe(19);
+
+        foreach (var definition in editable)
+        {
+            definition.Guidance.ShouldNotBeNullOrWhiteSpace(definition.Code);
+            if (definition.DataType == FirmParameterDataType.LongText)
+            {
+                definition.Example.ShouldNotBeNullOrWhiteSpace(definition.Code);
+                definition.Placeholder.ShouldNotBeNullOrWhiteSpace(definition.Code);
+            }
+            if (definition.DataType is FirmParameterDataType.Boolean or FirmParameterDataType.Select
+                or FirmParameterDataType.MultiSelect or FirmParameterDataType.Date)
+            {
+                definition.Placeholder.ShouldBeNull(definition.Code + ": seçim kutusunda placeholder görünmez");
+            }
+        }
     }
 
     [Fact]
