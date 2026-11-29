@@ -10,6 +10,9 @@ public class FirmParameterDefinitionDto
     public string Code { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string? Description { get; set; }
+    public string? Guidance { get; set; }
+    public string? Example { get; set; }
+    public string? Placeholder { get; set; }
     public FirmParameterDataType DataType { get; set; }
     public FirmParameterGroup Group { get; set; }
     public FirmParameterRequirement Requirement { get; set; }
@@ -41,6 +44,9 @@ public class SaveFirmParameterDefinitionDto
     public string? Code { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Description { get; set; }
+    public string? Guidance { get; set; }
+    public string? Example { get; set; }
+    public string? Placeholder { get; set; }
     public FirmParameterDataType DataType { get; set; } = FirmParameterDataType.Text;
     public FirmParameterGroup Group { get; set; } = FirmParameterGroup.Kimlik;
     public FirmParameterRequirement Requirement { get; set; }

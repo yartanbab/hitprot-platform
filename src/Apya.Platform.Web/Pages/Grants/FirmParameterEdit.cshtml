@@ -66,6 +66,21 @@
                         <textarea class="form-control" id="FpDescription" name="Input.Description" rows="2" maxlength="@FirmParameterConsts.MaxDescriptionLength" aria-describedby="FpDescriptionHelp">@Model.Input.Description</textarea>
                         <div class="form-text" id="FpDescriptionHelp">@L["FirmParams:Field.Description.Help"]</div>
                     </div>
+                    <div class="col-12">
+                        <label class="form-label" for="FpGuidance">@L["FirmParams:Field.Guidance"]</label>
+                        <textarea class="form-control" id="FpGuidance" name="Input.Guidance" rows="3" maxlength="@FirmParameterConsts.MaxGuidanceLength" aria-describedby="FpGuidanceHelp">@Model.Input.Guidance</textarea>
+                        <div class="form-text" id="FpGuidanceHelp">@L["FirmParams:Field.Guidance.Help"]</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="FpExample">@L["FirmParams:Field.Example"]</label>
+                        <textarea class="form-control" id="FpExample" name="Input.Example" rows="3" maxlength="@FirmParameterConsts.MaxExampleLength" aria-describedby="FpExampleHelp">@Model.Input.Example</textarea>
+                        <div class="form-text" id="FpExampleHelp">@L["FirmParams:Field.Example.Help"]</div>
+                    </div>
+                    <div class="col-12">
+                        <label class="form-label" for="FpPlaceholder">@L["FirmParams:Field.Placeholder"]</label>
+                        <input class="form-control" id="FpPlaceholder" name="Input.Placeholder" value="@Model.Input.Placeholder" maxlength="@FirmParameterConsts.MaxPlaceholderLength" aria-describedby="FpPlaceholderHelp" />
+                        <div class="form-text" id="FpPlaceholderHelp">@L["FirmParams:Field.Placeholder.Help"]</div>
+                    </div>
 
                     <div class="col-md-4">
                         <label class="form-label" for="FpRequirement">@L["FirmParams:Field.Requirement"]</label>

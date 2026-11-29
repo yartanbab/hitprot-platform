@@ -26,6 +26,14 @@ public class FirmDataItemDto
     public string Code { get; set; } = null!;
     public string Name { get; set; } = null!;
     public string? Description { get; set; }
+
+    /// <summary>Ne yazılacağı (ⓘ kartı). Boşsa kart çizilmez.</summary>
+    public string? Guidance { get; set; }
+
+    /// <summary>"Örnek göster" ile açılan iyi örnek. Değer olarak forma yazılmaz.</summary>
+    public string? Example { get; set; }
+
+    public string? Placeholder { get; set; }
     public FirmParameterDataType DataType { get; set; }
     public FirmParameterRequirement Requirement { get; set; }
     public List<string> Options { get; set; } = new();

@@ -138,6 +138,10 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
             ["code"] = d.Code,
             ["name"] = d.Name,
             ["description"] = d.Description,
+            // Kuruma gösterilen "nasıl doldurulur" metni: belgeden okunan değer de aynı kapsamla
+            // (birim, dönem, ne sayılır) çıkarılsın. Örnek bilerek GÖNDERİLMEZ: model onu
+            // belgede bulunmuş gibi geri yazabilirdi.
+            ["guidance"] = d.Guidance,
             ["type"] = TypeName(d.DataType),
             ["options"] = d.GetOptions().Count > 0 ? d.GetOptions() : null,
             ["min"] = d.MinNumber,
