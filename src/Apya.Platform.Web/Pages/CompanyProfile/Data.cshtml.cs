@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
+using Apya.Platform.Consents;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
@@ -25,12 +26,20 @@ public class DataModel : AbpPageModel
 {
     private readonly IFirmDataAppService _firmDataAppService;
     private readonly IFirmDataExtractionAppService _extractions;
+    private readonly IAiTrainingConsentAppService _aiTraining;
 
-    public DataModel(IFirmDataAppService firmDataAppService, IFirmDataExtractionAppService extractions)
+    public DataModel(
+        IFirmDataAppService firmDataAppService,
+        IFirmDataExtractionAppService extractions,
+        IAiTrainingConsentAppService aiTraining)
     {
         _firmDataAppService = firmDataAppService;
         _extractions = extractions;
+        _aiTraining = aiTraining;
     }
+
+    /// <summary>Yapay zekâ geliştirme izni; yalnız kurum verisini değiştirebilene gösterilir.</summary>
+    public AiTrainingConsentDto AiTraining { get; private set; } = new();
 
     public bool IsHost { get; private set; }
 
@@ -107,6 +116,28 @@ public class DataModel : AbpPageModel
         return RedirectToPage();
     }
 
+    /// <summary>Yapay zekâ geliştirme iznini açar/kapatır. IP ve tarayıcı rıza delili olarak sunucuda yakalanır.</summary>
+    public async Task<IActionResult> OnPostAiTrainingAsync(bool granted)
+    {
+        if (CurrentTenant.Id == null)
+        {
+            return RedirectToPage();
+        }
+        if (!await AuthorizationService.IsGrantedAsync(PlatformPermissions.TenantSettings.Default))
+        {
+            return Forbid();
+        }
+
+        await _aiTraining.SetMineAsync(new SetAiTrainingConsentInput
+        {
+            Granted = granted,
+            IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+            UserAgent = Request.Headers.UserAgent.ToString()
+        });
+        TempData["FirmDataSaved"] = L[granted ? "FirmData:AiTraining.Granted" : "FirmData:AiTraining.Withdrawn"].Value;
+        return RedirectToPage();
+    }
+
     private async Task LoadAsync()
     {
         Data = await _firmDataAppService.GetMineAsync();
@@ -116,6 +147,7 @@ public class DataModel : AbpPageModel
             CanExtract = await _extractions.CanExtractAsync();
             // Paket sonradan düşse de bekleyen öneriler kaybolmaz: sayı yine gösterilir.
             PendingSuggestionCount = (await _extractions.GetListAsync()).Sum(e => e.PendingCount);
+            AiTraining = await _aiTraining.GetMineAsync();
         }
     }
 

@@ -84,6 +84,7 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         var application = await GetApplicationAsync(input.ApplicationId);
 
         var decision = await FindDecisionAsync(application.Id);
+        var previousOutcome = decision?.Outcome;
         bool notify;
         if (decision == null)
         {
@@ -104,6 +105,14 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         }
 
         await AdvanceStageForDecisionAsync(application, decision.Outcome);
+
+        // Öneri modeli verisi (Faz 6): sonucun kendisi ya da değişimi öğrenilir; no/tarih düzeltmesi değil.
+        if (previousOutcome != decision.Outcome)
+        {
+            await LazyServiceProvider.LazyGetRequiredService<GrantLearningRecorder>().RecordAsync(
+                application.TenantId, GrantLearningEventKind.DecisionRecorded, application.GrantCallId,
+                decisionOutcome: decision.Outcome);
+        }
 
         if (notify)
         {

@@ -155,6 +155,10 @@ public class GrantInterestAppService : PlatformAppService, IGrantInterestAppServ
         var catalog = await ResolveCatalogAsync(new[] { interest.GrantCallId });
         await NotifyHostAsync(interest, catalog);
 
+        // Öneri modeli verisi (Faz 6): yalnız yapay zekâ geliştirme izni açık kurumda yazar.
+        await LazyServiceProvider.LazyGetRequiredService<GrantLearningRecorder>()
+            .RecordAsync(CurrentTenant.Id, GrantLearningEventKind.InterestExpressed, input.GrantCallId);
+
         return MapMine(interest, catalog);
     }
 

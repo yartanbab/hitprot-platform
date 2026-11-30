@@ -156,7 +156,11 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
         await _eventRepo.InsertAsync(GrantRecommendationEvent.Dismissed(
             GuidGenerator.Create(), CurrentTenant.Id, input.GrantCallId, snapshot.GrantId,
             input.Reason!.Value, input.Note, snapshot.Score, snapshot.Bucket, wasHostRecommended), autoSave: true);
+        await Learning.RecordAsync(CurrentTenant.Id, GrantLearningEventKind.Dismissed, input.GrantCallId, input.Reason);
     }
+
+    /// <summary>Öneri modeli verisi (Faz 6): yalnız yapay zekâ geliştirme izni açık kurumda yazar.</summary>
+    private GrantLearningRecorder Learning => LazyServiceProvider.LazyGetRequiredService<GrantLearningRecorder>();
 
     public async Task RestoreRecommendationAsync(Guid grantCallId)
     {
@@ -183,6 +187,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
         await _eventRepo.InsertAsync(GrantRecommendationEvent.Restored(
             GuidGenerator.Create(), CurrentTenant.Id, grantCallId, snapshot.GrantId,
             snapshot.Score, snapshot.Bucket, hostRecs.Count > 0), autoSave: true);
+        await Learning.RecordAsync(CurrentTenant.Id, GrantLearningEventKind.Restored, grantCallId);
     }
 
     /// <summary>Öneri tepkisi firmanındır: host bağlamında kiracısız olay satırı yazılmaz.</summary>
@@ -233,6 +238,9 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
             recommendation.MarkSeen();
             await _hostRecRepo.UpdateAsync(recommendation, autoSave: true);
         }
+
+        // Ayrıntı her açılışta buraya gelir: gösterim olarak (günde bir) öneri modeline yazılır.
+        await Learning.RecordAsync(CurrentTenant.Id, GrantLearningEventKind.DetailViewed, grantCallId);
     }
 
     public async Task SetBookmarkNoteAsync(SetGrantBookmarkNoteInput input)

@@ -177,6 +177,10 @@ public class GrantInterestHostAppService : PlatformAppService, IGrantInterestHos
                 application = new GrantApplication(GuidGenerator.Create(), tenantId, callId, Clock.Now);
                 await _appRepo.InsertAsync(application, autoSave: true);
 
+                // Öneri modeli verisi (Faz 6): yalnız kurumun yapay zekâ geliştirme izni açıksa yazar.
+                await LazyServiceProvider.LazyGetRequiredService<GrantLearningRecorder>()
+                    .RecordAsync(tenantId, GrantLearningEventKind.ApplicationOpened, callId);
+
                 // Host bu çağrıyı bu firmaya göndermişse (B3), başvuruldu olarak işaretle.
                 if (rec != null)
                 {
