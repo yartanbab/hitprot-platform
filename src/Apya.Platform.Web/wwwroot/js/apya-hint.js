@@ -36,6 +36,17 @@
             // event'i dokunuşta güvenilir ateşlenir, ikinci dokunuş kapatır.
             trigger: 'hover focus click'
         });
+        // Başlıklı kart çeşidi (<apya-hint title="…" text="…" />): aynı tetikleyiciler.
+        // Tıklama kartı sabitler, ikinci tıklama kapatır. Delege <html>'e bağlanır, body'ye
+        // DEĞİL: Bootstrap bir öğede tek örnek tutar, body'deki tooltip örneğinin yanında
+        // her sayfa açılışında "more than one instance per element" hatası basıyordu.
+        if (bootstrap.Popover) {
+            new bootstrap.Popover(document.documentElement, {
+                selector: '[data-bs-toggle="popover"]',
+                container: 'body',
+                trigger: 'hover focus click'
+            });
+        }
     }
 
     if (document.readyState === 'loading') {

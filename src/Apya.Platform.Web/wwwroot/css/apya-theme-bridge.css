@@ -363,6 +363,33 @@ html, body {
     box-shadow: var(--apya-shadow-lg);
 }
 
+/* --- Popover (ⓘ kartı, <apya-hint title="…">) → token köprüsü ---
+   Tooltip'le aynı tuzak: --bs-popover-* `.popover` seçicisinde YEREL tanımlı,
+   :root/[data-theme] bloklarından miras almaz. Kart tooltip gibi ters renkli
+   DEĞİL, yüzey renginde: birkaç satırlık "nasıl doldurulur" metni koyu kutuda
+   zor okunuyor. Metin düz yazıdır (html:false); satır sonları pre-line ile korunur. */
+.popover {
+    --bs-popover-bg:            var(--apya-surface-elevated);
+    --bs-popover-border-color:  var(--apya-border-default);
+    --bs-popover-header-bg:     var(--apya-surface-elevated);
+    --bs-popover-header-color:  var(--apya-text-primary);
+    --bs-popover-header-font-size: 13px;
+    --bs-popover-body-color:    var(--apya-text-secondary);
+    --bs-popover-font-size:     13px;
+    --bs-popover-max-width:     340px;
+    --bs-popover-border-radius: var(--apya-radius-lg);
+    --bs-popover-zindex:        var(--apya-z-popover);
+    box-shadow: var(--apya-shadow-lg);
+}
+.popover .popover-header {
+    font-weight: 600;
+    border-bottom-color: var(--apya-border-subtle);
+}
+.popover .popover-body {
+    white-space: pre-line;
+    line-height: 1.5;
+}
+
 /* ----------------------------------------------------------------------------
    METİN TONU ≠ DOLGU TONU (2026-07-28, kontrast ölçümünde bulundu)
    `--bs-{ton}-rgb` köprüsü hem `.bg-*` (dolgu) hem `.text-*` (metin) tarafından

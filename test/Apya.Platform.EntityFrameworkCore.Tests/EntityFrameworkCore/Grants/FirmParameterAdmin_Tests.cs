@@ -38,6 +38,9 @@ public class FirmParameterAdmin_Tests : PlatformEntityFrameworkCoreTestBase
         Code = code,
         Name = "İhracat yapılan ülke sayısı",
         Description = "İhracat destekleri deneyimli ihracatçıları önceliklendirir.",
+        Guidance = "Son iki yılda en az bir kez ürün sattığınız ülkeleri sayın.",
+        Example = "Almanya, Irak ve Gürcistan'a satış yaptıysanız 3.",
+        Placeholder = "Örn. 3",
         DataType = type,
         Group = FirmParameterGroup.Deneyim,
         Requirement = FirmParameterRequirement.Onerilen,
@@ -64,6 +67,9 @@ public class FirmParameterAdmin_Tests : PlatformEntityFrameworkCoreTestBase
                 .Single(g => g.Group == FirmParameterGroup.Deneyim).Items
                 .Single(i => i.Code == "export_country_count");
             item.Name.ShouldBe("İhracat yapılan ülke sayısı");
+            item.Guidance.ShouldBe("Son iki yılda en az bir kez ürün sattığınız ülkeleri sayın.");
+            item.Example.ShouldBe("Almanya, Irak ve Gürcistan'a satış yaptıysanız 3.");
+            item.Placeholder.ShouldBe("Örn. 3");
 
             // Tanımdaki sınır kurumun girdiği değere uygulanır.
             (await CodeOfAsync(() => _firmData.SaveMineAsync(new SaveFirmDataDto
@@ -153,6 +159,23 @@ public class FirmParameterAdmin_Tests : PlatformEntityFrameworkCoreTestBase
     }
 
     [Fact]
+    public async Task Yardim_metinleri_sistem_parametresinde_de_duzenlenir_bosaltilan_metin_kalkar()
+    {
+        var input = ToInput(await _admin.GetAsync(AnnualRevenue));
+        input.Guidance = "  Son kapanmış yılın KDV hariç net satışları.  ";
+        input.Placeholder = "Örn. 12500000";
+
+        var updated = await _admin.UpdateAsync(AnnualRevenue, input);
+        updated.Guidance.ShouldBe("Son kapanmış yılın KDV hariç net satışları.", "baştaki ve sondaki boşluk kırpılır");
+        updated.Placeholder.ShouldBe("Örn. 12500000");
+
+        input = ToInput(await _admin.GetAsync(Cofinancing));
+        input.Guidance.ShouldNotBeNullOrWhiteSpace("katalog tanımı metniyle tohumlanır");
+        input.Guidance = "   ";
+        (await _admin.UpdateAsync(Cofinancing, input)).Guidance.ShouldBeNull("boş metin kart çizdirmez");
+    }
+
+    [Fact]
     public async Task Degeri_girilmis_tanim_silinmez_kullanimdan_kaldirilinca_formdan_cikar()
     {
         var created = await _admin.CreateAsync(NewInput("fair_participation_count"));
@@ -204,6 +227,9 @@ public class FirmParameterAdmin_Tests : PlatformEntityFrameworkCoreTestBase
         Code = d.Code,
         Name = d.Name,
         Description = d.Description,
+        Guidance = d.Guidance,
+        Example = d.Example,
+        Placeholder = d.Placeholder,
         DataType = d.DataType,
         Group = d.Group,
         Requirement = d.Requirement,

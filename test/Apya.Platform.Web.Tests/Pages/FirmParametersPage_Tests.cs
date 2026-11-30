@@ -83,6 +83,10 @@ public class FirmParametersPage_Tests : PlatformWebTestBase
         var after = await service.GetAsync(Cofinancing);
         after.Name.ShouldBe("Öz kaynak kapasitesi (TL)");
         after.Description.ShouldBe(before.Description);
+        before.Guidance.ShouldNotBeNullOrEmpty();
+        after.Guidance.ShouldBe(before.Guidance, "çok satırlı metin formdan aynen geri gelir");
+        after.Example.ShouldBe(before.Example);
+        after.Placeholder.ShouldBe(before.Placeholder);
         after.Group.ShouldBe(before.Group);
         after.Requirement.ShouldBe(before.Requirement);
         after.Audience.ShouldBe(before.Audience);

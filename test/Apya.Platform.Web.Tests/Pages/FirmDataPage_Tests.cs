@@ -56,6 +56,41 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         });
     }
 
+    /// <summary>
+    /// Yardım üç katmandır: ⓘ kartı (nasıl doldurulur), kutu içi örnek ve "Örnek göster".
+    /// Örnek hiçbir zaman değer olarak basılmaz: boş alan "bilinmiyor" kalmalı.
+    /// </summary>
+    [Fact]
+    public async Task Alan_yardimi_kart_kutu_ici_ornek_ve_acilir_ornekle_basilir()
+    {
+        await WithTenantClientAsync(await CreateTenantAsync(), async client =>
+        {
+            var html = await client.GetStringAsync("/CompanyProfile/Data");
+            var goals = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='strategic_goals']");
+
+            var card = goals.SelectSingleNode(".//*[@data-firm-param-guidance]");
+            card.GetAttributeValue("data-bs-toggle", "").ShouldBe("popover");
+            HtmlEntity.DeEntitize(card.GetAttributeValue("data-bs-title", "")).ShouldBe("Nasıl doldurulur");
+            HtmlEntity.DeEntitize(card.GetAttributeValue("data-bs-content", "")).ShouldContain("3–5 somut hedef");
+            goals.SelectSingleNode(".//label").SelectSingleNode(".//*[@data-firm-param-guidance]")
+                .ShouldBeNull("etiketin içindeki tıklama kutuya odak verirdi");
+
+            var textarea = goals.SelectSingleNode(".//textarea");
+            HtmlEntity.DeEntitize(textarea.GetAttributeValue("placeholder", "")).ShouldBe("Her satıra bir hedef: ne, ne kadar, ne zamana kadar");
+            textarea.InnerText.Trim().ShouldBeEmpty("örnek değer olarak yazılmaz");
+
+            var toggle = goals.SelectSingleNode(".//button[@data-firm-param-example-toggle]");
+            toggle.GetAttributeValue("type", "").ShouldBe("button", "formu göndermesin");
+            var example = goals.SelectSingleNode(".//*[@id='" + toggle.GetAttributeValue("aria-controls", "") + "']");
+            HtmlEntity.DeEntitize(example.InnerText).ShouldContain("ihracatın ciroya oranını");
+
+            // Evet/hayır alanında kart var, örnek yok.
+            var debt = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='has_public_debt']");
+            debt.SelectSingleNode(".//*[@data-firm-param-guidance]").ShouldNotBeNull();
+            debt.SelectSingleNode(".//button[@data-firm-param-example-toggle]").ShouldBeNull();
+        });
+    }
+
     [Fact]
     public async Task Gonderim_girilenleri_kaydeder_bos_birakilani_bilinmiyor_birakir()
     {

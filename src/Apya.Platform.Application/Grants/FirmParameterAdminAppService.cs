@@ -81,6 +81,7 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
                 throw new BusinessException(PlatformDomainErrorCodes.FirmParameterSystemLocked).WithData("Name", definition.Name);
             }
             definition.SetText(input.Name, input.Description);
+            definition.SetHelp(input.Guidance, input.Example, input.Placeholder);
             definition.Requirement = input.Requirement;
             definition.Order = input.Order;
             definition.SetValidity(input.ValidityMonths);
@@ -104,6 +105,7 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
     private static void Apply(FirmParameterDefinition definition, SaveFirmParameterDefinitionDto input)
     {
         definition.SetText(input.Name, input.Description);
+        definition.SetHelp(input.Guidance, input.Example, input.Placeholder);
         definition.Group = input.Group;
         definition.Requirement = input.Requirement;
         definition.Audience = input.Audience;
@@ -134,6 +136,9 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
         Code = d.Code,
         Name = d.Name,
         Description = d.Description,
+        Guidance = d.Guidance,
+        Example = d.Example,
+        Placeholder = d.Placeholder,
         DataType = d.DataType,
         Group = d.Group,
         Requirement = d.Requirement,
@@ -163,10 +168,13 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
         {
             throw new BusinessException(PlatformDomainErrorCodes.FirmParameterLimitInvalid);
         }
-        if (input.Description?.Trim().Length > FirmParameterConsts.MaxDescriptionLength)
-        {
-            input.Description = input.Description.Trim()[..FirmParameterConsts.MaxDescriptionLength];
-        }
+        input.Description = Truncate(input.Description, FirmParameterConsts.MaxDescriptionLength);
+        input.Guidance = Truncate(input.Guidance, FirmParameterConsts.MaxGuidanceLength);
+        input.Example = Truncate(input.Example, FirmParameterConsts.MaxExampleLength);
+        input.Placeholder = Truncate(input.Placeholder, FirmParameterConsts.MaxPlaceholderLength);
+
+        static string? Truncate(string? text, int max) =>
+            text?.Trim().Length > max ? text.Trim()[..max] : text;
     }
 
     private void EnsureHost()

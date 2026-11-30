@@ -939,6 +939,9 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.Code).IsRequired().HasMaxLength(FirmParameterConsts.MaxCodeLength);
                 b.Property(x => x.Name).IsRequired().HasMaxLength(FirmParameterConsts.MaxNameLength);
                 b.Property(x => x.Description).HasMaxLength(FirmParameterConsts.MaxDescriptionLength);
+                b.Property(x => x.Guidance).HasMaxLength(FirmParameterConsts.MaxGuidanceLength);
+                b.Property(x => x.Example).HasMaxLength(FirmParameterConsts.MaxExampleLength);
+                b.Property(x => x.Placeholder).HasMaxLength(FirmParameterConsts.MaxPlaceholderLength);
                 b.Property(x => x.OptionsJson).HasMaxLength(FirmParameterConsts.MaxOptionsJsonLength);
                 b.Property(x => x.MinNumber).HasColumnType("decimal(18,2)");
                 b.Property(x => x.MaxNumber).HasColumnType("decimal(18,2)");

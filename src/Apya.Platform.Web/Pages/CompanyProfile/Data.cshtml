@@ -97,13 +97,20 @@ else
                             var wide = item.DataType is FirmParameterDataType.LongText or FirmParameterDataType.MultiSelect;
                             <div class="@(wide ? "col-12" : "col-md-6")" data-firm-param="@item.Code">
                                 <input type="hidden" name="Items[@i].DefinitionId" value="@item.DefinitionId" />
-                                <label class="form-label fw-medium" for="@id">
-                                    @item.Name
-                                    @if (item.Requirement != FirmParameterRequirement.Opsiyonel)
+                                @* ⓘ etiketin DIŞINDA: etiketin içindeki tıklama kutuya odak verir, kart açılıp kapanırdı. *@
+                                <div class="d-flex align-items-center flex-wrap mb-2">
+                                    <label class="form-label fw-medium mb-0" for="@id">
+                                        @item.Name
+                                        @if (item.Requirement != FirmParameterRequirement.Opsiyonel)
+                                        {
+                                            <span class="badge text-bg-light border ms-1 fw-normal">@L["FirmData:Requirement." + item.Requirement]</span>
+                                        }
+                                    </label>
+                                    @if (!string.IsNullOrEmpty(item.Guidance))
                                     {
-                                        <span class="badge text-bg-light border ms-1 fw-normal">@L["FirmData:Requirement." + item.Requirement]</span>
+                                        <apya-hint title="@L["FirmData:Guidance"].Value" text="@item.Guidance" data-firm-param-guidance />
                                     }
-                                </label>
+                                </div>
                                 @if (!string.IsNullOrEmpty(item.Description))
                                 {
                                     <div class="form-text mt-0 mb-2" id="@(id)-help">@item.Description</div>
@@ -112,7 +119,7 @@ else
                                 @switch (item.DataType)
                                 {
                                     case FirmParameterDataType.LongText:
-                                        <textarea class="form-control" id="@id" name="@name" rows="3" maxlength="@(item.MaxLength ?? FirmParameterConsts.MaxLongTextLength)" aria-describedby="@(id)-help" disabled="@disabled">@item.RawValue</textarea>
+                                        <textarea class="form-control" id="@id" name="@name" rows="3" maxlength="@(item.MaxLength ?? FirmParameterConsts.MaxLongTextLength)" placeholder="@item.Placeholder" aria-describedby="@(id)-help" disabled="@disabled">@item.RawValue</textarea>
                                         break;
                                     case FirmParameterDataType.Number:
                                     case FirmParameterDataType.Money:
@@ -120,7 +127,7 @@ else
                                         <input class="form-control" type="number" step="any" inputmode="decimal" id="@id" name="@name" value="@item.RawValue"
                                                min="@(item.MinNumber?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
                                                max="@(item.MaxNumber?.ToString(System.Globalization.CultureInfo.InvariantCulture))"
-                                               aria-describedby="@(id)-help" disabled="@disabled" />
+                                               placeholder="@item.Placeholder" aria-describedby="@(id)-help" disabled="@disabled" />
                                         break;
                                     case FirmParameterDataType.Date:
                                         <input class="form-control" type="date" id="@id" name="@name" value="@item.RawValue" aria-describedby="@(id)-help" disabled="@disabled" />
@@ -155,8 +162,20 @@ else
                                         </div>
                                         break;
                                     default:
-                                        <input class="form-control" type="text" id="@id" name="@name" value="@item.RawValue" maxlength="@(item.MaxLength ?? FirmParameterConsts.MaxTextLength)" aria-describedby="@(id)-help" disabled="@disabled" />
+                                        <input class="form-control" type="text" id="@id" name="@name" value="@item.RawValue" maxlength="@(item.MaxLength ?? FirmParameterConsts.MaxTextLength)" placeholder="@item.Placeholder" aria-describedby="@(id)-help" disabled="@disabled" />
                                         break;
+                                }
+
+                                @if (!string.IsNullOrEmpty(item.Example))
+                                {
+                                    @* Örnek yalnız okunur: forma değer olarak yazılmaz, "boş = bilinmiyor" kuralı bozulmasın. *@
+                                    <button type="button" class="btn btn-link btn-sm p-0 mt-1" data-bs-toggle="collapse" data-bs-target="#@(id)-example"
+                                            aria-expanded="false" aria-controls="@(id)-example" data-firm-param-example-toggle>
+                                        <i class="fa fa-lightbulb me-1" aria-hidden="true"></i>@L["FirmData:Example.Show"]
+                                    </button>
+                                    <div class="collapse" id="@(id)-example">
+                                        <div class="apya-firm-example small mt-1" role="note" aria-label="@L["FirmData:Example.Title"]">@item.Example</div>
+                                    </div>
                                 }
 
                                 <div class="small mt-1" data-firm-param-origin>

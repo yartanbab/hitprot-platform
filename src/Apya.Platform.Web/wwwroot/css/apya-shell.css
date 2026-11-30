@@ -8358,6 +8358,15 @@ html[data-sidebar] .apya-sidebar-resizer {
    tonda OKUNAN metin; hibe kapsamının AA değerleri burada da kullanılır. */
 .apya-company-profile { --apya-text-tertiary: #6B7280; }
 [data-theme="dark"] .apya-company-profile { --apya-text-tertiary: #8A8A93; }
+/* Kurumsal Veriler: "Örnek göster" ile açılan iyi örnek. Katalog metni satır satır yazılır
+   (her satıra bir hedef, bir proje) → satır sonları korunur. */
+.apya-firm-example {
+    white-space: pre-line;
+    padding: var(--apya-space-2) var(--apya-space-3);
+    border-left: 2px solid var(--apya-accent-500);
+    background: var(--apya-surface-sunken);
+    color: var(--apya-text-secondary);
+}
 
 /* ----------------------------------------------------------------------------
    27) SISTEM SAGLIGI - teshis konsolu

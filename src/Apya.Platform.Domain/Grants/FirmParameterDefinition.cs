@@ -28,6 +28,18 @@ public class FirmParameterDefinition : FullAuditedAggregateRoot<Guid>
     /// <summary>Bilginin neden istendiği; eksik veri uyarısında kuruma gösterilir.</summary>
     public string? Description { get; private set; }
 
+    /// <summary>
+    /// Nasıl doldurulacağı: kapsam, birim, dönem, neyin sayılıp sayılmadığı. <see cref="Description"/>
+    /// bilginin NEDEN istendiğini anlatır, bu ise NE yazılacağını; ⓘ kartında gösterilir.
+    /// </summary>
+    public string? Guidance { get; private set; }
+
+    /// <summary>İyi bir örnek cevap. Forma hiçbir zaman değer olarak yazılmaz: "boş = bilinmiyor" kuralı bozulurdu.</summary>
+    public string? Example { get; private set; }
+
+    /// <summary>Kutu içi kısa örnek (placeholder).</summary>
+    public string? Placeholder { get; private set; }
+
     /// <summary>Oluşturulduktan sonra DEĞİŞMEZ: girilmiş değerler bu tipe göre saklanmıştır.</summary>
     public FirmParameterDataType DataType { get; private set; }
 
@@ -91,6 +103,17 @@ public class FirmParameterDefinition : FullAuditedAggregateRoot<Guid>
         Description = string.IsNullOrWhiteSpace(description)
             ? null
             : Check.Length(description.Trim(), nameof(description), FirmParameterConsts.MaxDescriptionLength);
+    }
+
+    /// <summary>Kurumun alanı doldururken gördüğü yardım metinleri. Boş bırakılan metin gösterilmez.</summary>
+    public void SetHelp(string? guidance, string? example, string? placeholder)
+    {
+        Guidance = Clean(guidance, nameof(guidance), FirmParameterConsts.MaxGuidanceLength);
+        Example = Clean(example, nameof(example), FirmParameterConsts.MaxExampleLength);
+        Placeholder = Clean(placeholder, nameof(placeholder), FirmParameterConsts.MaxPlaceholderLength);
+
+        static string? Clean(string? text, string name, int max) =>
+            string.IsNullOrWhiteSpace(text) ? null : Check.Length(text.Trim(), name, max);
     }
 
     /// <summary>null = süresiz. Sıfır ya da negatif ay anlamsızdır.</summary>
