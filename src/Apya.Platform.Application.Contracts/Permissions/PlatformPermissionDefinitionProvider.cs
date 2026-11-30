@@ -63,6 +63,8 @@ public class PlatformPermissionDefinitionProvider : PermissionDefinitionProvider
         grantsPermission.AddChild(PlatformPermissions.Grants.Delete, L("Permission:Grants.Delete"), MultiTenancySides.Host);
         // Firma tarafının yazma izni (host'ta karşılığı Grants.Edit). Yalnız kiracıya görünür.
         grantsPermission.AddChild(PlatformPermissions.Grants.ManageApplications, L("Permission:Grants.ManageApplications"), MultiTenancySides.Tenant);
+        // Kurumların izinle biriktirdiği öneri modeli verisi: yalnız sistem yöneticisi indirir.
+        grantsPermission.AddChild(PlatformPermissions.Grants.ExportTrainingData, L("Permission:Grants.ExportTrainingData"), MultiTenancySides.Host);
 
         // ============================================================
         // FİNANS & MUHASEBE

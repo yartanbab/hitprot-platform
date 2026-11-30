@@ -312,5 +312,11 @@ public static class PlatformPermissions
         /// için ayrı izin gerekir.
         /// </summary>
         public const string ManageApplications = Default + ".ManageApplications";
+
+        /// <summary>
+        /// Öneri modeli eğitim verisini (anonim JSONL + veri sözlüğü) indirme. Yalnız host: kurumların
+        /// izinle biriktirdiği veridir, kiracıya verilemez.
+        /// </summary>
+        public const string ExportTrainingData = Default + ".ExportTrainingData";
     }
 }

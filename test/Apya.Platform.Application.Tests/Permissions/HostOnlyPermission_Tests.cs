@@ -40,6 +40,8 @@ public class HostOnlyPermission_Tests
     [InlineData(PlatformPermissions.Consents.Default)]
     // 2026-11-23: tüm parametreli toplu aktarım yalnız sistem yöneticisine özel.
     [InlineData(PlatformPermissions.DataTransfer.FullParameters)]
+    // 2026-11-30: kurumların izinle biriktirdiği öneri modeli verisi yalnız sistem yöneticisine.
+    [InlineData(PlatformPermissions.Grants.ExportTrainingData)]
     public void Host_yonetim_izni_kiraciya_verilemez(string name)
     {
         Definition(name).MultiTenancySide.ShouldBe(MultiTenancySides.Host);

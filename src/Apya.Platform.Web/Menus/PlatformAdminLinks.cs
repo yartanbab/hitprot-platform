@@ -129,6 +129,11 @@ public static class PlatformAdminLinks
 
         new("Apya.Admin.GrantFirmParameters", PlatformPermissions.Grants.Edit,
             "Menu:Grants:FirmParameters", "Settings:Admin.GrantFirmParameters.Desc",
-            "/Grants/FirmParameters", "fa fa-sliders", Group: Grants)
+            "/Grants/FirmParameters", "fa fa-sliders", Group: Grants),
+
+        // Öneri modeli verisi (Faz 6b): kurumların izinle biriktirdiği anonim olaylar. İzin host'a özel.
+        new("Apya.Admin.GrantTrainingData", PlatformPermissions.Grants.ExportTrainingData,
+            "Menu:Grants:TrainingData", "Settings:Admin.GrantTrainingData.Desc",
+            "/Grants/TrainingData", "fa fa-database", Group: Grants)
     };
 }
