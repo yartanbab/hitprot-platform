@@ -120,6 +120,10 @@ public static class TransferCatalog
         new(M("grant-programs"), "Menu:Grants:Group", "fa fa-sliders", "/Grants", Table,
             [Out("/Grants/ProgramImportModal", "Export"), .. Modal("/Grants/ProgramImportModal")],
             ExportUrl: "/Grants/ProgramImportModal?handler=Export", ImportUrl: "/Grants/ProgramImportModal"),
+        // Yalnız sistem yöneticisi: kurumların Kurumsal Veriler'i; kayıt listeleri ayrı sayfalarda olduğu için yalnız Excel.
+        new(M("firm-data-full"), "Menu:Grants:Group", "fa fa-building", "/Grants/FirmParameters", [Xlsx],
+            [Out("/Grants/FirmDataImportModal", "Export"), .. Modal("/Grants/FirmDataImportModal")],
+            ExportUrl: "/Grants/FirmDataImportModal?handler=Export", ImportUrl: "/Grants/FirmDataImportModal"),
         new(M("grant-applications"), "Menu:Grants:Group", "fa fa-file-signature", "/Grants/Applications", Table,
             [Out("/Grants/Applications")],
             ExportUrl: "/Grants/Applications?handler=Excel"),
