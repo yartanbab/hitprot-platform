@@ -330,7 +330,9 @@ public class FirmDataExtractionAppService : PlatformAppService, IFirmDataExtract
                 DecidedAt = suggestion.DecidedAt,
                 HasCurrentValue = current != null,
                 CurrentRawValue = current == null ? null : FirmParameterRawValue.Format(definition, current),
-                CurrentSource = current?.Source
+                CurrentSource = current?.Source,
+                Cells = definition.DataType == FirmParameterDataType.RecordList ? RowCells(definition, suggestion.RawValue) : new(),
+                CurrentRowCount = definition.DataType == FirmParameterDataType.RecordList ? (int)(current?.ValueNumber ?? 0) : null
             });
         }
 
@@ -341,6 +343,22 @@ public class FirmDataExtractionAppService : PlatformAppService, IFirmDataExtract
             .ThenBy(s => definitions[s.DefinitionId].Order)
             .ToList();
         return dto;
+    }
+
+    /// <summary>Satır önerisinin dolu hücreleri, sütun adıyla; seçim ve evet/hayır okunur metne çevrilir.</summary>
+    private List<FirmDataSuggestionCellDto> RowCells(FirmParameterDefinition definition, string cellsJson)
+    {
+        var cells = FirmParameterRecords.ReadCells(definition, cellsJson);
+        return definition.GetColumns()
+            .Where(c => !string.IsNullOrWhiteSpace(cells.GetValueOrDefault(c.Key)))
+            .Select(c => new FirmDataSuggestionCellDto
+            {
+                Label = c.Label,
+                Value = c.Type == FirmParameterColumnType.Boolean
+                    ? L[cells[c.Key] == "true" ? "FirmData:Yes" : "FirmData:No"].Value
+                    : cells[c.Key]!
+            })
+            .ToList();
     }
 
     private void RequireTenant()

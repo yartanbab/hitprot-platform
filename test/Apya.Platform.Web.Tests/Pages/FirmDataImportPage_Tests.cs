@@ -176,7 +176,7 @@ public class FirmDataImportPage_Tests : PlatformWebTestBase
     }
 
     /// <summary>Yapay zekânın iki öneri döndürdüğü bir okuma: eş finansman (2. sayfa) ve stratejik hedefler.</summary>
-    private async Task<Guid> SeedExtractionAsync(Guid tenantId)
+    private async Task<Guid> SeedExtractionAsync(Guid tenantId, params FirmDataProposal[] extra)
     {
         // Web test tabanında WithUnitOfWorkAsync yok — UoW elle açılır.
         using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
@@ -193,10 +193,11 @@ public class FirmDataImportPage_Tests : PlatformWebTestBase
                 new(2, "Es finansman kapasitemiz 250000 TL olarak belirlenmistir.\nHedefimiz bolgesel kalkinmadir.")
             };
             GetRequiredService<FirmDataExtractionManager>().Complete(extraction, candidates, pages,
-            [
-                new FirmDataProposal("cofinancing_capacity", "250000", 90, 2, "Es finansman kapasitemiz 250000 TL"),
-                new FirmDataProposal("expertise_areas", "Bölgesel kalkınma", 70, 2, "Hedefimiz bolgesel kalkinmadir.")
-            ], 2, false);
+                new[]
+                {
+                    new FirmDataProposal("cofinancing_capacity", "250000", 90, 2, "Es finansman kapasitemiz 250000 TL"),
+                    new FirmDataProposal("expertise_areas", "Bölgesel kalkınma", 70, 2, "Hedefimiz bolgesel kalkinmadir.")
+                }.Concat(extra).ToList(), 2, false);
             await GetRequiredService<IRepository<FirmDataExtraction, Guid>>().InsertAsync(extraction, autoSave: true);
             id = extraction.Id;
         }
@@ -228,6 +229,36 @@ public class FirmDataImportPage_Tests : PlatformWebTestBase
         var doc = new HtmlDocument();
         doc.LoadHtml(html);
         return doc;
+    }
+
+    /// <summary>Liste önerisi (Faz 5a): hücreleriyle çizilir, düzenleme kutusu yoktur; onay satırı listeye ekler.</summary>
+    [Fact]
+    public async Task Liste_onerisi_hucreleriyle_cizilir_duzenlenmez_onay_listeye_ekler()
+    {
+        var tenantId = await CreateTenantAsync();
+        var extractionId = await SeedExtractionAsync(tenantId, new FirmDataProposal("partnership_records",
+            "{\"organization\":\"Ankara Üniversitesi\",\"scope\":\"Yurt içi\",\"start_year\":2021}", 80, 1, "Ankara Üniversitesi"));
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            var url = "/CompanyProfile/DataImport?id=" + extractionId;
+            var html = await client.GetStringAsync(url);
+            var card = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-suggestion='partnership_records']");
+
+            card.ShouldNotBeNull();
+            Text(card, "data-firm-suggestion-value").ShouldContain("Kurum: Ankara Üniversitesi");
+            Text(card, "data-firm-suggestion-value").ShouldContain("Başlangıç yılı: 2021");
+            Text(card, "data-firm-suggestion-current").ShouldContain("0 satır");
+            card.SelectSingleNode(".//*[@name='rawValue']").ShouldBeNull("satır düzenlenerek onaylanmaz");
+            HtmlEntity.DeEntitize(card.SelectSingleNode(".//button[@data-firm-suggestion-accept]").InnerText).ShouldContain("Listeye ekle");
+
+            var (action, fields) = ReadSuggestionForm(html, "partnership_records");
+            (await client.PostAsync(action, new FormUrlEncodedContent(fields))).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+            var after = Load(await client.GetStringAsync(url)).DocumentNode.SelectSingleNode("//*[@data-firm-suggestion='partnership_records']");
+            after.GetAttributeValue("data-firm-suggestion-status", "").ShouldBe(nameof(FirmDataSuggestionStatus.Kabul));
+            HtmlEntity.DeEntitize(after.InnerText).ShouldContain("Listeye eklendi");
+        });
     }
 
     private static string Text(HtmlNode card, string marker)

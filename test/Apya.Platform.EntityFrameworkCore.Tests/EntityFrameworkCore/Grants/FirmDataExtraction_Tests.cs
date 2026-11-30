@@ -348,6 +348,58 @@ public class FirmDataExtraction_Tests : PlatformEntityFrameworkCoreTestBase
         (await InTenantAsync(() => Service.GetAsync(failed.Id))).Status.ShouldBe(FirmDataExtractionStatus.Hata);
     }
 
+    /// <summary>
+    /// Liste önerisi (Faz 5a, kararlar 2026-11-30): her satır ayrı öneri; onay satırı listeye EKLER, elle girilen
+    /// satır kökeniyle kalır; aynı satır (ilk sütun + yıl) ikinci kez eklenmez.
+    /// </summary>
+    [Fact]
+    public async Task Liste_satiri_ayri_oneridir_onay_listeye_ekler_ayni_satir_iki_kez_eklenmez()
+    {
+        var partnerships = FirmParameterCatalog.IdOf(38);
+        await WithUnitOfWorkAsync(async () =>
+        {
+            using (_currentTenant.Change(_tenantId))
+            {
+                await GetRequiredService<FirmParameterManager>().SetValueAsync(partnerships, new FirmParameterInput(Records: new[]
+                {
+                    new FirmParameterRecordInput(new Dictionary<string, string?> { ["organization"] = "Elle Vakfı", ["scope"] = "Yurt içi" })
+                }), new FirmParameterOrigin(FirmParameterSource.Kullanici));
+            }
+        });
+        _ai.Respond = (_, _) =>
+        [
+            new("partnership_records", "{\"organization\":\"Ankara Üniversitesi\",\"scope\":\"Yurt içi\",\"start_year\":2021}", 80, 1, "Ankara Üniversitesi ile 2021"),
+            new("partnership_records", "{\"organization\":\"ELLE  vakfı\",\"scope\":\"Yurt içi\"}", 70, 2, "Elle Vakfı"),
+            new("partnership_records", "{\"scope\":\"Yurt içi\"}", 95, 1, null) // zorunlu kurum yok: öneri olmaz
+        ];
+
+        var result = await ExtractAsync(Report(), "rapor.pdf");
+        var rows = result.Suggestions.Where(s => s.Code == "partnership_records").ToList();
+
+        rows.Count.ShouldBe(2);
+        var ankara = rows.Single(s => s.Cells.Any(c => c.Value == "Ankara Üniversitesi"));
+        ankara.Cells.Select(c => c.Label).ShouldBe(new[] { "Kurum", "Nereden", "Başlangıç yılı" });
+        ankara.CurrentRowCount.ShouldBe(1);
+
+        await InTenantAsync(() => Service.AcceptAsync(result.Id, ankara.Id));
+        var after = await InTenantAsync(() => Service.AcceptAsync(result.Id, rows.Single(s => s.Id != ankara.Id).Id));
+
+        after.Suggestions.Where(s => s.Code == "partnership_records").ShouldAllBe(s => s.Status == FirmDataSuggestionStatus.Kabul);
+        var records = await WithUnitOfWorkAsync(async () =>
+        {
+            using (_currentTenant.Change(_tenantId))
+            {
+                return (await GetRequiredService<IRepository<FirmParameterValue, Guid>>()
+                    .GetAsync(v => v.DefinitionId == partnerships, includeDetails: true)).GetRecords();
+            }
+        });
+        records.Count.ShouldBe(2, "Elle Vakfı zaten vardı, yeniden eklenmez");
+        records[0].Source.ShouldBe(FirmParameterSource.Kullanici, "elle girilen satır kökeniyle kalır");
+        records[1].Source.ShouldBe(FirmParameterSource.BelgeAi);
+        records[1].Verification.ShouldBe(FirmParameterVerification.Dogrulandi);
+        records[1].SourceExcerpt.ShouldBe("Ankara Üniversitesi ile 2021");
+    }
+
     private sealed class FakeExtractionAi : IFirmDataExtractionAi
     {
         public Func<IReadOnlyList<FirmDocumentPage>, IReadOnlyList<FirmParameterDefinition>, IReadOnlyList<FirmDataProposal>> Respond { get; set; }

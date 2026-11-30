@@ -252,7 +252,7 @@ public static class FirmParameterCatalog
         // --- Kayıt listeleri: serbest metin yerine satır satır (bkz. Replacements) ---
         // Sütun anahtarları DEĞİŞMEZ: eşleştirme ve dışa aktarılan veri bu adlarla okur.
         // Belgeden okuma kayıt listesinde henüz yok: kaynak yalnız elle giriş.
-        new(38, "partnership_records", "Ulusal ve uluslararası ortaklıklar", RecordList, Ortaklik, Opsiyonel, Tumu, Kullanilmaz, Elle,
+        new(38, "partnership_records", "Ulusal ve uluslararası ortaklıklar", RecordList, Ortaklik, Opsiyonel, Tumu, Kullanilmaz, ElleVeyaBelge,
             "Mevcut ortaklıklarınız, ortaklı başvuru isteyen programlarda hazır olduğunuzu gösterir.",
             ValidityMonths: 24,
             Guidance: "Birlikte proje yürüttüğünüz ya da protokol imzaladığınız her kurum için bir satır ekleyin.\nYalnız fiilen birlikte çalıştığınız kurumları yazın.",
@@ -268,7 +268,7 @@ public static class FirmParameterCatalog
                 new FirmParameterColumn("start_year", "Başlangıç yılı", FirmParameterColumnType.Year),
                 new FirmParameterColumn("has_agreement", "Protokol ya da sözleşme var", FirmParameterColumnType.Boolean)
             }),
-        new(39, "external_project_records", "APYA dışında yürütülen projeler", RecordList, Deneyim, Onerilen, Tumu, Kullanilmaz, Elle,
+        new(39, "external_project_records", "APYA dışında yürütülen projeler", RecordList, Deneyim, Onerilen, Tumu, Kullanilmaz, ElleVeyaBelge,
             "APYA'ya kaydedilmemiş projeleriniz girilmezse deneyiminiz olduğundan az görünür.",
             Guidance: "APYA'ya kaydetmediğiniz, tamamlanmış ya da süren her destekli proje için bir satır ekleyin.\nBütçe, projenin toplam bütçesidir (yalnız aldığınız destek değil).",
             Example: "TÜBİTAK 1501 · TÜBİTAK · Akıllı sulama sensörü · Yürütücü · 2023 · 1200000 · Tamamlandı\nMali destek programı · Kalkınma ajansı · Atölye modernizasyonu · Yürütücü · 2022 · 800000 · Tamamlandı",

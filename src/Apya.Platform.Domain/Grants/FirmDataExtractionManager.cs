@@ -38,9 +38,9 @@ public class FirmDataExtractionManager : DomainService
     public static List<FirmParameterDefinition> SelectCandidates(
         IEnumerable<FirmParameterDefinition> definitions, OrganizationType? organizationType)
         => definitions
+            // Kayıt listesi de aday olabilir (her satır ayrı öneri). Hangi listelerin belgeden okunduğunu katalog
+            // söyler: ortaklıklar ve dış projeler evet; gelecek projeler ve hedefler kurumun niyetidir, hayır.
             .Where(d => d.IsActive && !d.IsSystem && d.AllowedSources.HasFlag(FirmParameterSource.BelgeAi))
-            // Kayıt listesini belgeden okumak (model satır dizisi döndürür) henüz yok: öneri tek değer taşır.
-            .Where(d => d.DataType != FirmParameterDataType.RecordList)
             .Where(d => organizationType == null || d.AppliesTo(organizationType.Value))
             .OrderBy(d => d.Group).ThenBy(d => d.Order).ThenBy(d => d.Name)
             .ToList();
@@ -65,6 +65,12 @@ public class FirmDataExtractionManager : DomainService
                      .Where(p => !string.IsNullOrWhiteSpace(p.Code) && byCode.ContainsKey(p.Code.Trim()))
                      .GroupBy(p => byCode[p.Code.Trim()]))
         {
+            if (group.Key.DataType == FirmParameterDataType.RecordList)
+            {
+                suggestions.AddRange(RowSuggestions(extraction, group.Key, group, pages, pageCount));
+                continue;
+            }
+
             foreach (var proposal in group.OrderByDescending(p => p.Confidence))
             {
                 var raw = Normalize(group.Key, proposal.RawValue);
@@ -87,8 +93,9 @@ public class FirmDataExtractionManager : DomainService
     /// Öneriyi onaylar ve kurum verisine yazar (varsa mevcut değerin üzerine). Düzenlenmeden
     /// onaylanan değerin kaynağı "belgeden okundu"dur, güveniyle ve "doğrulandı" olarak; düzenlenen değer
     /// kurumun kendi beyanıdır. İkisinde de belge, sayfa ve alıntı kanıt olarak saklanır.
+    /// Liste önerisinde satır listeye eklenir ve değer döndürülmez (null).
     /// </summary>
-    public async Task<FirmParameterValue> AcceptAsync(
+    public async Task<FirmParameterValue?> AcceptAsync(
         FirmDataExtraction extraction, Guid suggestionId, string? editedRawValue, Guid? userId)
     {
         var suggestion = extraction.GetSuggestion(suggestionId);
@@ -98,6 +105,12 @@ public class FirmDataExtractionManager : DomainService
         }
 
         var definition = await _definitionRepository.GetAsync(suggestion.DefinitionId);
+        if (definition.DataType == FirmParameterDataType.RecordList)
+        {
+            await AcceptRowAsync(extraction, suggestion, definition, userId);
+            return null;
+        }
+
         var edited = editedRawValue != null && Normalize(definition, editedRawValue) != suggestion.RawValue;
         var raw = edited ? editedRawValue : suggestion.RawValue;
         var input = FirmParameterRawValue.Parse(definition, raw)
@@ -123,6 +136,55 @@ public class FirmDataExtractionManager : DomainService
 
     public void Reject(FirmDataExtraction extraction, Guid suggestionId, Guid? userId)
         => extraction.GetSuggestion(suggestionId).Reject(userId, Clock.Now);
+
+    /// <summary>
+    /// Liste önerileri: her satır ayrı öneri (kararlar 2026-11-30). Geçersiz satır atılır; aynı satır (ilk sütun +
+    /// yıl) iki kez önerilmez, en emin olan kalır; bir listeden en çok liste sınırı kadar satır gelir.
+    /// </summary>
+    private IEnumerable<FirmDataSuggestion> RowSuggestions(
+        FirmDataExtraction extraction,
+        FirmParameterDefinition definition,
+        IEnumerable<FirmDataProposal> proposals,
+        IReadOnlyList<FirmDocumentPage> pages,
+        int? pageCount)
+    {
+        var seen = new HashSet<string>(StringComparer.Ordinal);
+        foreach (var proposal in proposals.OrderByDescending(p => p.Confidence))
+        {
+            if (seen.Count >= FirmParameterConsts.MaxRecordCount)
+            {
+                yield break;
+            }
+            var cellsJson = FirmParameterRecords.TryNormalize(definition, proposal.RawValue);
+            if (cellsJson == null
+                || !seen.Add(FirmParameterRecords.DuplicateKey(definition, FirmParameterRecords.ReadCells(definition, cellsJson))))
+            {
+                continue;
+            }
+            yield return new FirmDataSuggestion(
+                GuidGenerator.Create(), extraction.Id, definition.Id, cellsJson, proposal.Confidence,
+                ResolvePage(pages, proposal, pageCount), proposal.Excerpt);
+        }
+    }
+
+    /// <summary>
+    /// Liste önerisini onaylar: satır listeye EKLENİR, elle girilenler korunur; aynı satır (ilk sütun + yıl)
+    /// zaten varsa eklenmez, öneri yine onaylanmış sayılır. Satır düzenlenerek onaylanmaz: yanlışsa reddedilir.
+    /// </summary>
+    private async Task AcceptRowAsync(
+        FirmDataExtraction extraction, FirmDataSuggestion suggestion, FirmParameterDefinition definition, Guid? userId)
+    {
+        var origin = new FirmParameterOrigin(
+            FirmParameterSource.BelgeAi,
+            Verified: true,
+            Confidence: suggestion.Confidence,
+            DocumentFileId: extraction.DocumentFileId,
+            Page: suggestion.Page,
+            Excerpt: suggestion.Excerpt);
+        await _parameterManager.AppendRecordAsync(
+            definition.Id, FirmParameterRecords.ReadCells(definition, suggestion.RawValue), origin);
+        suggestion.Accept(suggestion.RawValue, false, userId, Clock.Now);
+    }
 
     /// <summary>Değeri tanımın kurallarıyla sınar ve saklanacak biçimine çevirir; uymuyorsa null.</summary>
     private string? Normalize(FirmParameterDefinition definition, string? raw)

@@ -60,4 +60,16 @@ public class FirmDataSuggestionDto
     public bool HasCurrentValue { get; set; }
     public string? CurrentRawValue { get; set; }
     public FirmParameterSource? CurrentSource { get; set; }
+
+    /// <summary>Kayıt listesi önerisinde satırın dolu hücreleri, sütun sırasıyla (ad + değer). Diğer tiplerde boş.</summary>
+    public List<FirmDataSuggestionCellDto> Cells { get; set; } = new();
+
+    /// <summary>Kayıt listesi önerisinde kurumun listesindeki satır sayısı (öneri bunun SONUNA eklenir).</summary>
+    public int? CurrentRowCount { get; set; }
+}
+
+public class FirmDataSuggestionCellDto
+{
+    public string Label { get; set; } = null!;
+    public string Value { get; set; } = null!;
 }

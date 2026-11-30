@@ -142,12 +142,29 @@ else if (Model.Current is { } current)
                 <div class="row g-2 small mb-2">
                     <div class="col-md-6">
                         <div class="text-muted">@L["FirmDataImport:Suggested"]</div>
-                        <div data-firm-suggestion-value>@Model.Display(s.DataType, s.RawValue)</div>
+                        @if (s.DataType == FirmParameterDataType.RecordList)
+                        {
+                            @* Liste önerisi tek satırdır: hücreleri sütun adıyla (ham JSON gösterilmez). *@
+                            <dl class="mb-0" data-firm-suggestion-value data-firm-suggestion-row>
+                                @foreach (var cell in s.Cells)
+                                {
+                                    <div><dt class="d-inline fw-normal text-muted">@cell.Label:</dt> <dd class="d-inline mb-0">@cell.Value</dd></div>
+                                }
+                            </dl>
+                        }
+                        else
+                        {
+                            <div data-firm-suggestion-value>@Model.Display(s.DataType, s.RawValue)</div>
+                        }
                     </div>
                     <div class="col-md-6">
                         <div class="text-muted">@L["FirmDataImport:CurrentValue"]</div>
                         <div data-firm-suggestion-current>
-                            @if (s.HasCurrentValue)
+                            @if (s.DataType == FirmParameterDataType.RecordList)
+                            {
+                                @L["FirmDataImport:Row.Current", s.CurrentRowCount ?? 0]
+                            }
+                            else if (s.HasCurrentValue)
                             {
                                 @Model.Display(s.DataType, s.CurrentRawValue)
                                 <span class="text-muted"> · @L["FirmData:Source." + s.CurrentSource]</span>
@@ -163,9 +180,16 @@ else if (Model.Current is { } current)
                 @if (pending)
                 {
                     <form method="post" asp-page-handler="Accept" asp-route-id="@current.Id" asp-route-suggestionId="@s.Id" novalidate>
-                        <label class="form-label small text-muted mb-1" for="@(fieldId)-value">@L["FirmDataImport:EditHint"]</label>
+                        @if (s.DataType != FirmParameterDataType.RecordList)
+                        {
+                            <label class="form-label small text-muted mb-1" for="@(fieldId)-value">@L["FirmDataImport:EditHint"]</label>
+                        }
                         @switch (s.DataType)
                         {
+                            case FirmParameterDataType.RecordList:
+                                @* Satır düzenlenerek onaylanmaz: yanlışsa reddedilir, kurum Kurumsal Veriler'de elle ekler. *@
+                                <div class="form-text mt-0" data-firm-suggestion-row-hint>@L["FirmDataImport:Row.Hint"]</div>
+                                break;
                             case FirmParameterDataType.LongText:
                                 <textarea class="form-control" id="@(fieldId)-value" name="rawValue" rows="3" maxlength="@FirmParameterConsts.MaxLongTextLength">@s.RawValue</textarea>
                                 break;
@@ -215,10 +239,14 @@ else if (Model.Current is { } current)
                                 <i class="fa fa-xmark me-1" aria-hidden="true"></i>@L["FirmDataImport:Reject"]
                             </button>
                             <button type="submit" class="btn btn-primary" data-firm-suggestion-accept>
-                                <i class="fa fa-check me-1" aria-hidden="true"></i>@L["FirmDataImport:Accept"]
+                                <i class="fa fa-check me-1" aria-hidden="true"></i>@L[s.DataType == FirmParameterDataType.RecordList ? "FirmDataImport:Row.Add" : "FirmDataImport:Accept"]
                             </button>
                         </div>
                     </form>
+                }
+                else if (s.AcceptedRawValue != null && s.DataType == FirmParameterDataType.RecordList)
+                {
+                    <div class="small text-muted">@L["FirmDataImport:Row.Added"]</div>
                 }
                 else if (s.AcceptedRawValue != null)
                 {

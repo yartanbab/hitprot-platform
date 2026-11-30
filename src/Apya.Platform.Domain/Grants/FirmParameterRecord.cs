@@ -207,6 +207,100 @@ public static class FirmParameterRecords
         return Encoding.UTF8.GetString(buffer.ToArray());
     }
 
+    /// <summary>
+    /// Belgeden okunan satırı (sütun anahtarlı JSON nesnesi) hücre JSON'una çevirir. Hoşgörülüdür: geçersiz
+    /// isteğe bağlı hücre (model seçenek yerine "Türkiye" yazdı, tutara nokta koydu) atılır, satır kalır;
+    /// zorunlu hücre yoksa ya da geçersizse satır yoktur (null).
+    /// </summary>
+    public static string? TryNormalize(FirmParameterDefinition definition, string rawJson)
+    {
+        var cells = ParseObject(rawJson);
+        if (cells == null)
+        {
+            return null;
+        }
+
+        var columns = definition.GetColumns();
+        var kept = new Dictionary<string, string?>(StringComparer.Ordinal);
+        foreach (var column in columns.Where(c => c.Required))
+        {
+            kept[column.Key] = cells.GetValueOrDefault(column.Key);
+        }
+        if (TryWrite(definition, columns, kept) == null)
+        {
+            return null;
+        }
+        foreach (var column in columns.Where(c => !c.Required))
+        {
+            if (!cells.TryGetValue(column.Key, out var raw) || string.IsNullOrWhiteSpace(raw))
+            {
+                continue;
+            }
+            kept[column.Key] = raw;
+            if (TryWrite(definition, columns, kept) == null)
+            {
+                kept.Remove(column.Key);
+            }
+        }
+        return TryWrite(definition, columns, kept);
+    }
+
+    /// <summary>
+    /// Aynı satırı tanıma anahtarı: ilk sütun (kurum, program) ve varsa ilk yıl sütunu. Büyük/küçük harf ve
+    /// boşluk farkı sayılmaz. Belgeden onaylanan satır, listede bu anahtarla bir satır varsa eklenmez.
+    /// </summary>
+    public static string DuplicateKey(FirmParameterDefinition definition, IReadOnlyDictionary<string, string?> cells)
+    {
+        var columns = definition.GetColumns();
+        string Part(FirmParameterColumn? column)
+            => column == null ? string.Empty
+                : string.Join(' ', (cells.GetValueOrDefault(column.Key) ?? string.Empty)
+                    .Split((char[]?)null, StringSplitOptions.RemoveEmptyEntries)).ToLower(CultureInfo.GetCultureInfo("tr-TR"));
+        return Part(columns.FirstOrDefault()) + "|" + Part(columns.FirstOrDefault(c => c.Type == FirmParameterColumnType.Year));
+    }
+
+    private static string? TryWrite(FirmParameterDefinition definition, IReadOnlyList<FirmParameterColumn> columns, Dictionary<string, string?> cells)
+    {
+        try
+        {
+            return WriteCells(definition, columns, new FirmParameterRecordInput(cells), 1);
+        }
+        catch (BusinessException)
+        {
+            return null;
+        }
+    }
+
+    /// <summary>JSON nesnesinin düz değerleri metin olarak; anahtar büyük/küçük harf duyarsız. Nesne değilse null.</summary>
+    private static Dictionary<string, string?>? ParseObject(string rawJson)
+    {
+        try
+        {
+            using var document = JsonDocument.Parse(rawJson);
+            if (document.RootElement.ValueKind != JsonValueKind.Object)
+            {
+                return null;
+            }
+            var cells = new Dictionary<string, string?>(StringComparer.OrdinalIgnoreCase);
+            foreach (var property in document.RootElement.EnumerateObject())
+            {
+                cells[property.Name] = property.Value.ValueKind switch
+                {
+                    JsonValueKind.String => property.Value.GetString(),
+                    JsonValueKind.Number => property.Value.GetRawText(),
+                    JsonValueKind.True => "true",
+                    JsonValueKind.False => "false",
+                    _ => null
+                };
+            }
+            return cells;
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
     private static string? Cell(FirmParameterRecordInput record, string key)
         => record.Cells.TryGetValue(key, out var value) ? value : null;
 
