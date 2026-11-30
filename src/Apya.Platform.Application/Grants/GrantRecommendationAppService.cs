@@ -366,6 +366,8 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     })
                     .ToList(),
                 Score = breakdown.Total,
+                IsDesiredProgram = breakdown.IsDesiredProgram,
+                PreferenceExclusion = breakdown.Exclusion,
                 ScoreDimensions = breakdown.Dimensions
                     .Select(d => new GrantScoreDimensionDto
                     {
@@ -597,7 +599,8 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     ? stepCountByTemplate.GetValueOrDefault(grant.StageTemplateId.Value)
                     : 0;
 
-                var score = _matcher.Score(signals, grant, gtags, weightsByGrant[grant.Id]);
+                var breakdown = _matcher.Explain(signals, grant, gtags, weightsByGrant[grant.Id]);
+                var score = breakdown.Total;
                 var eligibility = _matcher.Evaluate(signals, grant, gtags, today,
                     criteriaByGrant.GetValueOrDefault(grant.Id) ?? Array.Empty<GrantParameterCriterion>());
                 var days = DaysRemaining(call, today);
@@ -636,6 +639,8 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                         : null,
                     IsHostRecommended = isHostRecommended,
                     HostRecommendationNote = hostRecNotes.GetValueOrDefault(call.Id),
+                    IsDesiredProgram = breakdown.IsDesiredProgram,
+                    PreferenceExclusion = breakdown.Exclusion,
                     // Kurum türü programa hiç uymuyorsa (yalnız şirkete açık programda dernek) skor
                     // ne olursa olsun önerilmez; "Tümü"nde gerekçesiyle soluk durur. Host bilerek
                     // önerdiyse onun kararı geçerli.
@@ -666,9 +671,12 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
             }
         }
 
+        // Kurumun başvurmak istediği program aynı uygunluk kovasında en üste çıkar; daha iyi
+        // kovadaki programın önüne geçmez.
         return result
             .OrderByDescending(r => r.IsRecommended)
             .ThenBy(r => r.Bucket)
+            .ThenByDescending(r => r.IsDesiredProgram)
             .ThenByDescending(r => r.Score)
             .ThenBy(r => r.DaysRemaining ?? int.MaxValue)
             .ToList();

@@ -220,6 +220,32 @@ public class GrantCallAnnouncement_Tests : PlatformEntityFrameworkCoreTestBase
         (await IsProcessedAsync(call.Id)).ShouldBeTrue();
     }
 
+    /// <summary>
+    /// Kurum programı Kurumsal Veriler'de "başvurmak istediğim programlar"a eklediyse yeni çağrısı uygunluk
+    /// eşiğinin altında da duyurulur (kullanıcı kararı 2026-11-30).
+    /// </summary>
+    [Fact]
+    public async Task Basvurmak_istenen_programin_cagrisi_esik_altindaki_firmaya_da_duyurulur()
+    {
+        await BaselineAsync();
+        var sector = "sektor-" + Guid.NewGuid().ToString("N")[..6];
+        var call = await WithUnitOfWorkAsync(() => InsertCallAsync(sector, GrantCallStatus.Acik));
+        var (tenantId, userId) = await WithUnitOfWorkAsync(() => CreateEligibleTenantAsync("baska-" + sector));
+        await WithUnitOfWorkAsync(async () =>
+        {
+            using (_currentTenant.Change(tenantId))
+            {
+                await GetRequiredService<FirmParameterManager>().SetValueAsync(FirmParameterCatalog.DesiredProgramsId,
+                    new FirmParameterInput(Choices: new[] { call.GrantId.ToString() }), FirmParameterOrigin.UserEntry);
+            }
+        });
+
+        await SweepAsync();
+
+        (await WithUnitOfWorkAsync(() => AnnouncementsAsync(tenantId, call.Id)))
+            .ShouldHaveSingleItem("sektörü örtüşmese de istediği programın çağrısını duymalı").UserId.ShouldBe(userId);
+    }
+
     [Fact]
     public async Task Yayin_akisiyla_duyurulan_cagri_taramada_ikinci_kez_duyurulmaz()
     {

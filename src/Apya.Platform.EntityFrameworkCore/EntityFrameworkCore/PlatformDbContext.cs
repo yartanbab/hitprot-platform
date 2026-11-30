@@ -876,6 +876,8 @@ namespace Apya.Platform.EntityFrameworkCore
                 // Sentinel şart: yoksa EF 0'ı "girilmemiş" sayar, yeni satırda host'un
                 // kapattığı boyut veritabanı varsayılanıyla (1,0) yeniden açılırdı.
                 b.Property(x => x.PriorityGroupMultiplier).HasDefaultValue(1.0).HasSentinel(-1.0);
+                b.Property(x => x.PriorityTopicMultiplier).HasDefaultValue(1.0).HasSentinel(-1.0);
+                b.Property(x => x.DesiredProgramMultiplier).HasDefaultValue(1.0).HasSentinel(-1.0);
             });
 
             builder.Entity<GrantDocumentRequirement>(b =>

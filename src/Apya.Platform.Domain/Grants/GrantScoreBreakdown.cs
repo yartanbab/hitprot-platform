@@ -9,10 +9,14 @@ namespace Apya.Platform.Grants;
 /// <param name="Total">0-100 toplam skor — <c>Score()</c> ile birebir aynı.</param>
 /// <param name="Dimensions">Yalnız skora GİREN boyutlar; kapalı ya da verisi olmayan boyut listede yoktur.</param>
 /// <param name="SizePenaltyApplied">Ölçek uyuşmazlığı nedeniyle skor %30'a düşürüldü mü.</param>
+/// <param name="Exclusion">Kurumun "istemediğim" dediği tercihe düşüldüyse hangisi; skor yarıya inmiştir.</param>
+/// <param name="IsDesiredProgram">Program kurumun başvurmak istediği programlar arasında mı.</param>
 public sealed record GrantScoreBreakdown(
     int Total,
     IReadOnlyList<GrantScoreDimension> Dimensions,
-    bool SizePenaltyApplied);
+    bool SizePenaltyApplied,
+    GrantPreferenceExclusion Exclusion = GrantPreferenceExclusion.None,
+    bool IsDesiredProgram = false);
 
 /// <param name="Value">Boyutun 0-100 arası katkı değeri (ağırlıktan bağımsız).</param>
 /// <param name="Weight">Boyutun çarpanı — barın yanında "×2" olarak gösterilebilir.</param>

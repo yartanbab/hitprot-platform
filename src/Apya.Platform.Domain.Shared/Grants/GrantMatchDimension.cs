@@ -30,5 +30,17 @@ public enum GrantMatchDimension
     /// gruptaysa ve programın hedefiyle örtüşüyorsa boyut 1 ile girer, aksi halde hiç girmez.
     /// Eleyici değildir.
     /// </summary>
-    PriorityGroup = 6
+    PriorityGroup = 6,
+
+    /// <summary>
+    /// Kurumun öncelikli proje alanlarından biri programın sektör ya da tematik alanıysa — YALNIZ
+    /// ARTI PUAN (Kurumsal Veriler · Öncelikli proje alanları). Eşleşmezse boyut hiç girmez.
+    /// </summary>
+    PriorityTopic = 7,
+
+    /// <summary>
+    /// Program kurumun "başvurmak istediği programlar" arasındaysa — YALNIZ ARTI PUAN. Eşleşmezse
+    /// boyut hiç girmez. Akışta ayrıca rozet ve aynı kovada üst sıra; yeni çağrıda duyuru.
+    /// </summary>
+    DesiredProgram = 8
 }

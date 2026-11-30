@@ -30,6 +30,8 @@ public class GrantMatchWeight : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public double ProjectHistoryMultiplier { get; set; } = 1.0;
     public double KeywordMultiplier { get; set; } = 1.0;
     public double PriorityGroupMultiplier { get; set; } = 1.0;
+    public double PriorityTopicMultiplier { get; set; } = 1.0;
+    public double DesiredProgramMultiplier { get; set; } = 1.0;
 
     public bool SizePenaltyEnabled { get; set; } = true;
     public bool SkipMissingDimensions { get; set; } = true;
@@ -55,6 +57,8 @@ public class GrantMatchWeight : FullAuditedAggregateRoot<Guid>, IMultiTenant
         set[GrantMatchDimension.ProjectHistory] = ProjectHistoryMultiplier;
         set[GrantMatchDimension.Keyword] = KeywordMultiplier;
         set[GrantMatchDimension.PriorityGroup] = PriorityGroupMultiplier;
+        set[GrantMatchDimension.PriorityTopic] = PriorityTopicMultiplier;
+        set[GrantMatchDimension.DesiredProgram] = DesiredProgramMultiplier;
         return set;
     }
 
@@ -67,6 +71,8 @@ public class GrantMatchWeight : FullAuditedAggregateRoot<Guid>, IMultiTenant
         ProjectHistoryMultiplier = set[GrantMatchDimension.ProjectHistory];
         KeywordMultiplier = set[GrantMatchDimension.Keyword];
         PriorityGroupMultiplier = set[GrantMatchDimension.PriorityGroup];
+        PriorityTopicMultiplier = set[GrantMatchDimension.PriorityTopic];
+        DesiredProgramMultiplier = set[GrantMatchDimension.DesiredProgram];
         SizePenaltyEnabled = set.SizePenaltyEnabled;
         SkipMissingDimensions = set.SkipMissingDimensions;
     }

@@ -8509,6 +8509,11 @@ namespace Apya.Platform.Migrations
                         .HasColumnType("datetime2")
                         .HasColumnName("DeletionTime");
 
+                    b.Property<double>("DesiredProgramMultiplier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("float")
+                        .HasDefaultValue(1.0);
+
                     b.Property<string>("ExtraProperties")
                         .IsRequired()
                         .HasColumnType("nvarchar(max)")
@@ -8535,6 +8540,11 @@ namespace Apya.Platform.Migrations
                         .HasColumnName("LastModifierId");
 
                     b.Property<double>("PriorityGroupMultiplier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("float")
+                        .HasDefaultValue(1.0);
+
+                    b.Property<double>("PriorityTopicMultiplier")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("float")
                         .HasDefaultValue(1.0);

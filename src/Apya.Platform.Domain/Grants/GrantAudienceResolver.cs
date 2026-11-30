@@ -19,6 +19,9 @@ namespace Apya.Platform.Grants;
 ///
 /// <para>Skorlama 1c'deki öneri ekranıyla AYNI yoldan geçer (<see cref="GrantMatchManager"/>
 /// + kayıtlı ağırlıklar); iki yüzeyin farklı sayı üretmesi host için açıklanamaz olurdu.</para>
+///
+/// <para>Tek istisna: programı "başvurmak istenen programlar"ına ekleyen kurum eşiğin altında da
+/// duyuru alır (uygunluk şartını açıkça ihlal etmiyorsa).</para>
 /// </summary>
 public class GrantAudienceResolver : DomainService
 {
@@ -78,7 +81,10 @@ public class GrantAudienceResolver : DomainService
                 continue;
             }
 
-            if (_matcher.Explain(signals, grant, tags, weights).Total < minScore)
+            // Kurum bu programa başvurmak istediğini söylediyse (Kurumsal Veriler) eşik aranmaz:
+            // yeni çağrının açıldığını duymak istediği programdır. Açık şart ihlali yine engeller.
+            var breakdown = _matcher.Explain(signals, grant, tags, weights);
+            if (breakdown.Total < minScore && !breakdown.IsDesiredProgram)
             {
                 continue;
             }
