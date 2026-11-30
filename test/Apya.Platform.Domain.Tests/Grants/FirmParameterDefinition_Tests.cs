@@ -145,6 +145,10 @@ public class FirmParameterCatalog_Tests
     [InlineData("desired_grant_programs")]
     [InlineData("excluded_areas")]
     [InlineData("implementation_sustainability")]
+    [InlineData("partnership_records")]
+    [InlineData("external_project_records")]
+    [InlineData("upcoming_project_records")]
+    [InlineData("strategic_goal_records")]
     public void Kurumun_elle_girecegi_her_bilgi_katalogda_ve_kullanici_girisine_aciktir(string code)
     {
         var definition = FirmParameterCatalog.Build().Single(d => d.Code == code);
@@ -162,23 +166,52 @@ public class FirmParameterCatalog_Tests
     public void Kurumun_doldurdugu_her_alanin_nasil_doldurulur_metni_vardir()
     {
         var editable = FirmParameterCatalog.Build()
-            .Where(d => !d.IsSystem && d.AllowedSources.HasFlag(FirmParameterSource.Kullanici))
+            .Where(d => d.IsActive && !d.IsSystem && d.AllowedSources.HasFlag(FirmParameterSource.Kullanici))
             .ToList();
         editable.Count.ShouldBe(19);
 
         foreach (var definition in editable)
         {
             definition.Guidance.ShouldNotBeNullOrWhiteSpace(definition.Code);
-            if (definition.DataType == FirmParameterDataType.LongText)
+            if (definition.DataType is FirmParameterDataType.LongText or FirmParameterDataType.RecordList)
             {
                 definition.Example.ShouldNotBeNullOrWhiteSpace(definition.Code);
+            }
+            if (definition.DataType == FirmParameterDataType.LongText)
+            {
                 definition.Placeholder.ShouldNotBeNullOrWhiteSpace(definition.Code);
             }
             if (definition.DataType is FirmParameterDataType.Boolean or FirmParameterDataType.Select
-                or FirmParameterDataType.MultiSelect or FirmParameterDataType.Date)
+                or FirmParameterDataType.MultiSelect or FirmParameterDataType.Date or FirmParameterDataType.RecordList)
             {
-                definition.Placeholder.ShouldBeNull(definition.Code + ": seçim kutusunda placeholder görünmez");
+                definition.Placeholder.ShouldBeNull(definition.Code + ": tek kutusu olmayan alanda placeholder görünmez");
             }
+        }
+    }
+
+    /// <summary>
+    /// Serbest metinden kayıt listesine çevrilen dört alan: eski tanım katalogda kalır ama
+    /// pasiftir (satır numarası kimlik), yeni liste aynı adla ve sütunlarıyla aktiftir.
+    /// </summary>
+    [Fact]
+    public void Listeye_cevrilen_serbest_metin_pasiftir_yeni_liste_aktif_ve_sutunludur()
+    {
+        var catalog = FirmParameterCatalog.Build().ToDictionary(d => d.Id);
+        FirmParameterCatalog.Replacements.Count.ShouldBe(4);
+
+        foreach (var (listId, previousId) in FirmParameterCatalog.Replacements)
+        {
+            var list = catalog[listId];
+            var previous = catalog[previousId];
+
+            list.DataType.ShouldBe(FirmParameterDataType.RecordList);
+            list.IsActive.ShouldBeTrue(list.Code);
+            list.GetColumns().ShouldNotBeEmpty(list.Code);
+            list.GetColumns()[0].Required.ShouldBeTrue(list.Code + ": ilk sütun satırı tanımlar, boş geçilemez");
+            list.Name.ShouldBe(previous.Name, "kurum aynı soruyu tanısın");
+
+            previous.DataType.ShouldBe(FirmParameterDataType.LongText);
+            previous.IsActive.ShouldBeFalse(previous.Code);
         }
     }
 

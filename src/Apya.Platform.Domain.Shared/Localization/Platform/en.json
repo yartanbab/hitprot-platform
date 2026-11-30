@@ -4801,6 +4801,8 @@
     "FirmData:Records.Add": "Add row",
     "FirmData:Records.Remove": "Remove row",
     "FirmData:Records.FromDocument": "From document",
+    "FirmData:Previous.Toggle": "Your previous entry",
+    "FirmData:Previous.Help": "This information is now asked row by row. Your earlier text is below; copy it into rows — the text itself is no longer used.",
     "FirmData:Badge.Entered": "{0} · {1}",
     "FirmData:Badge.Stale": "Out of date, please review",
     "FirmData:Badge.Unverified": "Not verified",

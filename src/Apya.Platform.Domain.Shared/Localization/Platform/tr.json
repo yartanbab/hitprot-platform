@@ -5282,6 +5282,8 @@
         "FirmData:Records.Add": "Satır ekle",
         "FirmData:Records.Remove": "Satırı sil",
         "FirmData:Records.FromDocument": "Belgeden",
+        "FirmData:Previous.Toggle": "Önceki kaydınız",
+        "FirmData:Previous.Help": "Bu bilgi artık satır satır isteniyor. Daha önce yazdığınız metin aşağıda; satırlara aktarmanız yeterli, metin kendiliğinden kullanılmaz.",
         "FirmData:Badge.Entered": "{0} · {1}",
         "FirmData:Badge.Stale": "Güncel değil, gözden geçirin",
         "FirmData:Badge.Unverified": "Doğrulanmadı",

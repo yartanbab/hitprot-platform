@@ -194,6 +194,17 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         var today = Clock.Now.Date;
         var items = definitions.Select(d => MapItem(d, values.GetValueOrDefault(d.Id), today)).ToList();
 
+        // Serbest metinden kayıt listesine çevrilen alanda kurumun eski metni gösterilir; eski
+        // tanım kullanımdan kalktığı için değer listede yok, satırı yine de duruyor.
+        foreach (var (_, item) in items)
+        {
+            if (FirmParameterCatalog.Replacements.TryGetValue(item.DefinitionId, out var previousId)
+                && values.TryGetValue(previousId, out var previous))
+            {
+                item.PreviousText = previous.ValueText;
+            }
+        }
+
         return new FirmDataDto
         {
             Groups = definitions

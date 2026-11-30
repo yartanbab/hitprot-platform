@@ -43,7 +43,7 @@ public class FirmDataRecordList_Tests : PlatformEntityFrameworkCoreTestBase
 
     private async Task<FirmParameterDefinitionDto> CreateListAsync() => await _admin.CreateAsync(new SaveFirmParameterDefinitionDto
     {
-        Code = "partnership_records",
+        Code = "test_partner_list", // katalogdaki partnership_records ile çakışmasın
         Name = "Ortaklıklar",
         DataType = FirmParameterDataType.RecordList,
         Group = FirmParameterGroup.Ortaklik,
@@ -197,6 +197,44 @@ public class FirmDataRecordList_Tests : PlatformEntityFrameworkCoreTestBase
         input.Columns = null;
         input.Name = "Ortaklıklarımız";
         (await _admin.UpdateAsync(list.Id, input)).Columns.Count.ShouldBe(4);
+    }
+
+    /// <summary>
+    /// Serbest metinden listeye çevrilen alan: eski tanım formdan kalkar, kurumun eski metni yeni
+    /// listenin yanında salt okunur gelir. Metin kendiliğinden satıra dönüşmez (kurum aktarır).
+    /// </summary>
+    [Fact]
+    public async Task Listeye_cevrilen_alanda_eski_metin_salt_okunur_gelir_eski_alan_formdan_kalkar()
+    {
+        var oldGoals = FirmParameterCatalog.IdOf(19);
+        var newGoals = FirmParameterCatalog.IdOf(41);
+        var tenantId = Guid.NewGuid();
+        var definitions = GetRequiredService<IRepository<FirmParameterDefinition, Guid>>();
+
+        // Eski metin, alan kullanımdan kalkmadan önce girilmiş gibi yazılır.
+        await WithUnitOfWorkAsync(async () =>
+        {
+            using (_currentTenant.Change(tenantId))
+            {
+                var definition = await definitions.GetAsync(oldGoals);
+                definition.IsActive.ShouldBeFalse("katalog eski serbest metni pasif kurar");
+                definition.IsActive = true;
+                await _values.InsertAsync(new FirmParameterValue(Guid.NewGuid(), tenantId, definition,
+                    new FirmParameterInput(Text: "Bölgesel büyüme\nİhracat"), FirmParameterOrigin.UserEntry, DateTime.Now));
+                definition.IsActive = false;
+            }
+        });
+
+        using (_currentTenant.Change(tenantId))
+        {
+            var items = (await _firmData.GetMineAsync()).Groups.SelectMany(g => g.Items).ToList();
+
+            items.ShouldNotContain(i => i.DefinitionId == oldGoals, "pasif alan formda sorulmaz");
+            var list = items.Single(i => i.DefinitionId == newGoals);
+            list.PreviousText.ShouldBe("Bölgesel büyüme\nİhracat");
+            list.HasValue.ShouldBeFalse("eski metin satıra kendiliğinden dönüşmez");
+            list.Columns.Select(c => c.Key).ShouldBe(new[] { "goal", "metric", "target", "target_year" });
+        }
     }
 
     [Fact]

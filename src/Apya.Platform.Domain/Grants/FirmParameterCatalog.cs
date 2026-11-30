@@ -43,6 +43,19 @@ public static class FirmParameterCatalog
 
     public static Guid IdOf(int number) => Guid.Parse($"f17a0000-0000-4000-8000-{number:D12}");
 
+    /// <summary>
+    /// Kayıt listesine çevrilen serbest metin alanları: yeni liste → eski metin. Eski tanım
+    /// kullanımdan kalkar (satır numarası kimlik olduğu için silinmez); kurumun eski metni
+    /// yeni listenin üstünde salt okunur "önceki kaydınız" olarak gösterilir, satırlara kurum aktarır.
+    /// </summary>
+    public static readonly IReadOnlyDictionary<Guid, Guid> Replacements = new Dictionary<Guid, Guid>
+    {
+        [IdOf(38)] = IdOf(27), // ortaklıklar
+        [IdOf(39)] = IdOf(28), // APYA dışında yürütülen projeler
+        [IdOf(40)] = IdOf(21), // gelecek dönem proje hedefleri
+        [IdOf(41)] = IdOf(19)  // stratejik hedefler
+    };
+
     public static IReadOnlyList<FirmParameterDefinition> Build() => Rows.Select(r => r.ToDefinition()).ToList();
 
     private static readonly Row[] Rows =
@@ -111,7 +124,8 @@ public static class FirmParameterCatalog
             ValidityMonths: 24,
             Guidance: "Önümüzdeki 2–3 yıl için 3–5 somut hedef yazın. Her hedefte ne yapılacağı, ölçüsü ve tarihi olsun.\nKaçının: misyon cümlesi ya da slogan (\"sektörün lideri olmak\" gibi).",
             Example: "Şirket:\n1. 2027 sonuna kadar ihracatın ciroya oranını %10'dan %25'e çıkarmak\n2. 2026'da Ar-Ge merkezi başvurusu yapmak\n3. Üretimde enerji tüketimini 2028'e kadar %20 azaltmak\n\nDernek ya da vakıf:\n1. 2027'ye kadar 3 ilde gençlik merkezi açmak\n2. Bağışçı sayısını iki yılda 500'den 2.000'e çıkarmak",
-            Placeholder: "Her satıra bir hedef: ne, ne kadar, ne zamana kadar"),
+            Placeholder: "Her satıra bir hedef: ne, ne kadar, ne zamana kadar",
+            Active: false), // → 41 (kayıt listesi)
         new(20, "priority_project_areas", "Öncelikli proje alanları", LongText, Strateji, Onerilen, Tumu, Kullanilmaz, ElleVeyaBelge,
             "Öncelik verdiğiniz konular bilinirse yalnız bu konulardaki fırsatlar öne çıkarılabilir.",
             ValidityMonths: 12,
@@ -123,7 +137,8 @@ public static class FirmParameterCatalog
             ValidityMonths: 12,
             Guidance: "Önümüzdeki 12 ayda başlatmak istediğiniz projeleri yazın. Her proje için bir satır: konusu, yaklaşık bütçesi ve ne zaman başlamak istediğiniz.",
             Example: "1. Paketleme hattının otomasyonu — yaklaşık 3 milyon TL — 2027 ilk yarısı\n2. Yeni ürün için CE belgesi — yaklaşık 400 bin TL — 2026 sonu",
-            Placeholder: "Her satıra bir proje: konu, yaklaşık bütçe, başlangıç"),
+            Placeholder: "Her satıra bir proje: konu, yaklaşık bütçe, başlangıç",
+            Active: false), // → 40 (kayıt listesi)
         new(22, "target_beneficiaries", "Hedeflenen faydalanıcı profili", LongText, Strateji, Opsiyonel, Tumu, Kullanilmaz, ElleVeyaBelge,
             "Programlar çoğunlukla belirli bir hedef kitleye ulaşan projeleri destekler.",
             Guidance: "Projelerinizin kime ulaştığını yazın: kim oldukları, nerede oldukları ve yaklaşık kaç kişi ya da kurum oldukları.",
@@ -156,12 +171,14 @@ public static class FirmParameterCatalog
             ValidityMonths: 24,
             Guidance: "Birlikte proje yürüttüğünüz ya da protokol imzaladığınız kurumları yazın. Her kurum için bir satır: adı, ülkesi, ortaklığın konusu ve yılı.",
             Example: "Bölgedeki bir devlet üniversitesi (Türkiye) — Ar-Ge iş birliği protokolü — 2024\nAlmanya'dan bir araştırma enstitüsü — AB projesi başvurusunda ortak — 2025",
-            Placeholder: "Her satıra bir kurum: ad, ülke, konu, yıl"),
+            Placeholder: "Her satıra bir kurum: ad, ülke, konu, yıl",
+            Active: false), // → 38 (kayıt listesi)
         new(28, "external_past_projects", "APYA dışında yürütülen projeler", LongText, Deneyim, Onerilen, Tumu, Kullanilmaz, ElleVeyaBelge,
             "APYA'ya kaydedilmemiş projeleriniz girilmezse deneyiminiz olduğundan az görünür.",
             Guidance: "APYA'ya kaydetmediğiniz, tamamlanmış ya da süren destekli projeleri yazın. Her proje için bir satır: destek programı, proje adı, yılı ve bütçesi.",
             Example: "KOSGEB Ar-Ge İnovasyon — Akıllı sulama sensörü — 2023 — 1,2 milyon TL\nKalkınma ajansı mali destek programı — Atölye modernizasyonu — 2022 — 800 bin TL",
-            Placeholder: "Her satıra bir proje: program, ad, yıl, bütçe"),
+            Placeholder: "Her satıra bir proje: program, ad, yıl, bütçe",
+            Active: false), // → 39 (kayıt listesi)
         new(29, "desired_grant_programs", "Başvurmak istenen hibe programları", LongText, Tercih, Opsiyonel, Tumu, Kullanilmaz, Elle,
             "İlgilendiğiniz programlar bilinirse çağrıları açıldığında size haber verilebilir.",
             ValidityMonths: 12,
@@ -201,7 +218,66 @@ public static class FirmParameterCatalog
         new(37, "english_proposal_capacity", "İngilizce başvuru hazırlayabilir", FirmParameterDataType.Boolean, Kapasite, Opsiyonel, Tumu, Eleme, ElleVeyaBelge,
             "Uluslararası programların çoğunda başvuru metni İngilizce yazılır.",
             ValidityMonths: 24,
-            Guidance: "Ekibinizden biri ya da düzenli çalıştığınız bir danışman İngilizce başvuru metni yazabiliyorsa \"Evet\" seçin.")
+            Guidance: "Ekibinizden biri ya da düzenli çalıştığınız bir danışman İngilizce başvuru metni yazabiliyorsa \"Evet\" seçin."),
+
+        // --- Kayıt listeleri: serbest metin yerine satır satır (bkz. Replacements) ---
+        // Sütun anahtarları DEĞİŞMEZ: eşleştirme ve dışa aktarılan veri bu adlarla okur.
+        // Belgeden okuma kayıt listesinde henüz yok: kaynak yalnız elle giriş.
+        new(38, "partnership_records", "Ulusal ve uluslararası ortaklıklar", RecordList, Ortaklik, Opsiyonel, Tumu, Kullanilmaz, Elle,
+            "Mevcut ortaklıklarınız, ortaklı başvuru isteyen programlarda hazır olduğunuzu gösterir.",
+            ValidityMonths: 24,
+            Guidance: "Birlikte proje yürüttüğünüz ya da protokol imzaladığınız her kurum için bir satır ekleyin.\nYalnız fiilen birlikte çalıştığınız kurumları yazın.",
+            Example: "Bölgedeki bir devlet üniversitesi · Yurt içi · Üniversite · Ar-Ge iş birliği · 2024 · Protokol var\nAlmanya'dan bir araştırma enstitüsü · AB ülkesi · Araştırma merkezi · AB projesi başvurusu · 2025",
+            Columns: new[]
+            {
+                new FirmParameterColumn("organization", "Kurum", FirmParameterColumnType.Text, Required: true, Placeholder: "Örn. Ankara Üniversitesi"),
+                new FirmParameterColumn("scope", "Nereden", FirmParameterColumnType.Select, Required: true,
+                    Options: new[] { "Yurt içi", "AB ülkesi", "AB dışı ülke" }),
+                new FirmParameterColumn("organization_type", "Kurum türü", FirmParameterColumnType.Select,
+                    Options: new[] { "Üniversite", "Araştırma merkezi", "Kamu kurumu", "Özel sektör", "STK, dernek ya da vakıf", "Uluslararası kuruluş", "Diğer" }),
+                new FirmParameterColumn("topic", "Ortaklığın konusu", FirmParameterColumnType.Text, Placeholder: "Örn. Ar-Ge iş birliği"),
+                new FirmParameterColumn("start_year", "Başlangıç yılı", FirmParameterColumnType.Year),
+                new FirmParameterColumn("has_agreement", "Protokol ya da sözleşme var", FirmParameterColumnType.Boolean)
+            }),
+        new(39, "external_project_records", "APYA dışında yürütülen projeler", RecordList, Deneyim, Onerilen, Tumu, Kullanilmaz, Elle,
+            "APYA'ya kaydedilmemiş projeleriniz girilmezse deneyiminiz olduğundan az görünür.",
+            Guidance: "APYA'ya kaydetmediğiniz, tamamlanmış ya da süren her destekli proje için bir satır ekleyin.\nBütçe, projenin toplam bütçesidir (yalnız aldığınız destek değil).",
+            Example: "TÜBİTAK 1501 · TÜBİTAK · Akıllı sulama sensörü · Yürütücü · 2023 · 1200000 · Tamamlandı\nMali destek programı · Kalkınma ajansı · Atölye modernizasyonu · Yürütücü · 2022 · 800000 · Tamamlandı",
+            Columns: new[]
+            {
+                new FirmParameterColumn("program", "Destek programı", FirmParameterColumnType.Text, Required: true, Placeholder: "Örn. TÜBİTAK 1501"),
+                new FirmParameterColumn("funder", "Destekleyen", FirmParameterColumnType.Select,
+                    Options: new[] { "TÜBİTAK", "KOSGEB", "Kalkınma ajansı", "Bakanlık", "AB programı", "Uluslararası fon", "Özel fon ya da vakıf", "Diğer" }),
+                new FirmParameterColumn("title", "Proje adı", FirmParameterColumnType.Text),
+                new FirmParameterColumn("role", "Rolünüz", FirmParameterColumnType.Select, Options: new[] { "Yürütücü", "Ortak" }),
+                new FirmParameterColumn("start_year", "Başlangıç yılı", FirmParameterColumnType.Year),
+                new FirmParameterColumn("budget", "Toplam bütçe (TL)", FirmParameterColumnType.Money, Placeholder: "Örn. 1200000"),
+                new FirmParameterColumn("status", "Durum", FirmParameterColumnType.Select, Options: new[] { "Tamamlandı", "Sürüyor", "Yarıda kaldı" })
+            }),
+        new(40, "upcoming_project_records", "Gelecek dönem proje hedefleri", RecordList, Strateji, Opsiyonel, Tumu, Kullanilmaz, Elle,
+            "Önümüzdeki dönemde yapmak istediğiniz projeler, açılacak çağrılarla önceden eşleştirilebilir.",
+            ValidityMonths: 12,
+            Guidance: "Önümüzdeki 12 ayda başlatmak istediğiniz her proje için bir satır ekleyin.\nBütçe tahmini olabilir; bilmiyorsanız boş bırakın.",
+            Example: "Paketleme hattının otomasyonu · 3000000 · 2027 · Ortak gerekmiyor\nYeni ürün için CE belgesi · 400000 · 2026 · Ortak gerekmiyor",
+            Columns: new[]
+            {
+                new FirmParameterColumn("topic", "Proje konusu", FirmParameterColumnType.Text, Required: true, Placeholder: "Örn. Paketleme hattı otomasyonu"),
+                new FirmParameterColumn("budget", "Tahmini bütçe (TL)", FirmParameterColumnType.Money, Placeholder: "Örn. 3000000"),
+                new FirmParameterColumn("start_year", "Planlanan başlangıç yılı", FirmParameterColumnType.Year),
+                new FirmParameterColumn("needs_partner", "Ortak gerekiyor", FirmParameterColumnType.Boolean)
+            }),
+        new(41, "strategic_goal_records", "Stratejik hedefler", RecordList, Strateji, Onerilen, Tumu, Kullanilmaz, Elle,
+            "Kurumunuzun önümüzdeki yıllar için hedefleri, size uygun programların seçiminde ve başvuru metinlerinde kullanılır.",
+            ValidityMonths: 24,
+            Guidance: "Önümüzdeki 2–3 yıl için 3–5 somut hedef ekleyin; her hedefin ölçüsü ve tarihi olsun.\nKaçının: misyon cümlesi ya da slogan (\"sektörün lideri olmak\" gibi).",
+            Example: "İhracat payını artırmak · İhracatın ciroya oranı · %25 · 2027\nEnerji tüketimini azaltmak · Üretimde kWh/ton · %20 azalma · 2028",
+            Columns: new[]
+            {
+                new FirmParameterColumn("goal", "Hedef", FirmParameterColumnType.Text, Required: true, Placeholder: "Örn. İhracat payını artırmak"),
+                new FirmParameterColumn("metric", "Ölçü", FirmParameterColumnType.Text, Placeholder: "Örn. İhracatın ciroya oranı"),
+                new FirmParameterColumn("target", "Hedef değer", FirmParameterColumnType.Text, Placeholder: "Örn. %25"),
+                new FirmParameterColumn("target_year", "Hedef yılı", FirmParameterColumnType.Year)
+            })
     };
 
     private sealed record Row(
@@ -222,7 +298,9 @@ public static class FirmParameterCatalog
         IReadOnlyList<string>? Options = null,
         string? Guidance = null,
         string? Example = null,
-        string? Placeholder = null)
+        string? Placeholder = null,
+        IReadOnlyList<FirmParameterColumn>? Columns = null,
+        bool Active = true)
     {
         public FirmParameterDefinition ToDefinition()
         {
@@ -231,10 +309,15 @@ public static class FirmParameterCatalog
                 Requirement = Requirement,
                 Audience = Audience,
                 AllowedSources = Sources,
-                Order = Number * 10
+                Order = Number * 10,
+                IsActive = Active
             };
             definition.SetText(Name, Description);
             definition.SetHelp(Guidance, Example, Placeholder);
+            if (Columns != null)
+            {
+                definition.SetColumns(Columns);
+            }
             definition.SetValidity(ValidityMonths);
             definition.SetNumberRange(Min, Max);
             definition.SetMatchUsage(MatchUsage);

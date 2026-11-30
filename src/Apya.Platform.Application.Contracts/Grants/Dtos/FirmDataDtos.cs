@@ -58,6 +58,12 @@ public class FirmDataItemDto
     /// <summary>Kayıt listesinin satırları, kurumun girdiği sırayla; diğer tiplerde boş.</summary>
     public List<FirmDataRecordDto> Records { get; set; } = new();
 
+    /// <summary>
+    /// Bu liste eskiden serbest metin olarak sorulduysa kurumun o metni (salt okunur).
+    /// Kurum satırlara kendisi aktarır; metin kullanımdan kalkmış tanımda durur.
+    /// </summary>
+    public string? PreviousText { get; set; }
+
     public FirmParameterSource? Source { get; set; }
     public FirmParameterVerification? Verification { get; set; }
     public DateTime? ConfirmedAt { get; set; }

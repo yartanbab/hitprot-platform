@@ -8377,6 +8377,12 @@ html[data-sidebar] .apya-sidebar-resizer {
     gap: var(--apya-space-2);
     min-width: 2.5rem;
 }
+.apya-record-list__row--card {
+    margin-inline: 0;
+    padding: var(--apya-space-2) var(--apya-space-1) var(--apya-space-1);
+    border: 1px solid var(--apya-border-default);
+    border-radius: var(--apya-radius-lg);
+}
 @media (max-width: 767.98px) {
     .apya-record-list__row {
         margin-inline: 0;
