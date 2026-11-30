@@ -68,6 +68,8 @@ public static class DataTransferModules
         // İçe aktarma programın bütün parametrelerini yazar: yalnız sistem yöneticisi.
         new("grant-calls", "Export:GrantCalls:Name", Host, PlatformPermissions.Grants.Default, PlatformPermissions.DataTransfer.FullParameters),
         new("grant-programs", "DataTransfer:Module:GrantPrograms", Host, PlatformPermissions.DataTransfer.FullParameters, PlatformPermissions.DataTransfer.FullParameters),
+        // Kurumların Kurumsal Veriler'i (kayıt listeleri ayrı sayfalarda): yalnız sistem yöneticisi.
+        new("firm-data-full", "DataTransfer:Module:FirmDataFull", Host, PlatformPermissions.DataTransfer.FullParameters, PlatformPermissions.DataTransfer.FullParameters),
         new("grant-applications", "Export:GrantApplications:Name", Host, PlatformPermissions.Grants.Edit),
         new("grant-feed", "Export:GrantFeed:Name", Tenant, PlatformPermissions.Grants.Default),
         new("my-grant-applications", "Export:MyGrantApplications:Name", Tenant, PlatformPermissions.Grants.Default),

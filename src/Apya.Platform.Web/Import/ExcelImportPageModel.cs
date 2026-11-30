@@ -57,6 +57,14 @@ public abstract class ExcelImportPageModel<TLookups, TRow> : PlatformPageModel
     {
     }
 
+    /// <summary>
+    /// İlk sayfa okunduktan sonra, satırlar eşlenmeden ÖNCE çağrılır: ek sayfaları olan modül (ör. Kurumsal
+    /// Veriler'in kayıt listeleri) onları burada okuyup <paramref name="lookups"/>'a koyar. Dönen iletiler dosya
+    /// hatası olarak gösterilir. Varsayılan: ek sayfa yok.
+    /// </summary>
+    protected virtual Task<IReadOnlyList<string>> ReadAttachedSheetsAsync(IFormFile file, ImportSheet sheet, TLookups lookups)
+        => Task.FromResult<IReadOnlyList<string>>(Array.Empty<string>());
+
     /// <summary>Hatasız dosyanın iletisine eklenen özet (ör. kaç yeni, kaç güncelleme).</summary>
     protected virtual string? Summarize(IReadOnlyList<TRow> rows) => null;
 
@@ -120,6 +128,10 @@ public abstract class ExcelImportPageModel<TLookups, TRow> : PlatformPageModel
         var lookups = await LoadLookupsAsync();
         await using var stream = file.OpenReadStream();
         var sheet = ExcelImport.Read(stream, Columns(lookups), L, TransferTemplateContext.Aliases(TransferTemplateContext.Get(HttpContext)));
+        if (sheet.Errors.Count == 0)
+        {
+            sheet.Errors.AddRange(await ReadAttachedSheetsAsync(file, sheet, lookups));
+        }
         foreach (var row in sheet.Rows)
         {
             rows.Add(await MapAsync(row, lookups));
