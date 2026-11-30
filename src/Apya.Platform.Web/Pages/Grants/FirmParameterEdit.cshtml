@@ -199,6 +199,16 @@
                         </div>
 
                         <div class="col-12">
+                            <label class="form-label" for="FpOptionsSource">@L["FirmParams:Field.OptionsSource"]</label>
+                            <select class="form-select" id="FpOptionsSource" name="Input.OptionsSource" aria-describedby="FpOptionsSourceHelp">
+                                @foreach (var source in Enum.GetValues<FirmParameterOptionsSource>())
+                                {
+                                    <option value="@source" selected="@(source == Model.Input.OptionsSource)">@L["FirmParams:OptionsSource." + source]</option>
+                                }
+                            </select>
+                            <div class="form-text" id="FpOptionsSourceHelp">@L["FirmParams:Field.OptionsSource.Help"]</div>
+                        </div>
+                        <div class="col-12">
                             <label class="form-label" for="FpOptions">@L["FirmParams:Field.Options"]</label>
                             <textarea class="form-control" id="FpOptions" name="Input.OptionsText" rows="4" aria-describedby="FpOptionsHelp">@Model.Input.OptionsText</textarea>
                             <div class="form-text" id="FpOptionsHelp">@L["FirmParams:Field.Options.Help"]</div>

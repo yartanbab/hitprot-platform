@@ -23,7 +23,7 @@ public class FirmDataStale_Tests : PlatformEntityFrameworkCoreTestBase
 {
     // Eş finansman kapasitesi 6 ay, stratejik hedefler 24 ay geçerli (başlangıç kataloğu).
     private static readonly Guid Cofinancing = FirmParameterCatalog.CofinancingCapacityId;
-    private static readonly Guid PriorityAreas = FirmParameterCatalog.IdOf(20); // 12 ay geçerli
+    private static readonly Guid Expertise = FirmParameterCatalog.IdOf(24); // uzmanlık alanları, 12 ay geçerli
 
     private readonly ICurrentTenant _currentTenant;
 
@@ -93,15 +93,15 @@ public class FirmDataStale_Tests : PlatformEntityFrameworkCoreTestBase
 
         // 6 ay + 5 gün önce girilmiş kapasite: 5 gün önce süresi doldu.
         await ValueAsync(tenantId, Cofinancing, new FirmParameterInput(Number: 100_000m), today.AddMonths(-6).AddDays(-5));
-        // 12 ay geçerli öncelikli alanlar, 1 ay önce girildi: taze.
-        await ValueAsync(tenantId, PriorityAreas, new FirmParameterInput(Text: "Büyüme"), today.AddMonths(-1));
+        // 12 ay geçerli uzmanlık alanları, 1 ay önce girildi: taze.
+        await ValueAsync(tenantId, Expertise, new FirmParameterInput(Text: "Büyüme"), today.AddMonths(-1));
 
         await RunAsync(DateTime.Now);
         await RunAsync(DateTime.Now); // işçi günde birkaç kez koşar
 
         (await CountAsync(tenantId, admin, Cofinancing)).ShouldBe(1);
         (await CountAsync(tenantId, member, Cofinancing)).ShouldBe(0, "kurum verisini değiştiremeyen kullanıcıya gitmez");
-        (await CountAsync(tenantId, admin, PriorityAreas)).ShouldBe(0, "süresi dolmamış bilgi bildirilmez");
+        (await CountAsync(tenantId, admin, Expertise)).ShouldBe(0, "süresi dolmamış bilgi bildirilmez");
     }
 
     [Fact]

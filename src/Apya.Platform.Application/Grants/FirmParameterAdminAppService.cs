@@ -125,7 +125,12 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
 
         if (definition.DataType is FirmParameterDataType.Select or FirmParameterDataType.MultiSelect)
         {
-            definition.SetOptions((input.OptionsText ?? string.Empty).Split('\n').Select(o => o.Trim('\r', ' ', '\t')));
+            // Katalogdan gelen kaynakta seçenek listesi tutulmaz (okunurken çözülür).
+            definition.SetOptionsSource(input.OptionsSource);
+            if (input.OptionsSource == FirmParameterOptionsSource.Sabit)
+            {
+                definition.SetOptions((input.OptionsText ?? string.Empty).Split('\n').Select(o => o.Trim('\r', ' ', '\t')));
+            }
         }
 
         // Sütun gönderilmediyse şema korunur; yeni listede sütun ŞART (boş liste reddedilir).
@@ -188,6 +193,7 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
         MaxNumber = d.MaxNumber,
         MaxLength = d.MaxLength,
         Options = d.GetOptions().ToList(),
+        OptionsSource = d.OptionsSource,
         Columns = d.GetColumns().Select(ToDto).ToList(),
         MatchUsage = d.MatchUsage,
         Version = d.Version,

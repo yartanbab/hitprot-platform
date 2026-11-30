@@ -14,13 +14,13 @@ namespace Apya.Platform.Migrations
         /// <inheritdoc />
         protected override void Up(MigrationBuilder migrationBuilder)
         {
-            FirmParameterListRetirement.Apply(migrationBuilder);
+            FirmParameterListRetirement.Apply(migrationBuilder, 19, 21, 27, 28);
         }
 
         /// <inheritdoc />
         protected override void Down(MigrationBuilder migrationBuilder)
         {
-            FirmParameterListRetirement.Revert(migrationBuilder);
+            FirmParameterListRetirement.Revert(migrationBuilder, 19, 21, 27, 28);
         }
     }
 }

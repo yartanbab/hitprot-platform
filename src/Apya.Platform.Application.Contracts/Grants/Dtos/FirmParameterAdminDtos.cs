@@ -34,6 +34,7 @@ public class FirmParameterDefinitionDto
     public decimal? MaxNumber { get; set; }
     public int? MaxLength { get; set; }
     public List<string> Options { get; set; } = new();
+    public FirmParameterOptionsSource OptionsSource { get; set; }
 
     /// <summary>Kayıt listesinin sütunları; diğer tiplerde boş.</summary>
     public List<FirmParameterColumnDto> Columns { get; set; } = new();
@@ -71,8 +72,11 @@ public class SaveFirmParameterDefinitionDto
     public decimal? MaxNumber { get; set; }
     public int? MaxLength { get; set; }
 
-    /// <summary>Seçenekler, her satıra bir tane.</summary>
+    /// <summary>Seçenekler, her satıra bir tane. Yalnız sabit kaynakta okunur.</summary>
     public string? OptionsText { get; set; }
+
+    /// <summary>Seçimli tipte seçeneklerin kaynağı; sabit değilse seçenekler katalogdan okunur.</summary>
+    public FirmParameterOptionsSource OptionsSource { get; set; }
 
     /// <summary>
     /// Kayıt listesinin sütunları. null = DEĞİŞTİRME: sütun düzenleyicisi olmayan bir form

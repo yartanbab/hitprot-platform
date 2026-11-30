@@ -86,6 +86,7 @@ public class FirmParameterEditModel : AbpPageModel
             MaxNumber = Existing.MaxNumber,
             MaxLength = Existing.MaxLength,
             OptionsText = string.Join("\n", Existing.Options),
+            OptionsSource = Existing.OptionsSource,
             // Sütun düzenleyicisi yalnız kayıt listesinde basılır; diğer tiplerde null = şemaya dokunma.
             Columns = Existing.DataType == FirmParameterDataType.RecordList ? Existing.Columns : null,
             MatchUsage = Existing.MatchUsage,

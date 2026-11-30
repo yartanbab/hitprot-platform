@@ -65,7 +65,9 @@ public class GrantParameterCriterionAppService : PlatformAppService, IGrantParam
                 })
                 .ToList(),
             Parameters = definitions
-                .Where(d => d.IsActive && SupportsCriterion(d.DataType))
+                // Seçenekleri katalogdan gelen tercihler (istenen program, öncelikli alan…) program şartı
+                // değildir; öneri sıralamasına kendi kuralıyla girer.
+                .Where(d => d.IsActive && SupportsCriterion(d.DataType) && d.OptionsSource == FirmParameterOptionsSource.Sabit)
                 .OrderBy(d => d.Group).ThenBy(d => d.Order).ThenBy(d => d.Name)
                 .Select(d => new GrantCriterionParameterDto
                 {

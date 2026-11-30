@@ -166,6 +166,33 @@ public class FirmParameterRecordList_Tests
         definition.GetColumns().Single(c => c.Key == "year").Options.ShouldBeNull("seçimsiz sütunda seçenek tutulmaz");
     }
 
+    /// <summary>
+    /// Seçenekleri katalogdan gelen çoklu seçim: tanımda liste tutulmaz, değer çağıranın çözdüğü
+    /// anahtarlarla doğrulanır; çözülmeden gelen değer (liste boş) kabul edilmez.
+    /// </summary>
+    [Fact]
+    public void Katalogdan_secenekli_coklu_secim_cozulen_anahtarlarla_dogrulanir()
+    {
+        var topics = new FirmParameterDefinition(Guid.NewGuid(), "topics", "Konular", FirmParameterDataType.MultiSelect, FirmParameterGroup.Strateji);
+        topics.SetOptionsSource(FirmParameterOptionsSource.KonuSozlugu);
+        var resolved = new[] { "Egitim", "Gıda" };
+
+        var value = new FirmParameterValue(Guid.NewGuid(), Guid.NewGuid(), topics,
+            new FirmParameterInput(Choices: new[] { "Gıda", "Egitim" }), FirmParameterOrigin.UserEntry, Now, resolved);
+        value.GetChoices(topics).ShouldBe(new[] { "Gıda", "Egitim" });
+
+        CodeOf(() => new FirmParameterValue(Guid.NewGuid(), Guid.NewGuid(), topics,
+                new FirmParameterInput(Choices: new[] { "Uzay" }), FirmParameterOrigin.UserEntry, Now, resolved))
+            .ShouldBe(PlatformDomainErrorCodes.FirmParameterOptionNotAllowed);
+        CodeOf(() => new FirmParameterValue(Guid.NewGuid(), Guid.NewGuid(), topics,
+                new FirmParameterInput(Choices: new[] { "Gıda" }), FirmParameterOrigin.UserEntry, Now))
+            .ShouldBe(PlatformDomainErrorCodes.FirmParameterOptionNotAllowed, "seçenekler çözülmeden yazılamaz");
+
+        Should.Throw<InvalidOperationException>(() =>
+            new FirmParameterDefinition(Guid.NewGuid(), "plain", "Düz", FirmParameterDataType.Text, FirmParameterGroup.Kimlik)
+                .SetOptionsSource(FirmParameterOptionsSource.HibeProgramlari));
+    }
+
     [Fact]
     public void Gecersiz_sutun_tanimi_reddedilir()
     {

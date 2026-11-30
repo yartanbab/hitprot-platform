@@ -84,15 +84,22 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
         FirmParameterDefinition definition,
         FirmParameterInput input,
         FirmParameterOrigin origin,
-        DateTime now) : base(id)
+        DateTime now,
+        IReadOnlyCollection<string>? options = null) : base(id)
     {
         TenantId = tenantId;
         DefinitionId = definition.Id;
-        Set(definition, input, origin, now);
+        Set(definition, input, origin, now, options);
     }
 
-    /// <summary>Değeri tanımın kurallarına göre doğrular ve kökeniyle birlikte yazar.</summary>
-    public void Set(FirmParameterDefinition definition, FirmParameterInput input, FirmParameterOrigin origin, DateTime now)
+    /// <summary>
+    /// Değeri tanımın kurallarına göre doğrular ve kökeniyle birlikte yazar.
+    /// <paramref name="options"/>: seçenekleri katalogdan çözülen (sabit olmayan kaynaklı) seçimli
+    /// tanımda geçerli değerler; çağıran çözer (<see cref="FirmParameterOptionsProvider"/>). Boşsa
+    /// tanımdaki sabit liste kullanılır.
+    /// </summary>
+    public void Set(FirmParameterDefinition definition, FirmParameterInput input, FirmParameterOrigin origin, DateTime now,
+        IReadOnlyCollection<string>? options = null)
     {
         if (definition.Id != DefinitionId)
         {
@@ -152,10 +159,10 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
                 flag = input.Bool ?? throw Error(PlatformDomainErrorCodes.FirmParameterValueRequired, definition);
                 break;
             case FirmParameterDataType.Select:
-                text = RequireOption(definition, input.Text);
+                text = RequireOption(definition, input.Text, options ?? definition.GetOptions());
                 break;
             case FirmParameterDataType.MultiSelect:
-                text = RequireChoices(definition, input.Choices);
+                text = RequireChoices(definition, input.Choices, options ?? definition.GetOptions());
                 break;
             default:
                 throw new ArgumentOutOfRangeException(nameof(definition), definition.DataType, null);
@@ -280,21 +287,21 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
         return number;
     }
 
-    private static string RequireOption(FirmParameterDefinition definition, string? value)
+    private static string RequireOption(FirmParameterDefinition definition, string? value, IReadOnlyCollection<string> options)
     {
         var option = value?.Trim();
         if (string.IsNullOrEmpty(option))
         {
             throw Error(PlatformDomainErrorCodes.FirmParameterValueRequired, definition);
         }
-        if (!definition.GetOptions().Contains(option, StringComparer.Ordinal))
+        if (!options.Contains(option, StringComparer.Ordinal))
         {
             throw Error(PlatformDomainErrorCodes.FirmParameterOptionNotAllowed, definition).WithData("Value", option);
         }
         return option;
     }
 
-    private static string RequireChoices(FirmParameterDefinition definition, IReadOnlyList<string>? values)
+    private static string RequireChoices(FirmParameterDefinition definition, IReadOnlyList<string>? values, IReadOnlyCollection<string> options)
     {
         var choices = (values ?? Array.Empty<string>())
             .Where(v => !string.IsNullOrWhiteSpace(v))
@@ -305,7 +312,6 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
         {
             throw Error(PlatformDomainErrorCodes.FirmParameterValueRequired, definition);
         }
-        var options = definition.GetOptions();
         var unknown = choices.FirstOrDefault(c => !options.Contains(c, StringComparer.Ordinal));
         if (unknown != null)
         {

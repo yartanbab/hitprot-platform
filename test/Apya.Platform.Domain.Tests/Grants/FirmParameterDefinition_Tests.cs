@@ -168,7 +168,7 @@ public class FirmParameterCatalog_Tests
         var editable = FirmParameterCatalog.Build()
             .Where(d => d.IsActive && !d.IsSystem && d.AllowedSources.HasFlag(FirmParameterSource.Kullanici))
             .ToList();
-        editable.Count.ShouldBe(19);
+        editable.Count.ShouldBe(20);
 
         foreach (var definition in editable)
         {
@@ -190,24 +190,33 @@ public class FirmParameterCatalog_Tests
     }
 
     /// <summary>
-    /// Serbest metinden kayıt listesine çevrilen dört alan: eski tanım katalogda kalır ama
-    /// pasiftir (satır numarası kimlik), yeni liste aynı adla ve sütunlarıyla aktiftir.
+    /// Serbest metinden yeni biçime çevrilen alanlar: eski tanım katalogda kalır ama pasiftir (satır
+    /// numarası kimlik), yerini alan aynı adla aktiftir — kayıt listesi sütunlarıyla, çoklu seçim
+    /// katalogdan gelen seçeneklerle.
     /// </summary>
     [Fact]
-    public void Listeye_cevrilen_serbest_metin_pasiftir_yeni_liste_aktif_ve_sutunludur()
+    public void Yeni_bicime_cevrilen_serbest_metin_pasiftir_yerini_alan_aktiftir()
     {
         var catalog = FirmParameterCatalog.Build().ToDictionary(d => d.Id);
-        FirmParameterCatalog.Replacements.Count.ShouldBe(4);
+        FirmParameterCatalog.Replacements.Count.ShouldBe(7);
 
         foreach (var (listId, previousId) in FirmParameterCatalog.Replacements)
         {
             var list = catalog[listId];
             var previous = catalog[previousId];
 
-            list.DataType.ShouldBe(FirmParameterDataType.RecordList);
+            list.DataType.ShouldBeOneOf(FirmParameterDataType.RecordList, FirmParameterDataType.MultiSelect);
             list.IsActive.ShouldBeTrue(list.Code);
-            list.GetColumns().ShouldNotBeEmpty(list.Code);
-            list.GetColumns()[0].Required.ShouldBeTrue(list.Code + ": ilk sütun satırı tanımlar, boş geçilemez");
+            if (list.DataType == FirmParameterDataType.RecordList)
+            {
+                list.GetColumns().ShouldNotBeEmpty(list.Code);
+                list.GetColumns()[0].Required.ShouldBeTrue(list.Code + ": ilk sütun satırı tanımlar, boş geçilemez");
+            }
+            else
+            {
+                list.OptionsSource.ShouldNotBe(FirmParameterOptionsSource.Sabit, list.Code + ": seçenekler katalogdan gelir");
+                list.OptionsJson.ShouldBeNull(list.Code + ": katalogdan gelen seçenek tanıma kopyalanmaz");
+            }
             list.Name.ShouldBe(previous.Name, "kurum aynı soruyu tanısın");
 
             previous.DataType.ShouldBe(FirmParameterDataType.LongText);

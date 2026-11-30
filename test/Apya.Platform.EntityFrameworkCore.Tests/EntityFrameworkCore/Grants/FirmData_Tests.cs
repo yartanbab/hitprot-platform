@@ -19,7 +19,7 @@ namespace Apya.Platform.EntityFrameworkCore.Grants;
 public class FirmData_Tests : PlatformEntityFrameworkCoreTestBase
 {
     private static readonly Guid Cofinancing = FirmParameterCatalog.IdOf(26);
-    private static readonly Guid PriorityAreas = FirmParameterCatalog.IdOf(20); // uzun metin örneği
+    private static readonly Guid Expertise = FirmParameterCatalog.IdOf(24); // uzun metin örneği (uzmanlık alanları)
     private static readonly Guid PublicDebt = FirmParameterCatalog.IdOf(34);
     private static readonly Guid AnnualRevenue = FirmParameterCatalog.IdOf(6); // sistem parametresi
 
@@ -71,14 +71,14 @@ public class FirmData_Tests : PlatformEntityFrameworkCoreTestBase
     {
         using (_currentTenant.Change(Guid.NewGuid()))
         {
-            var data = await _service.SaveMineAsync(Save((Cofinancing, "0"), (PriorityAreas, "   "), (PublicDebt, "false")));
+            var data = await _service.SaveMineAsync(Save((Cofinancing, "0"), (Expertise, "   "), (PublicDebt, "false")));
 
             Item(data, Cofinancing).HasValue.ShouldBeTrue();
             Item(data, Cofinancing).RawValue.ShouldBe("0");
             Item(data, PublicDebt).RawValue.ShouldBe("false", "'hayır' bir cevaptır");
-            Item(data, PriorityAreas).HasValue.ShouldBeFalse();
+            Item(data, Expertise).HasValue.ShouldBeFalse();
             data.FilledCount.ShouldBe(2);
-            (await RowAsync(PriorityAreas)).ShouldBeNull();
+            (await RowAsync(Expertise)).ShouldBeNull();
         }
     }
 
@@ -109,7 +109,7 @@ public class FirmData_Tests : PlatformEntityFrameworkCoreTestBase
                 new FirmParameterOrigin(FirmParameterSource.BelgeAi, Confidence: 90, Page: 4)));
             var before = (await RowAsync(Cofinancing))!;
 
-            await _service.SaveMineAsync(Save((Cofinancing, "100000"), (PriorityAreas, "Bölgesel büyüme")));
+            await _service.SaveMineAsync(Save((Cofinancing, "100000"), (Expertise, "Bölgesel büyüme")));
 
             var after = (await RowAsync(Cofinancing))!;
             after.Source.ShouldBe(FirmParameterSource.BelgeAi);
@@ -131,11 +131,11 @@ public class FirmData_Tests : PlatformEntityFrameworkCoreTestBase
         using (_currentTenant.Change(Guid.NewGuid()))
         {
             var error = await Should.ThrowAsync<BusinessException>(
-                () => _service.SaveMineAsync(Save((PriorityAreas, "Geçerli metin"), (Cofinancing, raw))));
+                () => _service.SaveMineAsync(Save((Expertise, "Geçerli metin"), (Cofinancing, raw))));
 
             error.Code.ShouldStartWith("Platform:FirmParameter:");
             error.Data["Name"].ShouldNotBeNull();
-            (await RowAsync(PriorityAreas)).ShouldBeNull("aynı gönderimdeki geçerli alan da yarım kaydedilmez");
+            (await RowAsync(Expertise)).ShouldBeNull("aynı gönderimdeki geçerli alan da yarım kaydedilmez");
         }
     }
 
