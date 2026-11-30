@@ -8367,6 +8367,24 @@ html[data-sidebar] .apya-sidebar-resizer {
     background: var(--apya-surface-sunken);
     color: var(--apya-text-secondary);
 }
+/* Kayıt listesi ("+ Satır ekle"): masaüstünde sütunlar yan yana tek satır, telefonda her
+   kayıt alt alta alanlı bir kart. Sütun başlıkları masaüstünde bir kez, telefonda alanın üstünde. */
+.apya-record-list__row + .apya-record-list__row { margin-top: var(--apya-space-2); }
+.apya-record-list__actions {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    gap: var(--apya-space-2);
+    min-width: 2.5rem;
+}
+@media (max-width: 767.98px) {
+    .apya-record-list__row {
+        margin-inline: 0;
+        padding: var(--apya-space-2) var(--apya-space-1) var(--apya-space-1);
+        border: 1px solid var(--apya-border-default);
+        border-radius: var(--apya-radius-lg);
+    }
+}
 
 /* ----------------------------------------------------------------------------
    27) SISTEM SAGLIGI - teshis konsolu

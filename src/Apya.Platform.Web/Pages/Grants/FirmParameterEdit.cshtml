@@ -7,6 +7,59 @@
 @{
     ViewBag.Title = L[Model.IsNew ? "FirmParams:NewTitle" : "FirmParams:EditTitle"].Value;
     var type = Model.Input.DataType;
+    var columns = Model.Input.Columns ?? new List<Apya.Platform.Grants.Dtos.FirmParameterColumnDto>();
+
+    // Kayıt listesinin bir sütunu. Şablonda alanların "name"i YOK (bkz. apya-repeater.js).
+    // async: <option> MVC etiket yardımcısından geçer, eşzamanlı yerel fonksiyonda derlenmez.
+    async Task ColumnRow(string row, Apya.Platform.Grants.Dtos.FirmParameterColumnDto column, string? options, bool template)
+    {
+        string? Name(string name) => template ? null : name.Replace("#", row);
+        string? Id(string id) => template ? null : id.Replace("#", row);
+        <div class="border rounded p-2 mb-2 apya-column-row" data-repeater-row>
+            <div class="row g-2 align-items-end">
+                <div class="col-md-3">
+                    <label class="form-label small mb-1" for="@Id("FpCol#Key")" data-for="FpCol#Key">@L["FirmParams:Column.Key"]</label>
+                    <input class="form-control form-control-sm" id="@Id("FpCol#Key")" data-id="FpCol#Key" name="@Name("Input.Columns[#].Key")" data-name="Input.Columns[#].Key"
+                           value="@column.Key" maxlength="@FirmParameterConsts.MaxColumnKeyLength" pattern="[a-z][a-z0-9_]*" autocomplete="off" spellcheck="false" />
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small mb-1" for="@Id("FpCol#Label")" data-for="FpCol#Label">@L["FirmParams:Column.Label"]</label>
+                    <input class="form-control form-control-sm" id="@Id("FpCol#Label")" data-id="FpCol#Label" name="@Name("Input.Columns[#].Label")" data-name="Input.Columns[#].Label"
+                           value="@column.Label" maxlength="@FirmParameterConsts.MaxColumnLabelLength" />
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small mb-1" for="@Id("FpCol#Type")" data-for="FpCol#Type">@L["FirmParams:Column.Type"]</label>
+                    <select class="form-select form-select-sm" id="@Id("FpCol#Type")" data-id="FpCol#Type" name="@Name("Input.Columns[#].Type")" data-name="Input.Columns[#].Type">
+                        @foreach (var t in Enum.GetValues<FirmParameterColumnType>())
+                        {
+                            <option value="@t" selected="@(t == column.Type)">@L["FirmParams:ColumnType." + t]</option>
+                        }
+                    </select>
+                </div>
+                <div class="col-md-2">
+                    <label class="form-label small mb-1" for="@Id("FpCol#Placeholder")" data-for="FpCol#Placeholder">@L["FirmParams:Column.Placeholder"]</label>
+                    <input class="form-control form-control-sm" id="@Id("FpCol#Placeholder")" data-id="FpCol#Placeholder" name="@Name("Input.Columns[#].Placeholder")" data-name="Input.Columns[#].Placeholder"
+                           value="@column.Placeholder" maxlength="@FirmParameterConsts.MaxPlaceholderLength" />
+                </div>
+                <div class="col-md-2 d-flex align-items-center justify-content-between gap-1">
+                    <div class="form-check mb-1">
+                        <input class="form-check-input" type="checkbox" id="@Id("FpCol#Required")" data-id="FpCol#Required" name="@Name("Input.Columns[#].Required")" data-name="Input.Columns[#].Required"
+                               value="true" checked="@column.Required" />
+                        <input type="hidden" name="@Name("Input.Columns[#].Required")" data-name="Input.Columns[#].Required" value="false" />
+                        <label class="form-check-label small" for="@Id("FpCol#Required")" data-for="FpCol#Required">@L["FirmParams:Column.Required"]</label>
+                    </div>
+                    <button type="button" class="btn btn-link btn-sm text-danger p-1" data-repeater-remove
+                            aria-label="@L["FirmParams:Column.Remove"]" title="@L["FirmParams:Column.Remove"]">
+                        <i class="fa fa-trash-can" aria-hidden="true"></i>
+                    </button>
+                </div>
+                <div class="col-12">
+                    <label class="form-label small mb-1" for="@Id("FpCol#Options")" data-for="FpCol#Options">@L["FirmParams:Column.Options"]</label>
+                    <textarea class="form-control form-control-sm" rows="2" id="@Id("FpCol#Options")" data-id="FpCol#Options" name="@Name("ColumnOptions[#]")" data-name="ColumnOptions[#]">@options</textarea>
+                </div>
+            </div>
+        </div>
+    }
 }
 
 <div data-page-description="@L["FirmParams:Description"]" class="apya-page--narrow apya-grant-scope">
@@ -43,8 +96,7 @@
                         @if (Model.IsNew)
                         {
                             <select class="form-select" id="FpType" name="Input.DataType" aria-describedby="FpTypeHelp">
-                                @* Kayıt listesi sütun düzenleyicisi ve kurum ekranı gelene dek seçilemez. *@
-                                @foreach (var t in Enum.GetValues<FirmParameterDataType>().Where(t => t != FirmParameterDataType.RecordList))
+                                @foreach (var t in Enum.GetValues<FirmParameterDataType>())
                                 {
                                     <option value="@t" selected="@(t == type)">@L["FirmParams:DataType." + t]</option>
                                 }
@@ -152,6 +204,30 @@
                             <div class="form-text" id="FpOptionsHelp">@L["FirmParams:Field.Options.Help"]</div>
                         </div>
 
+                        @if (Model.IsNew || type == FirmParameterDataType.RecordList)
+                        {
+                            <div class="col-12" data-repeater data-firm-param-columns>
+                                <div class="form-label mb-0">@L["FirmParams:Field.Columns"]</div>
+                                <div class="form-text mt-0 mb-2">@L["FirmParams:Field.Columns.Help"]</div>
+                                <div data-repeater-rows>
+                                    @for (var c = 0; c < columns.Count; c++)
+                                    {
+                                        await ColumnRow(c.ToString(), columns[c], c < Model.ColumnOptions.Count ? Model.ColumnOptions[c] : null, false);
+                                    }
+                                    @if (columns.Count == 0)
+                                    {
+                                        await ColumnRow("0", new Apya.Platform.Grants.Dtos.FirmParameterColumnDto(), null, false);
+                                    }
+                                </div>
+                                <template data-repeater-template>
+                                    @{ await ColumnRow("#", new Apya.Platform.Grants.Dtos.FirmParameterColumnDto(), null, true); }
+                                </template>
+                                <button type="button" class="btn btn-outline-primary btn-sm" data-repeater-add>
+                                    <i class="fa fa-plus me-1" aria-hidden="true"></i>@L["FirmParams:Column.Add"]
+                                </button>
+                            </div>
+                        }
+
                         <div class="col-md-6">
                             <div class="form-check">
                                 <input class="form-check-input" type="checkbox" id="FpDoc" name="Input.AllowDocumentSource" value="true" checked="@Model.Input.AllowDocumentSource" />
@@ -177,3 +253,7 @@
         </div>
     </form>
 </div>
+
+@section scripts {
+    <abp-script src="/js/apya-repeater.js" />
+}

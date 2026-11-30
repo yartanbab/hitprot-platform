@@ -1,5 +1,7 @@
 using System;
+using System.Collections.Generic;
 using System.Globalization;
+using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
@@ -41,6 +43,13 @@ public class FirmParameterEditModel : AbpPageModel
     [BindProperty]
     public string? MaxText { get; set; }
 
+    /// <summary>
+    /// Kayıt listesi sütunlarının seçenekleri, sütunla AYNI sırada, her satıra bir seçenek.
+    /// Sütun DTO'su seçenekleri liste olarak taşır; metin kutusu buradan bölünür.
+    /// </summary>
+    [BindProperty]
+    public List<string?> ColumnOptions { get; set; } = new();
+
     public bool IsNew => Id == null;
 
     /// <summary>Düzenlenen tanımın değişmeyen bilgileri (kod, tip, sistem mi, sürüm).</summary>
@@ -77,10 +86,13 @@ public class FirmParameterEditModel : AbpPageModel
             MaxNumber = Existing.MaxNumber,
             MaxLength = Existing.MaxLength,
             OptionsText = string.Join("\n", Existing.Options),
+            // Sütun düzenleyicisi yalnız kayıt listesinde basılır; diğer tiplerde null = şemaya dokunma.
+            Columns = Existing.DataType == FirmParameterDataType.RecordList ? Existing.Columns : null,
             MatchUsage = Existing.MatchUsage,
             IsActive = Existing.IsActive,
             Order = Existing.Order
         };
+        ColumnOptions = Existing.Columns.Select(c => (string?)string.Join("\n", c.Options)).ToList();
         MinText = Existing.MinNumber?.ToString(CultureInfo.InvariantCulture);
         MaxText = Existing.MaxNumber?.ToString(CultureInfo.InvariantCulture);
     }
@@ -106,6 +118,24 @@ public class FirmParameterEditModel : AbpPageModel
         }
         Input.MinNumber = min;
         Input.MaxNumber = max;
+
+        if (Input.Columns != null)
+        {
+            for (var c = 0; c < Input.Columns.Count; c++)
+            {
+                var text = c < ColumnOptions.Count ? ColumnOptions[c] : null;
+                Input.Columns[c].Options = (text ?? string.Empty).Split('\n')
+                    .Select(o => o.Trim('\r', ' ', '\t'))
+                    .Where(o => o.Length > 0)
+                    .ToList();
+            }
+            // "+ Sütun ekle" ile açılıp boş bırakılan satır sütun sayılmaz. Seçenekler yeniden
+            // hizalanır: hata olursa form bu ikisinden yeniden çizilir.
+            Input.Columns = Input.Columns
+                .Where(c => !string.IsNullOrWhiteSpace(c.Key) || !string.IsNullOrWhiteSpace(c.Label))
+                .ToList();
+            ColumnOptions = Input.Columns.Select(c => (string?)string.Join("\n", c.Options)).ToList();
+        }
 
         try
         {

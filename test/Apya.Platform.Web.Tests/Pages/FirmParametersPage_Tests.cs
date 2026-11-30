@@ -129,6 +129,60 @@ public class FirmParametersPage_Tests : PlatformWebTestBase
         HtmlEntity.DeEntitize(await response.Content.ReadAsStringAsync()).ShouldContain("Bu kodla bir parametre zaten var.");
     }
 
+    /// <summary>
+    /// Kayıt listesi sütun düzenleyicisi: sütunlar ve seçimli sütunun seçenekleri formdan gelir;
+    /// "+ Sütun ekle" ile eklenen satır tarayıcıdaki adıyla gönderilir. 🔴 Düzenleme formu
+    /// sütunları geri basmazsa yalnız adı değiştirip kaydetmek şemayı silerdi.
+    /// </summary>
+    [Fact]
+    public async Task Kayit_listesi_sutunlariyla_formdan_acilir_ve_duzenlemede_korunur()
+    {
+        var html = await GetResponseAsStringAsync("/Grants/FirmParameterEdit");
+        Load(html).DocumentNode.SelectSingleNode($"//select[@name='Input.DataType']/option[@value='{nameof(FirmParameterDataType.RecordList)}']")
+            .ShouldNotBeNull("kayıt listesi artık seçilebilir");
+        Load(html).DocumentNode.SelectNodes("//template//*[@name]").ShouldBeNull("şablonun alanları forma karışmamalı");
+
+        var form = ReadForm(html);
+        Set(form, "Input.Code", "partner_list");
+        Set(form, "Input.Name", "Ortaklıklar");
+        Set(form, "Input.DataType", nameof(FirmParameterDataType.RecordList));
+        Set(form, "Input.Columns[0].Key", "organization");
+        Set(form, "Input.Columns[0].Label", "Kurum");
+        Set(form, "Input.Columns[0].Type", nameof(FirmParameterColumnType.Text));
+        form.Add(new("Input.Columns[1].Key", "country"));
+        form.Add(new("Input.Columns[1].Label", "Ülke"));
+        form.Add(new("Input.Columns[1].Type", nameof(FirmParameterColumnType.Select)));
+        form.Add(new("Input.Columns[1].Placeholder", ""));
+        form.Add(new("Input.Columns[1].Required", "true"));
+        form.Add(new("Input.Columns[1].Required", "false"));
+        form.Add(new("ColumnOptions[1]", "Türkiye\r\nAlmanya\r\n"));
+        // "+ Sütun ekle" ile açılıp boş bırakılan satır sütun sayılmaz.
+        form.Add(new("Input.Columns[2].Key", ""));
+        form.Add(new("Input.Columns[2].Label", ""));
+        form.Add(new("Input.Columns[2].Type", nameof(FirmParameterColumnType.Text)));
+        form.Add(new("Input.Columns[2].Required", "false"));
+        form.Add(new("ColumnOptions[2]", ""));
+
+        (await Client.PostAsync("/Grants/FirmParameterEdit", new FormUrlEncodedContent(form))).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        var service = GetRequiredService<IFirmParameterAdminAppService>();
+        var created = (await service.GetListAsync()).Single(d => d.Code == "partner_list");
+        created.Columns.Select(c => c.Key).ShouldBe(new[] { "organization", "country" });
+        created.Columns[1].Options.ShouldBe(new[] { "Türkiye", "Almanya" });
+        created.Columns[1].Required.ShouldBeTrue();
+        created.Columns[0].Required.ShouldBeFalse();
+
+        var edit = ReadForm(await GetResponseAsStringAsync($"/Grants/FirmParameterEdit?id={created.Id}"));
+        Set(edit, "Input.Name", "Ortaklıklarımız");
+        (await Client.PostAsync("/Grants/FirmParameterEdit", new FormUrlEncodedContent(edit))).StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+        var after = await service.GetAsync(created.Id);
+        after.Name.ShouldBe("Ortaklıklarımız");
+        after.Columns.Select(c => c.Key).ShouldBe(new[] { "organization", "country" });
+        after.Columns[1].Options.ShouldBe(new[] { "Türkiye", "Almanya" });
+        after.Columns[1].Required.ShouldBeTrue("zorunluluk formdan geri gelmeli");
+    }
+
     // --- Yardımcılar ---
 
     private static HtmlDocument Load(string html)

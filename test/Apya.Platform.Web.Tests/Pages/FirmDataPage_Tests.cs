@@ -91,6 +91,67 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         });
     }
 
+    /// <summary>
+    /// Kayıt listesi: satırlar sözlük bağlamasıyla (Items[k].Records[r][anahtar]) gelir. "+ Satır ekle"
+    /// tarayıcıda yeni satıra ad verir; burada aynı adla eklenir. Şablonun alanları forma karışmaz.
+    /// </summary>
+    [Fact]
+    public async Task Kayit_listesi_satir_satir_basilir_ve_formdan_kaydedilir()
+    {
+        var list = await GetRequiredService<IFirmParameterAdminAppService>().CreateAsync(new Grants.Dtos.SaveFirmParameterDefinitionDto
+        {
+            Code = "partner_list",
+            Name = "Ortaklıklar",
+            DataType = FirmParameterDataType.RecordList,
+            Group = FirmParameterGroup.Ortaklik,
+            Columns = new()
+            {
+                new() { Key = "organization", Label = "Kurum", Type = FirmParameterColumnType.Text, Required = true },
+                new() { Key = "country", Label = "Ülke", Type = FirmParameterColumnType.Select, Options = { "Türkiye", "Almanya" } },
+                new() { Key = "year", Label = "Yıl", Type = FirmParameterColumnType.Year }
+            }
+        });
+        var tenantId = await CreateTenantAsync();
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            var html = await client.GetStringAsync("/CompanyProfile/Data");
+            var block = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='partner_list']");
+            block.SelectSingleNode(".//*[@data-firm-param-records]").ShouldNotBeNull();
+            block.SelectSingleNode(".//*[@data-firm-param-record-add]").ShouldNotBeNull();
+            block.SelectNodes(".//template//*[@name]").ShouldBeNull("şablonun alanları forma karışmamalı");
+
+            var form = ReadForm(html);
+            var prefix = form.Single(f => f.Key.EndsWith(".Records[0][organization]")).Key[..^"[0][organization]".Length];
+            SetKey(form, prefix + "[0][organization]", "ODTÜ");
+            SetKey(form, prefix + "[0][country]", "Türkiye");
+            SetKey(form, prefix + "[0][year]", "2024");
+            form.Add(new(prefix + "[1][organization]", "Fraunhofer"));
+            form.Add(new(prefix + "[1][country]", "Almanya"));
+            form.Add(new(prefix + "[1][year]", ""));
+
+            var response = await client.PostAsync("/CompanyProfile/Data", new FormUrlEncodedContent(form));
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+            var after = Load(await client.GetStringAsync("/CompanyProfile/Data"))
+                .DocumentNode.SelectSingleNode("//*[@data-firm-param='partner_list']");
+            var rows = after.SelectNodes(".//*[@data-repeater-rows]/*[@data-repeater-row]");
+            rows.Count.ShouldBe(2);
+            HtmlEntity.DeEntitize(rows[0].SelectSingleNode(".//input[@data-name and contains(@name,'[organization]')]").GetAttributeValue("value", ""))
+                .ShouldBe("ODTÜ");
+            HtmlEntity.DeEntitize(rows[1].SelectSingleNode(".//select[contains(@name,'[country]')]/option[@selected]").GetAttributeValue("value", ""))
+                .ShouldBe("Almanya");
+            HtmlEntity.DeEntitize(after.SelectSingleNode(".//*[@data-firm-param-origin]").InnerText).ShouldContain("Elle girildi");
+        });
+
+        using (GetRequiredService<ICurrentTenant>().Change(tenantId))
+        {
+            var records = await GetRequiredService<IRepository<FirmParameterRecord, Guid>>().GetListAsync();
+            records.Count.ShouldBe(2);
+            records.OrderBy(r => r.Order).First().CellsJson.ShouldBe("{\"organization\":\"ODTÜ\",\"country\":\"Türkiye\",\"year\":2024}");
+        }
+    }
+
     [Fact]
     public async Task Gonderim_girilenleri_kaydeder_bos_birakilani_bilinmiyor_birakir()
     {
@@ -229,6 +290,13 @@ public class FirmDataPage_Tests : PlatformWebTestBase
             values.Add(new KeyValuePair<string, string>(name, WebUtility.HtmlDecode(value)));
         }
         return values;
+    }
+
+    private static void SetKey(List<KeyValuePair<string, string>> form, string key, string value)
+    {
+        var at = form.FindIndex(f => f.Key == key);
+        at.ShouldBeGreaterThanOrEqualTo(0, key + " alanı formda yok");
+        form[at] = new KeyValuePair<string, string>(key, value);
     }
 
     /// <summary>Tanım kimliğinin gizli alanını bulur ve aynı satırın değerini yazar.</summary>
