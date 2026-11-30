@@ -165,7 +165,15 @@ public class FirmDataGapCalculator : DomainService
     {
         if (definition.SystemKey is not { } key)
         {
-            return unknownParametersByCall.Count(ids => ids.Contains(definition.Id));
+            // Kayıt listesinde programın şartı listeden hesaplanan sinyale ("yurt dışı ortak sayısı")
+            // konmuş olabilir: o şart da bu liste girilince ölçülür. Hesaplanan sinyal kullanıcıdan
+            // istenmediği için kendisi eksik listesinde çıkmaz; fayda kaynak listeye yazılır.
+            var measured = FirmParameterCatalog.Derivations
+                .Where(d => d.SourceId == definition.Id)
+                .Select(d => d.DefinitionId)
+                .Append(definition.Id)
+                .ToHashSet();
+            return unknownParametersByCall.Count(ids => ids.Overlaps(measured));
         }
 
         if (RuleOf(key) is { } rule)

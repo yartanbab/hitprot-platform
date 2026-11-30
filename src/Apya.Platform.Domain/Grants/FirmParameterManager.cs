@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp;
@@ -94,11 +95,16 @@ public class FirmParameterManager : DomainService
         if (value == null)
         {
             value = new FirmParameterValue(GuidGenerator.Create(), tenantId, definition, input, origin, now);
-            return await _valueRepository.InsertAsync(value, autoSave: true);
+            value = await _valueRepository.InsertAsync(value, autoSave: true);
+        }
+        else
+        {
+            value.Set(definition, input, origin, now);
+            value = await _valueRepository.UpdateAsync(value, autoSave: true);
         }
 
-        value.Set(definition, input, origin, now);
-        return await _valueRepository.UpdateAsync(value, autoSave: true);
+        await SyncDerivedAsync(definition, value);
+        return value;
     }
 
     /// <summary>
@@ -109,10 +115,13 @@ public class FirmParameterManager : DomainService
     {
         RequireTenantId();
         var definition = await _definitionRepository.GetAsync(definitionId);
-        var value = await _valueRepository.FirstOrDefaultAsync(v => v.DefinitionId == definitionId)
+        var value = await _valueRepository.FindAsync(v => v.DefinitionId == definitionId, includeDetails: true)
                     ?? throw new BusinessException(PlatformDomainErrorCodes.FirmParameterValueRequired).WithData("Name", definition.Name);
         value.Confirm(Clock.Now);
-        return await _valueRepository.UpdateAsync(value, autoSave: true);
+        value = await _valueRepository.UpdateAsync(value, autoSave: true);
+        // Hesaplanan sinyaller listenin güncelliğini taşır: liste teyit edilince onlar da tazelenir.
+        await SyncDerivedAsync(definition, value);
+        return value;
     }
 
     /// <summary>
@@ -123,6 +132,67 @@ public class FirmParameterManager : DomainService
     {
         RequireTenantId();
         await _valueRepository.DeleteAsync(v => v.DefinitionId == definitionId, autoSave: true);
+        var definition = await _definitionRepository.FindAsync(definitionId);
+        if (definition != null)
+        {
+            await SyncDerivedAsync(definition, null);
+        }
+    }
+
+    /// <summary>
+    /// Kayıt listesinden hesaplanan sinyalleri (<see cref="FirmParameterCatalog.Derivations"/>) yeniden
+    /// yazar. Liste doluysa sayım 0 da bir değerdir; liste "bilinmiyor"sa ya da hesaplanacak sayı
+    /// yoksa (bütçesiz satırlar) sinyal de bilinmiyor olur, satırı silinir. Güncellik kaynak listeden
+    /// gelir: liste bayatlayınca hesaplanan değer de bayatlar.
+    /// </summary>
+    private async Task SyncDerivedAsync(FirmParameterDefinition source, FirmParameterValue? value)
+    {
+        var derivations = FirmParameterCatalog.Derivations.Where(d => d.SourceId == source.Id).ToList();
+        if (derivations.Count == 0)
+        {
+            return;
+        }
+
+        var tenantId = RequireTenantId();
+        var rows = value == null
+            ? new List<IReadOnlyDictionary<string, string?>>()
+            : value.GetRecords()
+                .Select(r => (IReadOnlyDictionary<string, string?>)FirmParameterRecords.ReadCells(source, r.CellsJson))
+                .ToList();
+        var origin = new FirmParameterOrigin(FirmParameterSource.Hesaplama);
+
+        foreach (var derivation in derivations)
+        {
+            // Tanım henüz tohumlanmamış ya da host kapatmışsa yazılacak yer yok.
+            var derived = await _definitionRepository.FindAsync(derivation.DefinitionId);
+            if (derived == null || !derived.IsActive)
+            {
+                continue;
+            }
+
+            var result = value == null ? null : derivation.Compute(rows);
+            var existing = await _valueRepository.FindAsync(v => v.DefinitionId == derivation.DefinitionId, includeDetails: false);
+            if (result == null)
+            {
+                if (existing != null)
+                {
+                    await _valueRepository.DeleteAsync(existing, autoSave: true);
+                }
+                continue;
+            }
+
+            var input = new FirmParameterInput(Number: result);
+            if (existing == null)
+            {
+                await _valueRepository.InsertAsync(
+                    new FirmParameterValue(GuidGenerator.Create(), tenantId, derived, input, origin, value!.ConfirmedAt), autoSave: true);
+            }
+            else
+            {
+                existing.Set(derived, input, origin, value!.ConfirmedAt);
+                await _valueRepository.UpdateAsync(existing, autoSave: true);
+            }
+        }
     }
 
     private Guid RequireTenantId()

@@ -237,6 +237,74 @@ public class FirmDataRecordList_Tests : PlatformEntityFrameworkCoreTestBase
         }
     }
 
+    private Task<decimal?> DerivedAsync(string code) => WithUnitOfWorkAsync(async () =>
+    {
+        var id = FirmParameterCatalog.Build().Single(d => d.Code == code).Id;
+        return (await _values.FindAsync(v => v.DefinitionId == id, includeDetails: false))?.ValueNumber;
+    });
+
+    private static SaveFirmDataDto SaveRows(Guid id, params Dictionary<string, string?>[] rows)
+        => new() { Items = { new SaveFirmDataItemDto { DefinitionId = id, Records = rows.ToList() } } };
+
+    private static Dictionary<string, string?> Row(params (string Key, string? Value)[] cells)
+        => cells.ToDictionary(c => c.Key, c => c.Value);
+
+    /// <summary>
+    /// Ortaklık listesi yazılınca hesaplanan sinyaller de yazılır; yurt dışı ortak kalmayınca sayı 0
+    /// olur (bilinen sıfır), liste "bilinmiyor"a dönünce sinyaller de silinir.
+    /// </summary>
+    [Fact]
+    public async Task Liste_yazilinca_hesaplanan_sinyaller_yazilir_liste_bosalinca_silinir()
+    {
+        var partnerships = FirmParameterCatalog.IdOf(38);
+
+        using (_currentTenant.Change(Guid.NewGuid()))
+        {
+            await _firmData.SaveMineAsync(SaveRows(partnerships,
+                Row(("organization", "ODTÜ"), ("scope", "Yurt içi"), ("organization_type", "Üniversite")),
+                Row(("organization", "Fraunhofer"), ("scope", "AB ülkesi"), ("organization_type", "Araştırma merkezi"))));
+
+            (await DerivedAsync("international_partner_count")).ShouldBe(1m);
+            (await DerivedAsync("eu_partner_count")).ShouldBe(1m);
+            (await DerivedAsync("academic_partner_count")).ShouldBe(2m);
+
+            await _firmData.SaveMineAsync(SaveRows(partnerships,
+                Row(("organization", "ODTÜ"), ("scope", "Yurt içi"), ("organization_type", "Üniversite"))));
+            (await DerivedAsync("international_partner_count")).ShouldBe(0m, "liste dolu, yurt dışı ortak yok: bilinen sıfır");
+
+            await _firmData.SaveMineAsync(SaveRows(partnerships, Row(("organization", " "))));
+            (await DerivedAsync("international_partner_count")).ShouldBeNull("liste bilinmiyorsa sinyal de bilinmiyor");
+            (await DerivedAsync("academic_partner_count")).ShouldBeNull();
+        }
+    }
+
+    /// <summary>
+    /// APYA dışı projeler: en büyük bütçeye konan program şartı ölçülür; APYA'da bütçeli proje yoksa
+    /// proje geçmişi uyumu dış projelerin ortalamasıyla ölçülür.
+    /// </summary>
+    [Fact]
+    public async Task Dis_projeler_program_sartina_ve_proje_gecmisi_butcesine_girer()
+    {
+        var tenantId = Guid.NewGuid();
+        using (_currentTenant.Change(tenantId))
+        {
+            await _firmData.SaveMineAsync(SaveRows(FirmParameterCatalog.IdOf(39),
+                Row(("program", "TÜBİTAK 1501"), ("role", "Yürütücü"), ("budget", "1200000"), ("status", "Tamamlandı")),
+                Row(("program", "KOSGEB Ar-Ge"), ("role", "Ortak"), ("budget", "800000"), ("status", "Sürüyor"))));
+        }
+
+        var signals = await WithUnitOfWorkAsync(() => GetRequiredService<FirmSignalsBuilder>().BuildAsync(tenantId));
+        signals.TypicalProjectBudget.ShouldBe(1000000m, "APYA'da bütçeli proje yok: dış projelerin ortalaması");
+
+        var maxBudget = await WithUnitOfWorkAsync(() =>
+            GetRequiredService<IRepository<FirmParameterDefinition, Guid>>().GetAsync(FirmParameterCatalog.IdOf(47)));
+        new GrantParameterCriterion(Guid.NewGuid(), Guid.NewGuid(), maxBudget, GrantParameterOperator.EnAz, 1_000_000m, null, null, true)
+            .Evaluate(signals.Parameters[maxBudget.Id]).ShouldBe(GrantRuleOutcome.Passed);
+        new GrantParameterCriterion(Guid.NewGuid(), Guid.NewGuid(), maxBudget, GrantParameterOperator.EnAz, 2_000_000m, null, null, true)
+            .Evaluate(signals.Parameters[maxBudget.Id]).ShouldBe(GrantRuleOutcome.Failed);
+        signals.Parameters[FirmParameterCatalog.IdOf(45)].Number.ShouldBe(1m, "tamamlanmış proje sayısı");
+    }
+
     [Fact]
     public async Task Yeni_liste_sutunsuz_acilamaz()
     {

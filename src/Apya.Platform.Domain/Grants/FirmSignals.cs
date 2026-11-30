@@ -30,7 +30,10 @@ public sealed class FirmSignals
     public CompanySize? Size { get; set; }
     public IReadOnlyList<FirmSignalTag> Tags { get; set; } = new List<FirmSignalTag>();
 
-    /// <summary>Tenant'ın bütçesi &gt;0 olan projelerinin ortalama TotalBudget'ı. Proje yoksa null.</summary>
+    /// <summary>
+    /// Tenant'ın bütçesi &gt;0 olan projelerinin ortalama TotalBudget'ı. Böyle proje yoksa kurumun
+    /// APYA dışında yürüttüğü destekli projelerin ortalaması; o da yoksa null.
+    /// </summary>
     public decimal? TypicalProjectBudget { get; set; }
 
     /// <summary>Tenant'ın projelerinde en sık görülen Category. Proje yoksa null.</summary>

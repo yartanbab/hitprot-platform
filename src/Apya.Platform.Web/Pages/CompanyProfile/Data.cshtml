@@ -249,7 +249,8 @@ else
                                                 </div>
                                             </div>
                                         }
-                                        <div class="apya-record-list" role="group" aria-labelledby="@(id)-label" aria-describedby="@(id)-help"
+                                        @* id: eksik veri panelinin bağlantısı (#firm-data-kod) buraya iner. *@
+                                        <div class="apya-record-list" id="@id" role="group" aria-labelledby="@(id)-label" aria-describedby="@(id)-help"
                                              data-repeater data-firm-param-records>
                                             @if (!card)
                                             {

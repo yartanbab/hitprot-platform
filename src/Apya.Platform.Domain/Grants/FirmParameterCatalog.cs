@@ -56,6 +56,22 @@ public static class FirmParameterCatalog
         [IdOf(41)] = IdOf(19)  // stratejik hedefler
     };
 
+    /// <summary>Kayıt listesinden hesaplanan sinyaller: hangi tanım, hangi listeden, nasıl.</summary>
+    public static readonly IReadOnlyList<FirmParameterDerivation> Derivations = new[]
+    {
+        new FirmParameterDerivation(IdOf(42), IdOf(38), "scope", FirmParameterDerivationKind.CountMatching, new[] { "AB ülkesi", "AB dışı ülke" }),
+        new FirmParameterDerivation(IdOf(43), IdOf(38), "scope", FirmParameterDerivationKind.CountMatching, new[] { "AB ülkesi" }),
+        new FirmParameterDerivation(IdOf(44), IdOf(38), "organization_type", FirmParameterDerivationKind.CountMatching, new[] { "Üniversite", "Araştırma merkezi" }),
+        new FirmParameterDerivation(IdOf(45), IdOf(39), "status", FirmParameterDerivationKind.CountMatching, new[] { "Tamamlandı" }),
+        new FirmParameterDerivation(IdOf(46), IdOf(39), "role", FirmParameterDerivationKind.CountMatching, new[] { "Yürütücü" }),
+        new FirmParameterDerivation(IdOf(47), IdOf(39), "budget", FirmParameterDerivationKind.Max),
+        // IdOf(48) doğrudan: alttaki adlı alan bu listeden SONRA ilklenir (statik alanlar yazım sırasıyla).
+        new FirmParameterDerivation(IdOf(48), IdOf(39), "budget", FirmParameterDerivationKind.Average)
+    };
+
+    /// <summary>APYA'da bütçeli proje yoksa proje geçmişi uyumu bu ortalamayla ölçülür (bkz. FirmSignalsBuilder).</summary>
+    public static readonly Guid AverageSupportedProjectBudgetId = IdOf(48);
+
     public static IReadOnlyList<FirmParameterDefinition> Build() => Rows.Select(r => r.ToDefinition()).ToList();
 
     private static readonly Row[] Rows =
@@ -277,7 +293,27 @@ public static class FirmParameterCatalog
                 new FirmParameterColumn("metric", "Ölçü", FirmParameterColumnType.Text, Placeholder: "Örn. İhracatın ciroya oranı"),
                 new FirmParameterColumn("target", "Hedef değer", FirmParameterColumnType.Text, Placeholder: "Örn. %25"),
                 new FirmParameterColumn("target_year", "Hedef yılı", FirmParameterColumnType.Year)
-            })
+            }),
+
+        // --- Kayıt listelerinden hesaplanan sinyaller (bkz. Derivations): kurum girmez, liste yazılınca
+        // güncellenir; geçerlilik süresi kaynak listeninkidir. Host programa "en az / en fazla" şartı koyabilir.
+        new(42, "international_partner_count", "Yurt dışı ortak sayısı", Number, Ortaklik, Opsiyonel, Tumu, Eleme, Hesap,
+            "Ortaklıklar listesinde yurt dışından (AB ya da AB dışı ülke) olan kurum sayısı. Uluslararası ortak isteyen programlarda şart olarak kullanılır.",
+            ValidityMonths: 24),
+        new(43, "eu_partner_count", "AB ülkesinden ortak sayısı", Number, Ortaklik, Opsiyonel, Tumu, Eleme, Hesap,
+            "Ortaklıklar listesinde AB ülkesinden olan kurum sayısı. Ufuk Avrupa, Erasmus+ gibi programlar çoğunlukla AB'den ortak ister.",
+            ValidityMonths: 24),
+        new(44, "academic_partner_count", "Üniversite ya da araştırma merkezi ortağı sayısı", Number, Ortaklik, Opsiyonel, Tumu, Eleme, Hesap,
+            "Ortaklıklar listesinde üniversite ya da araştırma merkezi olan kurum sayısı. Üniversite-sanayi iş birliği isteyen programlarda kullanılır.",
+            ValidityMonths: 24),
+        new(45, "completed_supported_project_count", "Tamamlanmış destekli proje sayısı", Number, Deneyim, Opsiyonel, Tumu, Eleme, Hesap,
+            "APYA dışında yürütülen projeler listesinde tamamlanmış olanların sayısı. Deneyim şartı olan programlarda kullanılır."),
+        new(46, "lead_supported_project_count", "Yürütücü olunan destekli proje sayısı", Number, Deneyim, Opsiyonel, Tumu, Eleme, Hesap,
+            "APYA dışında yürütülen projeler listesinde kurumun yürütücü olduğu projelerin sayısı."),
+        new(47, "max_supported_project_budget", "En büyük destekli proje bütçesi (TL)", Money, Deneyim, Opsiyonel, Tumu, Eleme, Hesap,
+            "APYA dışında yürütülen projelerin en büyük toplam bütçesi. Daha önce benzer büyüklükte proje yürütmüş olmayı isteyen programlarda kullanılır."),
+        new(48, "average_supported_project_budget", "Destekli projelerin ortalama bütçesi (TL)", Money, Deneyim, Opsiyonel, Tumu, Skor, Hesap,
+            "APYA dışında yürütülen projelerin ortalama bütçesi. APYA'da bütçeli proje yoksa proje geçmişi uyumu bu tutarla ölçülür.")
     };
 
     private sealed record Row(
