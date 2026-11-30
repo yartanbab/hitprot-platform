@@ -26,6 +26,59 @@ public static class ReleaseNoteCatalog
     public static IReadOnlyList<ReleaseNote> All { get; } = new List<ReleaseNote>
     {
         new ReleaseNote(
+            version: "2026.12.01",
+            date: "1 Aralık 2026",
+            title: "Kurumsal Verilerde satır satır listeler, hibe tercihleri ve belgeden liste satırı",
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Ortaklıklar ve projeler satır satır",
+                "Kurumsal Veriler'de ortaklıklarınızı, APYA dışında yürüttüğünüz projeleri, planladığınız projeleri ve " +
+                "stratejik hedeflerinizi artık tek metin kutusuna değil, \"Satır ekle\" ile satır satır girersiniz; kurum, " +
+                "ülke, yıl, bütçe gibi bilgiler ayrı alanlardadır. Daha önce yazdığınız metin \"Önceki kaydınız\" altında " +
+                "durur, yeni satırlara aktarmanız yeterlidir. Yurt dışı ortak sayısı ve tamamlanmış proje sayısı gibi " +
+                "bilgiler satırlarınızdan kendiliğinden hesaplanır; bunları şart koşan programlarda uygunluğunuz buna göre " +
+                "değerlendirilir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Hibe tercihleriniz önerileri yönlendirir",
+                "Kurumsal Veriler'in Tercihler bölümünde öncelikli konularınızı, başvurmak istediğiniz programları, " +
+                "ilgilenmediğiniz konuları ve destek türlerini (örneğin geri ödemeli destek) listeden seçebilirsiniz. " +
+                "Başvurmak istediğiniz programın çağrısı \"İstediğiniz program\" rozetiyle grubunun en üstünde görünür ve " +
+                "yeni çağrısı yayınlandığında bildirim alırsınız. Öncelikli konunuza uyan çağrıların uyum puanı yükselir. " +
+                "İlgilenmediğinizi söylediğiniz alandaki çağrılar gizlenmez; puanı düşer ve \"Alan dışı dediniz\" notuyla " +
+                "görünür."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Her alan için yardım ve örnek",
+                "Kurumsal Veriler'de alanın yanındaki ⓘ işareti, bilginin ne için sorulduğunu ve nasıl doldurulacağını " +
+                "anlatır. Kutuların içinde örnek bir yanıt görünür; \"Örnek göster\" ile örneğin tamamını açabilirsiniz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Belgeden ortaklık ve proje satırları",
+                "Belgeden doldurduğunuzda yapay zekâ belgedeki ortaklıklarınızı ve APYA dışında yürüttüğünüz projeleri de " +
+                "satır satır önerir; her satır belgedeki alıntısıyla ayrı bir öneri olarak gelir. \"Listeye ekle\" ile " +
+                "onayladığınız satır listenizin sonuna eklenir. Elle girdiğiniz satırlar değişmez; listede aynı ad ve yılla " +
+                "zaten bulunan bir kayıt ikinci kez eklenmez. Premium ve Enterprise paketlerde."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "APYA yapay zekâsını geliştirme izni",
+                "Kurum yöneticisi, Kurumsal Veriler'in altındaki kartta APYA'nın kendi öneri modelini geliştirmesine izin " +
+                "verebilir. İzin verirseniz kurum bilgileriniz ve hibe önerilerine verdiğiniz tepkiler anonim olarak " +
+                "kullanılır; kurumunuzun adı, notlarınız ve yazdığınız metinler kullanılmaz, ciro ve bütçe gibi sayılar " +
+                "aralığa çevrilir. İzin varsayılan olarak kapalıdır; kapattığınızda bu amaçla tutulan kayıtlarınız silinir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Belgeden doldurmada daha isabetli alıntılar",
+                "Belgeden gelen önerinin yanındaki alıntı artık değerin yazdığı cümleyi ya da tablo satırını gösterir; " +
+                "öneriyi belgeyle karşılaştırmak kolaylaşır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Excel'e aktarırken ekran kilitlenmiyor",
+                "Fırsatlar gibi bazı ekranlarda Excel'e aktarınca ekran 10 saniye kadar \"Yükleniyor…\" ile örtülüyor, bu " +
+                "sürede istenen CSV dosyası inmiyordu. Artık dosya inerken ekran açık kalır.")
+        ),
+
+        new ReleaseNote(
             version: "2026.11.15",
             date: "15 Kasım 2026",
             title: "İçe ve dışa aktarma tek ekranda; Kurumsal Veriler, eş finansman uygunluğu ve kasasız gider",
