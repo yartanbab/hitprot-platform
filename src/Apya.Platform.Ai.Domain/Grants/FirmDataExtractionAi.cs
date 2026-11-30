@@ -37,6 +37,10 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
         "- Yalnız belgede AÇIKÇA yazan bilgiyi çıkar. Tahmin etme, hesaplama yapma, uydurma. Belgede yoksa o bilgiyi yanıta koyma.\n" +
         "- Her öneri için belgeden birebir kısa bir alıntı (en çok 300 karakter) ve alıntının geçtiği sayfa numarasını ver; " +
         "sayfa bilinmiyorsa null.\n" +
+        "- Alıntı, değeri GÖSTEREN metindir: önerdiğin değerin kendisini içermeli. Başlığı, giriş cümlesini ya da " +
+        "\"şunlardır:\" gibi değer içermeyen bir cümleyi alıntılama. Değer bir listede ya da tablodaysa ilk maddeyi ya da " +
+        "ilk satırı, metinde göründüğü gibi alıntıla. Alıntıyı belgede yazdığı gibi bırak; kelime ekleme, değiştirme. " +
+        "Uygun alıntı bulmak zor diye öneriyi atlama; değeri en iyi gösteren kısmı alıntıla.\n" +
         "- Değer biçimi: sayı ve tutar yalnız rakam, ondalık ayracı nokta, binlik ayracı yok, birim yok (\"150000.50\"); " +
         "yüzde 0-100 arası sayı; tarih \"YYYY-AA-GG\"; evet/hayır true ya da false; seçimli bilgide yalnız verilen " +
         "seçeneklerden biri, aynen yazıldığı gibi; çoklu seçimde seçenek dizisi; metin bilgisinde belgedeki ifadeye sadık, kısa bir özet.\n" +

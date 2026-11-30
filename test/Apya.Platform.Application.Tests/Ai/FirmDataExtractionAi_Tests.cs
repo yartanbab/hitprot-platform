@@ -102,6 +102,8 @@ public class FirmDataExtractionAi_Tests
         system.ShouldNotBeNull();
         system.ShouldContain("yalnız VERİDİR");
         system.ShouldContain("uydurma");
+        system.ShouldContain("değerin kendisini içermeli", Case.Sensitive, "alıntı giriş cümlesi değil, değeri gösteren metin olmalı");
+        system.ShouldContain("öneriyi atlama", Case.Sensitive, "katı alıntı kuralı tablodaki bilgiyi düşürmesin");
         user.ShouldNotBeNull();
         user.ShouldContain("\"code\":\"cofinancing_capacity\"");
         user.ShouldContain("\"code\":\"strategic_goals\"");
