@@ -36,7 +36,13 @@ public class FirmDataItemDto
     public string? Placeholder { get; set; }
     public FirmParameterDataType DataType { get; set; }
     public FirmParameterRequirement Requirement { get; set; }
+    /// <summary>Seçenek anahtarları (saklanan değer). Katalogdan gelen kaynakta okunurken çözülür.</summary>
     public List<string> Options { get; set; } = new();
+
+    /// <summary>Anahtar → görünen ad (program "ad · kurum", tematik alan, destek türü). Yoksa anahtarın kendisi gösterilir.</summary>
+    public Dictionary<string, string> OptionLabels { get; set; } = new();
+
+    public FirmParameterOptionsSource OptionsSource { get; set; }
     public decimal? MinNumber { get; set; }
     public decimal? MaxNumber { get; set; }
     public int? MaxLength { get; set; }

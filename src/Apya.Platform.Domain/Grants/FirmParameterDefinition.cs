@@ -165,6 +165,24 @@ public class FirmParameterDefinition : FullAuditedAggregateRoot<Guid>
 
     public IReadOnlyList<string> GetOptions() => FirmParameterJson.Read(OptionsJson);
 
+    /// <summary>Seçeneklerin kaynağı. Sabit değilse <see cref="OptionsJson"/> boştur; seçenekler okunurken çözülür.</summary>
+    public FirmParameterOptionsSource OptionsSource { get; private set; }
+
+    /// <summary>Seçimli olmayan tipte kaynak anlamsızdır; sabit olmayan kaynakta tanımdaki liste temizlenir.</summary>
+    public void SetOptionsSource(FirmParameterOptionsSource source)
+    {
+        if (source != FirmParameterOptionsSource.Sabit
+            && DataType is not (FirmParameterDataType.Select or FirmParameterDataType.MultiSelect))
+        {
+            throw new InvalidOperationException("Seçenek kaynağı yalnız seçimli tiplerde tanımlanır.");
+        }
+        OptionsSource = source;
+        if (source != FirmParameterOptionsSource.Sabit)
+        {
+            OptionsJson = null;
+        }
+    }
+
     /// <summary>Kayıt listesinin sütunları (JSON). Yalnız <see cref="FirmParameterDataType.RecordList"/> tipinde dolu.</summary>
     public string? ColumnsJson { get; private set; }
 

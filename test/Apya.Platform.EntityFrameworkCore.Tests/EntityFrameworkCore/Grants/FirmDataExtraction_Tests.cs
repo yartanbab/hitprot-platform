@@ -28,7 +28,7 @@ namespace Apya.Platform.EntityFrameworkCore.Grants;
 public class FirmDataExtraction_Tests : PlatformEntityFrameworkCoreTestBase
 {
     private static readonly Guid Cofinancing = FirmParameterCatalog.CofinancingCapacityId;
-    private static readonly Guid PriorityAreas = FirmParameterCatalog.IdOf(20); // belgeden okunabilen uzun metin
+    private static readonly Guid Expertise = FirmParameterCatalog.IdOf(24); // belgeden okunabilen uzun metin (uzmanlık)
 
     // Alan ilklendiricileri taban kurucudan ÖNCE çalışır: AfterAddApplication bunları görür.
     private readonly FakeExtractionAi _ai = new();
@@ -126,7 +126,7 @@ public class FirmDataExtraction_Tests : PlatformEntityFrameworkCoreTestBase
         _ai.Respond = (_, _) =>
         [
             new("cofinancing_capacity", "250000", 90, 2, "Es finansman kapasitemiz 250000 TL olarak belirlenmistir."),
-            new("priority_project_areas", "Bölgesel kalkınma", 75, 2, "Hedefimiz bolgesel kalkinmadir.")
+            new("expertise_areas", "Bölgesel kalkınma", 75, 2, "Hedefimiz bolgesel kalkinmadir.")
         ];
 
         var result = await ExtractAsync(Report(), "faaliyet-raporu.pdf");
@@ -167,18 +167,18 @@ public class FirmDataExtraction_Tests : PlatformEntityFrameworkCoreTestBase
                 new("cofinancing_capacity", "-5", 90, 2, null),         // alt sınırın altında
                 new("cofinancing_capacity", "250000", 60, 1,            // geçerli; sayfa alıntıdan düzeltilir
                     "Es finansman kapasitemiz 250000 TL"),
-                new("priority_project_areas", "Kalkınma", 40, 9, "belgede olmayan alıntı") // sayfa belgenin dışında
+                new("expertise_areas", "Kalkınma", 40, 9, "belgede olmayan alıntı") // sayfa belgenin dışında
             ];
         };
 
         var result = await ExtractAsync(Report(), "rapor.pdf");
 
-        result.Suggestions.Select(s => s.Code).ShouldBe(new[] { "priority_project_areas", "cofinancing_capacity" }, ignoreOrder: true);
+        result.Suggestions.Select(s => s.Code).ShouldBe(new[] { "expertise_areas", "cofinancing_capacity" }, ignoreOrder: true);
         var cofinancing = result.Suggestions.Single(s => s.Code == "cofinancing_capacity");
         cofinancing.RawValue.ShouldBe("250000");
         cofinancing.Confidence.ShouldBe(60);
         cofinancing.Page.ShouldBe(2, "model 1. sayfa dedi; alıntı 2. sayfada geçiyor");
-        result.Suggestions.Single(s => s.Code == "priority_project_areas").Page.ShouldBeNull();
+        result.Suggestions.Single(s => s.Code == "expertise_areas").Page.ShouldBeNull();
     }
 
     [Fact]

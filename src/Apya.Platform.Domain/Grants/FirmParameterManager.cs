@@ -19,15 +19,18 @@ public class FirmParameterManager : DomainService
     private readonly IRepository<FirmParameterDefinition, Guid> _definitionRepository;
     private readonly IRepository<FirmParameterValue, Guid> _valueRepository;
     private readonly IDataFilter<IMultiTenant> _tenantFilter;
+    private readonly FirmParameterOptionsProvider _optionsProvider;
 
     public FirmParameterManager(
         IRepository<FirmParameterDefinition, Guid> definitionRepository,
         IRepository<FirmParameterValue, Guid> valueRepository,
-        IDataFilter<IMultiTenant> tenantFilter)
+        IDataFilter<IMultiTenant> tenantFilter,
+        FirmParameterOptionsProvider optionsProvider)
     {
         _definitionRepository = definitionRepository;
         _valueRepository = valueRepository;
         _tenantFilter = tenantFilter;
+        _optionsProvider = optionsProvider;
     }
 
     /// <summary>Yeni tanımı kataloğa ekler. Kod canlı tanımlar arasında benzersizdir.</summary>
@@ -92,14 +95,16 @@ public class FirmParameterManager : DomainService
         // Kiracı süzgeci açık: yalnız geçerli kurumun satırı bulunur. Ayrıntıyla okunur: liste
         // satırları yüklenmeseydi eskiler silinmez, yenilerin yanına eklenirdi.
         var value = await _valueRepository.FindAsync(v => v.DefinitionId == definitionId, includeDetails: true);
+        // Seçenekleri katalogdan gelen tanımda (programlar, konu sözlüğü) geçerli değerler okunarak doğrulanır.
+        var options = await _optionsProvider.GetValuesAsync(definition);
         if (value == null)
         {
-            value = new FirmParameterValue(GuidGenerator.Create(), tenantId, definition, input, origin, now);
+            value = new FirmParameterValue(GuidGenerator.Create(), tenantId, definition, input, origin, now, options);
             value = await _valueRepository.InsertAsync(value, autoSave: true);
         }
         else
         {
-            value.Set(definition, input, origin, now);
+            value.Set(definition, input, origin, now, options);
             value = await _valueRepository.UpdateAsync(value, autoSave: true);
         }
 

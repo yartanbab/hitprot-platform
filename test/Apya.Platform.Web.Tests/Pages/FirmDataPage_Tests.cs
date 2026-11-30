@@ -22,7 +22,7 @@ namespace Apya.Platform.Pages;
 public class FirmDataPage_Tests : PlatformWebTestBase
 {
     private static readonly Guid Cofinancing = FirmParameterCatalog.IdOf(26);
-    private static readonly Guid PriorityAreas = FirmParameterCatalog.IdOf(20); // uzun metin örneği
+    private static readonly Guid Expertise = FirmParameterCatalog.IdOf(24); // uzun metin örneği (uzmanlık alanları)
     private static readonly Guid PublicDebt = FirmParameterCatalog.IdOf(34);
 
     [Fact]
@@ -66,23 +66,23 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         await WithTenantClientAsync(await CreateTenantAsync(), async client =>
         {
             var html = await client.GetStringAsync("/CompanyProfile/Data");
-            var goals = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='priority_project_areas']");
+            var goals = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='expertise_areas']");
 
             var card = goals.SelectSingleNode(".//*[@data-firm-param-guidance]");
             card.GetAttributeValue("data-bs-toggle", "").ShouldBe("popover");
             HtmlEntity.DeEntitize(card.GetAttributeValue("data-bs-title", "")).ShouldBe("Nasıl doldurulur");
-            HtmlEntity.DeEntitize(card.GetAttributeValue("data-bs-content", "")).ShouldContain("3–5 konuyu");
+            HtmlEntity.DeEntitize(card.GetAttributeValue("data-bs-content", "")).ShouldContain("kişi sayısıyla");
             goals.SelectSingleNode(".//label").SelectSingleNode(".//*[@data-firm-param-guidance]")
                 .ShouldBeNull("etiketin içindeki tıklama kutuya odak verirdi");
 
             var textarea = goals.SelectSingleNode(".//textarea");
-            HtmlEntity.DeEntitize(textarea.GetAttributeValue("placeholder", "")).ShouldBe("Örn. enerji verimliliği, dijital dönüşüm, ihracat");
+            HtmlEntity.DeEntitize(textarea.GetAttributeValue("placeholder", "")).ShouldBe("Örn. 3 makine mühendisi, 2 yazılım geliştirici");
             textarea.InnerText.Trim().ShouldBeEmpty("örnek değer olarak yazılmaz");
 
             var toggle = goals.SelectSingleNode(".//button[@data-firm-param-example-toggle]");
             toggle.GetAttributeValue("type", "").ShouldBe("button", "formu göndermesin");
             var example = goals.SelectSingleNode(".//*[@id='" + toggle.GetAttributeValue("aria-controls", "") + "']");
-            HtmlEntity.DeEntitize(example.InnerText).ShouldContain("endüstriyel otomasyon");
+            HtmlEntity.DeEntitize(example.InnerText).ShouldContain("biri doktoralı");
 
             // Evet/hayır alanında kart var, örnek yok.
             var debt = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='has_public_debt']");
@@ -235,14 +235,14 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         {
             var form = ReadForm(await client.GetStringAsync("/CompanyProfile/Data"));
             Set(form, Cofinancing, "-5");
-            Set(form, PriorityAreas, "Bölgesel büyüme");
+            Set(form, Expertise, "Bölgesel büyüme");
 
             var response = await client.PostAsync("/CompanyProfile/Data", new FormUrlEncodedContent(form));
 
             response.StatusCode.ShouldBe(HttpStatusCode.OK);
             var html = await response.Content.ReadAsStringAsync();
             HtmlEntity.DeEntitize(html).ShouldContain("\"Eş finansman kapasitesi (TL)\" en az 0 olabilir.");
-            HtmlEntity.DeEntitize(Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='priority_project_areas']//textarea")
+            HtmlEntity.DeEntitize(Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='expertise_areas']//textarea")
                 .InnerText).Trim().ShouldBe("Bölgesel büyüme");
         });
     }
@@ -271,7 +271,7 @@ public class FirmDataPage_Tests : PlatformWebTestBase
             var button = Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='cofinancing_capacity']//button[@data-firm-param-confirm]");
             button.ShouldNotBeNull("süresi dolan bilgide teyit düğmesi basılır");
             HtmlEntity.DeEntitize(button.InnerText).Trim().ShouldBe("Hâlâ güncel");
-            Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='priority_project_areas']//button[@data-firm-param-confirm]")
+            Load(html).DocumentNode.SelectSingleNode("//*[@data-firm-param='expertise_areas']//button[@data-firm-param-confirm]")
                 .ShouldBeNull("değeri olmayan bilgide düğme yok");
 
             // Tarayıcı düğmenin formaction'ına bütün formu gönderir.
@@ -288,7 +288,61 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         });
     }
 
+    /// <summary>
+    /// Seçenekleri katalogdan gelen çoklu seçim: uzun liste aranabilir seçici, kısa liste onay kutusu
+    /// olarak basılır; ikisinde de saklanan anahtar değil görünen ad okunur ve seçim formdan kaydedilir.
+    /// </summary>
+    [Fact]
+    public async Task Katalogdan_gelen_secenekler_adiyla_basilir_ve_secim_kaydedilir()
+    {
+        var tenantId = await CreateTenantAsync();
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            var html = await client.GetStringAsync("/CompanyProfile/Data");
+            var doc = Load(html).DocumentNode;
+
+            var topics = doc.SelectSingleNode("//*[@data-firm-param='priority_topics']//select[@multiple][@data-firm-param-searchable]");
+            topics.ShouldNotBeNull("tematik alanlar 12'yi aşar: aranabilir seçici");
+            HtmlEntity.DeEntitize(topics.SelectSingleNode(".//option[@value='Cevre']").InnerText).ShouldNotContain("Grants:");
+
+            var support = doc.SelectSingleNode("//*[@data-firm-param='excluded_support_types']");
+            support.SelectSingleNode(".//select").ShouldBeNull("kısa liste onay kutusudur");
+            var repayable = support.SelectSingleNode(".//input[@type='checkbox'][@value='GeriOdemeli']");
+            HtmlEntity.DeEntitize(support.SelectSingleNode($".//label[@for='{repayable.Id}']").InnerText).Trim()
+                .ShouldBe("Geri ödemeli destek");
+
+            var form = ReadForm(html);
+            AddChoice(form, FirmParameterCatalog.PriorityTopicsId, "Cevre");
+            AddChoice(form, FirmParameterCatalog.ExcludedSupportTypesId, "GeriOdemeli");
+            AddChoice(form, FirmParameterCatalog.ExcludedSupportTypesId, "FaizsizKredi");
+
+            var response = await client.PostAsync("/CompanyProfile/Data", new FormUrlEncodedContent(form));
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+
+            var after = Load(await client.GetStringAsync("/CompanyProfile/Data")).DocumentNode;
+            after.SelectSingleNode("//*[@data-firm-param='priority_topics']//option[@value='Cevre']").Attributes["selected"].ShouldNotBeNull();
+            after.SelectSingleNode("//*[@data-firm-param='excluded_support_types']//input[@value='FaizsizKredi']").Attributes["checked"].ShouldNotBeNull();
+        });
+
+        using (GetRequiredService<ICurrentTenant>().Change(tenantId))
+        {
+            var catalog = FirmParameterCatalog.Build().ToDictionary(d => d.Id);
+            var rows = await GetRequiredService<IRepository<FirmParameterValue, Guid>>().GetListAsync();
+            rows.Single(r => r.DefinitionId == FirmParameterCatalog.ExcludedSupportTypesId)
+                .GetChoices(catalog[FirmParameterCatalog.ExcludedSupportTypesId])
+                .ShouldBe(new[] { "GeriOdemeli", "FaizsizKredi" }, ignoreOrder: true);
+        }
+    }
+
     // --- Yardımcılar ---
+
+    /// <summary>Tanımın çoklu seçimine bir seçenek ekler (tarayıcı işaretli her kutuyu ayrı gönderir).</summary>
+    private static void AddChoice(List<KeyValuePair<string, string>> form, Guid definitionId, string value)
+    {
+        var idField = form.Single(f => f.Key.EndsWith(".DefinitionId") && f.Value == definitionId.ToString());
+        form.Add(new KeyValuePair<string, string>(idField.Key.Replace(".DefinitionId", ".Choices"), value));
+    }
 
     private async Task<Guid> CreateTenantAsync()
     {

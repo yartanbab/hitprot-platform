@@ -36,6 +36,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
     private readonly FirmDataGapCalculator _gapCalculator;
     private readonly FirmDataOpenCallReader _openCalls;
     private readonly IRepository<TenantProfile, Guid> _tenantProfileRepository;
+    private readonly FirmParameterOptionsProvider _optionsProvider;
 
     public FirmDataAppService(
         IRepository<FirmParameterDefinition, Guid> definitionRepository,
@@ -45,8 +46,10 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         FirmSignalsBuilder signalsBuilder,
         FirmDataGapCalculator gapCalculator,
         FirmDataOpenCallReader openCalls,
-        IRepository<TenantProfile, Guid> tenantProfileRepository)
+        IRepository<TenantProfile, Guid> tenantProfileRepository,
+        FirmParameterOptionsProvider optionsProvider)
     {
+        _optionsProvider = optionsProvider;
         _tenantProfileRepository = tenantProfileRepository;
         _signalsBuilder = signalsBuilder;
         _gapCalculator = gapCalculator;
@@ -63,7 +66,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         var definitions = await GetEditableDefinitionsAsync();
         // Ayrıntıyla: kayıt listelerinin satırları ekrana gider.
         var values = (await _valueRepository.GetListAsync(includeDetails: true)).ToDictionary(v => v.DefinitionId);
-        return Build(definitions, values);
+        return Build(definitions, values, await _optionsProvider.GetManyAsync(definitions));
     }
 
     [Authorize(PlatformPermissions.TenantSettings.Default)]
@@ -73,6 +76,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         var definitions = await GetEditableDefinitionsAsync();
         var byId = definitions.ToDictionary(d => d.Id);
         var values = (await _valueRepository.GetListAsync(includeDetails: true)).ToDictionary(v => v.DefinitionId);
+        var options = await _optionsProvider.GetManyAsync(definitions);
 
         // Önce HEPSİ doğrulanır, sonra yazılır: tek hatalı alan diğerlerini yarım kaydetmesin
         // (işlemsiz bir iş biriminde ilk yazılanlar geri alınmazdı).
@@ -85,7 +89,10 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         {
             if (parsedInput != null)
             {
-                _ = new FirmParameterValue(Guid.Empty, CurrentTenant.Id, definition, parsedInput, FirmParameterOrigin.UserEntry, Clock.Now);
+                _ = new FirmParameterValue(Guid.Empty, CurrentTenant.Id, definition, parsedInput, FirmParameterOrigin.UserEntry, Clock.Now,
+                    definition.OptionsSource == FirmParameterOptionsSource.Sabit
+                        ? null
+                        : options[definition.Id].Select(o => o.Value).ToHashSet(StringComparer.Ordinal));
             }
         }
 
@@ -114,7 +121,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
             values[definition.Id] = await _manager.SetValueAsync(definition.Id, parsed, FirmParameterOrigin.UserEntry);
         }
 
-        return Build(definitions, values);
+        return Build(definitions, values, options);
     }
 
     [Authorize(PlatformPermissions.TenantSettings.Default)]
@@ -127,7 +134,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
             await _manager.ConfirmValueAsync(definitionId);
         }
         var values = (await _valueRepository.GetListAsync(includeDetails: true)).ToDictionary(v => v.DefinitionId);
-        return Build(definitions, values);
+        return Build(definitions, values, await _optionsProvider.GetManyAsync(definitions));
     }
 
     [Authorize(PlatformPermissions.Grants.Default)]
@@ -189,10 +196,11 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
 
     private FirmDataDto Build(
         List<FirmParameterDefinition> definitions,
-        IReadOnlyDictionary<Guid, FirmParameterValue> values)
+        IReadOnlyDictionary<Guid, FirmParameterValue> values,
+        IReadOnlyDictionary<Guid, IReadOnlyList<FirmParameterOption>> options)
     {
         var today = Clock.Now.Date;
-        var items = definitions.Select(d => MapItem(d, values.GetValueOrDefault(d.Id), today)).ToList();
+        var items = definitions.Select(d => MapItem(d, values.GetValueOrDefault(d.Id), today, options.GetValueOrDefault(d.Id))).ToList();
 
         // Serbest metinden kayıt listesine çevrilen alanda kurumun eski metni gösterilir; eski
         // tanım kullanımdan kalktığı için değer listede yok, satırı yine de duruyor.
@@ -221,8 +229,8 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         };
     }
 
-    private static (FirmParameterGroup Group, FirmDataItemDto Item) MapItem(
-        FirmParameterDefinition definition, FirmParameterValue? value, DateTime today)
+    private (FirmParameterGroup Group, FirmDataItemDto Item) MapItem(
+        FirmParameterDefinition definition, FirmParameterValue? value, DateTime today, IReadOnlyList<FirmParameterOption>? options)
     {
         var dto = new FirmDataItemDto
         {
@@ -235,7 +243,13 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
             Placeholder = definition.Placeholder,
             DataType = definition.DataType,
             Requirement = definition.Requirement,
-            Options = definition.GetOptions().ToList(),
+            Options = options?.Select(o => o.Value).ToList() ?? definition.GetOptions().ToList(),
+            // Görünen ad: program "ad · kurum", tematik alan ve destek türü yerelleştirme anahtarından.
+            OptionLabels = (options ?? Array.Empty<FirmParameterOption>())
+                .Select(o => (o.Value, Label: o.LabelKey != null ? L[o.LabelKey].Value : o.Label))
+                .Where(o => o.Label != null && o.Label != o.Value)
+                .ToDictionary(o => o.Value, o => o.Label!, StringComparer.Ordinal),
+            OptionsSource = definition.OptionsSource,
             MinNumber = definition.MinNumber,
             MaxNumber = definition.MaxNumber,
             MaxLength = definition.MaxLength,

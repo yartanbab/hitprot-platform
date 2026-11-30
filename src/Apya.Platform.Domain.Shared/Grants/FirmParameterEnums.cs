@@ -23,6 +23,26 @@ public enum FirmParameterDataType
 }
 
 /// <summary>
+/// Seçimli parametrenin seçeneklerinin nereden geldiği. Sabit dışındakiler tanıma KOPYALANMAZ,
+/// okunurken katalogdan çözülür: yeni program ya da sektör etiketi kendiliğinden seçenek olur.
+/// Saklanan değer kararlı anahtardır (program kimliği, etiket metni, enum adı).
+/// </summary>
+public enum FirmParameterOptionsSource
+{
+    /// <summary>Tanımdaki seçenek listesi (OptionsJson).</summary>
+    Sabit = 0,
+
+    /// <summary>Host'un hibe kataloğundaki programlar; değer program kimliği.</summary>
+    HibeProgramlari = 1,
+
+    /// <summary>Programlardaki sektör etiketleri ile STK tematik alanları; değer etiket metni ya da enum adı.</summary>
+    KonuSozlugu = 2,
+
+    /// <summary>Destek türleri (geri ödemeli, faizsiz kredi…); değer enum adı.</summary>
+    DestekTurleri = 3
+}
+
+/// <summary>
 /// Kayıt listesi sütununun tipi. Hücre JSON'da bu tipe göre yazılır (sayı sayı, yıl tamsayı,
 /// evet/hayır bool); sütun anahtarıyla birlikte DEĞİŞMEZ: yazılmış satırlar bu tipe göre okunur.
 /// </summary>

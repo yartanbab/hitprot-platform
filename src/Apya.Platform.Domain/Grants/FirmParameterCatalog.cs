@@ -53,8 +53,18 @@ public static class FirmParameterCatalog
         [IdOf(38)] = IdOf(27), // ortaklıklar
         [IdOf(39)] = IdOf(28), // APYA dışında yürütülen projeler
         [IdOf(40)] = IdOf(21), // gelecek dönem proje hedefleri
-        [IdOf(41)] = IdOf(19)  // stratejik hedefler
+        [IdOf(41)] = IdOf(19), // stratejik hedefler
+        // Çoklu seçime çevrilenler (seçenekler katalogdan): eski metin yine "önceki kaydınız".
+        [IdOf(49)] = IdOf(20), // öncelikli proje alanları
+        [IdOf(50)] = IdOf(29), // başvurmak istenen programlar
+        [IdOf(51)] = IdOf(30)  // başvurmak istenmeyen alanlar (destek türü ayrı soruldu: 52)
     };
+
+    /// <summary>Kurumun tercihleri: öneri sıralaması bunları okur.</summary>
+    public static readonly Guid PriorityTopicsId = IdOf(49);
+    public static readonly Guid DesiredProgramsId = IdOf(50);
+    public static readonly Guid ExcludedTopicsId = IdOf(51);
+    public static readonly Guid ExcludedSupportTypesId = IdOf(52);
 
     /// <summary>Kayıt listesinden hesaplanan sinyaller: hangi tanım, hangi listeden, nasıl.</summary>
     public static readonly IReadOnlyList<FirmParameterDerivation> Derivations = new[]
@@ -147,7 +157,8 @@ public static class FirmParameterCatalog
             ValidityMonths: 12,
             Guidance: "Önümüzdeki dönemde proje yapmak istediğiniz 3–5 konuyu kısa başlıklarla yazın.\nGenel sektör adı yerine konuyu yazın: \"gıda\" yerine \"gıda atıklarının geri kazanımı\" gibi.",
             Example: "Şirket: endüstriyel otomasyon, yenilenebilir enerjiyle üretim, ürün sertifikasyonu\nDernek ya da vakıf: kırsalda kadın istihdamı, gençlere dijital beceri eğitimi",
-            Placeholder: "Örn. enerji verimliliği, dijital dönüşüm, ihracat"),
+            Placeholder: "Örn. enerji verimliliği, dijital dönüşüm, ihracat",
+            Active: false), // → 49 (çoklu seçim)
         new(21, "upcoming_project_goals", "Gelecek dönem proje hedefleri", LongText, Strateji, Opsiyonel, Tumu, Kullanilmaz, ElleVeyaBelge,
             "Önümüzdeki dönemde yapmak istediğiniz projeler, açılacak çağrılarla önceden eşleştirilebilir.",
             ValidityMonths: 12,
@@ -200,13 +211,15 @@ public static class FirmParameterCatalog
             ValidityMonths: 12,
             Guidance: "Başvurmayı düşündüğünüz programların ya da destek veren kurumların adını yazın. Programın adını bilmiyorsanız kurumun adı da yeter.",
             Example: "TÜBİTAK 1501, KOSGEB Ar-Ge İnovasyon, kalkınma ajansı mali destek programları, Ufuk Avrupa",
-            Placeholder: "Örn. TÜBİTAK 1501, KOSGEB, Erasmus+"),
+            Placeholder: "Örn. TÜBİTAK 1501, KOSGEB, Erasmus+",
+            Active: false), // → 50 (çoklu seçim)
         new(30, "excluded_areas", "Başvurmak istenmeyen alanlar", LongText, Tercih, Opsiyonel, Tumu, Kullanilmaz, Elle,
             "Başvurmayı düşünmediğiniz alanlar bilinirse bu alanlardaki fırsatlar önerilmez.",
             ValidityMonths: 12,
             Guidance: "Size uygun görünse de başvurmak istemediğiniz konu, program ya da destek türlerini yazın. Kısa gerekçe eklerseniz neden önerilmediği daha iyi anlaşılır.",
             Example: "Geri ödemeli destekler, AB programları (İngilizce başvuru hazırlayamıyoruz), tarım projeleri",
-            Placeholder: "Örn. geri ödemeli destekler, tarım projeleri"),
+            Placeholder: "Örn. geri ödemeli destekler, tarım projeleri",
+            Active: false), // → 51 + 52 (çoklu seçim)
         new(31, "implementation_sustainability", "Uygulama ve sürdürülebilirlik kapasitesi", LongText, Kapasite, Opsiyonel, Tumu, Kullanilmaz, ElleVeyaBelge,
             "Projeyi nasıl yürütüp destek bittikten sonra nasıl sürdüreceğiniz hemen her başvuruda sorulur.",
             ValidityMonths: 24,
@@ -313,7 +326,30 @@ public static class FirmParameterCatalog
         new(47, "max_supported_project_budget", "En büyük destekli proje bütçesi (TL)", Money, Deneyim, Opsiyonel, Tumu, Eleme, Hesap,
             "APYA dışında yürütülen projelerin en büyük toplam bütçesi. Daha önce benzer büyüklükte proje yürütmüş olmayı isteyen programlarda kullanılır."),
         new(48, "average_supported_project_budget", "Destekli projelerin ortalama bütçesi (TL)", Money, Deneyim, Opsiyonel, Tumu, Skor, Hesap,
-            "APYA dışında yürütülen projelerin ortalama bütçesi. APYA'da bütçeli proje yoksa proje geçmişi uyumu bu tutarla ölçülür.")
+            "APYA dışında yürütülen projelerin ortalama bütçesi. APYA'da bütçeli proje yoksa proje geçmişi uyumu bu tutarla ölçülür."),
+
+        // --- Tercihler: seçenekleri katalogdan gelen çoklu seçimler (bkz. FirmParameterOptionsSource) ---
+        // Değer kararlı anahtardır (program kimliği, etiket metni, enum adı); ad okunurken çözülür.
+        new(49, "priority_topics", "Öncelikli proje alanları", MultiSelect, Strateji, Onerilen, Tumu, Skor, Elle,
+            "Öncelik verdiğiniz konular bilinirse bu konulardaki fırsatlar öne çıkarılır.",
+            ValidityMonths: 12,
+            Guidance: "Önümüzdeki dönemde proje yapmak istediğiniz konuları listeden seçin; 3–5 konu yeterlidir.\nListede programlardaki sektörler ve sivil toplum çalışma alanları var; aramak için yazmaya başlayın.",
+            OptionsSource: FirmParameterOptionsSource.KonuSozlugu),
+        new(50, "desired_programs", "Başvurmak istenen hibe programları", MultiSelect, Tercih, Opsiyonel, Tumu, Skor, Elle,
+            "İlgilendiğiniz programlar bilinirse çağrıları size öncelikli gösterilir ve yeni çağrı açılınca haber verilir.",
+            ValidityMonths: 12,
+            Guidance: "Başvurmayı düşündüğünüz programları katalogdan seçin; program adıyla ya da destekleyen kurumla arayabilirsiniz.\nAradığınız program listede yoksa danışmanınıza bildirin.",
+            OptionsSource: FirmParameterOptionsSource.HibeProgramlari),
+        new(51, "excluded_topics", "Başvurmak istenmeyen alanlar", MultiSelect, Tercih, Opsiyonel, Tumu, Skor, Elle,
+            "Başvurmayı düşünmediğiniz konulardaki çağrılar listenin altına iner; gizlenmez.",
+            ValidityMonths: 12,
+            Guidance: "Size uygun görünse de başvurmak istemediğiniz konuları seçin.\nBu konulardaki çağrılar gizlenmez: uyum skoru yarıya iner ve \"alan dışı dediniz\" notuyla gösterilir.",
+            OptionsSource: FirmParameterOptionsSource.KonuSozlugu),
+        new(52, "excluded_support_types", "İstenmeyen destek türleri", MultiSelect, Tercih, Opsiyonel, Tumu, Skor, Elle,
+            "İstemediğiniz destek türündeki (örneğin geri ödemeli) çağrılar listenin altına iner; gizlenmez.",
+            ValidityMonths: 12,
+            Guidance: "Kullanmak istemediğiniz destek türlerini seçin; örneğin kredi kullanmak istemiyorsanız \"Geri ödemeli destek\" ve \"Faizsiz kredi\".\nBu türdeki çağrılar gizlenmez: uyum skoru yarıya iner.",
+            OptionsSource: FirmParameterOptionsSource.DestekTurleri)
     };
 
     private sealed record Row(
@@ -336,7 +372,8 @@ public static class FirmParameterCatalog
         string? Example = null,
         string? Placeholder = null,
         IReadOnlyList<FirmParameterColumn>? Columns = null,
-        bool Active = true)
+        bool Active = true,
+        FirmParameterOptionsSource OptionsSource = FirmParameterOptionsSource.Sabit)
     {
         public FirmParameterDefinition ToDefinition()
         {
@@ -360,6 +397,10 @@ public static class FirmParameterCatalog
             if (Options != null)
             {
                 definition.SetOptions(Options);
+            }
+            if (OptionsSource != FirmParameterOptionsSource.Sabit)
+            {
+                definition.SetOptionsSource(OptionsSource);
             }
             return definition;
         }

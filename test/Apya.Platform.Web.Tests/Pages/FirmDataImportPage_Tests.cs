@@ -84,16 +84,16 @@ public class FirmDataImportPage_Tests : PlatformWebTestBase
 
             // "Reddet" düğmesi kendi formaction'ına gönderir.
             var html = await client.GetStringAsync(url);
-            var (_, goalFields) = ReadSuggestionForm(html, "priority_project_areas");
+            var (_, goalFields) = ReadSuggestionForm(html, "expertise_areas");
             var reject = WebUtility.HtmlDecode(Load(html).DocumentNode
-                .SelectSingleNode("//*[@data-firm-suggestion='priority_project_areas']//button[@data-firm-suggestion-reject]")
+                .SelectSingleNode("//*[@data-firm-suggestion='expertise_areas']//button[@data-firm-suggestion-reject]")
                 .GetAttributeValue("formaction", ""));
             (await client.PostAsync(reject, new FormUrlEncodedContent(goalFields))).StatusCode.ShouldBe(HttpStatusCode.Redirect);
 
             var after = Load(await client.GetStringAsync(url));
             after.DocumentNode.SelectSingleNode("//*[@data-firm-suggestion='cofinancing_capacity']")
                 .GetAttributeValue("data-firm-suggestion-status", "").ShouldBe(nameof(FirmDataSuggestionStatus.DuzenlenerekKabul));
-            after.DocumentNode.SelectSingleNode("//*[@data-firm-suggestion='priority_project_areas']")
+            after.DocumentNode.SelectSingleNode("//*[@data-firm-suggestion='expertise_areas']")
                 .GetAttributeValue("data-firm-suggestion-status", "").ShouldBe(nameof(FirmDataSuggestionStatus.Red));
             after.DocumentNode.SelectSingleNode("//button[@data-firm-suggestion-accept]").ShouldBeNull("karar verilen öneride düğme yok");
 
@@ -195,7 +195,7 @@ public class FirmDataImportPage_Tests : PlatformWebTestBase
             GetRequiredService<FirmDataExtractionManager>().Complete(extraction, candidates, pages,
             [
                 new FirmDataProposal("cofinancing_capacity", "250000", 90, 2, "Es finansman kapasitemiz 250000 TL"),
-                new FirmDataProposal("priority_project_areas", "Bölgesel kalkınma", 70, 2, "Hedefimiz bolgesel kalkinmadir.")
+                new FirmDataProposal("expertise_areas", "Bölgesel kalkınma", 70, 2, "Hedefimiz bolgesel kalkinmadir.")
             ], 2, false);
             await GetRequiredService<IRepository<FirmDataExtraction, Guid>>().InsertAsync(extraction, autoSave: true);
             id = extraction.Id;

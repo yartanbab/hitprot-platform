@@ -186,6 +186,21 @@ else
                                 {
                                     <div class="form-text mt-0 mb-2" id="@(id)-help">@item.Description</div>
                                 }
+                                @if (!string.IsNullOrEmpty(item.PreviousText))
+                                {
+                                    @* Eskiden serbest metin olarak sorulmuştu (bkz. FirmParameterCatalog.Replacements): kurum yeni
+                                       biçime kendisi aktarır. Yeni alan boşken açık gelir. *@
+                                    <div class="mb-2" data-firm-param-previous>
+                                        <button type="button" class="btn btn-link btn-sm p-0" data-bs-toggle="collapse" data-bs-target="#@(id)-previous"
+                                                aria-expanded="@(item.HasValue ? "false" : "true")" aria-controls="@(id)-previous">
+                                            <i class="fa fa-clock-rotate-left me-1" aria-hidden="true"></i>@L["FirmData:Previous.Toggle"]
+                                        </button>
+                                        <div class="collapse @(item.HasValue ? null : "show")" id="@(id)-previous">
+                                            <div class="small text-muted mt-1">@L["FirmData:Previous.Help"]</div>
+                                            <div class="apya-firm-example small mt-1">@item.PreviousText</div>
+                                        </div>
+                                    </div>
+                                }
 
                                 @switch (item.DataType)
                                 {
@@ -215,40 +230,41 @@ else
                                             <option value="" selected="@(string.IsNullOrEmpty(item.RawValue))">@L["FirmData:Unknown"]</option>
                                             @foreach (var option in item.Options)
                                             {
-                                                <option value="@option" selected="@(item.RawValue == option)">@option</option>
+                                                <option value="@option" selected="@(item.RawValue == option)">@(item.OptionLabels.GetValueOrDefault(option) ?? option)</option>
                                             }
                                         </select>
                                         break;
                                     case FirmParameterDataType.MultiSelect:
-                                        <div class="d-flex flex-wrap gap-3" role="group" aria-labelledby="@(id)-help">
-                                            @for (var o = 0; o < item.Options.Count; o++)
-                                            {
-                                                var option = item.Options[o];
-                                                <div class="form-check">
-                                                    <input class="form-check-input" type="checkbox" id="@(id)-@o" name="Items[@i].Choices" value="@option"
-                                                           checked="@item.Choices.Contains(option)" disabled="@disabled" />
-                                                    <label class="form-check-label" for="@(id)-@o">@option</label>
-                                                </div>
-                                            }
-                                        </div>
+                                        if (item.Options.Count > 12)
+                                        {
+                                            @* Uzun liste (programlar, konu sözlüğü): aranabilir seçici (Data.js → select2). Kayıtlı ama artık
+                                               katalogda olmayan değer (silinmiş program) seçenek olmaz; sonraki kayıtta düşer. *@
+                                            <select class="form-select" id="@id" name="Items[@i].Choices" multiple aria-describedby="@(id)-help" disabled="@disabled"
+                                                    data-firm-param-searchable data-placeholder="@L["FirmData:Searchable.Placeholder"]">
+                                                @foreach (var option in item.Options)
+                                                {
+                                                    <option value="@option" selected="@item.Choices.Contains(option)">@(item.OptionLabels.GetValueOrDefault(option) ?? option)</option>
+                                                }
+                                            </select>
+                                        }
+                                        else
+                                        {
+                                            <div class="d-flex flex-wrap gap-3" role="group" aria-labelledby="@(id)-help">
+                                                @for (var o = 0; o < item.Options.Count; o++)
+                                                {
+                                                    var option = item.Options[o];
+                                                    <div class="form-check">
+                                                        <input class="form-check-input" type="checkbox" id="@(id)-@o" name="Items[@i].Choices" value="@option"
+                                                               checked="@item.Choices.Contains(option)" disabled="@disabled" />
+                                                        <label class="form-check-label" for="@(id)-@o">@(item.OptionLabels.GetValueOrDefault(option) ?? option)</label>
+                                                    </div>
+                                                }
+                                            </div>
+                                        }
                                         break;
                                     case FirmParameterDataType.RecordList:
                                         var records = item.Records;
                                         var card = item.Columns.Count > 4;
-                                        if (!string.IsNullOrEmpty(item.PreviousText))
-                                        {
-                                            @* Eskiden serbest metin olarak sorulmuştu: kurum satırlara kendisi aktarır. Liste boşken açık gelir. *@
-                                            <div class="mb-2" data-firm-param-previous>
-                                                <button type="button" class="btn btn-link btn-sm p-0" data-bs-toggle="collapse" data-bs-target="#@(id)-previous"
-                                                        aria-expanded="@(records.Count == 0 ? "true" : "false")" aria-controls="@(id)-previous">
-                                                    <i class="fa fa-clock-rotate-left me-1" aria-hidden="true"></i>@L["FirmData:Previous.Toggle"]
-                                                </button>
-                                                <div class="collapse @(records.Count == 0 ? "show" : null)" id="@(id)-previous">
-                                                    <div class="small text-muted mt-1">@L["FirmData:Previous.Help"]</div>
-                                                    <div class="apya-firm-example small mt-1">@item.PreviousText</div>
-                                                </div>
-                                            </div>
-                                        }
                                         @* id: eksik veri panelinin bağlantısı (#firm-data-kod) buraya iner. *@
                                         <div class="apya-record-list" id="@id" role="group" aria-labelledby="@(id)-label" aria-describedby="@(id)-help"
                                              data-repeater data-firm-param-records>
@@ -345,6 +361,12 @@ else
 }
 </div>
 
+@section styles {
+    <link rel="stylesheet" href="~/libs/select2/css/select2.min.css" />
+}
+
 @section scripts {
     <abp-script src="/js/apya-repeater.js" />
+    <script src="~/libs/select2/js/select2.min.js"></script>
+    <abp-script src="/Pages/CompanyProfile/Data.js" />
 }
