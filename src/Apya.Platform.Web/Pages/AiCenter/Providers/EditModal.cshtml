@@ -1,6 +1,10 @@
 @page
 @model Apya.Platform.Web.Pages.AiCenter.Providers.EditModalModel
 @using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@using Apya.Platform.Ai.Providers
+@using Apya.Platform.Localization
+@using Microsoft.Extensions.Localization
+@inject IStringLocalizer<PlatformResource> L
 @{
     Layout = null;
 }
@@ -15,6 +19,15 @@
             <abp-select asp-for="Config.Provider" asp-items="Model.Providers" label="Sağlayıcı" />
             <abp-input asp-for="Config.DisplayName" label="Görünen Ad" />
             <abp-input asp-for="Config.Model" label="Model" />
+            @if (Model.Config.Provider == AiProviderType.OpenAiCompatible)
+            {
+                <div class="mb-3" data-ai-endpoint>
+                    <label class="form-label" for="Config_Endpoint">@L["AiProviders:Endpoint"]</label>
+                    <input type="url" name="Config.Endpoint" id="Config_Endpoint" class="form-control" value="@Model.Config.Endpoint"
+                           placeholder="http://10.0.0.5:8000/v1" />
+                    <div class="form-text">@L["AiProviders:Endpoint.Help"]</div>
+                </div>
+            }
             <div class="mb-3">
                 <label class="form-label" for="Config_ApiKey">API Anahtarı</label>
                 <input type="password" name="Config.ApiKey" id="Config_ApiKey" class="form-control"

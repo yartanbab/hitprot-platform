@@ -111,6 +111,7 @@ public static class AiDbContextModelCreatingExtensions
             b.Property(x => x.DisplayName).IsRequired().HasMaxLength(ProviderConsts.MaxDisplayNameLength);
             b.Property(x => x.Model).IsRequired().HasMaxLength(ProviderConsts.MaxModelLength);
             b.Property(x => x.ApiKey).HasColumnType("text");
+            b.Property(x => x.Endpoint).HasMaxLength(ProviderConsts.MaxEndpointLength);
             b.HasIndex(x => new { x.TenantId, x.Provider });
         });
 

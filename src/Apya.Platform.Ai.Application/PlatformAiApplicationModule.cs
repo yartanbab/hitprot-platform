@@ -73,5 +73,6 @@ public class PlatformAiApplicationModule : AbpModule
         context.Services.AddTransient<INamedAiProvider, ClaudeProvider>();
         context.Services.AddTransient<INamedAiProvider, GeminiProvider>();
         context.Services.AddTransient<INamedAiProvider, DeepSeekProvider>();
+        context.Services.AddTransient<INamedAiProvider, OpenAiCompatibleProvider>();
     }
 }

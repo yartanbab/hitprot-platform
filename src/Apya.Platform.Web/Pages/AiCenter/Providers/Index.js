@@ -1,5 +1,8 @@
 $(function () {
     var service = apya.platform.ai.providers.aiProvider;
+    var l = abp.localization.getResource('Platform');
+    // "Kendi modelimiz" (OpenAI uyumlu uç): adres host'ta tanımlanır, anahtar isteğe bağlıdır.
+    var ownModel = 'OpenAiCompatible';
 
     var createModal = new abp.ModalManager(abp.appPath + 'AiCenter/Providers/CreateModal');
     var editModal = new abp.ModalManager(abp.appPath + 'AiCenter/Providers/EditModal');
@@ -24,6 +27,18 @@ $(function () {
                                 text: 'Düzenle',
                                 visible: function () { return abp.auth.isGranted('Ai.Providers.Manage'); },
                                 action: function (data) { editModal.open({ id: data.record.id }); }
+                            },
+                            {
+                                text: l('AiProviders:Test'),
+                                visible: function (data) {
+                                    return abp.auth.isGranted('Ai.Providers.Manage') && data.record.providerName === ownModel;
+                                },
+                                action: function (data) {
+                                    service.testConnection(data.record.id).then(function (result) {
+                                        var title = l(result.success ? 'AiProviders:Test.Success' : 'AiProviders:Test.Failure', result.durationMs);
+                                        (result.success ? abp.message.success : abp.message.error)(result.message, title);
+                                    });
+                                }
                             },
                             {
                                 text: 'Varsayılan Yap',
@@ -59,7 +74,10 @@ $(function () {
                 {
                     title: 'API Anahtarı',
                     data: 'hasApiKey',
-                    render: function (data) {
+                    render: function (data, type, row) {
+                        if (!data && row.providerName === ownModel) {
+                            return '<span class="apya-chip apya-chip-neutral">' + l('AiProviders:KeyOptional') + '</span>';
+                        }
                         return data
                             ? '<span class="apya-chip apya-chip-positive">Tanımlı</span>'
                             : '<span class="apya-chip apya-chip-warning">Eksik</span>';

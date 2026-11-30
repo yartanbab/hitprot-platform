@@ -14,8 +14,21 @@ public class AiProviderConfigDto : EntityDto<Guid>
     /// <summary>True when a key is stored. The key itself is never returned.</summary>
     public bool HasApiKey { get; set; }
 
+    /// <summary>Yalnız "Kendi modelimiz" (OpenAiCompatible): ucun temel adresi.</summary>
+    public string? Endpoint { get; set; }
+
     public bool IsDefault { get; set; }
     public bool IsEnabled { get; set; }
+}
+
+/// <summary>"Bağlantıyı dene" sonucu: kısa bir deneme çağrısı.</summary>
+public class AiProviderTestResultDto
+{
+    public bool Success { get; set; }
+    public long DurationMs { get; set; }
+
+    /// <summary>Modelin cevabı (ilk 200 karakter) ya da hata iletisi.</summary>
+    public string Message { get; set; } = string.Empty;
 }
 
 public class CreateUpdateAiProviderConfigDto
@@ -32,6 +45,10 @@ public class CreateUpdateAiProviderConfigDto
 
     /// <summary>Set/replace the API key. Leave blank on edit to keep the existing key.</summary>
     public string? ApiKey { get; set; }
+
+    /// <summary>Yalnız "Kendi modelimiz" (OpenAiCompatible) için ve orada zorunlu; diğer türlerde yok sayılır.</summary>
+    [StringLength(ProviderConsts.MaxEndpointLength)]
+    public string? Endpoint { get; set; }
 
     public bool IsDefault { get; set; }
 

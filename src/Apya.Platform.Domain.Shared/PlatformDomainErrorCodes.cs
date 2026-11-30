@@ -318,6 +318,9 @@ public static class PlatformDomainErrorCodes
     public const string PromptCategorySelfReference = "Platform:Ai:PromptCategorySelfReference";
     public const string AiEvaluationResultInvalidSchema = "Platform:Ai:EvaluationResultInvalidSchema";
     public const string AiProviderNotConfigured = "Platform:Ai:ProviderNotConfigured";
+    /// <summary>"Kendi modelimiz" (OpenAI uyumlu uç) yalnız host'ta tanımlanır: sunucu iç ağa istek atar.</summary>
+    public const string AiProviderHostOnly = "Platform:Ai:ProviderHostOnly";
+    public const string AiProviderEndpointInvalid = "Platform:Ai:ProviderEndpointInvalid";
 
     // --- Geri Bildirim (Feedback) Modülü ---
     public const string FeedbackSubjectRequired = "Platform:Feedback:SubjectRequired";
