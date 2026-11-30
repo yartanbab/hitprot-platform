@@ -35,6 +35,7 @@ public class IndexModel : AbpPageModel
         ConsentType.AiTransfer => "Yapay Zekâ / Yurt Dışı Aktarım",
         ConsentType.ServiceAgreement => "Hizmet Protokolü Kabulü",
         ConsentType.ServiceAgreementKvkk => "Protokol KVKK Taahhüdü",
+        ConsentType.AiTraining => "Yapay Zekâ Geliştirme (anonim kullanım)",
         _ => type.ToString()
     };
 }

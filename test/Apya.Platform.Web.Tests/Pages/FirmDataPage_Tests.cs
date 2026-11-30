@@ -335,6 +335,52 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         }
     }
 
+    /// <summary>
+    /// Yapay zekâ geliştirme izni (Faz 6): varsayılan kapalı, kurum yöneticisi ana formdan ayrı düğmeyle
+    /// açar/kapatır; her değişiklik rıza delili olarak yazılır.
+    /// </summary>
+    [Fact]
+    public async Task Yapay_zeka_gelistirme_izni_varsayilan_kapalidir_acilip_kapatilabilir()
+    {
+        var tenantId = await CreateTenantAsync();
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            async Task<HtmlNode> CardAsync() => Load(await client.GetStringAsync("/CompanyProfile/Data"))
+                .DocumentNode.SelectSingleNode("//*[@data-firm-ai-training]");
+            static string State(HtmlNode card)
+                => HtmlEntity.DeEntitize(card.SelectSingleNode(".//*[@data-firm-ai-training-state]").InnerText);
+            async Task ToggleAsync(HtmlNode card)
+            {
+                var form = card.SelectSingleNode(".//form");
+                var fields = form.SelectNodes(".//input[@name]")
+                    .Select(i => new KeyValuePair<string, string>(i.GetAttributeValue("name", ""), WebUtility.HtmlDecode(i.GetAttributeValue("value", ""))))
+                    .ToList();
+                var response = await client.PostAsync(HtmlEntity.DeEntitize(form.GetAttributeValue("action", "")), new FormUrlEncodedContent(fields));
+                response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            }
+
+            var card = await CardAsync();
+            card.ShouldNotBeNull("kurum yöneticisi izni görür");
+            State(card).ShouldContain("İzin kapalı");
+
+            await ToggleAsync(card);
+            card = await CardAsync();
+            State(card).ShouldContain("İzin açık");
+
+            await ToggleAsync(card);
+            State(await CardAsync()).ShouldContain("İzin kapalı");
+        });
+
+        using (GetRequiredService<ICurrentTenant>().Change(tenantId))
+        {
+            var records = await GetRequiredService<IRepository<Apya.Platform.Consents.ConsentRecord, Guid>>()
+                .GetListAsync(c => c.Type == Apya.Platform.Consents.ConsentType.AiTraining);
+            records.Select(r => r.Granted).OrderBy(g => g).ShouldBe(new[] { false, true });
+            records.ShouldAllBe(r => r.SourceRef == "/CompanyProfile/Data");
+        }
+    }
+
     // --- Yardımcılar ---
 
     /// <summary>Tanımın çoklu seçimine bir seçenek ekler (tarayıcı işaretli her kutuyu ayrı gönderir).</summary>

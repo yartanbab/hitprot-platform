@@ -27,5 +27,13 @@ public enum ConsentType
     /// onayıdır; bu ise kurumun sözleşmesel taahhüdüdür ve ikisi farklı anlarda,
     /// farklı metinlerle alınır.
     /// </summary>
-    ServiceAgreementKvkk = 4
+    ServiceAgreementKvkk = 4,
+
+    /// <summary>
+    /// Kurumun verilerinin ve hibe önerilerine verdiği tepkilerin APYA'nın KENDİ öneri modelini
+    /// geliştirmek için anonim kullanılması. <see cref="AiTransfer"/>'dan AYRI: o, verinin yurt
+    /// dışındaki bir yapay zekâ sağlayıcısına aktarılmasıdır; KVKK rızayı amaca özgü ister.
+    /// Kurum bazındadır (kurum yöneticisi verir), varsayılanı kapalıdır; durum kurumun SON kaydıdır.
+    /// </summary>
+    AiTraining = 5
 }

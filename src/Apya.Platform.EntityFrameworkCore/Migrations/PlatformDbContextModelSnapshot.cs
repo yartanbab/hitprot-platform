@@ -6385,6 +6385,54 @@ namespace Apya.Platform.Migrations
                     b.ToTable("AppFirmProfiles", (string)null);
                 });
 
+            modelBuilder.Entity("Apya.Platform.Grants.FirmProfileSnapshot", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("ConcurrencyStamp");
+
+                    b.Property<string>("ContentHash")
+                        .IsRequired()
+                        .HasMaxLength(64)
+                        .HasColumnType("character varying(64)");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<string>("ExtraProperties")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ExtraProperties");
+
+                    b.Property<string>("PayloadJson")
+                        .IsRequired()
+                        .HasColumnType("text");
+
+                    b.Property<int>("SchemaVersion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("TenantId", "ContentHash");
+
+                    b.ToTable("AppFirmProfileSnapshots", (string)null);
+                });
+
             modelBuilder.Entity("Apya.Platform.Grants.FirmProfileTag", b =>
                 {
                     b.Property<Guid>("Id")
@@ -8473,6 +8521,76 @@ namespace Apya.Platform.Migrations
                     b.HasIndex("Status", "HeatScore");
 
                     b.ToTable("AppGrantLeads", (string)null);
+                });
+
+            modelBuilder.Entity("Apya.Platform.Grants.GrantLearningEvent", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Bucket")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ConcurrencyStamp")
+                        .IsConcurrencyToken()
+                        .IsRequired()
+                        .HasMaxLength(40)
+                        .HasColumnType("character varying(40)")
+                        .HasColumnName("ConcurrencyStamp");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<int?>("DecisionOutcome")
+                        .HasColumnType("integer");
+
+                    b.Property<int?>("DismissReason")
+                        .HasColumnType("integer");
+
+                    b.Property<string>("ExtraProperties")
+                        .IsRequired()
+                        .HasColumnType("text")
+                        .HasColumnName("ExtraProperties");
+
+                    b.Property<Guid>("GrantCallId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid>("GrantId")
+                        .HasColumnType("uuid");
+
+                    b.Property<bool>("IsDesiredProgram")
+                        .HasColumnType("boolean");
+
+                    b.Property<int>("Kind")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("MatchScore")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("PreferenceExclusion")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid>("ProfileSnapshotId")
+                        .HasColumnType("uuid");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("GrantCallId");
+
+                    b.HasIndex("ProfileSnapshotId");
+
+                    b.HasIndex("TenantId", "GrantCallId", "Kind", "CreationTime");
+
+                    b.ToTable("AppGrantLearningEvents", (string)null);
                 });
 
             modelBuilder.Entity("Apya.Platform.Grants.GrantMatchWeight", b =>
@@ -15465,6 +15583,21 @@ namespace Apya.Platform.Migrations
                         .WithMany()
                         .HasForeignKey("GrantCallId")
                         .OnDelete(DeleteBehavior.Cascade);
+                });
+
+            modelBuilder.Entity("Apya.Platform.Grants.GrantLearningEvent", b =>
+                {
+                    b.HasOne("Apya.Platform.Grants.GrantCall", null)
+                        .WithMany()
+                        .HasForeignKey("GrantCallId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+
+                    b.HasOne("Apya.Platform.Grants.FirmProfileSnapshot", null)
+                        .WithMany()
+                        .HasForeignKey("ProfileSnapshotId")
+                        .OnDelete(DeleteBehavior.Restrict)
+                        .IsRequired();
                 });
 
             modelBuilder.Entity("Apya.Platform.Grants.GrantMatchWeight", b =>

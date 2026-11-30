@@ -162,6 +162,8 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<GrantMeetingProposal> GrantMeetingProposals { get; set; }
         public DbSet<GrantRecommendation> GrantRecommendations { get; set; }
         public DbSet<GrantRecommendationEvent> GrantRecommendationEvents { get; set; }
+        public DbSet<FirmProfileSnapshot> FirmProfileSnapshots { get; set; }
+        public DbSet<GrantLearningEvent> GrantLearningEvents { get; set; }
         public DbSet<GrantDisbursementTranche> GrantDisbursementTranches { get; set; }
         public DbSet<GrantMilestone> GrantMilestones { get; set; }
         public DbSet<GrantApplicationTarget> GrantApplicationTargets { get; set; }
@@ -1340,6 +1342,29 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.HasOne<GrantCall>().WithMany().HasForeignKey(x => x.GrantCallId).OnDelete(DeleteBehavior.Cascade);
                 // Akış, kiracının çağrı başına SON olayını okur.
                 b.HasIndex(x => new { x.TenantId, x.GrantCallId, x.CreationTime });
+            });
+
+            // Öneri modeli verisi (Faz 6): yalnız AiTraining izni açık kurumda yazılır, izin geri alınınca silinir.
+            builder.Entity<FirmProfileSnapshot>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "FirmProfileSnapshots", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.ContentHash).IsRequired().HasMaxLength(GrantLearningConsts.ContentHashLength);
+                b.Property(x => x.PayloadJson).IsRequired();
+                // Aynı profil tekrar yazılmasın diye özetle aranır. Tekil DEĞİL: aynı anda iki olay aynı yeni
+                // profili yazarsa ikinci fotoğraf zararsızdır, tekil indeks ise olayı düşürürdü.
+                b.HasIndex(x => new { x.TenantId, x.ContentHash });
+            });
+
+            builder.Entity<GrantLearningEvent>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantLearningEvents", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.HasOne<GrantCall>().WithMany().HasForeignKey(x => x.GrantCallId).OnDelete(DeleteBehavior.Cascade);
+                // Fotoğraf olaydan önce silinmez (izin geri alınınca önce olaylar silinir).
+                b.HasOne<FirmProfileSnapshot>().WithMany().HasForeignKey(x => x.ProfileSnapshotId).OnDelete(DeleteBehavior.Restrict);
+                // Gösterimin günde bir yazılması bu üçlüyle aranır.
+                b.HasIndex(x => new { x.TenantId, x.GrantCallId, x.Kind, x.CreationTime });
             });
 
             // (BUG-001) ProjectTask, SubTask, ProjectTaskComment konfigürasyonları kaldırıldı.
