@@ -40,6 +40,7 @@ public class EditModalModel : AbpPageModel
             Provider = dto.Provider,
             DisplayName = dto.DisplayName,
             Model = dto.Model,
+            Endpoint = dto.Endpoint,
             IsDefault = dto.IsDefault,
             IsEnabled = dto.IsEnabled
         };
@@ -55,7 +56,9 @@ public class EditModalModel : AbpPageModel
 
     private void LoadProviders()
     {
+        // "Kendi modelimiz" yalnız host'ta; kurum kaydı zaten o türde olamaz.
         Providers = Enum.GetValues<AiProviderType>()
+            .Where(v => CurrentTenant.Id == null || v != AiProviderType.OpenAiCompatible)
             .Select(v => new SelectListItem(v.ToString(), ((int)v).ToString()))
             .ToList();
     }

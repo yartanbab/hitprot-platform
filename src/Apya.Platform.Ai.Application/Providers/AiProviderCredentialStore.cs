@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Volo.Abp.DependencyInjection;
@@ -38,5 +39,24 @@ public class AiProviderCredentialStore : IAiProviderCredentialStore, ITransientD
             return null;
 
         return new AiProviderCredentials(apiKey, config.Model);
+    }
+
+    public async Task<AiOwnModelSettings?> ResolveOwnModelAsync(CancellationToken cancellationToken = default)
+    {
+        // Host bağlamına geçilir: kiracı süzgeci host satırlarını (TenantId null) gösterir, kiracınınkileri değil.
+        using (_currentTenant.Change(null))
+        {
+            var config = (await _repository.GetListAsync(
+                    x => x.TenantId == null && x.Provider == AiProviderType.OpenAiCompatible && x.IsEnabled,
+                    cancellationToken: cancellationToken))
+                .Where(x => !string.IsNullOrWhiteSpace(x.Endpoint))
+                .OrderByDescending(x => x.IsDefault)
+                .FirstOrDefault();
+            if (config is null)
+                return null;
+
+            var apiKey = config.HasApiKey ? _encryptionService.Decrypt(config.ApiKey!) : null;
+            return new AiOwnModelSettings(config.Endpoint!, config.Model, string.IsNullOrWhiteSpace(apiKey) ? null : apiKey);
+        }
     }
 }

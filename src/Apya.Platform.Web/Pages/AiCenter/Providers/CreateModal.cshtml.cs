@@ -37,9 +37,13 @@ public class CreateModalModel : AbpPageModel
         return NoContent();
     }
 
+    /// <summary>"Kendi modelimiz" (OpenAI uyumlu uç) yalnız host'ta tanımlanır; kurum seçeneği hiç görmez.</summary>
+    public bool IsHost => CurrentTenant.Id == null;
+
     private void LoadProviders()
     {
         Providers = Enum.GetValues<AiProviderType>()
+            .Where(v => IsHost || v != AiProviderType.OpenAiCompatible)
             .Select(v => new SelectListItem(v.ToString(), ((int)v).ToString()))
             .ToList();
     }

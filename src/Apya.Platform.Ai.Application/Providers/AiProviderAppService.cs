@@ -1,10 +1,13 @@
 using System;
 using System.Collections.Generic;
+using System.Diagnostics;
 using System.Linq;
+using System.Net.Http;
 using System.Threading.Tasks;
 using Apya.Platform.Ai.Permissions;
 using Apya.Platform.Ai.Providers.Dtos;
 using Microsoft.AspNetCore.Authorization;
+using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Security.Encryption;
@@ -43,6 +46,11 @@ public class AiProviderAppService : ApplicationService, IAiProviderAppService
     [Authorize(AiPermissions.Providers.Manage)]
     public async Task<AiProviderConfigDto> CreateAsync(CreateUpdateAiProviderConfigDto input)
     {
+        // "Kendi modelimiz" adresi serbesttir; kurum tanımlayabilseydi sunucu iç ağa istek atıp cevabı ona
+        // gösterirdi (SSRF). Bu yüzden yalnız host tanımlar, kurumlar host'un ucunu kullanır.
+        if (input.Provider == AiProviderType.OpenAiCompatible && CurrentTenant.Id != null)
+            throw new BusinessException(PlatformDomainErrorCodes.AiProviderHostOnly);
+
         var config = new AiProviderConfig(
             GuidGenerator.Create(),
             input.Provider,
@@ -50,6 +58,7 @@ public class AiProviderAppService : ApplicationService, IAiProviderAppService
             input.Model,
             EncryptOrNull(input.ApiKey),
             CurrentTenant.Id);
+        ApplyEndpoint(config, input.Endpoint);
 
         if (input.IsEnabled) config.Enable(); else config.Disable();
 
@@ -68,6 +77,7 @@ public class AiProviderAppService : ApplicationService, IAiProviderAppService
 
         config.SetDisplayName(input.DisplayName);
         config.SetModel(input.Model);
+        ApplyEndpoint(config, input.Endpoint);
 
         // Blank key on edit means "keep the existing key".
         if (!string.IsNullOrWhiteSpace(input.ApiKey))
@@ -109,6 +119,53 @@ public class AiProviderAppService : ApplicationService, IAiProviderAppService
         await _repository.UpdateAsync(config, autoSave: true);
     }
 
+    [Authorize(AiPermissions.Providers.Manage)]
+    public async Task<AiProviderTestResultDto> TestConnectionAsync(Guid id)
+    {
+        var config = await _repository.GetAsync(id);
+        if (config.Provider != AiProviderType.OpenAiCompatible || config.Endpoint == null)
+            throw new BusinessException(PlatformDomainErrorCodes.AiProviderEndpointInvalid);
+
+        var apiKey = config.HasApiKey ? _encryptionService.Decrypt(config.ApiKey!) : null;
+        var settings = new AiOwnModelSettings(config.Endpoint, config.Model, string.IsNullOrWhiteSpace(apiKey) ? null : apiKey);
+        var stopwatch = Stopwatch.StartNew();
+        try
+        {
+            var result = await OpenAiCompatibleProvider.SendAsync(
+                LazyServiceProvider.LazyGetRequiredService<IHttpClientFactory>(), settings,
+                "Kısa cevap ver.", "Yalnız 'tamam' yaz.", Logger);
+            return new AiProviderTestResultDto
+            {
+                Success = true,
+                DurationMs = stopwatch.ElapsedMilliseconds,
+                Message = result.Response.Length > 200 ? result.Response[..200] : result.Response
+            };
+        }
+        catch (AiProviderException ex)
+        {
+            // Deneme host'a özeldir: ağ hatasının ayrıntısı (adres, ret nedeni) burada gösterilir.
+            var detail = ex.InnerException is HttpRequestException inner ? " " + inner.Message : string.Empty;
+            return new AiProviderTestResultDto { Success = false, DurationMs = stopwatch.ElapsedMilliseconds, Message = ex.Message + detail };
+        }
+        catch (TaskCanceledException)
+        {
+            return new AiProviderTestResultDto { Success = false, DurationMs = stopwatch.ElapsedMilliseconds, Message = "Zaman aşımı." };
+        }
+    }
+
+    /// <summary>Uç yalnız "Kendi modelimiz"de anlamlıdır ve orada zorunludur; diğer türlerde temizlenir.</summary>
+    private static void ApplyEndpoint(AiProviderConfig config, string? endpoint)
+    {
+        if (config.Provider != AiProviderType.OpenAiCompatible)
+        {
+            config.SetEndpoint(null);
+            return;
+        }
+        if (string.IsNullOrWhiteSpace(endpoint))
+            throw new BusinessException(PlatformDomainErrorCodes.AiProviderEndpointInvalid);
+        config.SetEndpoint(endpoint);
+    }
+
     private string? EncryptOrNull(string? plain) =>
         string.IsNullOrWhiteSpace(plain) ? null : _encryptionService.Encrypt(plain);
 
@@ -119,6 +176,7 @@ public class AiProviderAppService : ApplicationService, IAiProviderAppService
         DisplayName = c.DisplayName,
         Model = c.Model,
         HasApiKey = c.HasApiKey,
+        Endpoint = c.Endpoint,
         IsDefault = c.IsDefault,
         IsEnabled = c.IsEnabled
     };

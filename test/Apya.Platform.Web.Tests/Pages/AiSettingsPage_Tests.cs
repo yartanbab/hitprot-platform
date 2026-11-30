@@ -84,7 +84,8 @@ public class AiSettingsPage_Tests : PlatformWebTestBase
 
         var options = select!.SelectNodes(".//option").ToList();
         options.Select(o => o.GetAttributeValue("value", "")).ShouldBe(await _service.GetProviderNamesAsync());
-        options.Select(Text).ShouldBe(new[] { "OpenAI", "Claude", "Gemini", "DeepSeek" });
+        // OpenAiCompatible = "Kendi modelimiz" (Faz 7): host'un tanımladığı uç; kurum için seçilebilir.
+        options.Select(Text).ShouldBe(new[] { "OpenAI", "Claude", "Gemini", "DeepSeek", "OpenAiCompatible" });
 
         // Kayıtlı değer (yeni satırın varsayılanı) seçili gelir; yer tutucu basılmaz.
         options.Single(o => o.Attributes.Contains("selected")).GetAttributeValue("value", "").ShouldBe("openai");

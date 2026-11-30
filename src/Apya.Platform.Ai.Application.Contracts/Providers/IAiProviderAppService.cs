@@ -19,4 +19,10 @@ public interface IAiProviderAppService : IApplicationService
     Task DeleteAsync(Guid id);
 
     Task SetDefaultAsync(Guid id);
+
+    /// <summary>
+    /// "Kendi modelimiz" kaydının ucuna kısa bir deneme çağrısı atar (kaydın kendi adresi, modeli ve anahtarıyla).
+    /// Hata fırlatmaz; sonuç ve süre döner.
+    /// </summary>
+    Task<AiProviderTestResultDto> TestConnectionAsync(Guid id);
 }

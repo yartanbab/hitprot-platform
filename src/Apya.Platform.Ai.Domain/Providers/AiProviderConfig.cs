@@ -24,6 +24,12 @@ public class AiProviderConfig : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>Encrypted at rest (ciphertext). Decrypted only by the provider engine when calling out.</summary>
     public string? ApiKey { get; private set; }
 
+    /// <summary>
+    /// Yalnız <see cref="AiProviderType.OpenAiCompatible"/>: ucun temel adresi (ör. http://10.0.0.5:8000/v1).
+    /// Gizli değildir; DTO'da döner.
+    /// </summary>
+    public string? Endpoint { get; private set; }
+
     public bool IsDefault { get; private set; }
 
     public bool IsEnabled { get; private set; }
@@ -56,6 +62,25 @@ public class AiProviderConfig : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public void SetApiKey(string encryptedApiKey) => ApiKey = encryptedApiKey;
 
     public bool HasApiKey => !string.IsNullOrWhiteSpace(ApiKey);
+
+    /// <summary>Boş verilirse temizlenir; doluysa mutlak http/https adresi olmalı.</summary>
+    public void SetEndpoint(string? endpoint)
+    {
+        if (string.IsNullOrWhiteSpace(endpoint))
+        {
+            Endpoint = null;
+            return;
+        }
+
+        var trimmed = endpoint.Trim().TrimEnd('/');
+        if (trimmed.Length > ProviderConsts.MaxEndpointLength
+            || !Uri.TryCreate(trimmed, UriKind.Absolute, out var uri)
+            || (uri.Scheme != Uri.UriSchemeHttp && uri.Scheme != Uri.UriSchemeHttps))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.AiProviderEndpointInvalid).WithData("Endpoint", trimmed);
+        }
+        Endpoint = trimmed;
+    }
 
     public void Enable() => IsEnabled = true;
 
