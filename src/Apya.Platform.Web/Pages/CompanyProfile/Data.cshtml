@@ -18,6 +18,75 @@
         FirmParameterGroup.Ortaklik => "fa-handshake",
         _ => "fa-sliders"
     };
+
+    var emptyCells = new Dictionary<string, string?>();
+
+    // Kayıt listesinin bir satırı. Şablonda (template) alanların "name"i YOK: şablon forma
+    // karışmasın; apya-repeater.js eklenen satıra data-name'den ad verir ("#" → sıra).
+    // async: <option> MVC etiket yardımcısından geçer, eşzamanlı yerel fonksiyonda derlenmez.
+    // card: 4'ten çok sütunlu liste dar sayfada yan yana sığmaz; masaüstünde de kart olur,
+    // sütun adı her alanın üstünde durur.
+    async Task RecordRow(FirmDataItemDto item, int itemIndex, string idBase, string row,
+        IReadOnlyDictionary<string, string?> cells, FirmParameterSource? source, bool template, string? disabledAttr, bool card)
+    {
+        <div class="row g-2 apya-record-list__row @(card ? "apya-record-list__row--card" : null)" data-repeater-row>
+            @foreach (var column in item.Columns)
+            {
+                var cellName = $"Items[{itemIndex}].Records[{row}][{column.Key}]";
+                var cellId = $"{idBase}-r{row}-{column.Key}";
+                var value = cells.TryGetValue(column.Key, out var cell) ? cell : null;
+                <div class="@(card ? "col-12 col-sm-6 col-lg-4" : "col-12 col-md")" data-record-cell="@column.Key">
+                    <div class="small text-muted mb-1 @(card ? null : "d-md-none")" aria-hidden="true">@column.Label@(column.Required ? " *" : "")</div>
+                    @switch (column.Type)
+                    {
+                        case FirmParameterColumnType.Select:
+                        case FirmParameterColumnType.Boolean:
+                            List<(string Value, string Text)> options = column.Type == FirmParameterColumnType.Boolean
+                                ? new List<(string Value, string Text)> { ("true", L["FirmData:Yes"].Value), ("false", L["FirmData:No"].Value) }
+                                : column.Options.Select(o => (o, o)).ToList();
+                            <select class="form-select" name="@(template ? null : cellName)" data-name="@cellName"
+                                    id="@(template ? null : cellId)" data-id="@cellId" aria-label="@column.Label" disabled="@disabledAttr">
+                                <option value="" selected="@string.IsNullOrEmpty(value)">—</option>
+                                @foreach (var option in options)
+                                {
+                                    <option value="@option.Value" selected="@(value == option.Value)">@option.Text</option>
+                                }
+                            </select>
+                            break;
+                        case FirmParameterColumnType.Number:
+                        case FirmParameterColumnType.Money:
+                        case FirmParameterColumnType.Year:
+                            var isYear = column.Type == FirmParameterColumnType.Year;
+                            <input class="form-control" type="number" inputmode="@(isYear ? "numeric" : "decimal")"
+                                   step="@(isYear ? "1" : "any")"
+                                   min="@(isYear ? FirmParameterConsts.MinYear.ToString() : column.Type == FirmParameterColumnType.Money ? "0" : null)"
+                                   max="@(isYear ? FirmParameterConsts.MaxYear.ToString() : null)"
+                                   name="@(template ? null : cellName)" data-name="@cellName" id="@(template ? null : cellId)" data-id="@cellId"
+                                   value="@value" placeholder="@column.Placeholder" aria-label="@column.Label" disabled="@disabledAttr" />
+                            break;
+                        default:
+                            <input class="form-control" type="text" maxlength="@FirmParameterConsts.MaxCellTextLength"
+                                   name="@(template ? null : cellName)" data-name="@cellName" id="@(template ? null : cellId)" data-id="@cellId"
+                                   value="@value" placeholder="@column.Placeholder" aria-label="@column.Label" disabled="@disabledAttr" />
+                            break;
+                    }
+                </div>
+            }
+            <div class="@(card ? "col-12" : "col-12 col-md-auto") apya-record-list__actions">
+                @if (source == FirmParameterSource.BelgeAi)
+                {
+                    <span class="badge text-bg-light border fw-normal">@L["FirmData:Records.FromDocument"]</span>
+                }
+                @if (Model.CanEdit)
+                {
+                    <button type="button" class="btn btn-link btn-sm text-danger p-1" data-repeater-remove
+                            aria-label="@L["FirmData:Records.Remove"]" title="@L["FirmData:Records.Remove"]">
+                        <i class="fa fa-trash-can" aria-hidden="true"></i>
+                    </button>
+                }
+            </div>
+        </div>
+    }
 }
 
 @*
@@ -94,12 +163,14 @@ else
                             var i = index++;
                             var id = "firm-data-" + item.Code;
                             var name = $"Items[{i}].RawValue";
-                            var wide = item.DataType is FirmParameterDataType.LongText or FirmParameterDataType.MultiSelect;
+                            var wide = item.DataType is FirmParameterDataType.LongText or FirmParameterDataType.MultiSelect or FirmParameterDataType.RecordList;
+                            var isList = item.DataType == FirmParameterDataType.RecordList;
                             <div class="@(wide ? "col-12" : "col-md-6")" data-firm-param="@item.Code">
                                 <input type="hidden" name="Items[@i].DefinitionId" value="@item.DefinitionId" />
                                 @* ⓘ etiketin DIŞINDA: etiketin içindeki tıklama kutuya odak verir, kart açılıp kapanırdı. *@
                                 <div class="d-flex align-items-center flex-wrap mb-2">
-                                    <label class="form-label fw-medium mb-0" for="@id">
+                                    @* Listede tek bir kutu yok: etiket grubu adlandırır (aria-labelledby). *@
+                                    <label class="form-label fw-medium mb-0" for="@(isList ? null : id)" id="@(id)-label">
                                         @item.Name
                                         @if (item.Requirement != FirmParameterRequirement.Opsiyonel)
                                         {
@@ -158,6 +229,57 @@ else
                                                            checked="@item.Choices.Contains(option)" disabled="@disabled" />
                                                     <label class="form-check-label" for="@(id)-@o">@option</label>
                                                 </div>
+                                            }
+                                        </div>
+                                        break;
+                                    case FirmParameterDataType.RecordList:
+                                        var records = item.Records;
+                                        var card = item.Columns.Count > 4;
+                                        if (!string.IsNullOrEmpty(item.PreviousText))
+                                        {
+                                            @* Eskiden serbest metin olarak sorulmuştu: kurum satırlara kendisi aktarır. Liste boşken açık gelir. *@
+                                            <div class="mb-2" data-firm-param-previous>
+                                                <button type="button" class="btn btn-link btn-sm p-0" data-bs-toggle="collapse" data-bs-target="#@(id)-previous"
+                                                        aria-expanded="@(records.Count == 0 ? "true" : "false")" aria-controls="@(id)-previous">
+                                                    <i class="fa fa-clock-rotate-left me-1" aria-hidden="true"></i>@L["FirmData:Previous.Toggle"]
+                                                </button>
+                                                <div class="collapse @(records.Count == 0 ? "show" : null)" id="@(id)-previous">
+                                                    <div class="small text-muted mt-1">@L["FirmData:Previous.Help"]</div>
+                                                    <div class="apya-firm-example small mt-1">@item.PreviousText</div>
+                                                </div>
+                                            </div>
+                                        }
+                                        @* id: eksik veri panelinin bağlantısı (#firm-data-kod) buraya iner. *@
+                                        <div class="apya-record-list" id="@id" role="group" aria-labelledby="@(id)-label" aria-describedby="@(id)-help"
+                                             data-repeater data-firm-param-records>
+                                            @if (!card)
+                                            {
+                                                <div class="row g-2 d-none d-md-flex small text-muted fw-medium mb-1" aria-hidden="true">
+                                                    @foreach (var column in item.Columns)
+                                                    {
+                                                        <div class="col">@column.Label@(column.Required ? " *" : "")</div>
+                                                    }
+                                                    <div class="col-md-auto apya-record-list__actions"></div>
+                                                </div>
+                                            }
+                                            <div data-repeater-rows>
+                                                @for (var r = 0; r < records.Count; r++)
+                                                {
+                                                    await RecordRow(item, i, id, r.ToString(), records[r].Cells, records[r].Source, false, disabled, card);
+                                                }
+                                                @if (records.Count == 0 && Model.CanEdit)
+                                                {
+                                                    await RecordRow(item, i, id, "0", emptyCells, null, false, null, card);
+                                                }
+                                            </div>
+                                            @if (Model.CanEdit)
+                                            {
+                                                <template data-repeater-template>
+                                                    @{ await RecordRow(item, i, id, "#", emptyCells, null, true, null, card); }
+                                                </template>
+                                                <button type="button" class="btn btn-outline-primary btn-sm mt-2" data-repeater-add data-firm-param-record-add>
+                                                    <i class="fa fa-plus me-1" aria-hidden="true"></i>@L["FirmData:Records.Add"]
+                                                </button>
                                             }
                                         </div>
                                         break;
@@ -222,3 +344,7 @@ else
     </form>
 }
 </div>
+
+@section scripts {
+    <abp-script src="/js/apya-repeater.js" />
+}

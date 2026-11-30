@@ -128,6 +128,8 @@ public class DataModel : AbpPageModel
             {
                 item.RawValue = value.RawValue;
                 item.Choices = value.Choices;
+                // Kayıt listesinde de yazılan satırlar formda kalır (kaynak bilgisi yeni satırda yoktur).
+                item.Records = value.Records.Select(cells => new FirmDataRecordDto { Cells = cells }).ToList();
             }
         }
     }

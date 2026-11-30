@@ -6025,6 +6025,10 @@ namespace Apya.Platform.Migrations
                         .HasMaxLength(64)
                         .HasColumnType("character varying(64)");
 
+                    b.Property<string>("ColumnsJson")
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
                     b.Property<string>("ConcurrencyStamp")
                         .IsConcurrencyToken()
                         .IsRequired()
@@ -6135,6 +6139,60 @@ namespace Apya.Platform.Migrations
                         .HasFilter("\"IsDeleted\" = false");
 
                     b.ToTable("AppFirmParameterDefinitions", (string)null);
+                });
+
+            modelBuilder.Entity("Apya.Platform.Grants.FirmParameterRecord", b =>
+                {
+                    b.Property<Guid>("Id")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("CellsJson")
+                        .IsRequired()
+                        .HasMaxLength(4000)
+                        .HasColumnType("character varying(4000)");
+
+                    b.Property<int?>("Confidence")
+                        .HasColumnType("integer");
+
+                    b.Property<DateTime>("CreationTime")
+                        .HasColumnType("timestamp with time zone")
+                        .HasColumnName("CreationTime");
+
+                    b.Property<Guid?>("CreatorId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("CreatorId");
+
+                    b.Property<int>("Order")
+                        .HasColumnType("integer");
+
+                    b.Property<int>("Source")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("SourceDocumentFileId")
+                        .HasColumnType("uuid");
+
+                    b.Property<string>("SourceExcerpt")
+                        .HasMaxLength(512)
+                        .HasColumnType("character varying(512)");
+
+                    b.Property<int?>("SourcePage")
+                        .HasColumnType("integer");
+
+                    b.Property<Guid?>("TenantId")
+                        .HasColumnType("uuid")
+                        .HasColumnName("TenantId");
+
+                    b.Property<Guid>("ValueId")
+                        .HasColumnType("uuid");
+
+                    b.Property<int>("Verification")
+                        .HasColumnType("integer");
+
+                    b.HasKey("Id");
+
+                    b.HasIndex("ValueId");
+
+                    b.ToTable("AppFirmParameterRecords", (string)null);
                 });
 
             modelBuilder.Entity("Apya.Platform.Grants.FirmParameterValue", b =>
@@ -15177,6 +15235,15 @@ namespace Apya.Platform.Migrations
                         .IsRequired();
                 });
 
+            modelBuilder.Entity("Apya.Platform.Grants.FirmParameterRecord", b =>
+                {
+                    b.HasOne("Apya.Platform.Grants.FirmParameterValue", null)
+                        .WithMany("Records")
+                        .HasForeignKey("ValueId")
+                        .OnDelete(DeleteBehavior.Cascade)
+                        .IsRequired();
+                });
+
             modelBuilder.Entity("Apya.Platform.Grants.FirmParameterValue", b =>
                 {
                     b.HasOne("Apya.Platform.Grants.FirmParameterDefinition", null)
@@ -15874,6 +15941,11 @@ namespace Apya.Platform.Migrations
             modelBuilder.Entity("Apya.Platform.Grants.FirmDataExtraction", b =>
                 {
                     b.Navigation("Suggestions");
+                });
+
+            modelBuilder.Entity("Apya.Platform.Grants.FirmParameterValue", b =>
+                {
+                    b.Navigation("Records");
                 });
 
             modelBuilder.Entity("Apya.Platform.Grants.FirmProfile", b =>

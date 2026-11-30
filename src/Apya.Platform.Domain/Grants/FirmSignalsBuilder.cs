@@ -104,7 +104,14 @@ public class FirmSignalsBuilder : DomainService
 
             var projects = await _projectRepo.GetListAsync();
             var budgeted = projects.Where(p => p.TotalBudget > 0).ToList();
-            signals.TypicalProjectBudget = budgeted.Count == 0 ? null : budgeted.Average(p => p.TotalBudget);
+            // APYA'da bütçeli proje yoksa kurumun APYA dışında yürüttüğü destekli projelerin ortalaması
+            // (kayıt listesinden hesaplanır). Süresi dolmuş değer kullanılmaz.
+            signals.TypicalProjectBudget = budgeted.Count > 0
+                ? budgeted.Average(p => p.TotalBudget)
+                : signals.Parameters.TryGetValue(FirmParameterCatalog.AverageSupportedProjectBudgetId, out var external)
+                  && !external.IsStale && external.Number > 0
+                    ? external.Number
+                    : null;
             // Davranış ekseni kategori TANIMINDAKİ SystemKey'dir; kullanıcının kendi
             // eklediği kategorilerde null olur ve baskın kategori hesabına girmez.
             // Sistem kayıtları global (TenantId null) — kiracı bağlamında ABP'nin

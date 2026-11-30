@@ -33,7 +33,7 @@ public class FirmDataExtractionAi_Tests
     private readonly Guid _extractionId = Guid.NewGuid();
 
     private static readonly IReadOnlyList<FirmParameterDefinition> Candidates = FirmParameterCatalog.Build()
-        .Where(d => d.Id == FirmParameterCatalog.CofinancingCapacityId || d.Id == FirmParameterCatalog.IdOf(19))
+        .Where(d => d.Id == FirmParameterCatalog.CofinancingCapacityId || d.Id == FirmParameterCatalog.IdOf(20))
         .ToList();
 
     private static readonly IReadOnlyList<FirmDocumentPage> Pages =
@@ -106,7 +106,7 @@ public class FirmDataExtractionAi_Tests
         system.ShouldContain("öneriyi atlama", Case.Sensitive, "katı alıntı kuralı tablodaki bilgiyi düşürmesin");
         user.ShouldNotBeNull();
         user.ShouldContain("\"code\":\"cofinancing_capacity\"");
-        user.ShouldContain("\"code\":\"strategic_goals\"");
+        user.ShouldContain("\"code\":\"priority_project_areas\"");
         user.ShouldContain("Eş finansman kapasitesi (TL)", Case.Sensitive, "Türkçe harfler kaçırılmadan gider");
         user.ShouldContain("=== Sayfa 2 ===");
     }

@@ -52,6 +52,18 @@ public class FirmDataItemDto
 
     public List<string> Choices { get; set; } = new();
 
+    /// <summary>Kayıt listesinin sütunları; diğer tiplerde boş.</summary>
+    public List<FirmParameterColumnDto> Columns { get; set; } = new();
+
+    /// <summary>Kayıt listesinin satırları, kurumun girdiği sırayla; diğer tiplerde boş.</summary>
+    public List<FirmDataRecordDto> Records { get; set; } = new();
+
+    /// <summary>
+    /// Bu liste eskiden serbest metin olarak sorulduysa kurumun o metni (salt okunur).
+    /// Kurum satırlara kendisi aktarır; metin kullanımdan kalkmış tanımda durur.
+    /// </summary>
+    public string? PreviousText { get; set; }
+
     public FirmParameterSource? Source { get; set; }
     public FirmParameterVerification? Verification { get; set; }
     public DateTime? ConfirmedAt { get; set; }
@@ -60,6 +72,15 @@ public class FirmDataItemDto
     public bool IsStale { get; set; }
 
     public FirmParameterReliability? Reliability { get; set; }
+}
+
+/// <summary>Kayıt listesinin bir satırı: hücreler kültürden bağımsız metin (sayı "250000.5", yıl "2024").</summary>
+public class FirmDataRecordDto
+{
+    public Dictionary<string, string?> Cells { get; set; } = new();
+
+    /// <summary>Satırın kökeni: elle mi, belgeden mi geldiği satır satır tutulur.</summary>
+    public FirmParameterSource Source { get; set; }
 }
 
 public class SaveFirmDataDto
@@ -76,6 +97,9 @@ public class SaveFirmDataItemDto
     public Guid DefinitionId { get; set; }
     public string? RawValue { get; set; }
     public List<string> Choices { get; set; } = new();
+
+    /// <summary>Kayıt listesinin satırları (sütun anahtarı → ham hücre). Hiç dolu satır yoksa bilgi "bilinmiyor"a döner.</summary>
+    public List<Dictionary<string, string?>> Records { get; set; } = new();
 }
 
 /// <summary>Eksik ya da güncelliğini yitirmiş bir kurum bilgisi; liste faydaya göre sıralı gelir.</summary>

@@ -136,6 +136,7 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<FirmProfileTag> FirmProfileTags { get; set; }
         public DbSet<FirmParameterDefinition> FirmParameterDefinitions { get; set; }
         public DbSet<FirmParameterValue> FirmParameterValues { get; set; }
+        public DbSet<FirmParameterRecord> FirmParameterRecords { get; set; }
         public DbSet<GrantParameterCriterion> GrantParameterCriteria { get; set; }
         public DbSet<FirmDataExtraction> FirmDataExtractions { get; set; }
         public DbSet<FirmDataSuggestion> FirmDataSuggestions { get; set; }
@@ -943,6 +944,7 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.Example).HasMaxLength(FirmParameterConsts.MaxExampleLength);
                 b.Property(x => x.Placeholder).HasMaxLength(FirmParameterConsts.MaxPlaceholderLength);
                 b.Property(x => x.OptionsJson).HasMaxLength(FirmParameterConsts.MaxOptionsJsonLength);
+                b.Property(x => x.ColumnsJson).HasMaxLength(FirmParameterConsts.MaxColumnsJsonLength);
                 b.Property(x => x.MinNumber).HasColumnType("decimal(18,2)");
                 b.Property(x => x.MaxNumber).HasColumnType("decimal(18,2)");
                 // Kod CANLI tanımlar arasında benzersiz: silinen tanımın kodu yeniden kullanılabilsin.
@@ -973,6 +975,17 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.HasOne<FirmParameterDefinition>().WithMany().HasForeignKey(x => x.DefinitionId).OnDelete(DeleteBehavior.Restrict);
                 // Kurum başına parametre başına TEK satır. Satırlar gerçekten silindiği için süzgeç gerekmez.
                 b.HasIndex(x => new { x.TenantId, x.DefinitionId }).IsUnique();
+                // Kayıt listesinin satırları: değer "bilinmiyor"a dönünce (satır silinir) onlar da gider.
+                b.HasMany(x => x.Records).WithOne().HasForeignKey(x => x.ValueId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<FirmParameterRecord>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "FirmParameterRecords", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.CellsJson).IsRequired().HasMaxLength(FirmParameterConsts.MaxCellsJsonLength);
+                b.Property(x => x.SourceExcerpt).HasMaxLength(FirmParameterConsts.MaxSourceExcerptLength);
+                b.HasIndex(x => x.ValueId);
             });
 
             builder.Entity<FirmDataExtraction>(b =>

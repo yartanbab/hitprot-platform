@@ -165,6 +165,27 @@ public class FirmParameterDefinition : FullAuditedAggregateRoot<Guid>
 
     public IReadOnlyList<string> GetOptions() => FirmParameterJson.Read(OptionsJson);
 
+    /// <summary>Kayıt listesinin sütunları (JSON). Yalnız <see cref="FirmParameterDataType.RecordList"/> tipinde dolu.</summary>
+    public string? ColumnsJson { get; private set; }
+
+    /// <summary>
+    /// Kayıt listesinin sütunlarını yazar. Değer girilmiş listede sütun kaldırmak ya da tipini
+    /// değiştirmek yasaktır; o denetim kurumların değerini görebilen yönetim servisindedir.
+    /// </summary>
+    public void SetColumns(IEnumerable<FirmParameterColumn> columns)
+    {
+        if (DataType != FirmParameterDataType.RecordList)
+        {
+            throw new InvalidOperationException("Sütunlar yalnız kayıt listesi tipinde tanımlanır.");
+        }
+        ColumnsJson = Check.Length(
+            FirmParameterColumns.Write(FirmParameterColumns.Normalize(columns)),
+            nameof(columns),
+            FirmParameterConsts.MaxColumnsJsonLength);
+    }
+
+    public IReadOnlyList<FirmParameterColumn> GetColumns() => FirmParameterColumns.Read(ColumnsJson);
+
     public void SetMatchUsage(FirmParameterMatchUsage usage)
     {
         if (MatchUsage == usage)
