@@ -43,7 +43,8 @@
                         @if (Model.IsNew)
                         {
                             <select class="form-select" id="FpType" name="Input.DataType" aria-describedby="FpTypeHelp">
-                                @foreach (var t in Enum.GetValues<FirmParameterDataType>())
+                                @* Kayıt listesi sütun düzenleyicisi ve kurum ekranı gelene dek seçilemez. *@
+                                @foreach (var t in Enum.GetValues<FirmParameterDataType>().Where(t => t != FirmParameterDataType.RecordList))
                                 {
                                     <option value="@t" selected="@(t == type)">@L["FirmParams:DataType." + t]</option>
                                 }

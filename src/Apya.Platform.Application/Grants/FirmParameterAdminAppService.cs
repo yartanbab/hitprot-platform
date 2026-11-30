@@ -88,6 +88,7 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
         }
         else
         {
+            await EnsureColumnsCompatibleAsync(definition, input.Columns);
             Apply(definition, input);
         }
 
@@ -127,8 +128,46 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
             definition.SetOptions((input.OptionsText ?? string.Empty).Split('\n').Select(o => o.Trim('\r', ' ', '\t')));
         }
 
+        // Sütun gönderilmediyse şema korunur; yeni listede sütun ŞART (boş liste reddedilir).
+        if (definition.DataType == FirmParameterDataType.RecordList && (input.Columns != null || definition.ColumnsJson == null))
+        {
+            definition.SetColumns((input.Columns ?? new List<FirmParameterColumnDto>()).Select(c => new FirmParameterColumn(
+                c.Key, c.Label, c.Type, c.Required, c.Options, c.Placeholder)));
+        }
+
         definition.SetMatchUsage(input.MatchUsage);
     }
+
+    /// <summary>
+    /// Kurumların satır girdiği listede bir sütun kaldırılamaz, tipi değiştirilemez: yazılmış
+    /// hücreler o anahtar ve tipe göre okunur. Ad, seçenek, zorunluluk değişebilir; sütun eklenebilir.
+    /// </summary>
+    private async Task EnsureColumnsCompatibleAsync(FirmParameterDefinition definition, List<FirmParameterColumnDto>? columns)
+    {
+        if (definition.DataType != FirmParameterDataType.RecordList || columns == null
+            || await _manager.CountValueOwnersAsync(definition.Id) == 0)
+        {
+            return;
+        }
+        foreach (var existing in definition.GetColumns())
+        {
+            var next = columns.FirstOrDefault(c => c.Key?.Trim() == existing.Key);
+            if (next == null || next.Type != existing.Type)
+            {
+                throw new BusinessException(PlatformDomainErrorCodes.FirmParameterColumnLocked).WithData("Column", existing.Label);
+            }
+        }
+    }
+
+    public static FirmParameterColumnDto ToDto(FirmParameterColumn column) => new()
+    {
+        Key = column.Key,
+        Label = column.Label,
+        Type = column.Type,
+        Required = column.Required,
+        Options = column.Options?.ToList() ?? new List<string>(),
+        Placeholder = column.Placeholder
+    };
 
     private async Task<FirmParameterDefinitionDto> MapAsync(FirmParameterDefinition d) => new()
     {
@@ -149,6 +188,7 @@ public class FirmParameterAdminAppService : PlatformAppService, IFirmParameterAd
         MaxNumber = d.MaxNumber,
         MaxLength = d.MaxLength,
         Options = d.GetOptions().ToList(),
+        Columns = d.GetColumns().Select(ToDto).ToList(),
         MatchUsage = d.MatchUsage,
         Version = d.Version,
         IsActive = d.IsActive,

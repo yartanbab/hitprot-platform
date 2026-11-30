@@ -3,6 +3,17 @@ using System.Collections.Generic;
 
 namespace Apya.Platform.Grants.Dtos;
 
+/// <summary>Kayıt listesinin bir sütunu. <see cref="Key"/> değer girildikten sonra değişmez.</summary>
+public class FirmParameterColumnDto
+{
+    public string Key { get; set; } = string.Empty;
+    public string Label { get; set; } = string.Empty;
+    public FirmParameterColumnType Type { get; set; } = FirmParameterColumnType.Text;
+    public bool Required { get; set; }
+    public List<string> Options { get; set; } = new();
+    public string? Placeholder { get; set; }
+}
+
 /// <summary>Host yönetim ekranındaki bir parametre tanımı.</summary>
 public class FirmParameterDefinitionDto
 {
@@ -23,6 +34,9 @@ public class FirmParameterDefinitionDto
     public decimal? MaxNumber { get; set; }
     public int? MaxLength { get; set; }
     public List<string> Options { get; set; } = new();
+
+    /// <summary>Kayıt listesinin sütunları; diğer tiplerde boş.</summary>
+    public List<FirmParameterColumnDto> Columns { get; set; } = new();
     public FirmParameterMatchUsage MatchUsage { get; set; }
     public int Version { get; set; }
     public bool IsActive { get; set; }
@@ -59,6 +73,12 @@ public class SaveFirmParameterDefinitionDto
 
     /// <summary>Seçenekler, her satıra bir tane.</summary>
     public string? OptionsText { get; set; }
+
+    /// <summary>
+    /// Kayıt listesinin sütunları. null = DEĞİŞTİRME: sütun düzenleyicisi olmayan bir form
+    /// kaydedildiğinde listenin şeması silinmesin.
+    /// </summary>
+    public List<FirmParameterColumnDto>? Columns { get; set; }
 
     public FirmParameterMatchUsage MatchUsage { get; set; }
     public bool IsActive { get; set; } = true;

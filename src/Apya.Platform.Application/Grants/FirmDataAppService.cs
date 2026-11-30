@@ -61,7 +61,8 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
     {
         RequireTenant();
         var definitions = await GetEditableDefinitionsAsync();
-        var values = (await _valueRepository.GetListAsync()).ToDictionary(v => v.DefinitionId);
+        // Ayrıntıyla: kayıt listelerinin satırları ekrana gider.
+        var values = (await _valueRepository.GetListAsync(includeDetails: true)).ToDictionary(v => v.DefinitionId);
         return Build(definitions, values);
     }
 
@@ -71,7 +72,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         RequireTenant();
         var definitions = await GetEditableDefinitionsAsync();
         var byId = definitions.ToDictionary(d => d.Id);
-        var values = (await _valueRepository.GetListAsync()).ToDictionary(v => v.DefinitionId);
+        var values = (await _valueRepository.GetListAsync(includeDetails: true)).ToDictionary(v => v.DefinitionId);
 
         // Önce HEPSİ doğrulanır, sonra yazılır: tek hatalı alan diğerlerini yarım kaydetmesin
         // (işlemsiz bir iş biriminde ilk yazılanlar geri alınmazdı).
@@ -125,7 +126,7 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         {
             await _manager.ConfirmValueAsync(definitionId);
         }
-        var values = (await _valueRepository.GetListAsync()).ToDictionary(v => v.DefinitionId);
+        var values = (await _valueRepository.GetListAsync(includeDetails: true)).ToDictionary(v => v.DefinitionId);
         return Build(definitions, values);
     }
 
@@ -226,11 +227,19 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
             Options = definition.GetOptions().ToList(),
             MinNumber = definition.MinNumber,
             MaxNumber = definition.MaxNumber,
-            MaxLength = definition.MaxLength
+            MaxLength = definition.MaxLength,
+            Columns = definition.GetColumns().Select(FirmParameterAdminAppService.ToDto).ToList()
         };
 
         if (value != null)
         {
+            dto.Records = value.GetRecords()
+                .Select(r => new FirmDataRecordDto
+                {
+                    Cells = FirmParameterRecords.ReadCells(definition, r.CellsJson),
+                    Source = r.Source
+                })
+                .ToList();
             dto.HasValue = true;
             dto.RawValue = Format(definition, value);
             dto.Choices = value.GetChoices(definition).ToList();
@@ -264,6 +273,18 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
         {
             var choices = item.Choices.Where(c => !string.IsNullOrWhiteSpace(c)).ToList();
             return choices.Count == 0 ? null : new FirmParameterInput(Choices: choices);
+        }
+
+        if (definition.DataType == FirmParameterDataType.RecordList)
+        {
+            // Bütün hücreleri boş satır sayılmaz; hiç dolu satır kalmazsa bilgi "bilinmiyor"dur.
+            var keys = definition.GetColumns().Select(c => c.Key).ToList();
+            var records = item.Records
+                .Select(cells => new FirmParameterRecordInput(cells))
+                .ToList();
+            return records.Any(r => keys.Any(k => !string.IsNullOrWhiteSpace(r.Cells.GetValueOrDefault(k))))
+                ? new FirmParameterInput(Records: records)
+                : null;
         }
 
         var raw = item.RawValue?.Trim();
@@ -303,6 +324,9 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
             FirmParameterDataType.MultiSelect => existing.GetChoices(definition)
                 .ToHashSet(StringComparer.Ordinal)
                 .SetEquals((input.Choices ?? Array.Empty<string>()).Select(c => c.Trim())),
+            // Sıra da içeriktir: kurumun dizdiği sıra değiştiyse kayıt yenilenir.
+            FirmParameterDataType.RecordList => existing.GetRecords().Select(r => r.CellsJson)
+                .SequenceEqual(FirmParameterRecords.Validate(definition, input.Records).Select(r => r.CellsJson)),
             _ => existing.ValueText == input.Text?.Trim()
         };
 
