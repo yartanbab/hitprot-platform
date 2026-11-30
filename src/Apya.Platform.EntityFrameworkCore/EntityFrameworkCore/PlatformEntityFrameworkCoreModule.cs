@@ -1,6 +1,7 @@
 ﻿using System;
 using Apya.Platform;
 using Apya.Platform.FxRevaluations;
+using Apya.Platform.Grants;
 using Apya.Platform.ProjectBudgets;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.Configuration;
@@ -127,6 +128,11 @@ public class PlatformEntityFrameworkCoreModule : AbpModule
             // TOPLAM basıyordu (ölçüldü: 0 satır / 13.491.414,76 ₺).
             options.Entity<FxRevaluationSnapshot>(o => o.DefaultWithDetailsFunc =
                 q => q.Include(x => x.Lines));
+
+            // Kayıt listesi satırları. Yüklenmeden Set çağrılırsa eski satırlar silinmez, yenilerin
+            // yanına eklenirdi (FirmParameterManager ayrıntıyla okur).
+            options.Entity<FirmParameterValue>(o => o.DefaultWithDetailsFunc =
+                q => q.Include(x => x.Records));
         });
 
         Configure<AbpDbContextOptions>(options =>

@@ -13,7 +13,27 @@ public enum FirmParameterDataType
     Date = 6,
     Boolean = 7,
     Select = 8,
-    MultiSelect = 9
+    MultiSelect = 9,
+
+    /// <summary>
+    /// Kayıt listesi: her satır aynı sütunları taşır (ortaklık, geçmiş proje…). Sütunlar tanımda
+    /// (<c>ColumnsJson</c>), satırlar ayrı kayıt olarak saklanır; değer satırı yalnız satır sayısını tutar.
+    /// </summary>
+    RecordList = 10
+}
+
+/// <summary>
+/// Kayıt listesi sütununun tipi. Hücre JSON'da bu tipe göre yazılır (sayı sayı, yıl tamsayı,
+/// evet/hayır bool); sütun anahtarıyla birlikte DEĞİŞMEZ: yazılmış satırlar bu tipe göre okunur.
+/// </summary>
+public enum FirmParameterColumnType
+{
+    Text = 1,
+    Number = 2,
+    Money = 3,
+    Year = 4,
+    Select = 5,
+    Boolean = 6
 }
 
 /// <summary>Kurumsal veri ekranında parametrenin göründüğü bölüm.</summary>

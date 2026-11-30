@@ -39,6 +39,8 @@ public class FirmDataExtractionManager : DomainService
         IEnumerable<FirmParameterDefinition> definitions, OrganizationType? organizationType)
         => definitions
             .Where(d => d.IsActive && !d.IsSystem && d.AllowedSources.HasFlag(FirmParameterSource.BelgeAi))
+            // Kayıt listesini belgeden okumak (model satır dizisi döndürür) henüz yok: öneri tek değer taşır.
+            .Where(d => d.DataType != FirmParameterDataType.RecordList)
             .Where(d => organizationType == null || d.AppliesTo(organizationType.Value))
             .OrderBy(d => d.Group).ThenBy(d => d.Order).ThenBy(d => d.Name)
             .ToList();

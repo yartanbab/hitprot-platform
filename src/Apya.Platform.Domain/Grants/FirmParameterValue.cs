@@ -13,7 +13,8 @@ public sealed record FirmParameterInput(
     decimal? Number = null,
     DateTime? Date = null,
     bool? Bool = null,
-    IReadOnlyList<string>? Choices = null);
+    IReadOnlyList<string>? Choices = null,
+    IReadOnlyList<FirmParameterRecordInput>? Records = null);
 
 /// <summary>Değerin kökeni: nereden geldiği, doğrulanıp doğrulanmadığı ve belgeden geldiyse yeri.</summary>
 public sealed record FirmParameterOrigin(
@@ -68,6 +69,13 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public DateTime ConfirmedAt { get; private set; }
 
+    /// <summary>
+    /// Kayıt listesinin satırları; diğer tiplerde boş. Liste tipinde bu satır başlıktır:
+    /// <see cref="ValueNumber"/> satır sayısını tutar — eksik/süresi dolmuş hesabı ve eşleştirme
+    /// satırları yüklemeden çalışır. Satırlar ancak ayrıntıyla okunduğunda dolar.
+    /// </summary>
+    public ICollection<FirmParameterRecord> Records { get; private set; } = new List<FirmParameterRecord>();
+
     protected FirmParameterValue() { }
 
     public FirmParameterValue(
@@ -108,9 +116,22 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
         decimal? number = null;
         DateTime? date = null;
         bool? flag = null;
+        IReadOnlyList<(string CellsJson, FirmParameterRecordInput Input)>? rows = null;
 
         switch (definition.DataType)
         {
+            case FirmParameterDataType.RecordList:
+                rows = FirmParameterRecords.Validate(definition, input.Records);
+                if (rows.Count == 0)
+                {
+                    throw Error(PlatformDomainErrorCodes.FirmParameterValueRequired, definition);
+                }
+                if (rows.Any(r => r.Input.Origin != null && !definition.AllowedSources.HasFlag(r.Input.Origin.Source)))
+                {
+                    throw Error(PlatformDomainErrorCodes.FirmParameterSourceNotAllowed, definition);
+                }
+                number = rows.Count;
+                break;
             case FirmParameterDataType.Text:
                 text = RequireText(definition, input.Text, definition.MaxLength ?? FirmParameterConsts.MaxTextLength);
                 break;
@@ -152,6 +173,46 @@ public class FirmParameterValue : AuditedAggregateRoot<Guid>, IMultiTenant
         SourcePage = origin.Page is > 0 ? origin.Page : null;
         SourceExcerpt = Truncate(origin.Excerpt, FirmParameterConsts.MaxSourceExcerptLength);
         ConfirmedAt = now;
+
+        if (rows != null)
+        {
+            ReplaceRecords(rows, origin);
+        }
+    }
+
+    /// <summary>Satırları kurumun gördüğü sırayla verir.</summary>
+    public IReadOnlyList<FirmParameterRecord> GetRecords() => Records.OrderBy(r => r.Order).ToList();
+
+    /// <summary>
+    /// Listeyi gönderilen satırlarla değiştirir. İçeriği değişmeyen satır YERİNDE kalır ve kökenini
+    /// korur: belgeden okunmuş bir satır, liste elle yeniden kaydedildi diye "kullanıcı" olmaz.
+    /// </summary>
+    private void ReplaceRecords(IReadOnlyList<(string CellsJson, FirmParameterRecordInput Input)> rows, FirmParameterOrigin fallback)
+    {
+        var unmatched = Records.ToList();
+        var next = new List<FirmParameterRecord>();
+        for (var order = 0; order < rows.Count; order++)
+        {
+            var (cells, row) = rows[order];
+            var kept = unmatched.FirstOrDefault(r => r.CellsJson == cells);
+            if (kept != null)
+            {
+                unmatched.Remove(kept);
+                kept.MoveTo(order);
+                next.Add(kept);
+                continue;
+            }
+            next.Add(new FirmParameterRecord(row.Id, TenantId, Id, order, cells, row.Origin ?? fallback));
+        }
+
+        foreach (var removed in unmatched)
+        {
+            Records.Remove(removed);
+        }
+        foreach (var added in next.Where(r => !Records.Contains(r)))
+        {
+            Records.Add(added);
+        }
     }
 
     /// <summary>Değer değişmeden "hâlâ güncel" teyidi: yalnız güncellik saati ilerler.</summary>

@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Volo.Abp;
 using Volo.Abp.Data;
@@ -77,9 +78,19 @@ public class FirmParameterManager : DomainService
         var tenantId = RequireTenantId();
         var definition = await _definitionRepository.GetAsync(definitionId);
         var now = Clock.Now;
+        if (input.Records != null)
+        {
+            input = input with
+            {
+                Records = input.Records
+                    .Select(r => r.Id == Guid.Empty ? r with { Id = GuidGenerator.Create() } : r)
+                    .ToList()
+            };
+        }
 
-        // Kiracı süzgeci açık: yalnız geçerli kurumun satırı bulunur.
-        var value = await _valueRepository.FirstOrDefaultAsync(v => v.DefinitionId == definitionId);
+        // Kiracı süzgeci açık: yalnız geçerli kurumun satırı bulunur. Ayrıntıyla okunur: liste
+        // satırları yüklenmeseydi eskiler silinmez, yenilerin yanına eklenirdi.
+        var value = await _valueRepository.FindAsync(v => v.DefinitionId == definitionId, includeDetails: true);
         if (value == null)
         {
             value = new FirmParameterValue(GuidGenerator.Create(), tenantId, definition, input, origin, now);

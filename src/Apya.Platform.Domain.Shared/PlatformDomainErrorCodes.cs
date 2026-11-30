@@ -443,6 +443,18 @@ public static class PlatformDomainErrorCodes
     /// <summary>Değer kuruma aittir; host bağlamında hangi kurum için yazıldığı belli değildir.</summary>
     public const string FirmParameterTenantRequired = "Platform:FirmParameter:TenantRequired";
 
+    // --- Kayıt listesi (sütunlar host'un, satırlar kurumun) ---
+    public const string FirmParameterColumnsRequired = "Platform:FirmParameter:ColumnsRequired";
+    public const string FirmParameterColumnInvalid = "Platform:FirmParameter:ColumnInvalid";
+    public const string FirmParameterColumnDuplicate = "Platform:FirmParameter:ColumnDuplicate";
+    /// <summary>Değer girilmiş listede bir sütun kaldırılmak ya da tipi değiştirilmek istendi.</summary>
+    public const string FirmParameterColumnLocked = "Platform:FirmParameter:ColumnLocked";
+    public const string FirmParameterRecordLimit = "Platform:FirmParameter:RecordLimit";
+    public const string FirmParameterRecordCellRequired = "Platform:FirmParameter:RecordCellRequired";
+    public const string FirmParameterRecordCellInvalid = "Platform:FirmParameter:RecordCellInvalid";
+    public const string FirmParameterRecordCellTooLong = "Platform:FirmParameter:RecordCellTooLong";
+    public const string FirmParameterRecordOptionNotAllowed = "Platform:FirmParameter:RecordOptionNotAllowed";
+
     // --- Belgeden kurum verisi okuma ---
     /// <summary>Belge yapay zekâyla okunmadan önce kişisel veri aydınlatma metni onaylanmadı.</summary>
     public const string FirmDataExtractionConsentRequired = "Platform:FirmDataExtraction:ConsentRequired";
