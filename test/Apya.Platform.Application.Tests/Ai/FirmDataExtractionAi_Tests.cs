@@ -153,6 +153,27 @@ public class FirmDataExtractionAi_Tests
             Arg.Is<AiRequest>(r => r.Status == AiRequestStatus.Failed), Arg.Any<bool>(), Arg.Any<CancellationToken>());
     }
 
+    /// <summary>Kayıt listesi adayı (Faz 5a): modele sütunlarıyla gider; her satırın ayrı öneri olduğu söylenir.</summary>
+    [Fact]
+    public async Task Liste_adayi_sutunlariyla_gider_her_satir_ayri_oneridir()
+    {
+        GivenQuotaAllows();
+        string? system = null, user = null;
+        _aiProvider.CompleteAsync(Arg.Do<string>(s => system = s), Arg.Do<string>(u => user = u), Arg.Any<CancellationToken>())
+            .Returns(new AiCompletionResult { Response = "{\"suggestions\":[]}" });
+        var partnerships = FirmParameterCatalog.Build().Where(d => d.Code == "partnership_records").ToList();
+
+        await _sut.ProposeAsync(_extractionId, Pages, partnerships);
+
+        system.ShouldNotBeNull();
+        system.ShouldContain("HER SATIR ayrı bir öneridir");
+        user.ShouldNotBeNull();
+        user.ShouldContain("\"type\":\"list (one suggestion per row");
+        user.ShouldContain("\"key\":\"organization\"");
+        user.ShouldContain("\"required\":true");
+        user.ShouldContain("\"Yurt içi\"", Case.Sensitive, "seçimli sütunun seçenekleri gider");
+    }
+
     [Fact]
     public void Yanit_bicimleri_hosgoru_ile_okunur()
     {
@@ -161,6 +182,7 @@ public class FirmDataExtractionAi_Tests
             "{\"code\":\"a\",\"value\":250000.5,\"confidence\":0.85}," +
             "{\"code\":\"b\",\"value\":true,\"confidence\":70,\"page\":null}," +
             "{\"code\":\"c\",\"value\":[\"Tarım\",\"Gıda\"],\"confidence\":60}," +
+            "{\"code\":\"e\",\"value\":{\"organization\":\"ODTÜ\",\"start_year\":2021},\"confidence\":75}," +
             "{\"code\":\"d\",\"value\":null}," +
             "{\"value\":\"kodsuz\"}" +
             "]}\n```");
@@ -170,7 +192,8 @@ public class FirmDataExtractionAi_Tests
         {
             ("a", "250000.5", 85),
             ("b", "true", 70),
-            ("c", "[\"Tarım\",\"Gıda\"]", 60)
+            ("c", "[\"Tarım\",\"Gıda\"]", 60),
+            ("e", "{\"organization\":\"ODTÜ\",\"start_year\":2021}", 75) // liste satırı: nesne olduğu gibi
         });
         proposals[1].Page.ShouldBeNull();
         FirmDataExtractionAi.Parse("{\"baska\":1}").ShouldBeNull();

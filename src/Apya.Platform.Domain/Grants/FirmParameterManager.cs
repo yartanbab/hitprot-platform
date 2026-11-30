@@ -113,6 +113,39 @@ public class FirmParameterManager : DomainService
     }
 
     /// <summary>
+    /// Kayıt listesine tek satır ekler (belgeden onaylanan satır, kararlar 2026-11-30): mevcut satırlar yerinde
+    /// ve kökenleriyle kalır, yeni satır kendi kökenini taşır. İlk sütunu ve yılı aynı satır listede varsa
+    /// eklenmez (<see cref="FirmParameterRecords.DuplicateKey"/>).
+    /// </summary>
+    /// <returns>Eklendiyse true; aynısı zaten varsa false.</returns>
+    public async Task<bool> AppendRecordAsync(
+        Guid definitionId,
+        IReadOnlyDictionary<string, string?> cells,
+        FirmParameterOrigin origin)
+    {
+        RequireTenantId();
+        var definition = await _definitionRepository.GetAsync(definitionId);
+        var value = await _valueRepository.FindAsync(v => v.DefinitionId == definitionId, includeDetails: true);
+        var existing = value?.GetRecords()
+                           .Select(r => (IReadOnlyDictionary<string, string?>)FirmParameterRecords.ReadCells(definition, r.CellsJson))
+                           .ToList()
+                       ?? new List<IReadOnlyDictionary<string, string?>>();
+
+        var key = FirmParameterRecords.DuplicateKey(definition, cells);
+        if (existing.Any(row => FirmParameterRecords.DuplicateKey(definition, row) == key))
+        {
+            return false;
+        }
+
+        // Mevcut satırlar kökensiz gönderilir: içerikleri değişmediği için yerinde kalır, kökenleri korunur.
+        var records = existing.Select(row => new FirmParameterRecordInput(row))
+            .Append(new FirmParameterRecordInput(cells, origin))
+            .ToList();
+        await SetValueAsync(definitionId, new FirmParameterInput(Records: records), origin);
+        return true;
+    }
+
+    /// <summary>
     /// Değer değişmeden "hâlâ güncel" teyidi: yalnız güncellik tarihi yenilenir, kaynak ve
     /// doğrulama durumu korunur. Değeri olmayan bilgi teyit edilemez (önce girilmeli).
     /// </summary>

@@ -45,7 +45,11 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
         "yüzde 0-100 arası sayı; tarih \"YYYY-AA-GG\"; evet/hayır true ya da false; seçimli bilgide yalnız verilen " +
         "seçeneklerden biri, aynen yazıldığı gibi; çoklu seçimde seçenek dizisi; metin bilgisinde belgedeki ifadeye sadık, kısa bir özet.\n" +
         "- confidence: değerin belgede açıkça yazdığına ne kadar eminsin, 0-100.\n" +
-        "- Yalnız listedeki kodları kullan; her kod için en fazla bir öneri.\n\n" +
+        "- Liste bilgisinde (type: list) belgede geçen HER SATIR ayrı bir öneridir; aynı kod birden çok kez gelebilir. " +
+        "value bir JSON nesnesidir: anahtarlar verilen sütunların key değerleri, değerler yukarıdaki biçim kurallarıyla " +
+        "(yıl dört haneli sayı; seçimli sütunda yalnız verilen seçeneklerden biri). Belgede yazmayan sütunu nesneye koyma; " +
+        "zorunlu sütun (required) belgede yoksa o satırı önerme. Her satırın alıntısı o satırı gösteren metindir.\n" +
+        "- Yalnız listedeki kodları kullan; liste dışındaki her kod için en fazla bir öneri.\n\n" +
         "YANIT: Yalnız şu biçimde JSON, başka metin yok:\n" +
         "{\"suggestions\":[{\"code\":\"...\",\"value\":\"...\",\"confidence\":85,\"page\":3,\"excerpt\":\"...\"}]}\n" +
         "Belgede listedeki hiçbir bilgi yoksa {\"suggestions\":[]} döndür.";
@@ -149,7 +153,18 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
             ["type"] = TypeName(d.DataType),
             ["options"] = d.GetOptions().Count > 0 ? d.GetOptions() : null,
             ["min"] = d.MinNumber,
-            ["max"] = d.MaxNumber
+            ["max"] = d.MaxNumber,
+            // Kayıt listesi: her satır bu sütunlarla bir nesne (bkz. sistem istemi).
+            ["columns"] = d.DataType == FirmParameterDataType.RecordList
+                ? d.GetColumns().Select(c => new Dictionary<string, object?>
+                    {
+                        ["key"] = c.Key,
+                        ["name"] = c.Label,
+                        ["type"] = c.Type.ToString().ToLower(CultureInfo.InvariantCulture),
+                        ["required"] = c.Required ? true : null,
+                        ["options"] = c.Options is { Count: > 0 } ? c.Options : null
+                    }.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value)).ToList()
+                : null
         }.Where(kv => kv.Value != null).ToDictionary(kv => kv.Key, kv => kv.Value));
 
         var builder = new StringBuilder();
@@ -226,6 +241,8 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
         JsonValueKind.Array => JsonSerializer.Serialize(
             value.EnumerateArray().Where(e => e.ValueKind == JsonValueKind.String).Select(e => e.GetString()!).ToList(),
             WriteOptions),
+        // Liste satırı: sütun anahtarlı nesne olduğu gibi taşınır; doğrulama çekirdeğin işi (FirmParameterRecords).
+        JsonValueKind.Object => value.GetRawText(),
         _ => null
     };
 
@@ -254,6 +271,7 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
         FirmParameterDataType.Boolean => "boolean",
         FirmParameterDataType.Select => "select (one of options)",
         FirmParameterDataType.MultiSelect => "multiselect (array of options)",
+        FirmParameterDataType.RecordList => "list (one suggestion per row; value is an object keyed by column key)",
         _ => type.ToString().ToLower(CultureInfo.InvariantCulture)
     };
 
