@@ -23,7 +23,9 @@ public sealed class GrantMatchWeightSet
         [GrantMatchDimension.Region] = 1.0,
         [GrantMatchDimension.ProjectHistory] = 1.0,
         [GrantMatchDimension.Keyword] = 1.0,
-        [GrantMatchDimension.PriorityGroup] = 1.0
+        [GrantMatchDimension.PriorityGroup] = 1.0,
+        [GrantMatchDimension.PriorityTopic] = 1.0,
+        [GrantMatchDimension.DesiredProgram] = 1.0
     };
 
     /// <summary>Ölçek uyuşmazlığında skoru %30'a düşür (bugünkü davranış).</summary>

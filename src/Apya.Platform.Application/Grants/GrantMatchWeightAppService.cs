@@ -29,13 +29,20 @@ public class GrantMatchWeightAppService : ApplicationService, IGrantMatchWeightA
         GrantMatchDimension.Region,
         GrantMatchDimension.ProjectHistory,
         GrantMatchDimension.Keyword,
-        GrantMatchDimension.PriorityGroup
+        GrantMatchDimension.PriorityGroup,
+        GrantMatchDimension.PriorityTopic,
+        GrantMatchDimension.DesiredProgram
     };
 
+    /// <summary>Skora giren kurum beyanları: öncelikli grup ve tercihler (artı puan, yarıya indirme).</summary>
     private static readonly Guid[] PriorityGroupParameters =
     {
         FirmParameterCatalog.FemaleEntrepreneurId,
-        FirmParameterCatalog.YoungEntrepreneurId
+        FirmParameterCatalog.YoungEntrepreneurId,
+        FirmParameterCatalog.PriorityTopicsId,
+        FirmParameterCatalog.DesiredProgramsId,
+        FirmParameterCatalog.ExcludedTopicsId,
+        FirmParameterCatalog.ExcludedSupportTypesId
     };
 
     private readonly IRepository<GrantMatchWeight, Guid> _weightRepo;
@@ -329,7 +336,7 @@ public class GrantMatchWeightAppService : ApplicationService, IGrantMatchWeightA
         IReadOnlyDictionary<Guid, FirmSignalParameter> PriorityParameters(Guid tenantId)
             => priorityByTenant[tenantId].ToDictionary(
                 v => v.DefinitionId,
-                v => new FirmSignalParameter(null, null, v.ValueBool, Array.Empty<string>(),
+                v => new FirmSignalParameter(null, null, v.ValueBool, v.GetChoices(priorityDefinitions[v.DefinitionId]),
                     v.IsStale(priorityDefinitions[v.DefinitionId], today)));
 
         var tagsByProfile = tags.GroupBy(t => t.FirmProfileId)

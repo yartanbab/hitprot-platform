@@ -12,7 +12,7 @@ $(function () {
     var partyKeys = ['Firma', 'Danisman', 'Ortak', 'Kurum'];
     var obligationKeys = ['Zorunlu', 'Kosullu'];
     var stageTemplates = [];
-    var dimensionKeys = ['Sector', 'TechnicalMaturity', 'RdStaff', 'Region', 'ProjectHistory', 'Keyword', 'PriorityGroup'];
+    var dimensionKeys = ['Sector', 'TechnicalMaturity', 'RdStaff', 'Region', 'ProjectHistory', 'Keyword', 'PriorityGroup', 'PriorityTopic', 'DesiredProgram'];
 
     var trlMin = null;
     var trlMax = null;

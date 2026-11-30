@@ -253,4 +253,103 @@ public class GrantMatchManager_Tests
         _m.Score(Declaring(female: true), grant, tags, weights).ShouldBe(50);
     }
 
+    // --- Kurumun tercihleri (Kurumsal Veriler · 49–52). Taban: sektör a/b, kurum a → 50. ---
+
+    private static FirmSignals Preferring(Guid definitionId, string[] choices, bool stale = false)
+    {
+        var firm = Firm(null, (GrantCriteriaKind.Sektor, "a"));
+        firm.Parameters = new Dictionary<Guid, FirmSignalParameter>
+        {
+            [definitionId] = new FirmSignalParameter(null, null, null, choices, stale)
+        };
+        return firm;
+    }
+
+    [Fact]
+    public void Oncelikli_alan_programin_konusuysa_arti_puan_girer()
+    {
+        var (grant, tags) = PriorityProgram();
+
+        var result = _m.Explain(Preferring(FirmParameterCatalog.PriorityTopicsId, new[] { "B" }), grant, tags);
+
+        result.Total.ShouldBe(75); // sektör .5 + öncelikli alan 1 → .75; büyük/küçük harf fark etmez
+        result.Dimensions.Single(d => d.Dimension == GrantMatchDimension.PriorityTopic).Value.ShouldBe(100);
+    }
+
+    [Fact]
+    public void Oncelikli_alan_tematik_alan_anahtariyla_da_eslesir()
+    {
+        var grant = Grant(0, 40);
+        var tags = Tags((GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.TematikAlan, nameof(GrantThematicArea.Cevre)));
+
+        _m.Explain(Preferring(FirmParameterCatalog.PriorityTopicsId, new[] { nameof(GrantThematicArea.Cevre) }), grant, tags)
+            .Dimensions.ShouldContain(d => d.Dimension == GrantMatchDimension.PriorityTopic);
+    }
+
+    /// <summary>Artı puan eleyici değil: eşleşmeyen ya da süresi dolan tercih kimsenin skorunu düşürmez.</summary>
+    [Fact]
+    public void Eslesmeyen_ya_da_suresi_dolan_oncelikli_alan_skoru_degistirmez()
+    {
+        var (grant, tags) = PriorityProgram();
+
+        _m.Score(Preferring(FirmParameterCatalog.PriorityTopicsId, new[] { "z" }), grant, tags).ShouldBe(50);
+        _m.Score(Preferring(FirmParameterCatalog.PriorityTopicsId, new[] { "b" }, stale: true), grant, tags).ShouldBe(50);
+    }
+
+    [Fact]
+    public void Istenen_program_arti_puan_alir_ve_isaretlenir()
+    {
+        var (grant, tags) = PriorityProgram();
+
+        var desired = _m.Explain(Preferring(FirmParameterCatalog.DesiredProgramsId, new[] { grant.Id.ToString() }), grant, tags);
+        desired.Total.ShouldBe(75);
+        desired.IsDesiredProgram.ShouldBeTrue();
+
+        var other = _m.Explain(Preferring(FirmParameterCatalog.DesiredProgramsId, new[] { Guid.NewGuid().ToString() }), grant, tags);
+        other.Total.ShouldBe(50);
+        other.IsDesiredProgram.ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Agirligi_sifir_olan_istenen_program_puan_getirmez_rozeti_kalir()
+    {
+        var (grant, tags) = PriorityProgram();
+        var weights = new GrantMatchWeightSet { [GrantMatchDimension.DesiredProgram] = 0 };
+
+        var result = _m.Explain(Preferring(FirmParameterCatalog.DesiredProgramsId, new[] { grant.Id.ToString() }), grant, tags, weights);
+
+        result.Total.ShouldBe(50);
+        result.IsDesiredProgram.ShouldBeTrue("ağırlık yalnız puanı kapatır; kurumun tercihi yine görünür");
+    }
+
+    [Fact]
+    public void Istenmeyen_konudaki_program_gizlenmez_skoru_yariya_iner()
+    {
+        var (grant, tags) = PriorityProgram();
+
+        var result = _m.Explain(Preferring(FirmParameterCatalog.ExcludedTopicsId, new[] { "b" }), grant, tags);
+
+        result.Total.ShouldBe(25);
+        result.Exclusion.ShouldBe(GrantPreferenceExclusion.Topic);
+        _m.Score(Preferring(FirmParameterCatalog.ExcludedTopicsId, new[] { "b" }, stale: true), grant, tags).ShouldBe(50);
+    }
+
+    [Theory]
+    [InlineData(GrantSupportType.FaizsizKredi, GrantRepaymentType.GeriOdemesiz, "FaizsizKredi", true)]
+    [InlineData(GrantSupportType.NakdiHibe, GrantRepaymentType.GeriOdemeli, FirmParameterOptionsProvider.RepayableSupportKey, true)]
+    [InlineData(GrantSupportType.NakdiHibe, GrantRepaymentType.GeriOdemesiz, FirmParameterOptionsProvider.RepayableSupportKey, false)]
+    [InlineData(GrantSupportType.Belirtilmemis, GrantRepaymentType.GeriOdemesiz, "Belirtilmemis", false)]
+    public void Istenmeyen_destek_turu_skoru_yariya_indirir(
+        GrantSupportType support, GrantRepaymentType repayment, string excluded, bool halved)
+    {
+        var (grant, tags) = PriorityProgram();
+        grant.SupportType = support;
+        grant.RepaymentType = repayment;
+
+        var result = _m.Explain(Preferring(FirmParameterCatalog.ExcludedSupportTypesId, new[] { excluded }), grant, tags);
+
+        result.Total.ShouldBe(halved ? 25 : 50);
+        result.Exclusion.ShouldBe(halved ? GrantPreferenceExclusion.SupportType : GrantPreferenceExclusion.None);
+    }
+
 }

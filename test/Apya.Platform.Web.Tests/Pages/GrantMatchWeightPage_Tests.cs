@@ -74,7 +74,7 @@ public class GrantMatchWeightPage_Tests : PlatformWebTestBase
 
         var dto = await service.GetAsync(id);
 
-        dto.Dimensions.Count.ShouldBe(7);
+        dto.Dimensions.Count.ShouldBe(9);
         dto.Dimensions.ShouldAllBe(d => d.Multiplier == 1.0);
         dto.SizePenaltyEnabled.ShouldBeTrue();
         dto.SkipMissingDimensions.ShouldBeTrue();

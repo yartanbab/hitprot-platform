@@ -8503,6 +8503,11 @@ namespace Apya.Platform.Migrations
                         .HasColumnType("timestamp with time zone")
                         .HasColumnName("DeletionTime");
 
+                    b.Property<double>("DesiredProgramMultiplier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(1.0);
+
                     b.Property<string>("ExtraProperties")
                         .IsRequired()
                         .HasColumnType("text")
@@ -8529,6 +8534,11 @@ namespace Apya.Platform.Migrations
                         .HasColumnName("LastModifierId");
 
                     b.Property<double>("PriorityGroupMultiplier")
+                        .ValueGeneratedOnAdd()
+                        .HasColumnType("double precision")
+                        .HasDefaultValue(1.0);
+
+                    b.Property<double>("PriorityTopicMultiplier")
                         .ValueGeneratedOnAdd()
                         .HasColumnType("double precision")
                         .HasDefaultValue(1.0);

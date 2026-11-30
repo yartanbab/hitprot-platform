@@ -59,6 +59,12 @@ public class GrantCallDetailDto
     // --- Sağ panel ---
     public int Score { get; set; }
     public List<GrantScoreDimensionDto> ScoreDimensions { get; set; } = new();
+
+    /// <summary>Program kurumun başvurmak istediği programlar arasında mı.</summary>
+    public bool IsDesiredProgram { get; set; }
+
+    /// <summary>Kurumun istemediğim dediği konu ya da destek türü: skor yarıya inmiştir.</summary>
+    public GrantPreferenceExclusion PreferenceExclusion { get; set; }
     public int Difficulty { get; set; }
     public List<GrantDifficultyReason> DifficultyReasons { get; set; } = new();
 

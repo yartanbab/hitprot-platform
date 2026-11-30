@@ -554,14 +554,23 @@ $(function () {
             '<i class="fa fa-xmark me-1" aria-hidden="true"></i>' + esc(l('Grants:Today:Opportunity:Dismiss')) + '</button>';
     }
 
+    // GrantPreferenceExclusion bayrakları (1 konu, 2 destek türü) → "alan dışı dediniz" metninin anahtarı.
+    function exclusionKey(flags) { return flags === 3 ? 'Both' : flags === 2 ? 'SupportType' : flags === 1 ? 'Topic' : null; }
+
+    /// Afişin sol üstü: danışman önerisi ve kurumun başvurmak istediği program (Kurumsal Veriler).
+    function posterBadges(r) {
+        var badges = (r.isHostRecommended ? '<span class="apya-feed-badge"><i class="fa fa-star"></i>' + esc(l('Grants:Feed:Card:HostRecommended')) + '</span>' : '') +
+            (r.isDesiredProgram ? '<span class="apya-feed-badge"><i class="fa fa-bullseye"></i>' + esc(l('Grants:Feed:Card:Desired')) + '</span>' : '');
+        return '<span class="d-flex flex-wrap gap-1">' + badges + '</span>';
+    }
+
     function feedCard(r) {
         var unfit = r.bucket === 2;
         var gap = gapSentence(r);
+        var excluded = exclusionKey(r.preferenceExclusion);
         return '<article class="apya-feed-card' + (unfit ? ' is-unfit' : '') + '" data-call="' + r.grantCallId + '">' +
             '<a class="apya-feed-poster" style="' + apyaGrantPoster.style(r.issuer, r.posterFileName) + '" href="/Grants/Detail?id=' + r.grantCallId + '" aria-label="' + esc(r.grantName) + '">' +
-            '<span class="apya-feed-poster-top">' +
-            (r.isHostRecommended ? '<span class="apya-feed-badge"><i class="fa fa-star"></i>' + esc(l('Grants:Feed:Card:HostRecommended')) + '</span>' : '<span></span>') +
-            daysChip(r) + '</span>' +
+            '<span class="apya-feed-poster-top">' + posterBadges(r) + daysChip(r) + '</span>' +
             '<span class="apya-feed-poster-bottom">' +
             '<span class="apya-feed-poster-issuer">' + esc(r.issuer) + ' · ' + esc(r.period) + '</span>' +
             '<span class="apya-feed-poster-name">' + esc(r.grantName) + '</span></span></a>' +
@@ -579,6 +588,8 @@ $(function () {
             (r.hostRecommendationNote ? '<p class="apya-feed-host-note"><i class="fa fa-comment-dots" aria-hidden="true"></i><span><strong>' +
                 esc(l('Grants:Feed:Card:HostNote')) + '</strong> ' + esc(r.hostRecommendationNote) + '</span></p>' : '') +
             (gap ? '<p class="apya-feed-gap"><i class="fa fa-circle-exclamation"></i>' + esc(gap) + '</p>' : '') +
+            // Kurumun istemediğim dediği konu/destek türü: kart gizlenmez, nedeni söylenir.
+            (excluded ? '<p class="apya-feed-gap"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span></p>' : '') +
             (activeTab === 'bookmarked' ? bookmarkLine(r) : '') +
             '<div class="apya-feed-foot">' +
             '<span class="apya-feed-fit is-' + bucketTone[r.bucket] + '"><span class="apya-feed-fit-dot"></span>' + esc(l('Grants:Bucket:' + bucketKeys[r.bucket])) +
@@ -593,9 +604,15 @@ $(function () {
         return l('Grants:RuleReason:' + ruleKeys[rule], firmValue, grantValue);
     }
 
-    // Sıra: uyum skoruna göre; uygun olmayanlar soluk ama listede (12a).
+    // Sıra: uygunluk kovası, kovada önce kurumun başvurmak istediği program, sonra uyum skoru — sunucunun
+    // sırasıyla aynı. İstenen program daha iyi kovadakinin önüne geçmez; uygun olmayanlar soluk ama listede (12a).
     function sorted(items) {
-        return items.slice().sort(function (a, b) { return b.score - a.score || (a.daysRemaining == null ? 1e9 : a.daysRemaining) - (b.daysRemaining == null ? 1e9 : b.daysRemaining); });
+        return items.slice().sort(function (a, b) {
+            return a.bucket - b.bucket
+                || (b.isDesiredProgram ? 1 : 0) - (a.isDesiredProgram ? 1 : 0)
+                || b.score - a.score
+                || (a.daysRemaining == null ? 1e9 : a.daysRemaining) - (b.daysRemaining == null ? 1e9 : b.daysRemaining);
+        });
     }
 
     function isActiveRecommendation(r) { return r.isRecommended && !r.isDismissed; }

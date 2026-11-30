@@ -55,6 +55,12 @@ public class GrantRecommendationDto
     /// <summary>H-07 · Danışmanın öneriyle gönderdiği not (kartta firmaya gösterilir); yoksa null.</summary>
     public string? HostRecommendationNote { get; set; }
 
+    /// <summary>Program kurumun "başvurmak istediği programlar" arasında: kartta rozet, aynı kovada üst sıra.</summary>
+    public bool IsDesiredProgram { get; set; }
+
+    /// <summary>Kurumun istemediğim dediği konu ya da destek türü: skor yarıya inmiştir, kart nedenini söyler.</summary>
+    public GrantPreferenceExclusion PreferenceExclusion { get; set; }
+
     // --- 13b · Takip ettiklerim ---
 
     /// <summary>Firmanın takip notu; yalnız takipteki çağrıda ve not yazıldıysa dolu.</summary>

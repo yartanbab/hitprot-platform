@@ -57,6 +57,10 @@ public sealed class FirmSignals
     /// </summary>
     public IReadOnlyDictionary<Guid, FirmSignalParameter> Parameters { get; set; }
         = new Dictionary<Guid, FirmSignalParameter>();
+
+    /// <summary>Çoklu seçimin güncel seçimleri; değer yoksa ya da süresi dolduysa boş (tercih ölçülmez).</summary>
+    public IReadOnlyList<string> CurrentChoices(Guid definitionId)
+        => Parameters.TryGetValue(definitionId, out var p) && !p.IsStale ? p.Choices : Array.Empty<string>();
 }
 
 /// <summary>Bir parametre değerinin eşleştiriciye taşınan hâli. Süresi dolan değer ölçülemez sayılır.</summary>

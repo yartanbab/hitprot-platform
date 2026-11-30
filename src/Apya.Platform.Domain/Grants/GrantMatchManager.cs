@@ -34,6 +34,8 @@ public class GrantMatchManager : DomainService
     {
         var w = weights ?? GrantMatchWeightSet.Default;
         var byKind = grantTags.GroupBy(t => t.Kind).ToList();
+        var isDesired = firm.CurrentChoices(FirmParameterCatalog.DesiredProgramsId)
+            .Contains(grant.Id.ToString(), StringComparer.OrdinalIgnoreCase);
         var dims = new List<(GrantMatchDimension Dimension, double Value, double Weight)>();
 
         double baseScore;
@@ -131,6 +133,20 @@ public class GrantMatchManager : DomainService
                 firmHasData: inPriorityGroup,
                 value: () => 1.0);
 
+            // --- Kurumun tercihleri (Kurumsal Veriler): YALNIZ ARTI PUAN ---
+            // Öncelikli proje alanlarından biri programın konusuysa ya da program kurumun başvurmak
+            // istediği programlardansa ilgili boyut 1 ile girer; eşleşmezse hiç girmez, kimsenin
+            // skoru düşmez. Seçimi olmayan ya da süresi dolan tercih ölçülmez.
+            var grantTopics = TopicsOf(grantTags);
+            Add(GrantMatchDimension.PriorityTopic,
+                grantRequires: false,
+                firmHasData: firm.CurrentChoices(FirmParameterCatalog.PriorityTopicsId).Any(t => grantTopics.Contains(Norm(t))),
+                value: () => 1.0);
+            Add(GrantMatchDimension.DesiredProgram,
+                grantRequires: false,
+                firmHasData: isDesired,
+                value: () => 1.0);
+
             var totalWeight = dims.Sum(d => d.Weight);
             baseScore = totalWeight <= 0 ? 0 : dims.Sum(d => d.Value * d.Weight) / totalWeight * 100.0;
         }
@@ -141,6 +157,14 @@ public class GrantMatchManager : DomainService
 
         var penaltyApplied = !sizeOk && w.SizePenaltyEnabled;
         var score = penaltyApplied ? baseScore * 0.3 : baseScore;
+
+        // Kurumun "istemediğim" dediği konu ya da destek türü: program GİZLENMEZ, skoru yarıya
+        // iner (kullanıcı kararı 2026-11-30); kart bunu "alan dışı dediniz" notuyla söyler.
+        var exclusion = ExclusionOf(firm, grant, grantTags);
+        if (exclusion != GrantPreferenceExclusion.None)
+        {
+            score *= 0.5;
+        }
 
         // Aynı boyuta birden çok katkı düşebilir; kırılımda kendi içlerinde ağırlıklı
         // ortalamaları alınır ki bar 0-100 aralığında tek bir değer göstersin.
@@ -156,7 +180,45 @@ public class GrantMatchManager : DomainService
         return new GrantScoreBreakdown(
             (int)Math.Round(Math.Clamp(score, 0, 100)),
             breakdown,
-            penaltyApplied);
+            penaltyApplied,
+            exclusion,
+            isDesired);
+    }
+
+    /// <summary>
+    /// Programın konuları: sektör ve tematik alan etiketleri — Kurumsal Veriler'deki konu sözlüğü
+    /// de bunlardan kurulur (bkz. <see cref="FirmParameterOptionsProvider"/>), anahtarlar aynıdır.
+    /// </summary>
+    private static HashSet<string> TopicsOf(IReadOnlyList<GrantCriteriaTag> tags)
+        => tags
+            .Where(t => t.Kind is GrantCriteriaKind.Sektor or GrantCriteriaKind.TematikAlan)
+            .Select(t => Norm(t.Value))
+            .ToHashSet();
+
+    private static GrantPreferenceExclusion ExclusionOf(FirmSignals firm, Grant grant, IReadOnlyList<GrantCriteriaTag> tags)
+    {
+        var result = GrantPreferenceExclusion.None;
+
+        var excludedTopics = firm.CurrentChoices(FirmParameterCatalog.ExcludedTopicsId);
+        if (excludedTopics.Count > 0)
+        {
+            var topics = TopicsOf(tags);
+            if (excludedTopics.Any(t => topics.Contains(Norm(t))))
+            {
+                result |= GrantPreferenceExclusion.Topic;
+            }
+        }
+
+        // Geri ödemeli oluş destek türünden ayrı alandır; ikisi de aynı soruda seçilir.
+        var excludedSupport = firm.CurrentChoices(FirmParameterCatalog.ExcludedSupportTypesId);
+        if ((grant.SupportType != GrantSupportType.Belirtilmemis && excludedSupport.Contains(grant.SupportType.ToString()))
+            || (grant.RepaymentType == GrantRepaymentType.GeriOdemeli
+                && excludedSupport.Contains(FirmParameterOptionsProvider.RepayableSupportKey)))
+        {
+            result |= GrantPreferenceExclusion.SupportType;
+        }
+
+        return result;
     }
 
     public bool IsRecommended(
