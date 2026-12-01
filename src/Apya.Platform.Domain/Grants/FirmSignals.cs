@@ -61,7 +61,17 @@ public sealed class FirmSignals
     /// <summary>Çoklu seçimin güncel seçimleri; değer yoksa ya da süresi dolduysa boş (tercih ölçülmez).</summary>
     public IReadOnlyList<string> CurrentChoices(Guid definitionId)
         => Parameters.TryGetValue(definitionId, out var p) && !p.IsStale ? p.Choices : Array.Empty<string>();
+
+    /// <summary>
+    /// Kurumun son <see cref="FirmSignalsBuilder.ReactionWindowDays"/> gündeki tepkileri (yeniden eskiye):
+    /// ilgi/takip/başvuru ve "alan dışı" kapatma. Benzer programların skorunu oynatır.
+    /// </summary>
+    public IReadOnlyList<FirmReaction> Reactions { get; set; } = new List<FirmReaction>();
 }
+
+/// <param name="Liked">true: ilgi, takip ya da başvuru · false: "alan dışı" gerekçesiyle kapatma.</param>
+/// <param name="Topics">Programın sektör ve tematik alan etiketleri (ham; eşleştirici katlar).</param>
+public sealed record FirmReaction(bool Liked, Guid GrantId, string GrantName, IReadOnlyList<string> Topics);
 
 /// <summary>Bir parametre değerinin eşleştiriciye taşınan hâli. Süresi dolan değer ölçülemez sayılır.</summary>
 public sealed record FirmSignalParameter(

@@ -113,4 +113,48 @@ public class GrantPreferenceFeed_Tests : PlatformEntityFrameworkCoreTestBase
             row.PreferenceExclusion.ShouldBe(GrantPreferenceExclusion.Topic);
         }
     }
+
+    [Fact]
+    public async Task Takip_edilen_programa_benzeyen_program_on_puan_alir()
+    {
+        var sector = "s" + Guid.NewGuid().ToString("N")[..8];
+        var other = "x" + sector;
+        var target = await HostCallAsync("Hedef Program", sector, other);   // 50
+        var followed = await HostCallAsync("Takip Edilen Program", other);
+        var tenantId = await TenantInSectorAsync(sector);
+        using (_currentTenant.Change(tenantId))
+        {
+            await GetRequiredService<IRepository<GrantBookmark, Guid>>().InsertAsync(
+                new GrantBookmark(Guid.NewGuid(), tenantId, followed.Id), autoSave: true);
+
+            var row = (await _feed.GetOpenCallsAsync()).Single(r => r.GrantCallId == target.Id);
+
+            row.Score.ShouldBe(60);
+            row.SimilarLikedProgram.ShouldBe("Takip Edilen Program");
+        }
+    }
+
+    [Fact]
+    public async Task Yalniz_alan_disi_kapatma_benzer_programi_dusurur()
+    {
+        var sector = "s" + Guid.NewGuid().ToString("N")[..8];
+        var target = await HostCallAsync("Hedef Program", sector);           // 100
+        var late = await HostCallAsync("Süresi Yetişmeyen Program", sector);
+        var outOfScope = await HostCallAsync("Alan Dışı Program", sector);
+        var tenantId = await TenantInSectorAsync(sector);
+        using (_currentTenant.Change(tenantId))
+        {
+            var events = GetRequiredService<IRepository<GrantRecommendationEvent, Guid>>();
+            await events.InsertAsync(GrantRecommendationEvent.Dismissed(Guid.NewGuid(), tenantId, late.Id, late.GrantId,
+                GrantDismissReason.NotEnoughTime, null, 100, GrantEligibilityBucket.Uygun, false), autoSave: true);
+            await events.InsertAsync(GrantRecommendationEvent.Dismissed(Guid.NewGuid(), tenantId, outOfScope.Id, outOfScope.GrantId,
+                GrantDismissReason.OutOfScope, null, 100, GrantEligibilityBucket.Uygun, false), autoSave: true);
+
+            var row = (await _feed.GetOpenCallsAsync()).Single(r => r.GrantCallId == target.Id);
+
+            row.Score.ShouldBe(75);
+            row.SimilarOutOfScopeProgram.ShouldBe("Alan Dışı Program");
+            row.SimilarLikedProgram.ShouldBeNull();
+        }
+    }
 }

@@ -27,7 +27,9 @@
             failed: (r.failedRules || []).map(function (x) { return l('Grants:Rule:' + RULES[x]); }).concat(r.failedParameters || []),
             isDesired: !!r.isDesiredProgram,
             exclusion: r.preferenceExclusion,
-            isHostRecommended: !!r.isHostRecommended
+            isHostRecommended: !!r.isHostRecommended,
+            similarLiked: r.similarLikedProgram,
+            similarOutOfScope: r.similarOutOfScopeProgram
         };
     }
 
@@ -48,7 +50,9 @@
             failed: rulesWith(1).concat(paramsWith(function (x) { return x.isEliminating && x.outcome === 1; })),
             isDesired: !!d.isDesiredProgram,
             exclusion: d.preferenceExclusion,
-            isHostRecommended: !!d.isHostRecommended
+            isHostRecommended: !!d.isHostRecommended,
+            similarLiked: d.similarLikedProgram,
+            similarOutOfScope: d.similarOutOfScopeProgram
         };
     }
 
@@ -71,7 +75,9 @@
         var excluded = exclusionKey(m.exclusion);
         var notes = (m.isHostRecommended ? '<div class="apya-why-item is-accent"><i class="fa fa-star" aria-hidden="true"></i><span>' + esc(l('Grants:Why:HostRecommended')) + '</span></div>' : '') +
             (m.isDesired ? '<div class="apya-why-item is-accent"><i class="fa fa-bullseye" aria-hidden="true"></i><span>' + esc(l('Grants:Why:Desired')) + '</span></div>' : '') +
-            (excluded ? '<div class="apya-why-item is-warning"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span></div>' : '');
+            (excluded ? '<div class="apya-why-item is-warning"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span></div>' : '') +
+            (m.similarLiked ? '<div class="apya-why-item is-accent"><i class="fa fa-thumbs-up" aria-hidden="true"></i><span>' + esc(l('Grants:Why:SimilarLiked', m.similarLiked)) + '</span></div>' : '') +
+            (m.similarOutOfScope ? '<div class="apya-why-item is-warning"><i class="fa fa-thumbs-down" aria-hidden="true"></i><span>' + esc(l('Grants:Why:SimilarOutOfScope', m.similarOutOfScope)) + '</span></div>' : '');
         var noRules = !m.passed.length && !m.unknown.length && !m.failed.length;
 
         return '<div class="apya-why">' +
