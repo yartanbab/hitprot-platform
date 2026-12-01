@@ -25,20 +25,30 @@ public class AiProviderCredentialStore : IAiProviderCredentialStore, ITransientD
         _encryptionService = encryptionService;
     }
 
+    /// <summary>
+    /// Sağlayıcı anahtarları MERKEZDEN yönetilir: hangi kurumun bağlamında çağrılırsa çağrılsın host'un kaydı
+    /// okunur, kurum kayıtları kullanılmaz. Eskiden yalnız o anki kurumun kaydına bakılıyordu; host'a girilen
+    /// anahtar kurum adına yapılan hiçbir istekte görünmüyordu.
+    /// </summary>
     public async Task<AiProviderCredentials?> ResolveAsync(AiProviderType provider, CancellationToken cancellationToken = default)
     {
-        var config = await _repository.FirstOrDefaultAsync(
-            x => x.TenantId == _currentTenant.Id && x.Provider == provider && x.IsEnabled,
-            cancellationToken);
+        using (_currentTenant.Change(null))
+        {
+            var config = (await _repository.GetListAsync(
+                    x => x.TenantId == null && x.Provider == provider && x.IsEnabled,
+                    cancellationToken: cancellationToken))
+                .Where(x => x.HasApiKey)
+                .OrderByDescending(x => x.IsDefault)
+                .FirstOrDefault();
+            if (config is null)
+                return null;
 
-        if (config is null || !config.HasApiKey)
-            return null;
+            var apiKey = _encryptionService.Decrypt(config.ApiKey!);
+            if (string.IsNullOrWhiteSpace(apiKey))
+                return null;
 
-        var apiKey = _encryptionService.Decrypt(config.ApiKey!);
-        if (string.IsNullOrWhiteSpace(apiKey))
-            return null;
-
-        return new AiProviderCredentials(apiKey, config.Model);
+            return new AiProviderCredentials(apiKey, config.Model);
+        }
     }
 
     public async Task<AiOwnModelSettings?> ResolveOwnModelAsync(CancellationToken cancellationToken = default)
