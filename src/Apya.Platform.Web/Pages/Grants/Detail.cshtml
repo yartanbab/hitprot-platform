@@ -20,6 +20,7 @@
     <abp-script src="/Pages/Grants/Poster.js" />
     <abp-script src="/Pages/Grants/IdeaForm.js" />
     <abp-script src="/Pages/Grants/DismissReason.js" />
+    <abp-script src="/Pages/Grants/MatchWhy.js" />
     <abp-script src="/Pages/Grants/Detail.js" />
 }
 
@@ -284,9 +285,8 @@
                 <div class="card-body d-flex flex-column gap-2">
                     <span class="apya-overline">@L["Grants:Detail:Score"]</span>
                     <div class="apya-budget-metric" id="ScoreValue">—</div>
-                    <div id="ScoreDimensions" class="d-flex flex-column gap-2"></div>
-                    @* Kurumun tercihleri (Kurumsal Veriler): istediği program ya da alan dışı dediği konu/destek türü. *@
-                    <div id="ScorePreference" class="d-flex flex-column gap-1 small d-none"></div>
+                    @* Gerekçe gövdesi akış kartının "Neden?" penceresiyle ortak (MatchWhy.js). *@
+                    <div id="ScoreDimensions"></div>
                 </div>
             </div>
 

@@ -89,6 +89,9 @@ public class GrantPreferenceFeed_Tests : PlatformEntityFrameworkCoreTestBase
             fullRow.IsDesiredProgram.ShouldBeFalse();
             desiredRow.Score.ShouldBe(75);
             fullRow.Score.ShouldBe(100);
+            // Kartın "Neden?" penceresi: döküm ayrıntı panelindekiyle aynı hesaptan gelir.
+            desiredRow.ScoreDimensions.Single(d => d.Dimension == GrantMatchDimension.Sector).Value.ShouldBe(50);
+            desiredRow.ScoreDimensions.Single(d => d.Dimension == GrantMatchDimension.DesiredProgram).Value.ShouldBe(100);
             desiredRow.Bucket.ShouldBe(fullRow.Bucket, "test ön koşulu: iki program aynı kovada");
             feed.IndexOf(desiredRow).ShouldBeLessThan(feed.IndexOf(fullRow), "aynı kovada istenen program üstte");
         }

@@ -14,13 +14,10 @@ $(function () {
     var bucketTone = apyaGrantStatus.bucket.tones;
     var ruleKeys = ['CompanySize', 'CompanyAge', 'Trl', 'StaffCount', 'RdStaffCount', 'Revenue', 'Consortium', 'Region', 'OrganizationType', 'CountryParticipation'];
     var outcomeIcon = ['fa-circle-check is-passed', 'fa-circle-xmark is-failed', 'fa-circle-exclamation is-unknown'];
-    var dimensionKeys = ['Sector', 'TechnicalMaturity', 'RdStaff', 'Region', 'ProjectHistory', 'Keyword', 'PriorityGroup', 'PriorityTopic', 'DesiredProgram'];
     var costKeys = ['Personel', 'MakineTechizat', 'Danismanlik', 'YazilimLisans', 'Seyahat', 'SarfMalzeme'];
     var partyKeys = ['Firma', 'Danisman', 'Ortak', 'Kurum'];
     var obligationKeys = ['Zorunlu', 'Kosullu'];
     var difficultyKeys = ['ManyDocuments', 'ESignature', 'Consortium', 'ComplexProcess', 'DeadlinePressure'];
-    // GrantPreferenceExclusion bayrakları (1 konu, 2 destek türü) → "alan dışı dediniz" metninin anahtarı.
-    function exclusionKey(flags) { return flags === 3 ? 'Both' : flags === 2 ? 'SupportType' : flags === 1 ? 'Topic' : null; }
 
     var detail = null;
 
@@ -365,19 +362,8 @@ $(function () {
     // ---------- Sağ panel ----------
     function paintSide(d) {
         $('#ScoreValue').text('%' + d.score);
-        var $dims = $('#ScoreDimensions').empty();
-        (d.scoreDimensions || []).forEach(function (dim) {
-            $dims.append(
-                '<div class="apya-dim-row"><span>' + esc(l('Grants:Dimension:' + dimensionKeys[dim.dimension])) +
-                '</span><span class="apya-cat-num">%' + dim.value + '</span></div>' +
-                '<div class="apya-mini-bar"><span style="width:' + dim.value + '%"></span></div>');
-        });
-        var excluded = exclusionKey(d.preferenceExclusion);
-        $('#ScorePreference').toggleClass('d-none', !excluded && !d.isDesiredProgram).html(
-            (d.isDesiredProgram ? '<span class="apya-chip apya-chip-accent align-self-start"><i class="fa fa-bullseye me-1" aria-hidden="true"></i>' +
-                esc(l('Grants:Feed:Card:Desired')) + '</span>' : '') +
-            (excluded ? '<span class="text-muted"><i class="fa fa-filter-circle-xmark me-1" aria-hidden="true"></i>' +
-                esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span>' : ''));
+        // Akış kartının "Neden?" penceresiyle aynı metin (MatchWhy.js).
+        $('#ScoreDimensions').html(apya.grantWhy.html(apya.grantWhy.fromDetail(d)));
 
         $('#DifficultyLabel').text(l('Grants:Difficulty:' + d.difficulty));
         var $bar = $('#DifficultyBar').empty().toggleClass('is-hard', !!d.isHard);

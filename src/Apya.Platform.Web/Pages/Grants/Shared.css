@@ -658,6 +658,57 @@
     color: var(--apya-text-secondary);
 }
 
+/* Uyum yüzdesi + "Neden?" (kart) */
+.apya-feed-match {
+    display: flex;
+    align-items: center;
+    gap: var(--apya-space-3);
+}
+
+.apya-feed-score {
+    padding: 2px 8px;
+    border-radius: var(--apya-radius-full);
+    background: var(--apya-accent-50);
+    color: var(--apya-accent-600);
+    font-size: var(--apya-fs-xs);
+    font-weight: var(--apya-weight-bold);
+    font-variant-numeric: tabular-nums;
+}
+
+/* Uyum gerekçesi (MatchWhy.js) — kart penceresi ve ayrıntı sağ paneli ortak */
+.apya-why {
+    display: flex;
+    flex-direction: column;
+    gap: var(--apya-space-3);
+    text-align: start;
+    font-size: var(--apya-fs-sm);
+}
+
+.apya-why-group {
+    display: flex;
+    flex-direction: column;
+    gap: var(--apya-space-2);
+}
+
+.apya-why-item {
+    display: flex;
+    align-items: flex-start;
+    gap: var(--apya-space-2);
+}
+
+.apya-why-item > i { margin-top: 3px; }
+.apya-why-item.is-positive > i { color: var(--apya-text-positive); }
+.apya-why-item.is-warning > i { color: var(--apya-text-warning); }
+.apya-why-item.is-negative > i { color: var(--apya-text-negative); }
+.apya-why-item.is-accent > i { color: var(--apya-accent-500); }
+
+.apya-why-note {
+    margin: 0;
+    color: var(--apya-text-secondary);
+    font-size: var(--apya-fs-xs);
+    line-height: 1.5;
+}
+
 .apya-feed-foot {
     display: flex;
     align-items: center;

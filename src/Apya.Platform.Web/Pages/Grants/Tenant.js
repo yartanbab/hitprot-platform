@@ -583,6 +583,10 @@ $(function () {
             '<div class="apya-feed-body">' +
             '<div class="apya-feed-amount-row"><span class="apya-feed-amount-value">' + esc(ceiling(r.maxAmount, r.currency)) + '</span>' +
             (r.supportRatePercent != null ? '<span class="apya-feed-rate">' + esc(l('Grants:Feed:Card:Rate', r.supportRatePercent)) + '</span>' : '') + '</div>' +
+            // Uyum yüzdesi + gerekçe penceresi (MatchWhy.js; ayrıntı sayfasıyla aynı metin).
+            '<div class="apya-feed-match"><span class="apya-feed-score">' + esc(l('Grants:Feed:Card:Fit', r.score)) + '</span>' +
+            '<button type="button" class="btn btn-link btn-sm p-0" data-why="' + r.grantCallId + '">' +
+            '<i class="fa fa-circle-info me-1" aria-hidden="true"></i>' + esc(l('Grants:Why:Button')) + '</button></div>' +
             '<p class="apya-feed-why">' + esc(whySentence(r)) + '</p>' +
             // H-07 · Danışmanın öneriyle gönderdiği not firmaya ulaşır.
             (r.hostRecommendationNote ? '<p class="apya-feed-host-note"><i class="fa fa-comment-dots" aria-hidden="true"></i><span><strong>' +
@@ -674,6 +678,12 @@ $(function () {
     }
 
     $('#FeedMoreBtn').on('click', function () { $('.apya-tenant-tab[data-tab="all"]').trigger('click'); });
+
+    $('#FeedGrid').on('click', '[data-why]', function () {
+        var id = $(this).data('why');
+        var row = feed.filter(function (r) { return r.grantCallId === id; })[0];
+        if (row) { apya.grantWhy.show(apya.grantWhy.fromFeed(row), row.grantName); }
+    });
 
     // Yer imi: kartın köşesindeki düğme; ikinci basış takipten çıkarır.
     $('#FeedGrid').on('click', '[data-mark]', function () {
