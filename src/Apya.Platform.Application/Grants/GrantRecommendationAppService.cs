@@ -641,6 +641,9 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     Regions = TagValues(gtags, GrantCriteriaKind.Bolge),
                     Keywords = TagValues(gtags, GrantCriteriaKind.AnahtarKelime),
                     Score = score,
+                    ScoreDimensions = breakdown.Dimensions
+                        .Select(d => new GrantScoreDimensionDto { Dimension = d.Dimension, Value = d.Value, Weight = d.Weight })
+                        .ToList(),
                     AlreadyApplied = appliedIds.Contains(call.Id),
                     InterestStatus = interestByCall.TryGetValue(call.Id, out var interestStatus)
                         ? interestStatus
@@ -663,6 +666,8 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     // Kart gerekçesi: önce eleyen, yoksa ölçülemeyen parametre şartının adı.
                     FailedParameter = ParameterNameWith(eligibility, parameterNames, r => r.IsEliminating && r.Outcome == GrantRuleOutcome.Failed),
                     UnknownParameter = ParameterNameWith(eligibility, parameterNames, r => r.Outcome == GrantRuleOutcome.Unknown),
+                    FailedParameters = ParameterNamesWith(eligibility, parameterNames, r => r.IsEliminating && r.Outcome == GrantRuleOutcome.Failed),
+                    UnknownParameters = ParameterNamesWith(eligibility, parameterNames, r => r.Outcome == GrantRuleOutcome.Unknown),
                     ReasonRule = reasonRule,
                     ReasonFirmValue = reasonFirm,
                     ReasonGrantValue = reasonGrant,
@@ -696,9 +701,16 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
         GrantEligibilityResult eligibility,
         IReadOnlyDictionary<Guid, string> names,
         Func<GrantParameterRuleResult, bool> predicate)
+        => ParameterNamesWith(eligibility, names, predicate).FirstOrDefault();
+
+    private static List<string> ParameterNamesWith(
+        GrantEligibilityResult eligibility,
+        IReadOnlyDictionary<Guid, string> names,
+        Func<GrantParameterRuleResult, bool> predicate)
         => eligibility.ParameterRules.Where(predicate)
             .Select(r => names.GetValueOrDefault(r.DefinitionId))
-            .FirstOrDefault(name => name != null);
+            .OfType<string>()
+            .ToList();
 
     /// <summary>
     /// Parametreye bağlı şartların detay tablosundaki satırları: kurumun değeri ve programın

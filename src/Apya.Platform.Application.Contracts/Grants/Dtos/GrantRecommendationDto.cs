@@ -41,6 +41,9 @@ public class GrantRecommendationDto
     /// <summary>Tutarların para birimi (TRY/EUR/USD/GBP).</summary>
     public string Currency { get; set; } = "TRY";
     public int Score { get; set; }
+
+    /// <summary>Skorun boyut kırılımı — kartın "Neden?" penceresi; detaydaki panelle aynı hesap.</summary>
+    public List<GrantScoreDimensionDto> ScoreDimensions { get; set; } = new();
     public bool AlreadyApplied { get; set; }
 
     /// <summary>
@@ -123,6 +126,12 @@ public class GrantRecommendationDto
 
     /// <summary>Değeri girilmediği ya da süresi dolduğu için ölçülemeyen parametre şartının adı; yoksa null.</summary>
     public string? UnknownParameter { get; set; }
+
+    /// <summary>"Neden?" penceresi: kurumu eleyen parametre şartlarının adları.</summary>
+    public List<string> FailedParameters { get; set; } = new();
+
+    /// <summary>"Neden?" penceresi: ölçülemeyen parametre şartlarının adları.</summary>
+    public List<string> UnknownParameters { get; set; } = new();
 
     /// <summary>Tek satırlık gerekçenin dayandığı şart. Uygun çağrılarda null.</summary>
     public GrantEligibilityRule? ReasonRule { get; set; }
