@@ -135,6 +135,33 @@ public class OwnModelProviderSetup_Tests : PlatformWebTestBase
     }
 
     [Fact]
+    public async Task Host_anahtari_kurum_baglaminda_cozulur_kurumunki_kullanilmaz()
+    {
+        var service = GetRequiredService<IAiProviderAppService>();
+        await service.CreateAsync(new CreateUpdateAiProviderConfigDto
+        {
+            Provider = AiProviderType.Claude, DisplayName = "Claude", Model = "host-model", ApiKey = "host-key", IsEnabled = true
+        });
+
+        using (GetRequiredService<ICurrentTenant>().Change(Guid.NewGuid()))
+        {
+            await service.CreateAsync(new CreateUpdateAiProviderConfigDto
+            {
+                Provider = AiProviderType.Claude, DisplayName = "Kurum", Model = "kurum-model", ApiKey = "kurum-key", IsEnabled = true
+            });
+
+            using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin())
+            {
+                var creds = await GetRequiredService<IAiProviderCredentialStore>().ResolveAsync(AiProviderType.Claude);
+                creds.ShouldNotBeNull("anahtarlar merkezden: kurum bağlamında host'un kaydı okunur");
+                creds.ApiKey.ShouldBe("host-key");
+                creds.Model.ShouldBe("host-model");
+                await uow.CompleteAsync();
+            }
+        }
+    }
+
+    [Fact]
     public async Task Kurum_kendi_modelimizi_tanimlayamaz()
     {
         using (GetRequiredService<ICurrentTenant>().Change(Guid.NewGuid()))

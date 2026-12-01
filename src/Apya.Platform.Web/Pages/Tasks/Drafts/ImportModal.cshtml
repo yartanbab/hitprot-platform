@@ -63,6 +63,8 @@
 
             var formData = new FormData();
             formData.append('PdfInput.File', fileInput.files[0]);
+            // Proje kimliği pencere açılırken (GET) gelir; gönderilmezse taslaklar ve PDF eki projesiz kalır.
+            formData.append('ProjectId', '@Model.ProjectId');
             formData.append('__RequestVerificationToken', $form.find('input[name="__RequestVerificationToken"]').val());
 
             // UI'ı loading state'e geçir

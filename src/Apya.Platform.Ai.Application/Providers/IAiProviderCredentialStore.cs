@@ -10,8 +10,8 @@ public record AiProviderCredentials(string ApiKey, string Model);
 public record AiOwnModelSettings(string Endpoint, string Model, string? ApiKey);
 
 /// <summary>
-/// Resolves per-tenant provider credentials from <c>AiProviderConfig</c> (decrypting the stored key).
-/// Returns null when the provider is not configured/enabled for the current tenant.
+/// Resolves provider credentials from the HOST's <c>AiProviderConfig</c> (decrypting the stored key),
+/// whichever tenant context it is called in. Returns null when the host has no enabled config with a key.
 /// </summary>
 public interface IAiProviderCredentialStore
 {

@@ -8,6 +8,7 @@ using Volo.Abp.BackgroundJobs;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.EventBus.Local;
+using Volo.Abp.MultiTenancy;
 
 namespace Apya.Platform.Ai.Drafts;
 
@@ -16,18 +17,33 @@ public class PdfTaskExtractionJob : AsyncBackgroundJob<PdfTaskExtractionArgs>, I
     private readonly TaskAiAgentManager _aiAgentManager;
     private readonly IRepository<DraftTaskItem, Guid> _draftTaskRepository;
     private readonly ILocalEventBus _localEventBus;
+    private readonly ICurrentTenant _currentTenant;
 
     public PdfTaskExtractionJob(
         TaskAiAgentManager aiAgentManager,
         IRepository<DraftTaskItem, Guid> draftTaskRepository,
-        ILocalEventBus localEventBus)
+        ILocalEventBus localEventBus,
+        ICurrentTenant currentTenant)
     {
         _aiAgentManager = aiAgentManager;
         _draftTaskRepository = draftTaskRepository;
         _localEventBus = localEventBus;
+        _currentTenant = currentTenant;
     }
 
+    /// <summary>
+    /// İş kuyruktan kiracısız çalışır; kiracıya geçilmezse sağlayıcı tercihi ve API anahtarı
+    /// (kiracının AiProviderConfig / TenantAiSettings satırları) bulunamaz, OpenAI varsayılanına düşülürdü.
+    /// </summary>
     public override async Task ExecuteAsync(PdfTaskExtractionArgs args)
+    {
+        using (_currentTenant.Change(args.TenantId))
+        {
+            await ExecuteInTenantAsync(args);
+        }
+    }
+
+    private async Task ExecuteInTenantAsync(PdfTaskExtractionArgs args)
     {
         Logger.LogInformation("PDF Task Extraction Job Started. BatchId: {BatchId}", args.ImportBatchId);
 
