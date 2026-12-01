@@ -1,4 +1,10 @@
 $(function () {
+    // Eski bağlantılar (yer imi, e-posta) #profil ile gelir: hibe profili artık Kurumsal Veriler'de.
+    if (location.hash === '#profil') {
+        location.replace('/CompanyProfile/Data#hibe-profili');
+        return;
+    }
+
     var profileSvc = apya.platform.grants.firmProfile;
     var firmDataSvc = apya.platform.grants.firmData;
     var recoSvc = apya.platform.grants.grantRecommendation;
@@ -9,7 +15,6 @@ $(function () {
     var canWrite = abp.auth.isGranted('Platform.Grants.ManageApplications') || abp.auth.isGranted('Platform.Grants.Edit');
     if (!canWrite) {
         $('a[href="/Grants/Idea"]').addClass('d-none');
-        $('#SaveProfileBtn').addClass('d-none');
     }
 
 
@@ -31,11 +36,7 @@ $(function () {
     // eldeki boş ya da eski diziyi sayıp "0 çağrı" veya yeni profille uyuşmayan sayı basmasın.
     var feedLoaded = false;
     var activeTab = 'eligible';
-    var nextLoad = apya.latest();
-    // Akışın kendi bileti: akışın Tekrar dene'si profil yüklemesini bayatlatmaz.
     var nextFeed = apya.latest();
-    // Son başarılı profil okuması; null = form henüz boyanmadı ya da okuma düştü.
-    var profile = null;
 
     function esc(t) { return $('<div>').text(t == null ? '' : t).html(); }
     // Programın tutar para birimi (GrantCurrencies); bilinmeyen kod ₺ sayılır.
@@ -46,203 +47,15 @@ $(function () {
     function ceiling(v, cur) { return v ? money(v, cur) : '—'; }
     function fmtDate(v) { return v ? new Date(v).toLocaleDateString('tr-TR') : '—'; }
 
-    // ---------- Etiket (chip) girişi ----------
-    // Bölge (data-kind=1) il sözlüğünden gelir (_ProvinceList): yazım resmi ada çevrilir.
-    // TurkeyProvinces.Key ile aynı kural — sunucu da aynı adı kabul eder. Parameters.js'te eşi var.
-    var PROVINCE_FOLD = { 'ı': 'i', 'ğ': 'g', 'ü': 'u', 'ş': 's', 'ö': 'o', 'ç': 'c', 'â': 'a', 'î': 'i', 'û': 'u' };
-    function provinceKey(v) {
-        return String(v || '').trim().toLocaleLowerCase('tr-TR')
-            .replace(/[ığüşöçâîû]/g, function (c) { return PROVINCE_FOLD[c]; })
-            .replace(/̇/g, '');
-    }
-    function provinceOf(v) {
-        var key = provinceKey(v);
-        var hit = null;
-        $('#ApyaProvinceList option').each(function () {
-            if (provinceKey(this.value) === key) { hit = this.value; return false; }
-        });
-        return hit;
-    }
-
-    // fromLoad: kayıttan gelen değer. Listede olmayan eski bölge metni silinmez, işaretlenir —
-    // kayıt sunucuda reddedileceği için kurum onu görüp kaldırabilmeli.
-    function addTag($input, value, fromLoad) {
-        value = (value || '').trim();
-        if (!value) { return; }
-        var invalid = false;
-        if (String($input.data('kind')) === '1') {
-            var province = provinceOf(value);
-            if (province) {
-                value = province;
-            } else if (!fromLoad) {
-                abp.notify.warn(l('Grants:Region:NotProvince', value));
-                return;
-            } else {
-                invalid = true;
-            }
-        }
-        var $chips = $input.find('.apya-tag-chips');
-        var dup = $chips.find('.apya-tag-chip').filter(function () {
-            return $(this).contents().first().text().trim().toLowerCase() === value.toLowerCase();
-        }).length;
-        if (!dup) {
-            $chips.append('<span class="apya-tag-chip' + (invalid ? ' is-invalid' : '') + '"' +
-                (invalid ? ' title="' + esc(l('Grants:Region:NotProvince', value)) + '"' : '') + '>' + esc(value) +
-                '<button type="button" class="apya-tag-remove" aria-label="&times;">&times;</button></span>');
-        }
-    }
-    function getTags(kind) {
-        return $('.apya-tag-input[data-kind="' + kind + '"] .apya-tag-chip')
-            .map(function () { return $(this).contents().first().text().trim(); }).get();
-    }
-    function setTags(kind, values) {
-        var $input = $('.apya-tag-input[data-kind="' + kind + '"]');
-        $input.find('.apya-tag-chips').empty();
-        (values || []).forEach(function (v) { addTag($input, v, true); });
-    }
-
-    $(document).on('keydown', '.apya-tag-entry', function (e) {
-        if (e.key === 'Enter' || e.key === ',') {
-            e.preventDefault();
-            addTag($(this).closest('.apya-tag-input'), $(this).val());
-            $(this).val('');
-        }
-    });
-    $(document).on('blur', '.apya-tag-entry', function () {
-        addTag($(this).closest('.apya-tag-input'), $(this).val());
-        $(this).val('');
-    });
-    $(document).on('click', '.apya-tag-remove', function () {
-        $(this).closest('.apya-tag-chip').remove();
-    });
-
     // ---------- Profil ----------
-    function num(sel) {
-        // Maskeli tutar alanında .val() "1.234,56" döndürür; Number() NaN verir.
-        var el = $(sel)[0];
-        if (el && el.__apyaMoney) { return apya.moneyInput.getValue(el); }
-        var v = $(sel).val(); return v === '' || v == null ? null : Number(v);
-    }
-
-    // Kurum türü formu ikiye ayırır: şirket alanları ile STK alanları asla birlikte
-    // görünmez. Görünmeyen grubun değerini sunucu zaten temizler (FirmProfileAppService.Apply),
-    // burada yalnız görünürlük yönetilir.
-    function applyOrgType(type) {
-        var isNgo = type !== 0;
-        $('[data-org-group="company"]').toggleClass('d-none', isNgo);
-        $('[data-org-group="ngo"]').toggleClass('d-none', !isNgo);
-    }
-
-    function setThematic(values) {
-        $('#ProfileThematic .apya-choice').each(function () {
-            $(this).toggleClass('is-on', values.indexOf(String($(this).data('area'))) >= 0);
-        });
-    }
-
-    function getThematic() {
-        return $('#ProfileThematic .apya-choice.is-on').map(function () {
-            return String($(this).data('area'));
-        }).get();
-    }
-
-    $('#ProfileThematic').on('click', '.apya-choice', function () {
-        $(this).toggleClass('is-on');
-    });
-
-    $('#ProfileOrgType').on('change', function () {
-        applyOrgType(Number($(this).val()));
-    });
-
-    // Eksik alan sayısı, "koşullu" kovadaki çağrı sayısıyla doğrudan ilişkili:
-    // profil dolunca o çağrılar ölçülebilir hâle gelir. Akış profilden sonra gelirse de yenilenir.
-    // Sayı akıştan gelir: akış henüz gelmediyse ya da düştüyse cümle boş kalır, akış gelince boyanır.
-    function paintGain() {
-        if (!profile) { return; }
-        var conditional = feed.filter(function (r) { return r.bucket === 1; }).length;
-        $('#ProfileGain').text(profile.missingFieldCount === 0
-            ? l(profile.type ? 'Grants:Feed:Profile:FullNgo' : 'Grants:Feed:Profile:Full')
-            : feedLoaded ? l('Grants:Feed:Profile:Gain', conditional) : '');
-    }
-
-    function paintProfile(p) {
-        profile = p;
-        $('#ProfileCompleteText').text(l('Grants:Feed:Profile:Complete', p.completionPercent));
+    // Hibe profili Kurumsal Veriler'de düzenlenir (/CompanyProfile/Data#hibe-profili). Burada yalnız
+    // düğmenin metni ve eksik alan sayısı boyanır; okuma düşerse düğme varsayılan metniyle kalır.
+    function paintProfileLink(p) {
         $('#ProfileToggleText').text(l(p.missingFieldCount === 0 ? 'Grants:Feed:Profile:Edit' : 'Grants:Feed:Profile:Cta'));
         $('#ProfileMissingChip')
             .toggleClass('d-none', p.missingFieldCount === 0)
             .text(l('Grants:Feed:Profile:Missing', p.missingFieldCount));
-        paintGain();
-
-        $('#ProfileSuggestedNote').toggleClass('d-none', !p.isSuggested);
-
-        var type = p.type || 0;
-        $('#ProfileOrgType').val(String(type));
-        applyOrgType(type);
-
-        $('#ProfileSize').val(p.size == null ? '' : String(p.size));
-        $('#ProfileFoundedOn').val(p.foundedOn ? p.foundedOn.substring(0, 10) : '');
-        $('#ProfileStaff').val(p.staffCount == null ? '' : p.staffCount);
-        $('#ProfileRdStaff').val(p.rdStaffCount == null ? '' : p.rdStaffCount);
-        apya.moneyInput.setValue($('#ProfileRevenue')[0], p.annualRevenue);
-        $('#ProfileTrl').val(p.trl == null ? '' : p.trl);
-        $('#ProfileConsortium').val(p.hasConsortiumPartner == null ? '' : String(p.hasConsortiumPartner));
-
-        $('#ProfileRegistryNo').val(p.registryNumber || '');
-        $('#ProfileTaxNo').val(p.taxNumber || '');
-        $('#ProfileTaxOffice').val(p.taxOffice || '');
-        // Bantlarda 0 geçerli bir değerdir (proje deneyimi "yok"), bu yüzden == null.
-        $('#ProfileStaffBand').val(p.professionalStaffBand == null ? '' : String(p.professionalStaffBand));
-        $('#ProfileExperience').val(p.projectExperience == null ? '' : String(p.projectExperience));
-
-        [0, 1, 2, 3].forEach(function (kind) {
-            setTags(kind, (p.tags || []).filter(function (t) { return t.kind === kind; })
-                .map(function (t) { return t.value; }));
-        });
-        setThematic((p.tags || []).filter(function (t) { return t.kind === 4; })
-            .map(function (t) { return t.value; }));
     }
-
-    $('#ProfileToggleBtn').on('click', function () {
-        $('#ProfileEditor').toggleClass('d-none');
-    });
-
-    // H-16 · Başvuru sihirbazının "Firma profilini düzenle" bağlantısı #profil ile gelir: düzenleyici
-    // kapalı açılıp kullanıcı onu aramak zorunda kalmasın.
-    if (location.hash === '#profil') {
-        $('#ProfileEditor').removeClass('d-none')[0].scrollIntoView({ block: 'start' });
-    }
-
-    $('#SaveProfileBtn').on('click', function () {
-        var $btn = $(this).prop('disabled', true);
-        var consortium = $('#ProfileConsortium').val();
-        var tags = [];
-        [0, 1, 2, 3].forEach(function (kind) {
-            getTags(kind).forEach(function (v) { tags.push({ kind: kind, value: v }); });
-        });
-        getThematic().forEach(function (v) { tags.push({ kind: 4, value: v }); });
-
-        // İki grubun alanları da gönderilir; sunucu türe göre karşı grubu temizler.
-        profileSvc.updateMyProfile({
-            type: Number($('#ProfileOrgType').val()),
-            size: num('#ProfileSize'),
-            foundedOn: $('#ProfileFoundedOn').val() || null,
-            staffCount: num('#ProfileStaff'),
-            rdStaffCount: num('#ProfileRdStaff'),
-            annualRevenue: num('#ProfileRevenue'),
-            trl: num('#ProfileTrl'),
-            hasConsortiumPartner: consortium === '' ? null : consortium === 'true',
-            registryNumber: $('#ProfileRegistryNo').val() || null,
-            taxNumber: $('#ProfileTaxNo').val() || null,
-            taxOffice: $('#ProfileTaxOffice').val() || null,
-            professionalStaffBand: num('#ProfileStaffBand'),
-            projectExperience: num('#ProfileExperience'),
-            tags: tags
-        }).then(function () {
-            abp.notify.success(l('Grants:Sources:Saved'));
-            // Profil değişince eşleşme de değişir — akışı yeniden kur.
-            return load();
-        }).always(function () { $btn.prop('disabled', false); });
-    });
 
     // ---------- Sekmeler ----------
     // Tablo görünümünün (/Grants/Catalog) "Kart görünümü" bağlantısı #all ile döner.
@@ -792,10 +605,8 @@ $(function () {
         loadApplications();
     });
 
-    // Akış kendi biletiyle yüklenir ve profil formuna DOKUNMAZ: akışın Tekrar dene'si açık
-    // editördeki kaydedilmemiş girdiyi ezmez, yalnız "N çağrı ölçülebilir" cümlesini yeniler.
-    // Hata dalı da çözülür ve cümleyi boşaltır (eski sayı kalmasın). Yükleme hatası ABP
-    // penceresi değil kutu (Faz 4 kararı 2); nedeni kutunun açıklaması söyler.
+    // Akış kendi biletiyle yüklenir. Yükleme hatası ABP penceresi değil kutu (Faz 4 kararı 2);
+    // nedeni kutunun açıklaması söyler.
     $('#FeedExportForm').on('submit', function () {
         var $form = $(this);
         $form.find('input[name="callIds"]').remove();
@@ -815,7 +626,6 @@ $(function () {
             fillFilterOptions();
             paintHeading();
             paintFeed();
-            paintGain();
         }, function (err) {
             if (!isLatest()) { return; }
             feedFailed = true;
@@ -823,17 +633,9 @@ $(function () {
             $('#FeedEmpty, #BookmarkEmpty, #BookmarkHint, #FeedMore, #FeedBuckets').addClass('d-none');
             $('#FeedGrid').removeClass('apya-skel-cards')
                 .html(apya.loadState.errorHtml(l('Grants:Feed:LoadFailed'), 'js-grants-feed-retry', err));
-            paintGain();
         });
     }
 
-    // Kayıt ucu profili ve etiketleri TAM değiştirir: yüklenmemiş boş form kaydedilirse profil
-    // ve tüm etiketler silinir. Form istek BAŞINDA kilitlenir, kilidi yalnız son isteğin başarılı
-    // profil okuması açar; hata dalı kilitli tutup Tekrar dene basar. load() bileti profil adımını
-    // korur: kayıt sonrası yeniden yükleme ile yarışan eski yanıt çizilmez.
-    // Akış ve profil PARALEL okunur: kilit yavaş ya da düşen akışı beklemez. Akışa bağlı tek şey
-    // "N çağrı ölçülebilir" cümlesi; hangisi sonra gelirse paintGain onu boyar. Dönen söz yalnız
-    // profil okumasıdır, Kaydet de akışı beklemez.
     // ---------- Eksik veri asistanı ----------
     // Liste sunucudan faydaya göre sıralı gelir; yalnız en az bir çağrı kazandıran ilk üçü gösterilir.
     // Okuma düşerse panel sessizce gizli kalır: asistan yardımcıdır, akışı engellemez.
@@ -858,37 +660,12 @@ $(function () {
         });
     }
 
-    // Hibe profilindeki bilgi bu sayfada girilir: bağlantı sayfayı yenilemeden düzenleyiciyi açar.
-    $('#DataGapRows').on('click', '.js-data-gap-link', function (e) {
-        if ($(this).attr('href') !== '/Grants#profil') { return; }
-        e.preventDefault();
-        $('#ProfileEditor').removeClass('d-none')[0].scrollIntoView({ block: 'start' });
-    });
-
+    // Akış, eksik veri asistanı ve profil düğmesi PARALEL okunur; biri düşse de diğerleri boyanır.
     function load() {
-        var isLatest = nextLoad();
         loadGaps();
-        $('#ProfileForm').prop('disabled', true);
-        // Yükleniyor kutusu yalnız profil henüz boyanmamışken: açık editörde her Kaydet'te formu itmesin.
-        if (!profile) { $('#ProfileLoadState').html(apya.loadState.loadingHtml(l('Grants:Feed:Profile:Loading'))); }
         loadFeed();
-        return Promise.resolve(profileSvc.getMyProfile({ abpHandleError: false })).then(function (p) {
-            if (!isLatest()) { return; }
-            paintProfile(p);
-            $('#ProfileLoadState').empty();
-            // Yazma izni yoksa profil okunur ama alanlar kapalı kalır.
-            $('#ProfileForm').prop('disabled', !canWrite);
-        }, function (err) {
-            if (!isLatest()) { return; }
-            profile = null;
-            $('#ProfileLoadState').html(apya.loadState.errorHtml(l('Grants:Feed:Profile:LoadFailed'), 'js-grants-load-retry', err));
-        });
+        Promise.resolve(profileSvc.getMyProfile({ abpHandleError: false })).then(paintProfileLink, function () { });
     }
-
-    $(document).on('click', '.js-grants-load-retry', function () {
-        $(this).prop('disabled', true);
-        load();
-    });
 
     $('#FeedGrid').on('click', '.js-grants-feed-retry', function () {
         $(this).prop('disabled', true);

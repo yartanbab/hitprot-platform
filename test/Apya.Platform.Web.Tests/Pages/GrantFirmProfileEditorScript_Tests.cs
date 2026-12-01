@@ -8,7 +8,9 @@ using Xunit;
 namespace Apya.Platform.Pages;
 
 /// <summary>
-/// /Grants kiracı ekranındaki kurum profili editörünün YÜKLEME sözleşmesi (ADM-11 ile aynı kök).
+/// Hibe profili editörünün YÜKLEME sözleşmesi (ADM-11 ile aynı kök). Editör /Grants'taki katlanır
+/// panelden Kurumsal Veriler'in başına taşındı (_GrantProfileEditor + GrantProfile.js); akışla ilgili
+/// kurallar /Grants'ta (Tenant.js) kaldı.
 ///
 /// <para>Kayıt ucu (UpdateMyProfileAsync) profili ve etiketleri TAM değiştirir; boş liste "hepsini
 /// kaldır" demektir (sunucu tarafı <c>FirmProfileTags_Tests</c>'te kilitli). Eskiden form, profil
@@ -30,10 +32,13 @@ public class GrantFirmProfileEditorScript_Tests
     }
 
     private static string Script() =>
-        ReadSource("src", "Apya.Platform.Web", "Pages", "Grants", "Tenant.js");
+        ReadSource("src", "Apya.Platform.Web", "Pages", "CompanyProfile", "GrantProfile.js");
 
     private static string Markup() =>
-        ReadSource("src", "Apya.Platform.Web", "Pages", "Grants", "Index.cshtml");
+        ReadSource("src", "Apya.Platform.Web", "Pages", "CompanyProfile", "_GrantProfileEditor.cshtml");
+
+    private static string FeedScript() =>
+        ReadSource("src", "Apya.Platform.Web", "Pages", "Grants", "Tenant.js");
 
     /// <summary>4 boşluk girintili fonksiyon bildiriminin gövdesi (kapanan '    }' satırına kadar).</summary>
     private static string Body(string source, string declaration)
@@ -69,12 +74,13 @@ public class GrantFirmProfileEditorScript_Tests
         var markup = Markup();
 
         ShouldAppearInOrder(markup,
-            "id=\"ProfileEditor\"",
+            "id=\"hibe-profili\"",
             "<div id=\"ProfileLoadState\"></div>",
             "<fieldset id=\"ProfileForm\" class=\"d-flex flex-column gap-3\" disabled>",
             "id=\"ProfileOrgType\"",
             "class=\"apya-tag-input\" data-kind=\"2\"",
             "id=\"SaveProfileBtn\"",
+            "id=\"SaveProfileAndBackBtn\"",
             "</fieldset>");
         Count(markup, "<fieldset id=\"ProfileForm\"").ShouldBe(1);
     }
@@ -185,34 +191,35 @@ public class GrantFirmProfileEditorScript_Tests
             "if (!isLatest())",
             "feedLoaded = true;",
             "paintGain();",
-            "}, function (err) {",
+            "}, function () {",
             "if (!isLatest())",
-            "feedFailed = true;",
+            "feed = [];",
             "paintGain();");
+        // Sayı için okunan akış profil formuna dokunmaz: kaydedilmemiş girdi ezilmez.
+        feed.ShouldNotContain("#ProfileForm");
+        feed.ShouldNotContain("paintProfile");
     }
 
     /// <summary>
-    /// Akışın Tekrar dene'si yalnız akışı yeniden yükler, kendi biletiyle. Eskiden profil kutusuyla
-    /// aynı load()'u çağırıyordu: form kilitlenip paintProfile sunucu değerlerini yeniden basıyor,
-    /// açık editördeki kaydedilmemiş alanlar ve çipler uyarısız siliniyordu.
+    /// /Grants akışının Tekrar dene'si yalnız akışı yeniden yükler, kendi biletiyle; profil
+    /// editörü artık o sayfada yok, akış ona hiç dokunmaz.
     /// </summary>
     [Fact]
     public void Akisin_Tekrar_denesi_profil_formuna_dokunmaz()
     {
-        var script = Script();
+        var script = FeedScript();
 
         var feed = Body(script, "function loadFeed()");
         ShouldAppearInOrder(feed,
             "nextFeed()",
             "Promise.resolve(recoSvc.getOpenCalls({ abpHandleError: false }))",
-            "paintGain();",
             "}, function (err) {",
             "js-grants-feed-retry");
         Count(feed, "if (!isLatest())").ShouldBe(2);
-        feed.ShouldNotContain("#ProfileForm");
-        feed.ShouldNotContain("#ProfileLoadState");
-        feed.ShouldNotContain("paintProfile");
-        feed.ShouldNotContain("js-grants-load-retry");
+        // Editör taşındı: /Grants'ta profil formu ve onun yükleme kutusu artık yok.
+        script.ShouldNotContain("#ProfileForm");
+        script.ShouldNotContain("#ProfileLoadState");
+        script.ShouldNotContain("js-grants-load-retry");
 
         script.ShouldContain("var nextFeed = apya.latest();");
         script.ShouldContain(
@@ -226,7 +233,7 @@ public class GrantFirmProfileEditorScript_Tests
     [Fact]
     public void Akis_hatasi_sekme_degisiminde_ezilmez()
     {
-        var script = Script();
+        var script = FeedScript();
 
         Body(script, "function paintFeed()").ShouldContain("if (feedFailed) { return; }");
         Body(script, "function loadFeed()").ShouldContain("feedFailed = true;");
@@ -252,7 +259,7 @@ public class GrantFirmProfileEditorScript_Tests
         var load = Body(script, "function load()");
         load.ShouldContain("apya.loadState.loadingHtml(l('Grants:Feed:Profile:Loading'))");
         load.ShouldContain("apya.loadState.errorHtml(l('Grants:Feed:Profile:LoadFailed'), 'js-grants-load-retry', err)");
-        Body(script, "function loadFeed()")
+        Body(FeedScript(), "function loadFeed()")
             .ShouldContain("apya.loadState.errorHtml(l('Grants:Feed:LoadFailed'), 'js-grants-feed-retry', err)");
 
         foreach (var culture in new[] { "tr", "en" })

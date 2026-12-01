@@ -182,170 +182,18 @@ else
                         <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
                     </button>
                 </form>
-                @* Profil ve fikir kartları düğmeye indi: doluluk ayrıntısı açılan editörün başlığında. *@
-                <button type="button" id="ProfileToggleBtn" class="btn btn-sm btn-outline-secondary">
+                @* Hibe profili Kurumsal Veriler'de düzenlenir (kurum bilgisi tek ekranda); buradaki katlanır
+                   editör kaldırıldı. Eksik alan sayısı düğmede kalır (Tenant.js). *@
+                <a href="/CompanyProfile/Data#hibe-profili" id="ProfileEditLink" class="btn btn-sm btn-outline-secondary">
                     <i class="fa fa-id-card-clip me-1" aria-hidden="true"></i><span id="ProfileToggleText">@L["Grants:Feed:Profile:Edit"]</span>
                     <span class="apya-chip apya-chip-warning ms-1 d-none" id="ProfileMissingChip"></span>
-                </button>
+                </a>
                 @* 19a · Çağrı beklemeden proje fikri — Fikir Havuzu'na düşer, uygun çağrı açılınca danışman eşleştirir. *@
                 <a href="/Grants/Idea" class="btn btn-sm btn-outline-primary" title="@L["Grants:Idea:FeedCard:Text"]">
                     <i class="fa fa-lightbulb me-1" aria-hidden="true"></i>@L["Grants:Idea:Share"]
                 </a>
             </div>
         </div>
-
-        @* --- Profil editörü (katlanır) --- *@
-        <section class="card d-none" id="ProfileEditor">
-            <div class="card-body d-flex flex-column gap-3">
-                <div>
-                    <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                        <div class="fw-bold"><i class="fa fa-id-card-clip me-2"></i>@L["Grants:Feed:Profile:Title"]</div>
-                        <span class="apya-numeric fw-bold" id="ProfileCompleteText">—</span>
-                    </div>
-                    <div class="small text-muted" id="ProfileGain"></div>
-                </div>
-                @* Form JS profili OKUYANA kadar kilitli: kayıt ucu tam değiştirmedir (etiketler dahil),
-                   yüklenmemiş boş form kaydedilirse profil ve tüm etiketler silinir. Tekrar dene kutusu
-                   fieldset'in DIŞINDA — içeride olsaydı düğme de kilitlenirdi. *@
-                <div id="ProfileLoadState"></div>
-                @* Hiç kaydedilmemiş profil kurum profilinden önerilir; kayıt olmadan eşleşmeye girmez. *@
-                <div class="alert alert-info small mb-0 d-none" id="ProfileSuggestedNote" role="status">
-                    <i class="fa fa-id-card me-2" aria-hidden="true"></i>@L["Grants:Feed:Profile:Suggested"]
-                </div>
-
-                <fieldset id="ProfileForm" class="d-flex flex-column gap-3" disabled>
-                <div class="apya-param-grid apya-param-grid--4">
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileOrgType"><span>@L["Grants:DataField:OrganizationType"]</span></label>
-                        <select class="form-select form-select-sm" id="ProfileOrgType">
-                            <option value="0">@L["Grants:OrgType:Sirket"]</option>
-                            <option value="1">@L["Grants:OrgType:Dernek"]</option>
-                            <option value="2">@L["Grants:OrgType:Kulup"]</option>
-                            <option value="3">@L["Grants:OrgType:Vakif"]</option>
-                            <option value="4">@L["Grants:OrgType:Federasyon"]</option>
-                            <option value="5">@L["Grants:OrgType:Kooperatif"]</option>
-                        </select>
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileFoundedOn"><span>@L["Grants:DataField:FoundedOn"]</span></label>
-                        <input type="date" abp-data-datepicker="false" class="form-control form-control-sm apya-numeric" id="ProfileFoundedOn" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileExperience"><span>@L["Grants:DataField:ProjectExperience"]</span></label>
-                        <select class="form-select form-select-sm" id="ProfileExperience">
-                            <option value="">@L["Grants:Detail:NotEntered"]</option>
-                            <option value="0">@L["Grants:Experience:Yok"]</option>
-                            <option value="1">@L["Grants:Experience:BirUc"]</option>
-                            <option value="2">@L["Grants:Experience:DortOn"]</option>
-                            <option value="3">@L["Grants:Experience:OnBirYirmiBes"]</option>
-                            <option value="4">@L["Grants:Experience:YirmiBesUstu"]</option>
-                        </select>
-                    </div>
-                </div>
-
-                @* --- Şirket alanları --- *@
-                <div class="apya-param-grid apya-param-grid--4" data-org-group="company">
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileSize"><span>@L["Grants:Parameters:CompanySizes"]</span></label>
-                        <select class="form-select form-select-sm" id="ProfileSize">
-                            <option value="">@L["Grants:Detail:NotEntered"]</option>
-                            <option value="1">@L["Grants:Size:Mikro"]</option>
-                            <option value="2">@L["Grants:Size:Kucuk"]</option>
-                            <option value="4">@L["Grants:Size:Orta"]</option>
-                            <option value="8">@L["Grants:Size:Buyuk"]</option>
-                        </select>
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileStaff"><span>@L["Grants:DataField:StaffCount"]</span></label>
-                        <input type="number" min="0" class="form-control form-control-sm apya-numeric" id="ProfileStaff" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileRdStaff"><span>@L["Grants:DataField:RdStaff"]</span></label>
-                        <input type="number" min="0" class="form-control form-control-sm apya-numeric" id="ProfileRdStaff" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileRevenue"><span>@L["Grants:DataField:Revenue"]</span></label>
-                        <input type="number" min="0" step="0.01" class="form-control form-control-sm apya-numeric" id="ProfileRevenue" data-money-input="true" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileTrl"><span>@L["Grants:DataField:Trl"]</span></label>
-                        <input type="number" min="1" max="9" class="form-control form-control-sm apya-numeric" id="ProfileTrl" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileConsortium"><span>@L["Grants:DataField:ConsortiumPartner"]</span></label>
-                        <select class="form-select form-select-sm" id="ProfileConsortium">
-                            <option value="">@L["Grants:Detail:NotEntered"]</option>
-                            <option value="true">@L["Grants:Sources:Active"]</option>
-                            <option value="false">@L["Grants:Sources:Chip:Passive"]</option>
-                        </select>
-                    </div>
-                </div>
-
-                @* --- STK alanları --- *@
-                <div class="apya-param-grid apya-param-grid--4 d-none" data-org-group="ngo">
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileRegistryNo"><span>@L["Grants:DataField:RegistryNumber"]</span></label>
-                        <input type="text" maxlength="64" class="form-control form-control-sm" id="ProfileRegistryNo" placeholder="@L["Grants:DataFieldHint:RegistryNumber"]" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileTaxNo"><span>@L["Grants:DataField:TaxNumber"]</span></label>
-                        <input type="text" maxlength="16" class="form-control form-control-sm apya-numeric" id="ProfileTaxNo" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileTaxOffice"><span>@L["Grants:DataField:TaxOffice"]</span></label>
-                        <input type="text" maxlength="128" class="form-control form-control-sm" id="ProfileTaxOffice" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label" for="ProfileStaffBand"><span>@L["Grants:DataField:StaffBand"]</span></label>
-                        <select class="form-select form-select-sm" id="ProfileStaffBand">
-                            <option value="">@L["Grants:Detail:NotEntered"]</option>
-                            <option value="1">@L["Grants:StaffBand:BirUc"]</option>
-                            <option value="2">@L["Grants:StaffBand:DortOn"]</option>
-                            <option value="3">@L["Grants:StaffBand:OnBirYirmiBes"]</option>
-                            <option value="4">@L["Grants:StaffBand:YirmiBesUstu"]</option>
-                        </select>
-                    </div>
-                </div>
-
-                @* Tematik alan sabit listeden seçilir: host da program tarafında aynı
-                   listeden hedefler, iki taraf aynı anahtarı yazınca eşleşme birebir tutar. *@
-                <div class="apya-field d-none" data-org-group="ngo">
-                    <label class="apya-field-label"><span>@L["Grants:Parameters:Thematic"]</span></label>
-                    <div class="apya-choice-row" id="ProfileThematic">
-                        @foreach (var area in Enum.GetNames<Apya.Platform.Grants.GrantThematicArea>())
-                        {
-                            <button type="button" class="apya-choice" data-area="@area">@L["Grants:Thematic:" + area]</button>
-                        }
-                    </div>
-                </div>
-
-                <div class="apya-param-grid apya-param-grid--4">
-                    <div class="apya-field" data-org-group="company">
-                        <label class="apya-field-label"><span>@L["Grants:Parameters:Nace"]</span></label>
-                        <div class="apya-tag-input" data-kind="3"><span class="apya-tag-chips"></span><input type="text" class="form-control apya-tag-entry" placeholder="@L["Grants:Parameters:TagPlaceholder"]" /></div>
-                    </div>
-                    <div class="apya-field" data-org-group="company">
-                        <label class="apya-field-label"><span>@L["Grants:Parameters:Sector"]</span></label>
-                        <div class="apya-tag-input" data-kind="0"><span class="apya-tag-chips"></span><input type="text" class="form-control apya-tag-entry" placeholder="@L["Grants:Parameters:TagPlaceholder"]" /></div>
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label"><span>@L["Grants:Parameters:Region"]</span></label>
-                        <div class="apya-tag-input" data-kind="1"><span class="apya-tag-chips"></span><input type="text" class="form-control apya-tag-entry" placeholder="@L["Grants:Region:Placeholder"]" list="ApyaProvinceList" autocomplete="off" aria-label="@L["Grants:Parameters:Region"]" /></div>
-                        <div class="small text-muted mt-1">@L["Grants:Region:ProfileHint"]</div>
-                        <partial name="_ProvinceList" />
-                    </div>
-                    <div class="apya-field">
-                        <label class="apya-field-label"><span>@L["Grants:Parameters:Keyword"]</span></label>
-                        <div class="apya-tag-input" data-kind="2"><span class="apya-tag-chips"></span><input type="text" class="form-control apya-tag-entry" placeholder="@L["Grants:Parameters:TagPlaceholder"]" /></div>
-                    </div>
-                </div>
-
-                <button id="SaveProfileBtn" class="btn btn-sm btn-primary align-self-start">
-                    <i class="fa fa-save me-1"></i>@L["Grants:Sources:Save"]
-                </button>
-                </fieldset>
-            </div>
-        </section>
 
         @* --- Gelişmiş filtre (katlanır). Açık çağrıların hepsi zaten akışta: süzme Tenant.js'te. --- *@
         <section class="card d-none apya-feed-filters" id="FeedFilters" aria-labelledby="FeedFiltersTitle">

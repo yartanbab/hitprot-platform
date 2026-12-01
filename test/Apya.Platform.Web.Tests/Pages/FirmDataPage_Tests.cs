@@ -31,6 +31,32 @@ public class FirmDataPage_Tests : PlatformWebTestBase
         var html = HtmlEntity.DeEntitize(await GetResponseAsStringAsync("/CompanyProfile/Data"));
 
         html.ShouldContain("Platform yönetim hesabının kurumsal verisi yoktur");
+        html.ShouldNotContain("id=\"hibe-profili\"");
+    }
+
+    /// <summary>
+    /// Hibe profili (eskiden /Grants'taki "Profili Düzenle" paneli) sayfanın başında, Kurumsal Veriler
+    /// formunun DIŞINDA basılır: kendi API'siyle kaydedilir, sayfanın "Kaydet"i onu göndermez.
+    /// Form profil okunana kadar kilitli gelir; il listesi hibe klasöründeki parçadan çözülür.
+    /// </summary>
+    [Fact]
+    public async Task Hibe_profili_sayfanin_basinda_formun_disinda_basilir()
+    {
+        await WithTenantClientAsync(await CreateTenantAsync(), async client =>
+        {
+            var html = await client.GetStringAsync("/CompanyProfile/Data");
+            var doc = Load(html);
+
+            var section = doc.DocumentNode.SelectSingleNode("//section[@id='hibe-profili']");
+            section.ShouldNotBeNull();
+            section.SelectSingleNode("ancestor::form").ShouldBeNull("sayfanın POST formuna karışmamalı");
+            section.SelectSingleNode(".//fieldset[@id='ProfileForm']").GetAttributeValue("disabled", null).ShouldNotBeNull();
+            section.SelectSingleNode(".//button[@id='SaveProfileAndBackBtn']").ShouldNotBeNull();
+            section.SelectNodes(".//datalist[@id='ApyaProvinceList']/option").ShouldNotBeEmpty();
+
+            html.IndexOf("id=\"hibe-profili\"", StringComparison.Ordinal)
+                .ShouldBeLessThan(html.IndexOf("data-firm-param=", StringComparison.Ordinal), "bölüm parametre kartlarından önce");
+        });
     }
 
     [Fact]

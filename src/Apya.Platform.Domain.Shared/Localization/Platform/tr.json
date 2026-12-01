@@ -1637,6 +1637,7 @@
         "Grants:Feed:Profile:Missing": "{0} alan eksik",
         "Grants:Feed:Profile:Cta": "Profili Tamamla",
         "Grants:Feed:Profile:Edit": "Profili Düzenle",
+        "Grants:Feed:Profile:SaveAndBack": "Kaydet ve hibelere dön",
         "Grants:Feed:Profile:Suggested": "Alanlar kurum profilinizdeki bilgilerle önceden dolduruldu. Kontrol edip kaydedin — kaydedene kadar eşleştirmede kullanılmaz.",
         "Grants:Feed:Profile:Gain": "Profili tamamlarsanız {0} çağrı daha ölçülebilir hâle gelir",
         "Grants:Feed:Profile:Full": "Profiliniz eksiksiz — tüm şartlar ölçülebiliyor.",
