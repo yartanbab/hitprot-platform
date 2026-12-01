@@ -69,6 +69,18 @@ public class GrantMatchManager : DomainService
                 }
             }
 
+            // Programın sektör etiketleri kurumun sektörleriyle birlikte tematik alanlarının karşılıklarıyla
+            // da (GrantTopicVocabulary) karşılaştırılır; STK ayrıca "sivil toplum" hedefli programla eşleşir.
+            var firmSectors = new HashSet<string>(firmByKind.GetValueOrDefault(GrantCriteriaKind.Sektor) ?? new HashSet<string>());
+            foreach (var area in firm.Tags.Where(t => t.Kind == GrantCriteriaKind.TematikAlan))
+            {
+                firmSectors.UnionWith(GrantTopicVocabulary.SectorsOf(area.Value));
+            }
+            if (firm.Type.IsNgo())
+            {
+                firmSectors.Add(Norm(GrantTopicVocabulary.CivilSociety));
+            }
+
             foreach (var g in byKind)
             {
                 var dimension = DimensionOf(g.Key);
@@ -77,8 +89,21 @@ public class GrantMatchManager : DomainService
                     continue;
                 }
                 var grantValues = g.Select(x => Norm(x.Value)).ToHashSet();
-                var firmValues = firmByKind.TryGetValue(g.Key, out var fv) ? fv : new HashSet<string>();
-                var matched = grantValues.Count(v => firmValues.Contains(v));
+                var firmValues = g.Key == GrantCriteriaKind.Sektor
+                    ? firmSectors
+                    : firmByKind.TryGetValue(g.Key, out var fv) ? fv : new HashSet<string>();
+                // Serbest metinli türlerde kelime içerme de eşleşmedir ("sosyal girişimcilik" ⊃ "girişimcilik");
+                // il, NACE kodu ve sabit listeli tematik alan birebir eşleşir.
+                var loose = g.Key is GrantCriteriaKind.Sektor or GrantCriteriaKind.AnahtarKelime;
+                var matched = grantValues.Count(v => loose
+                    ? firmValues.Any(f => GrantTopicVocabulary.Matches(f, v))
+                    : firmValues.Contains(v));
+                // Anahtar kelime YALNIZ ARTI PUAN: programın özgül kelimeleri kurumunkiyle nadiren örtüşür;
+                // tutmayan kelime skoru düşürseydi hiçbir program eşiğe ulaşamazdı (2026-12-01 ölçümü).
+                if (g.Key == GrantCriteriaKind.AnahtarKelime && matched == 0)
+                {
+                    continue;
+                }
                 dims.Add((dimension, grantValues.Count == 0 ? 0 : (double)matched / grantValues.Count, w[dimension]));
             }
 
@@ -444,5 +469,5 @@ public class GrantMatchManager : DomainService
             ? GrantRuleOutcome.Failed
             : GrantRuleOutcome.Passed;
 
-    private static string Norm(string s) => (s ?? string.Empty).Trim().ToLowerInvariant();
+    private static string Norm(string s) => GrantTopicVocabulary.Fold(s);
 }

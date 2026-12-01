@@ -235,6 +235,7 @@ public class GrantEligibility_Tests
         Outcome(result, GrantEligibilityRule.Region).ShouldBe(GrantRuleOutcome.Failed);
         result.Bucket.ShouldBe(GrantEligibilityBucket.UygunDegil);
         result.IsFixable.ShouldBeFalse(); // kurumun yeri kısa vadede değişmez
+        result.IsExcludedByRegion.ShouldBeTrue(); // skor ne olursa olsun önerilmez
     }
 
     [Fact]
@@ -272,6 +273,7 @@ public class GrantEligibility_Tests
 
         Outcome(result, GrantEligibilityRule.Region).ShouldBe(GrantRuleOutcome.Unknown);
         result.Bucket.ShouldBe(GrantEligibilityBucket.Kosullu);
+        result.IsExcludedByRegion.ShouldBeFalse(); // bilinmeyen elemez
     }
 
     [Fact]
