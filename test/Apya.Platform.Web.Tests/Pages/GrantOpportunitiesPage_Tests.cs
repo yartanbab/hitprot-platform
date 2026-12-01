@@ -43,7 +43,10 @@ public class GrantOpportunitiesPage_Tests : PlatformWebTestBase
 
         tenantJs.ShouldContain("href=\"/Grants/Wizard?id=' + a.id");
         tenantJs.ShouldNotContain("'Tamamlandı'");
+        // Hibe profili Kurumsal Veriler'de: eski #profil bağlantısı oraya yönlenir, düğme ve sihirbaz doğrudan gider.
         tenantJs.ShouldContain("location.hash === '#profil'");
-        File.ReadAllText(Path.Combine(pages, "Wizard.cshtml")).ShouldContain("href=\"/Grants#profil\"");
+        tenantJs.ShouldContain("location.replace('/CompanyProfile/Data#hibe-profili')");
+        File.ReadAllText(Path.Combine(pages, "Wizard.cshtml")).ShouldContain("href=\"/CompanyProfile/Data#hibe-profili\"");
+        File.ReadAllText(Path.Combine(pages, "Index.cshtml")).ShouldContain("href=\"/CompanyProfile/Data#hibe-profili\" id=\"ProfileEditLink\"");
     }
 }

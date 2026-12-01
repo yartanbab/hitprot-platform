@@ -157,8 +157,8 @@ public class FirmDataAppService : PlatformAppService, IFirmDataAppService
                 Description = g.Definition.Description,
                 IsStale = g.IsStale,
                 UnlockCount = g.UnlockCount,
-                // Sistem parametreleri hibe profilinden, diğerleri Kurumsal Veriler'den girilir.
-                Url = g.Definition.IsSystem ? "/Grants#profil" : "/CompanyProfile/Data#firm-data-" + g.Definition.Code
+                // Sistem parametreleri hibe profilinden (Kurumsal Veriler başındaki bölüm), diğerleri kendi satırından girilir.
+                Url = g.Definition.IsSystem ? "/CompanyProfile/Data#hibe-profili" : "/CompanyProfile/Data#firm-data-" + g.Definition.Code
             })
             .ToList();
     }

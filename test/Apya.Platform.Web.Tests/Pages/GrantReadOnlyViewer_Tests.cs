@@ -159,8 +159,14 @@ public class GrantReadOnlyViewer_Tests : PlatformWebTestBase
 
         var tenant = ReadScript("Tenant.js");
         tenant.ShouldContain(ask, Case.Sensitive);
-        tenant.ShouldContain("$('#ProfileForm').prop('disabled', !canWrite);", Case.Sensitive);
-        tenant.ShouldContain("$('#SaveProfileBtn').addClass('d-none');", Case.Sensitive);
+        // Hibe profili editörü Kurumsal Veriler'e taşındı (CompanyProfile/GrantProfile.js).
+        var grantProfile = File.ReadAllText(Path.Combine(
+            Directory.GetCurrentDirectory(), "..", "..", "..", "..", "..",
+            "src", "Apya.Platform.Web", "Pages", "CompanyProfile", "GrantProfile.js"));
+        grantProfile.ShouldContain(ask, Case.Sensitive);
+        grantProfile.ShouldContain("$('#ProfileForm').prop('disabled', !canWrite);", Case.Sensitive);
+        grantProfile.ShouldContain("$('#SaveProfileBtn').addClass('d-none');", Case.Sensitive);
+        grantProfile.ShouldContain("$('#SaveProfileAndBackBtn').addClass('d-none');", Case.Sensitive);
         tenant.ShouldContain("(canWrite ? '<button type=\"button\" class=\"apya-feed-bookmark-edit\"", Case.Sensitive);
 
         var idea = ReadScript("Idea.js");

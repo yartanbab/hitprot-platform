@@ -127,7 +127,7 @@ public class FirmDataGaps_Tests : PlatformEntityFrameworkCoreTestBase
         {
             var gaps = await _service.GetMyGapsAsync();
 
-            gaps.Single(g => g.Code == "regions").Url.ShouldBe("/Grants#profil");
+            gaps.Single(g => g.Code == "regions").Url.ShouldBe("/CompanyProfile/Data#hibe-profili");
             gaps.Select(g => g.UnlockCount).ShouldBe(gaps.Select(g => g.UnlockCount).OrderByDescending(c => c));
         }
     }

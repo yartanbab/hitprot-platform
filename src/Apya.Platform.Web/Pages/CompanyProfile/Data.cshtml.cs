@@ -51,6 +51,12 @@ public class DataModel : AbpPageModel
     /// <summary>Okutulan belgelerden gelip kurumun kararını bekleyen öneri sayısı.</summary>
     public int PendingSuggestionCount { get; private set; }
 
+    /// <summary>
+    /// Hibe profili (kurum türü, iller, tematik alan…) bu sayfanın başında düzenlenir; /Grants'taki
+    /// katlanır editörün yerini aldı. Hibe ekranını göremeyen kullanıcıya bölüm basılmaz.
+    /// </summary>
+    public bool ShowGrantProfile { get; private set; }
+
     public FirmDataDto Data { get; private set; } = new();
 
     public string? ErrorMessage { get; private set; }
@@ -141,6 +147,7 @@ public class DataModel : AbpPageModel
     private async Task LoadAsync()
     {
         Data = await _firmDataAppService.GetMineAsync();
+        ShowGrantProfile = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Default);
         CanEdit = await AuthorizationService.IsGrantedAsync(PlatformPermissions.TenantSettings.Default);
         if (CanEdit)
         {
