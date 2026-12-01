@@ -47,6 +47,13 @@ public sealed class GrantEligibilityResult
         Rules.Any(r => r.Rule == GrantEligibilityRule.OrganizationType && r.Outcome == GrantRuleOutcome.Failed);
 
     /// <summary>
+    /// Kurum programın bölgesi (ili) dışında. Türde olduğu gibi kurumun elinde değildir; bu yüzden
+    /// skor ne olursa olsun kiracı akışında öneri olarak gösterilmez, "Tümü"nde gerekçesiyle durur.
+    /// </summary>
+    public bool IsExcludedByRegion =>
+        Rules.Any(r => r.Rule == GrantEligibilityRule.Region && r.Outcome == GrantRuleOutcome.Failed);
+
+    /// <summary>
     /// TÜM kurallar KANITLI biçimde geçti (Unknown yok). Host tarafındaki "kaç firma
     /// karşılıyor" sayacı bunu kullanır: verisi olmayan firma sayılmaz, "eksik veri
     /// kampanyası" ile kazanılır.

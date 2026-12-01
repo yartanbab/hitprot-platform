@@ -352,4 +352,62 @@ public class GrantMatchManager_Tests
         result.Exclusion.ShouldBe(halved ? GrantPreferenceExclusion.SupportType : GrantPreferenceExclusion.None);
     }
 
+    // ---------- Konu sözlüğü (2026-12-01): tematik alan köprüsü, Türkçe katlama, kelime içerme ----------
+
+    private static FirmSignals Ngo(params (GrantCriteriaKind, string)[] xs)
+    {
+        var firm = Firm(null, xs);
+        firm.Type = OrganizationType.Dernek;
+        return firm;
+    }
+
+    [Fact]
+    public void Stk_tematik_alani_programin_sektor_etiketiyle_eslesir()
+    {
+        var gt = Tags((GrantCriteriaKind.Sektor, "gençlik"));
+        var firm = Ngo((GrantCriteriaKind.TematikAlan, nameof(GrantThematicArea.GenclikCocuk)));
+
+        _m.Score(firm, Grant(0, 0), gt).ShouldBe(100);
+    }
+
+    [Fact]
+    public void Stk_sivil_toplum_hedefli_programla_kendiliginden_eslesir_sirket_eslesmez()
+    {
+        var gt = Tags((GrantCriteriaKind.Sektor, "sivil toplum"), (GrantCriteriaKind.Sektor, "imalat"));
+
+        _m.Score(Ngo(), Grant(0, 0), gt).ShouldBe(50);
+        _m.Score(Firm(null), Grant(0, 0), gt).ShouldBe(0);
+    }
+
+    [Fact]
+    public void Turkce_buyuk_harf_ve_aksan_farki_eslesmeyi_bozmaz()
+    {
+        var gt = Tags((GrantCriteriaKind.Sektor, "YAZILIM"), (GrantCriteriaKind.Sektor, "çevre"));
+        var firm = Firm(null, (GrantCriteriaKind.Sektor, "yazılım"), (GrantCriteriaKind.Sektor, "CEVRE"));
+
+        _m.Score(firm, Grant(0, 0), gt).ShouldBe(100);
+    }
+
+    [Fact]
+    public void Kelime_icerme_eslesmedir_kisa_parca_eslesmez()
+    {
+        var firm = Firm(null, (GrantCriteriaKind.Sektor, "sosyal girişimcilik"), (GrantCriteriaKind.Sektor, "ar"));
+
+        _m.Score(firm, Grant(0, 0), Tags((GrantCriteriaKind.Sektor, "girişimcilik"))).ShouldBe(100);
+        _m.Score(firm, Grant(0, 0), Tags((GrantCriteriaKind.Sektor, "ar-ge"))).ShouldBe(0);
+    }
+
+    [Fact]
+    public void Tutmayan_anahtar_kelime_skoru_dusurmez_tutan_arti_puan_olur()
+    {
+        var gt = Tags((GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.AnahtarKelime, "dijital dönüşüm"));
+
+        var miss = _m.Explain(Firm(null, (GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.AnahtarKelime, "turizm")), Grant(0, 0), gt);
+        miss.Total.ShouldBe(100);
+        miss.Dimensions.ShouldNotContain(d => d.Dimension == GrantMatchDimension.Keyword);
+
+        _m.Score(Firm(null, (GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.AnahtarKelime, "Dijital Dönüşüm")), Grant(0, 0), gt)
+            .ShouldBe(100);
+    }
+
 }

@@ -650,10 +650,12 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     IsDesiredProgram = breakdown.IsDesiredProgram,
                     PreferenceExclusion = breakdown.Exclusion,
                     // Kurum türü programa hiç uymuyorsa (yalnız şirkete açık programda dernek) skor
-                    // ne olursa olsun önerilmez; "Tümü"nde gerekçesiyle soluk durur. Host bilerek
-                    // önerdiyse onun kararı geçerli.
+                    // ne olursa olsun önerilmez; "Tümü"nde gerekçesiyle soluk durur. Programın bölgesi
+                    // dışındaki kurum da öyle. Host bilerek önerdiyse onun kararı geçerli.
                     IsRecommended = isHostRecommended
-                                    || (score >= grant.MinMatchScore && !eligibility.IsExcludedByApplicantType),
+                                    || (score >= grant.MinMatchScore
+                                        && !eligibility.IsExcludedByApplicantType
+                                        && !eligibility.IsExcludedByRegion),
                     Bucket = eligibility.Bucket,
                     PassedRules = RulesWith(eligibility, GrantRuleOutcome.Passed),
                     FailedRules = RulesWith(eligibility, GrantRuleOutcome.Failed),
