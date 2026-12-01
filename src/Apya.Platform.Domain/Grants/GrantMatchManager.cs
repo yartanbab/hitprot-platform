@@ -191,6 +191,35 @@ public class GrantMatchManager : DomainService
             score *= 0.5;
         }
 
+        // Kurumun kendi tepkileri (kullanıcı kararı 2026-12-01): "alan dışı" dediği programa benzeyen
+        // programın skoru ¼ düşer, ilgilendiği programa benzeyen +10 alır. Program kendi tepkisinden
+        // etkilenmez; aynı programa hem ilgi hem kapatma varsa çelişkili sayılır, ikisi de yok sayılır.
+        string? similarOutOfScope = null;
+        string? similarLiked = null;
+        if (firm.Reactions.Count > 0 && byKind.Count > 0)
+        {
+            var topics = TopicsOf(grantTags);
+            var contradictory = firm.Reactions.GroupBy(r => r.GrantId)
+                .Where(g => g.Any(r => r.Liked) && g.Any(r => !r.Liked))
+                .Select(g => g.Key)
+                .ToHashSet();
+            string? FirstSimilar(bool liked) => firm.Reactions
+                .Where(r => r.Liked == liked && r.GrantId != grant.Id && !contradictory.Contains(r.GrantId))
+                .FirstOrDefault(r => r.Topics.Any(t => topics.Any(own => GrantTopicVocabulary.Matches(own, Norm(t)))))
+                ?.GrantName;
+
+            similarOutOfScope = FirstSimilar(liked: false);
+            if (similarOutOfScope != null)
+            {
+                score *= OutOfScopeSimilarityFactor;
+            }
+            similarLiked = FirstSimilar(liked: true);
+            if (similarLiked != null)
+            {
+                score += LikedSimilarityBonus;
+            }
+        }
+
         // Aynı boyuta birden çok katkı düşebilir; kırılımda kendi içlerinde ağırlıklı
         // ortalamaları alınır ki bar 0-100 aralığında tek bir değer göstersin.
         var breakdown = dims
@@ -207,8 +236,16 @@ public class GrantMatchManager : DomainService
             breakdown,
             penaltyApplied,
             exclusion,
-            isDesired);
+            isDesired,
+            similarLiked,
+            similarOutOfScope);
     }
+
+    /// <summary>"Alan dışı" denen programa benzeyen programın skor çarpanı.</summary>
+    public const double OutOfScopeSimilarityFactor = 0.75;
+
+    /// <summary>İlgilenilen programa benzeyen programa eklenen puan.</summary>
+    public const int LikedSimilarityBonus = 10;
 
     /// <summary>
     /// Programın konuları: sektör ve tematik alan etiketleri — Kurumsal Veriler'deki konu sözlüğü

@@ -375,6 +375,8 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     .ToList(),
                 Score = breakdown.Total,
                 IsDesiredProgram = breakdown.IsDesiredProgram,
+                SimilarLikedProgram = breakdown.SimilarLikedProgram,
+                SimilarOutOfScopeProgram = breakdown.SimilarOutOfScopeProgram,
                 PreferenceExclusion = breakdown.Exclusion,
                 ScoreDimensions = breakdown.Dimensions
                     .Select(d => new GrantScoreDimensionDto
@@ -651,6 +653,8 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     IsHostRecommended = isHostRecommended,
                     HostRecommendationNote = hostRecNotes.GetValueOrDefault(call.Id),
                     IsDesiredProgram = breakdown.IsDesiredProgram,
+                    SimilarLikedProgram = breakdown.SimilarLikedProgram,
+                    SimilarOutOfScopeProgram = breakdown.SimilarOutOfScopeProgram,
                     PreferenceExclusion = breakdown.Exclusion,
                     // Kurum türü programa hiç uymuyorsa (yalnız şirkete açık programda dernek) skor
                     // ne olursa olsun önerilmez; "Tümü"nde gerekçesiyle soluk durur. Programın bölgesi

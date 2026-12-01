@@ -1775,6 +1775,8 @@
     "Grants:Why:NoRules": "This programme sets no measurable pre-requisite for your organisation.",
     "Grants:Why:HostRecommended": "Your consultant recommended this programme to you.",
     "Grants:Why:Desired": "You listed it among the programmes you want to apply to in Organisation Data.",
+    "Grants:Why:SimilarLiked": "Similar to «{0}», which you showed interest in: +10 points.",
+    "Grants:Why:SimilarOutOfScope": "Similar to «{0}», which you marked as out of scope: score reduced by a quarter.",
     "Grants:Why:ScoreNote": "The fit score shows how well your Organisation Data matches the sectors, regions and topics the programme targets; it is not the probability of your application being accepted.",
     "Grants:Feed:Card:Review": "Review",
     "Grants:Feed:Card:Detail": "Details",

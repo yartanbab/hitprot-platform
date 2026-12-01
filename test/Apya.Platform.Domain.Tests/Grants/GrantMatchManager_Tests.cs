@@ -410,4 +410,57 @@ public class GrantMatchManager_Tests
             .ShouldBe(100);
     }
 
+    // --- Kurumun tepkileri: benzer programın skoru oynar ---
+
+    private static FirmSignals WithReactions(FirmSignals firm, params FirmReaction[] reactions)
+    {
+        firm.Reactions = reactions;
+        return firm;
+    }
+
+    [Fact]
+    public void Ilgilenilen_programa_benzeyen_program_on_puan_alir()
+    {
+        var gt = Tags((GrantCriteriaKind.Sektor, "kültür"), (GrantCriteriaKind.Sektor, "turizm"));
+        var firm = WithReactions(Firm(null, (GrantCriteriaKind.Sektor, "kültür")),
+            new FirmReaction(true, Guid.NewGuid(), "Sanat Fonu", new[] { "Kültür ve Sanat" }));
+
+        var result = _m.Explain(firm, Grant(0, 0), gt);
+
+        result.Total.ShouldBe(60); // 50 + 10
+        result.SimilarLikedProgram.ShouldBe("Sanat Fonu");
+        result.SimilarOutOfScopeProgram.ShouldBeNull();
+    }
+
+    [Fact]
+    public void Alan_disi_denen_programa_benzeyen_programin_skoru_ceyrek_duser()
+    {
+        var gt = Tags((GrantCriteriaKind.Sektor, "kültür"));
+        var firm = WithReactions(Firm(null, (GrantCriteriaKind.Sektor, "kültür")),
+            new FirmReaction(false, Guid.NewGuid(), "Kültür Programı", new[] { "KÜLTÜR" }));
+
+        var result = _m.Explain(firm, Grant(0, 0), gt);
+
+        result.Total.ShouldBe(75);
+        result.SimilarOutOfScopeProgram.ShouldBe("Kültür Programı");
+    }
+
+    [Fact]
+    public void Benzemeyen_kendi_ve_celiskili_tepki_skoru_degistirmez()
+    {
+        var grant = Grant(0, 0);
+        var gt = Tags((GrantCriteriaKind.Sektor, "kültür"));
+        var other = Guid.NewGuid();
+        var firm = WithReactions(Firm(null, (GrantCriteriaKind.Sektor, "kültür")),
+            new FirmReaction(false, Guid.NewGuid(), "Sağlık", new[] { "sağlık" }),      // benzemiyor
+            new FirmReaction(false, grant.Id, "Kendisi", new[] { "kültür" }),           // programın kendisi
+            new FirmReaction(true, other, "Çelişkili", new[] { "kültür" }),
+            new FirmReaction(false, other, "Çelişkili", new[] { "kültür" }));
+
+        var result = _m.Explain(firm, grant, gt);
+
+        result.Total.ShouldBe(100);
+        result.SimilarLikedProgram.ShouldBeNull();
+        result.SimilarOutOfScopeProgram.ShouldBeNull();
+    }
 }

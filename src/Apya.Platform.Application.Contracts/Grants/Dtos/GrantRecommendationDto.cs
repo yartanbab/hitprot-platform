@@ -61,6 +61,12 @@ public class GrantRecommendationDto
     /// <summary>Program kurumun "başvurmak istediği programlar" arasında: kartta rozet, aynı kovada üst sıra.</summary>
     public bool IsDesiredProgram { get; set; }
 
+    /// <summary>Kurumun ilgilendiği benzer program (skora +10); yoksa null.</summary>
+    public string? SimilarLikedProgram { get; set; }
+
+    /// <summary>Kurumun "alan dışı" dediği benzer program (skor ¼ düştü); yoksa null.</summary>
+    public string? SimilarOutOfScopeProgram { get; set; }
+
     /// <summary>Kurumun istemediğim dediği konu ya da destek türü: skor yarıya inmiştir, kart nedenini söyler.</summary>
     public GrantPreferenceExclusion PreferenceExclusion { get; set; }
 
