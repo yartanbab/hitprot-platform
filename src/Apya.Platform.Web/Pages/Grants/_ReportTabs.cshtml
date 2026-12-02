@@ -1,0 +1,11 @@
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model string
+@* Host · Raporlar'ın iki sekmesi: Dönüşüm hunisi (/Grants/Funnel) ve Öneri karnesi (/Grants/LearningBoard). Model: "funnel" | "learning". *@
+<nav class="apya-grant-tabs" aria-label="@L["Menu:Grants:Reports"]">
+    <a class="apya-grant-tab @(Model == "funnel" ? "is-active" : null)" href="/Grants/Funnel"
+       aria-current="@(Model == "funnel" ? "page" : null)">@L["Grants:Funnel:Title"]</a>
+    <a class="apya-grant-tab @(Model == "learning" ? "is-active" : null)" href="/Grants/LearningBoard"
+       aria-current="@(Model == "learning" ? "page" : null)">@L["Grants:Learning:Title"]</a>
+</nav>

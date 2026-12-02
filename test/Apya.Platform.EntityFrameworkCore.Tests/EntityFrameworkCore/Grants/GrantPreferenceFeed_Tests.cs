@@ -135,6 +135,27 @@ public class GrantPreferenceFeed_Tests : PlatformEntityFrameworkCoreTestBase
     }
 
     [Fact]
+    public async Task Danismanin_firma_adina_actigi_takip_benzer_programa_puan_vermez()
+    {
+        var sector = "s" + Guid.NewGuid().ToString("N")[..8];
+        var other = "x" + sector;
+        var target = await HostCallAsync("Hedef Program", sector, other);   // 50
+        var pushed = await HostCallAsync("Danışmanın Gönderdiği Program", other);
+        var tenantId = await TenantInSectorAsync(sector);
+        using (_currentTenant.Change(tenantId))
+        {
+            // "Firmalara gönder" firma adına takip açar: MarkedByUserId danışmandır.
+            await GetRequiredService<IRepository<GrantBookmark, Guid>>().InsertAsync(
+                new GrantBookmark(Guid.NewGuid(), tenantId, pushed.Id, markedByUserId: Guid.NewGuid()), autoSave: true);
+
+            var row = (await _feed.GetOpenCallsAsync()).Single(r => r.GrantCallId == target.Id);
+
+            row.Score.ShouldBe(50);
+            row.SimilarLikedProgram.ShouldBeNull();
+        }
+    }
+
+    [Fact]
     public async Task Yalniz_alan_disi_kapatma_benzer_programi_dusurur()
     {
         var sector = "s" + Guid.NewGuid().ToString("N")[..8];

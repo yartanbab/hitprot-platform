@@ -57,6 +57,15 @@ public class GrantAudienceResolver : DomainService
         _clock = clock;
     }
 
+    /// <summary>
+    /// Kurum bu programın kitlesinde mi. Uygunluk şartını AÇIKÇA ihlal eden firma, skoru yüksek olsa
+    /// bile girmez: "size uygun" deyip başvuramayacağı çağrıyı göstermek 1e'deki şart listesiyle çelişir.
+    /// Programı başvurmak istediği programlara ekleyen kurum (Kurumsal Veriler) eşiğin altında da girer.
+    /// Host öğrenme panosu "uygun kurum" sayısını bu kuralla sayar.
+    /// </summary>
+    public static bool Qualifies(GrantEligibilityBucket bucket, GrantScoreBreakdown breakdown, int minScore = DefaultMinScore)
+        => bucket != GrantEligibilityBucket.UygunDegil && (breakdown.Total >= minScore || breakdown.IsDesiredProgram);
+
     /// <summary>Eşiği geçen kiracıların kimlik ve adları.</summary>
     public async Task<IReadOnlyList<(Guid TenantId, string Name)>> ResolveAsync(
         Grant grant, int minScore = DefaultMinScore)
@@ -76,15 +85,7 @@ public class GrantAudienceResolver : DomainService
             // duyuru almaz: "size uygun" diyip başvuramayacağı çağrıyı göstermek
             // 1e'deki şart listesiyle çelişir.
             var eligibility = _matcher.Evaluate(signals, grant, tags, today, parameterCriteria);
-            if (eligibility.Bucket == GrantEligibilityBucket.UygunDegil)
-            {
-                continue;
-            }
-
-            // Kurum bu programa başvurmak istediğini söylediyse (Kurumsal Veriler) eşik aranmaz:
-            // yeni çağrının açıldığını duymak istediği programdır. Açık şart ihlali yine engeller.
-            var breakdown = _matcher.Explain(signals, grant, tags, weights);
-            if (breakdown.Total < minScore && !breakdown.IsDesiredProgram)
+            if (!Qualifies(eligibility.Bucket, _matcher.Explain(signals, grant, tags, weights), minScore))
             {
                 continue;
             }
