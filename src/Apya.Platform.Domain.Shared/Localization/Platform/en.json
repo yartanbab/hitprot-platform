@@ -2742,7 +2742,7 @@
     "Grants:Weights:Col:Calls": "Affected calls",
     "Grants:Weights:Col:How": "How",
     "Grants:Weights:CampaignEmpty": "No missing field in firm profiles.",
-    "Grants:Dimension:Sector": "Sector (NACE)",
+    "Grants:Dimension:Sector": "Sector and topic",
     "Grants:Dimension:TechnicalMaturity": "TRL / maturity",
     "Grants:Dimension:RdStaff": "R&D staff",
     "Grants:Dimension:Region": "Region",
