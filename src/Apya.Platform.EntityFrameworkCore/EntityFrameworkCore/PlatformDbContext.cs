@@ -130,6 +130,7 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<GrantMatchWeight> GrantMatchWeights { get; set; }
         public DbSet<GrantSource> GrantSources { get; set; }
         public DbSet<GrantScrapeRun> GrantScrapeRuns { get; set; }
+        public DbSet<GrantSourceItem> GrantSourceItems { get; set; }
         public DbSet<GrantDraftField> GrantDraftFields { get; set; }
         public DbSet<GrantBookmark> GrantBookmarks { get; set; }
         public DbSet<FirmProfile> FirmProfiles { get; set; }
@@ -838,6 +839,21 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.ConfigureByConvention();
                 b.Property(x => x.Name).IsRequired().HasMaxLength(96);
                 b.Property(x => x.Url).HasMaxLength(512);
+                b.Property(x => x.ListFingerprint).HasMaxLength(64);
+            });
+
+            builder.Entity<GrantSourceItem>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantSourceItems", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.UrlHash).IsRequired().HasMaxLength(64);
+                b.Property(x => x.Url).IsRequired().HasMaxLength(GrantSourceItem.MaxUrlLength);
+                b.Property(x => x.Title).IsRequired().HasMaxLength(GrantSourceItem.MaxTitleLength);
+                b.Property(x => x.Note).HasMaxLength(GrantSourceItem.MaxNoteLength);
+                b.HasOne<GrantSource>().WithMany().HasForeignKey(x => x.SourceId).OnDelete(DeleteBehavior.Cascade);
+                // Aynı kaynakta aynı bağlantı bir kez görülür.
+                b.HasIndex(x => new { x.SourceId, x.UrlHash }).IsUnique();
+                b.HasIndex(x => new { x.SourceId, x.State });
             });
 
             builder.Entity<GrantScrapeRun>(b =>

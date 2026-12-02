@@ -6,6 +6,7 @@ using Microsoft.AspNetCore.Localization;
 using Microsoft.AspNetCore.Mvc.ApplicationParts;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.DependencyInjection.Extensions;
 using Apya.Platform.EntityFrameworkCore;
 using Apya.Platform.Localization;
 using Apya.Platform.Web;
@@ -62,6 +63,10 @@ public class PlatformWebTestModule : AbpModule
 
         // Yalnız özel başlıkla devreye girer: /Error'un istisna yeniden yürütmesi kablolaması (ErrorPage_Tests).
         context.Services.AddTransient<Microsoft.AspNetCore.Hosting.IStartupFilter, Pages.ErrorPage_Tests.ExceptionReexecutionFilter>();
+
+        // Test host'u internete çıkmaz ve yapay zekâya istek atmaz: AI modülünün kaynak tarayıcısı
+        // yerine "bağlı değil" uygulaması (X-05 düğme testleri ve "atlandı" koşuları buna dayanır).
+        context.Services.Replace(ServiceDescriptor.Transient<Grants.IGrantScraper, Grants.NotConfiguredGrantScraper>());
     }
 
     private static void ConfigureLocalizationServices(IServiceCollection services)

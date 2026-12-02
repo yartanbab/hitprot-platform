@@ -5,9 +5,9 @@ using Volo.Abp.DependencyInjection;
 namespace Apya.Platform.Grants;
 
 /// <summary>
-/// 1a · Kaynak kazıyıcısının SÖZLEŞMESİ. Gerçek uygulama (HTTP çekme, HTML/PDF ayrıştırma)
-/// tasarım kapsamı dışındadır; burada yalnız arayüz durur ki konsol, koşu kaydı ve taslak
-/// kuyruğu şimdiden çalışsın ve kazıyıcı geldiğinde hiçbir çağrı yeri değişmesin.
+/// 1a · Kaynak kazıyıcısının SÖZLEŞMESİ. Gerçek uygulama AI modülündeki <c>AiGrantScraper</c>'dır
+/// (akış <see cref="GrantSourceScrapeManager"/>'da); modül yüklü değilse
+/// <see cref="NotConfiguredGrantScraper"/> geçerli olur.
 /// </summary>
 public interface IGrantScraper
 {

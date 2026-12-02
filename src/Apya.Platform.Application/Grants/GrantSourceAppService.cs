@@ -1,11 +1,14 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Threading;
+using Volo.Abp.Uow;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
 
@@ -26,7 +29,7 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
     private readonly IRepository<GrantCall, Guid> _callRepo;
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly IRepository<GrantDraftField, Guid> _draftFieldRepo;
-    private readonly IGrantScraper _scraper;
+    private readonly GrantScrapeRunner _scrapeRunner;
 
     public GrantSourceAppService(
         IRepository<GrantSource, Guid> sourceRepo,
@@ -34,14 +37,14 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         IRepository<GrantCall, Guid> callRepo,
         IRepository<Grant, Guid> grantRepo,
         IRepository<GrantDraftField, Guid> draftFieldRepo,
-        IGrantScraper scraper)
+        GrantScrapeRunner scrapeRunner)
     {
         _sourceRepo = sourceRepo;
         _runRepo = runRepo;
         _callRepo = callRepo;
         _grantRepo = grantRepo;
         _draftFieldRepo = draftFieldRepo;
-        _scraper = scraper;
+        _scrapeRunner = scrapeRunner;
     }
 
     public async Task<GrantSourceConsoleDto> GetConsoleAsync()
@@ -158,50 +161,28 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         await _sourceRepo.DeleteAsync(id);
     }
 
-    public async Task<GrantScrapeResultDto> ScrapeAllAsync()
+    // İşlemsiz: tarama dakikalar sürer; açık işlem çağrı tablolarını o süre kilitlerdi (bkz. GrantScrapeRunner).
+    [UnitOfWork(isTransactional: false)]
+    public virtual async Task<GrantScrapeResultDto> ScrapeAllAsync()
     {
         EnsureHostContext();
 
-        var sources = await _sourceRepo.GetListAsync(s => s.IsActive);
-        var result = new GrantScrapeResultDto { SourceCount = sources.Count };
-
-        foreach (var source in sources)
+        // İsteğin iptali (sayfadan ayrılmak) taramayı yarıda kesmesin: ABP aksi hâlde depo
+        // çağrılarına HttpContext.RequestAborted'ı geçirir ve yapay zekâ yanıtı ücreti ödenmişken
+        // kaydedilmeden kaybolur. Tarama, kullanıcı beklemese de sonuna kadar sürer.
+        GrantScrapeSummary summary;
+        using (LazyServiceProvider.LazyGetRequiredService<ICancellationTokenProvider>().Use(CancellationToken.None))
         {
-            var startedAt = Clock.Now;
-            var outcome = string.IsNullOrWhiteSpace(source.Url)
-                // Adresi olmayan kaynak taranamaz; koşu yine de kaydedilir ki
-                // konsolda "düzelt" yerine "atlandı" görünsün.
-                ? GrantScrapeOutcome.Skipped()
-                : await _scraper.ScrapeAsync(source);
-
-            var run = new GrantScrapeRun(GuidGenerator.Create(), source.Id, startedAt)
-            {
-                FinishedAt = Clock.Now,
-                Status = outcome.Status,
-                FoundCount = outcome.FoundCount,
-                NewCount = outcome.NewCount,
-                Message = outcome.Message
-            };
-            await _runRepo.InsertAsync(run, autoSave: true);
-
-            switch (outcome.Status)
-            {
-                case GrantScrapeRunStatus.Basarili:
-                    result.SucceededCount++;
-                    result.NewDraftCount += outcome.NewCount;
-                    source.LastScrapedAt = run.FinishedAt;
-                    await _sourceRepo.UpdateAsync(source, autoSave: true);
-                    break;
-                case GrantScrapeRunStatus.Hatali:
-                    result.FailedCount++;
-                    break;
-                default:
-                    result.SkippedCount++;
-                    break;
-            }
+            summary = await _scrapeRunner.RunAllAsync(CancellationToken.None);
         }
-
-        return result;
+        return new GrantScrapeResultDto
+        {
+            SourceCount = summary.SourceCount,
+            SucceededCount = summary.SucceededCount,
+            FailedCount = summary.FailedCount,
+            SkippedCount = summary.SkippedCount,
+            NewDraftCount = summary.NewDraftCount
+        };
     }
 
     private static GrantSourceDto Map(GrantSource s) => new()

@@ -1,13 +1,8 @@
-using System;
-using System.Collections.Generic;
-using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
-using Volo.Abp;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Authorization;
-using Volo.Abp.Domain.Repositories;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
 
@@ -18,31 +13,18 @@ namespace Apya.Platform.Grants;
 /// host'un KABUL ettiklerinden taslak çağrı üretir.
 ///
 /// <para>🔴 Üretilen çağrı daima <see cref="GrantCallStatus.Taslak"/>'tır — yayın kararı
-/// 1b'deki parametre formunda verilir.</para>
+/// 1b'deki parametre formunda verilir. Oluşturma <see cref="GrantDraftManager"/>'dadır;
+/// kaynak tarayıcısı da aynı yolu kullanır.</para>
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
 public class GrantDraftAppService : ApplicationService, IGrantDraftAppService
 {
-    private readonly IRepository<Grant, Guid> _grantRepo;
-    private readonly IRepository<GrantCall, Guid> _callRepo;
-    private readonly IRepository<GrantDraftField, Guid> _fieldRepo;
-    private readonly IRepository<GrantCriteriaTag, Guid> _criteriaRepo;
-    private readonly IRepository<GrantDocumentRequirement, Guid> _documentRepo;
+    private readonly GrantDraftManager _draftManager;
     private readonly GrantTextExtractor _extractor;
 
-    public GrantDraftAppService(
-        IRepository<Grant, Guid> grantRepo,
-        IRepository<GrantCall, Guid> callRepo,
-        IRepository<GrantDraftField, Guid> fieldRepo,
-        IRepository<GrantCriteriaTag, Guid> criteriaRepo,
-        IRepository<GrantDocumentRequirement, Guid> documentRepo,
-        GrantTextExtractor extractor)
+    public GrantDraftAppService(GrantDraftManager draftManager, GrantTextExtractor extractor)
     {
-        _grantRepo = grantRepo;
-        _callRepo = callRepo;
-        _fieldRepo = fieldRepo;
-        _criteriaRepo = criteriaRepo;
-        _documentRepo = documentRepo;
+        _draftManager = draftManager;
         _extractor = extractor;
     }
 
@@ -82,132 +64,23 @@ public class GrantDraftAppService : ApplicationService, IGrantDraftAppService
     {
         EnsureHostContext();
 
-        var values = input.Fields
-            .Where(f => !string.IsNullOrWhiteSpace(f.Value))
-            .GroupBy(f => f.FieldKey)
-            .ToDictionary(g => g.Key, g => g.First());
-
-        var name = Text(values, GrantTextExtractor.FieldName);
-        var issuer = Text(values, GrantTextExtractor.FieldIssuer);
-        if (string.IsNullOrWhiteSpace(name) || string.IsNullOrWhiteSpace(issuer))
+        var result = await _draftManager.CreateAsync(new GrantDraftRequest(
+            input.Fields
+                .Select(f => new GrantDraftFieldInput(f.FieldKey, f.Value, f.Confidence, f.Excerpt, f.Status))
+                .ToList())
         {
-            // Ad ve kurum kolonları NOT NULL; eksikken uydurma değer yazmaktansa reddedilir.
-            throw new BusinessException(PlatformDomainErrorCodes.GrantDraftIdentityRequired);
-        }
-
-        var grant = new Grant(GuidGenerator.Create(), name!, issuer!, 0m, 0)
-        {
-            Description = string.Empty,
-            SourceUrl = input.SourceUrl
-        };
-        ApplyParameters(grant, values);
-        await _grantRepo.InsertAsync(grant, autoSave: true);
-
-        var deadline = Date(values, GrantTextExtractor.FieldDeadline);
-        var period = string.IsNullOrWhiteSpace(input.Period)
-            // Dönem çıkarılmıyor; son başvuru yılından türetilir, o da yoksa bu yıl.
-            ? $"{(deadline?.Year ?? Clock.Now.Year)}/1"
-            : input.Period!.Trim();
-
-        var call = new GrantCall(GuidGenerator.Create(), grant.Id, period, GrantCallStatus.Taslak)
-        {
+            GrantSourceUrl = input.SourceUrl,
+            Period = input.Period,
             Origin = GrantCallOrigin.Elle
-        };
-        call.SetSchedule(null, deadline);
-        await _callRepo.InsertAsync(call, autoSave: true);
-
-        await SaveChildrenAsync(grant.Id, values);
-        var savedFieldCount = await SaveDraftFieldsAsync(call.Id, input.Fields);
+        });
 
         return new GrantDraftCreatedDto
         {
-            GrantId = grant.Id,
-            GrantCallId = call.Id,
-            SavedFieldCount = savedFieldCount
+            GrantId = result.Grant.Id,
+            GrantCallId = result.Call.Id,
+            SavedFieldCount = result.SavedFieldCount
         };
     }
-
-    /// <summary>Çıkarılan değerleri programın parametre alanlarına yazar.</summary>
-    private static void ApplyParameters(Grant grant, IReadOnlyDictionary<string, GrantExtractedFieldDto> values)
-    {
-        // Ayrıştırma TEK yerde: parametre formunun "nereden geldi" karşılaştırması da aynı
-        // kuralı kullanır, yoksa biçim farkı sahte "metinden farklı" uyarısı üretirdi.
-        foreach (var (key, field) in values)
-        {
-            GrantDraftValueParser.TryApply(grant, key, field.Value);
-        }
-    }
-
-    /// <summary>NACE ve belge şartı programın child kayıtlarına gider.</summary>
-    private async Task SaveChildrenAsync(Guid grantId, IReadOnlyDictionary<string, GrantExtractedFieldDto> values)
-    {
-        var nace = Text(values, GrantTextExtractor.FieldNace);
-        if (nace != null)
-        {
-            await _criteriaRepo.InsertAsync(
-                new GrantCriteriaTag(GuidGenerator.Create(), grantId, GrantCriteriaKind.NaceKodu, nace),
-                autoSave: true);
-        }
-
-        var document = Text(values, GrantTextExtractor.FieldDocument);
-        if (document != null)
-        {
-            await _documentRepo.InsertAsync(
-                new GrantDocumentRequirement(GuidGenerator.Create(), grantId, 0, document)
-                {
-                    Obligation = GrantDocumentObligation.Zorunlu,
-                    UploaderParty = GrantPartyRole.Firma,
-                    RequiresWetSignature = GrantDocumentSignatureRules.InfersWetSignature(document),
-                    RequiresStamp = GrantDocumentSignatureRules.InfersStamp(document)
-                },
-                autoSave: true);
-        }
-    }
-
-    /// <summary>
-    /// Alanların ham hâli saklanır: 1a kuyruğundaki "alan güveni" ve 1b'deki sarı işaret
-    /// bu kayıtlardan gelir. Boş alanlar da yazılır — "çıkarılamadı" bilgisi de bilgidir.
-    /// </summary>
-    private async Task<int> SaveDraftFieldsAsync(Guid callId, List<GrantExtractedFieldDto> fields)
-    {
-        var saved = 0;
-        foreach (var f in fields.GroupBy(x => x.FieldKey).Select(g => g.First()))
-        {
-            await _fieldRepo.InsertAsync(
-                new GrantDraftField(GuidGenerator.Create(), callId, f.FieldKey)
-                {
-                    RawValue = f.Value,
-                    Confidence = string.IsNullOrWhiteSpace(f.Value) ? 0 : f.Confidence,
-                    Status = f.Status,
-                    SourceExcerpt = f.Excerpt
-                },
-                autoSave: true);
-            saved++;
-        }
-        return saved;
-    }
-
-    private static string? Text(IReadOnlyDictionary<string, GrantExtractedFieldDto> v, string key)
-        => v.TryGetValue(key, out var f) && !string.IsNullOrWhiteSpace(f.Value) ? f.Value!.Trim() : null;
-
-    private static int? Int(IReadOnlyDictionary<string, GrantExtractedFieldDto> v, string key)
-        => Text(v, key) is { } s && int.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out var n)
-            ? n
-            : null;
-
-    private static decimal? Decimal(IReadOnlyDictionary<string, GrantExtractedFieldDto> v, string key)
-        => Text(v, key) is { } s && decimal.TryParse(s, NumberStyles.Number, CultureInfo.InvariantCulture, out var d)
-            ? d
-            : null;
-
-    private static bool? Bool(IReadOnlyDictionary<string, GrantExtractedFieldDto> v, string key)
-        => Text(v, key) is { } s && bool.TryParse(s, out var b) ? b : null;
-
-    private static DateTime? Date(IReadOnlyDictionary<string, GrantExtractedFieldDto> v, string key)
-        => Text(v, key) is { } s
-           && DateTime.TryParseExact(s, "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var d)
-            ? d
-            : null;
 
     private void EnsureHostContext()
     {
