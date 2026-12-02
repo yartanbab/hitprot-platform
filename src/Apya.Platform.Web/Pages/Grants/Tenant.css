@@ -183,11 +183,127 @@
 .apya-feed-mark:hover { background: #fff; color: #1F2937; }
 .apya-feed-mark.is-on { color: var(--apya-accent-500); }
 
-/* 12b · "Neden uygun" tek cümle; eksik veri ikinci, daha kısık satır. */
-.apya-feed-why {
-    margin: 0;
-    font-size: var(--apya-fs-sm);
+/* Kompakt alt kısım: tutar + uyum etiketi, durum satırı, (koşullu) uyarılar, aksiyonlar.
+   Katalog kartı (Index.js) aynı .apya-feed-body'yi kullanır; değişiklik .is-compact ile sınırlı. */
+.apya-feed-body.is-compact {
+    gap: 10px;
+    padding: 14px var(--apya-space-4) 10px;
 }
+
+.apya-feed-top-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    min-height: 28px;
+}
+
+.apya-feed-body.is-compact .apya-feed-amount-value { font-size: 18px; line-height: 24px; }
+
+.apya-feed-amount-none {
+    font-size: var(--apya-fs-md);
+    line-height: 24px;
+    color: var(--apya-text-secondary);
+}
+
+/* Uyum etiketi ve (az ölçüte dayanıyorsa) "N ölçüte göre" notu birlikte sağda durur. */
+.apya-feed-fit-group {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+}
+
+/* Uyum etiketi: tıklanınca "Neden?" penceresi (MatchWhy.js). */
+.apya-feed-fit-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 28px;
+    padding: 0 8px 0 10px;
+    border: 0;
+    border-radius: var(--apya-radius-full);
+    background: var(--apya-accent-50);
+    color: var(--apya-accent-700);
+    font: inherit;
+    font-size: var(--apya-fs-base);
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.apya-feed-fit-chip > i { color: var(--apya-accent-500); font-size: 13px; }
+.apya-feed-fit-chip:hover { background: var(--apya-accent-100); }
+
+/* "Alan dışı dediniz" kısa uyarısı; uzun metin pencerede. */
+.apya-feed-excluded {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 30px;
+    margin: 0;
+    padding: 6px 10px;
+    border-radius: var(--apya-radius-lg);
+    background: #FFF4EC;
+    color: #9A3412;
+    font-size: var(--apya-fs-base);
+    line-height: 18px;
+    font-weight: 500;
+}
+
+.apya-feed-excluded > i { flex: none; }
+
+[data-theme="dark"] .apya-feed-excluded { background: rgba(251, 146, 60, 0.12); color: #FDBA74; }
+
+/* Aksiyon satırı: solda İlgilenmiyorum, sağda İncele / Neden uymuyor?. */
+.apya-feed-foot.is-actions { padding-top: 10px; }
+
+.apya-feed-dismiss {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    height: 44px;
+    margin-left: -10px;
+    padding: 0 10px;
+    border: 0;
+    border-radius: 10px;
+    background: transparent;
+    color: var(--apya-text-secondary);
+    font: inherit;
+    font-size: var(--apya-fs-base);
+    font-weight: 500;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.apya-feed-dismiss:hover { background: var(--apya-surface-hover); color: var(--apya-text-primary); }
+
+.apya-feed-cta {
+    display: inline-flex;
+    align-items: center;
+    height: 44px;
+    margin-left: auto;
+    padding: 0 22px;
+    border: 1px solid var(--apya-accent-500);
+    border-radius: 10px;
+    background: var(--apya-accent-500);
+    color: #fff;
+    font-size: var(--apya-fs-md);
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.apya-feed-cta:hover { background: var(--apya-accent-600); border-color: var(--apya-accent-600); color: #fff; }
+
+.apya-feed-cta.is-secondary {
+    padding: 0 16px;
+    border-color: var(--apya-border-strong);
+    background: var(--apya-surface-base);
+    color: var(--apya-text-primary);
+}
+
+.apya-feed-cta.is-secondary:hover { background: var(--apya-surface-hover); border-color: var(--apya-border-strong); color: var(--apya-text-primary); }
 
 .apya-feed-gap {
     display: flex;
@@ -280,16 +396,22 @@
 .apya-feed-reason.is-missing > i { color: var(--apya-warning-500); }
 .apya-feed-reason.is-bad > i { color: var(--apya-negative-500); }
 
-/* 11c · Uygunluk üç kelimeyle değil, nokta + kova adı + zorluk sözcüğüyle. */
+/* 11c · Uygunluk tek satır: nokta (uygunluk) + gerekçe cümlesi + zorluk. Kesilmez, alta kayar. */
 .apya-feed-fit {
-    display: inline-flex;
+    display: flex;
     align-items: center;
-    gap: 6px;
-    font-size: var(--apya-fs-xs);
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: var(--apya-fs-base);
+    line-height: 18px;
     color: var(--apya-text-secondary);
 }
 
+.apya-feed-fit-why { font-weight: 500; color: var(--apya-text-primary); }
+.apya-feed-fit.is-positive .apya-feed-fit-why { color: var(--apya-positive-700); }
+
 .apya-feed-fit-dot {
+    flex: none;
     width: 8px;
     height: 8px;
     border-radius: var(--apya-radius-full);
@@ -298,7 +420,8 @@
 
 .apya-feed-fit.is-positive .apya-feed-fit-dot { background: var(--apya-positive-500); }
 .apya-feed-fit.is-warning .apya-feed-fit-dot { background: var(--apya-warning-500); }
-.apya-feed-fit-sep { color: var(--apya-text-disabled); }
+.apya-feed-fit.is-neutral .apya-feed-fit-dot { background: var(--apya-neutral-400); }
+.apya-feed-fit-sep { color: inherit; }
 
 /* 13a · Eşiğin altındakiler gizlenmez; akışın altında tek cümleyle çağrılır. */
 .apya-feed-more {

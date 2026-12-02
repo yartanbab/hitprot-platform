@@ -276,7 +276,6 @@ $(function () {
     // GrantInterestStatus enum değerleri sunucudakiyle birebir.
     var interestKeys = apyaGrantStatus.interest.keys;
     var interestTone = apyaGrantStatus.interest.tones;
-    var bucketKeys = apyaGrantStatus.bucket.keys;
     var bucketTone = apyaGrantStatus.bucket.tones;
 
     var bookmarkNoteModal = new bootstrap.Modal(document.getElementById('BookmarkNoteModal'));
@@ -293,7 +292,7 @@ $(function () {
             return '<span class="apya-chip apya-chip-' + interestTone[st] + '">' + esc(l('Grants:Interest:Status:' + interestKeys[st])) + '</span>';
         }
         var unfit = r.bucket === 2;
-        return '<a class="btn btn-sm ' + (unfit ? 'btn-outline-secondary' : 'btn-primary') + '" href="/Grants/Detail?id=' + r.grantCallId + '">' +
+        return '<a class="btn apya-feed-cta' + (unfit ? ' is-secondary' : '') + '" href="/Grants/Detail?id=' + r.grantCallId + '">' +
             esc(l(unfit ? 'Grants:Feed:Card:WhyNot' : 'Grants:Feed:Card:Review')) + '</a>';
     }
 
@@ -363,8 +362,8 @@ $(function () {
         }
         var st = r.interestStatus;
         if (!canWrite || r.alreadyApplied || st === 0 || st === 1 || st === 2) { return ''; }
-        return '<button type="button" class="btn btn-link btn-sm p-0 text-muted text-decoration-none align-self-start" data-dismiss-call="' + r.grantCallId + '">' +
-            '<i class="fa fa-xmark me-1" aria-hidden="true"></i>' + esc(l('Grants:Today:Opportunity:Dismiss')) + '</button>';
+        return '<button type="button" class="apya-feed-dismiss" data-dismiss-call="' + r.grantCallId + '">' +
+            '<i class="fa fa-xmark" aria-hidden="true"></i>' + esc(l('Grants:Today:Opportunity:Dismiss')) + '</button>';
     }
 
     // GrantPreferenceExclusion bayrakları (1 konu, 2 destek türü) → "alan dışı dediniz" metninin anahtarı.
@@ -393,26 +392,29 @@ $(function () {
                   'title="' + esc(l(r.isBookmarked ? 'Grants:Catalog:Unbookmark' : 'Grants:Catalog:Bookmark')) + '" aria-pressed="' + (r.isBookmarked ? 'true' : 'false') + '">' +
                   '<i class="fa' + (r.isBookmarked ? '' : '-regular') + ' fa-bookmark"></i></button>'
                 : '') +
-            '<div class="apya-feed-body">' +
-            '<div class="apya-feed-amount-row"><span class="apya-feed-amount-value">' + esc(ceiling(r.maxAmount, r.currency)) + '</span>' +
-            (r.supportRatePercent != null ? '<span class="apya-feed-rate">' + esc(l('Grants:Feed:Card:Rate', r.supportRatePercent)) + '</span>' : '') + '</div>' +
-            // Uyum yüzdesi + gerekçe penceresi (MatchWhy.js; ayrıntı sayfasıyla aynı metin).
-            '<div class="apya-feed-match"><span class="apya-feed-score">' + esc(l('Grants:Feed:Card:Fit', r.score)) + '</span>' +
+            '<div class="apya-feed-body is-compact">' +
+            // Tutar ile uyum etiketi tek satırda; etiket gerekçe penceresini açar (MatchWhy.js; ayrıntı sayfasıyla aynı metin).
+            '<div class="apya-feed-top-row"><span class="apya-feed-amount-row">' +
+            (r.maxAmount
+                ? '<span class="apya-feed-amount-value">' + esc(ceiling(r.maxAmount, r.currency)) + '</span>'
+                : '<span class="apya-feed-amount-none">' + esc(l('Grants:Feed:Card:NoAmount')) + '</span>') +
+            (r.supportRatePercent != null ? '<span class="apya-feed-rate">' + esc(l('Grants:Feed:Card:Rate', r.supportRatePercent)) + '</span>' : '') + '</span>' +
+            '<span class="apya-feed-fit-group">' +
             (apya.grantWhy.thinBasis(r.scoreDimensions) ? '<span class="apya-feed-basis">' + esc(l('Grants:Feed:Card:FitBasis', apya.grantWhy.thinBasis(r.scoreDimensions))) + '</span>' : '') +
-            '<button type="button" class="btn btn-link btn-sm p-0" data-why="' + r.grantCallId + '">' +
-            '<i class="fa fa-circle-info me-1" aria-hidden="true"></i>' + esc(l('Grants:Why:Button')) + '</button></div>' +
-            '<p class="apya-feed-why">' + esc(whySentence(r)) + '</p>' +
+            '<button type="button" class="apya-feed-fit-chip" data-why="' + r.grantCallId + '" aria-haspopup="dialog" title="' + esc(l('Grants:Why:Button')) + '">' +
+            esc(l('Grants:Feed:Card:Fit', r.score)) + '<i class="fa fa-circle-info" aria-hidden="true"></i></button></span></div>' +
+            // Nokta uygunluğu, cümle gerekçeyi söyler; zorluk aynı satırda.
+            '<div class="apya-feed-fit is-' + bucketTone[r.bucket] + '"><span class="apya-feed-fit-dot" aria-hidden="true"></span>' +
+            '<span class="apya-feed-fit-why">' + esc(whySentence(r).replace(/\.$/, '')) + '</span>' +
+            '<span class="apya-feed-fit-sep" aria-hidden="true">·</span><span>' + esc(difficultyWord(r.difficulty)) + '</span></div>' +
             // H-07 · Danışmanın öneriyle gönderdiği not firmaya ulaşır.
             (r.hostRecommendationNote ? '<p class="apya-feed-host-note"><i class="fa fa-comment-dots" aria-hidden="true"></i><span><strong>' +
                 esc(l('Grants:Feed:Card:HostNote')) + '</strong> ' + esc(r.hostRecommendationNote) + '</span></p>' : '') +
             (gap ? '<p class="apya-feed-gap"><i class="fa fa-circle-exclamation"></i>' + esc(gap) + '</p>' : '') +
-            // Kurumun istemediğim dediği konu/destek türü: kart gizlenmez, nedeni söylenir.
-            (excluded ? '<p class="apya-feed-gap"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span></p>' : '') +
+            // Kurumun istemediğim dediği konu/destek türü: kart gizlenmez, kısa uyarı; uzun gerekçe "Neden?" penceresinde.
+            (excluded ? '<p class="apya-feed-excluded"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:ExcludedShort')) + '</span></p>' : '') +
             (activeTab === 'bookmarked' ? bookmarkLine(r) : '') +
-            '<div class="apya-feed-foot">' +
-            '<span class="apya-feed-fit is-' + bucketTone[r.bucket] + '"><span class="apya-feed-fit-dot"></span>' + esc(l('Grants:Bucket:' + bucketKeys[r.bucket])) +
-            '<span class="apya-feed-fit-sep">·</span>' + esc(difficultyWord(r.difficulty)) + '</span>' +
-            cardCta(r) + '</div>' + dismissLine(r) + '</div></article>';
+            '<div class="apya-feed-foot is-actions">' + dismissLine(r) + cardCta(r) + '</div></div></article>';
     }
 
     /// Eleyen şartın tek satırlık gerekçesi — değerler sunucudan, cümle burada kurulur.

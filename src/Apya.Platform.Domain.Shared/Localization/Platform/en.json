@@ -1816,6 +1816,8 @@
     "Grants:Feed:Card:Medium": "medium effort",
     "Grants:Feed:Card:Easy": "easy application",
     "Grants:Feed:Card:Rate": "{0}% support",
+    "Grants:Feed:Card:NoAmount": "Amount not specified",
+    "Grants:Feed:Card:ExcludedShort": "You marked this out of scope · fit score halved",
     "Grants:Feed:Bookmark:Hint": "Calls you follow are collected here, including the ones your consultant marked for you.",
     "Grants:Feed:Bookmark:NoteTitle": "Follow-up note",
     "Grants:Feed:Bookmark:NoteLabel": "Your note on this call",
