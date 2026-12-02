@@ -161,7 +161,7 @@ public class FirmSignalsBuilder : DomainService
 
     /// <summary>
     /// Kurumun (kiracı süzgeci açık) son <see cref="ReactionWindowDays"/> gündeki tepkileri, yeniden eskiye:
-    /// geri çekilmemiş ilgi talebi, takip ve başvuru olumlu; çağrının SON olayı "alan dışı" gerekçeli
+    /// geri çekilmemiş ilgi talebi, firmanın kendi açtığı takip ve başvuru olumlu; çağrının SON olayı "alan dışı" gerekçeli
     /// kapatmaysa olumsuz ("Geri al" etkiyi kaldırır). Diğer kapatma gerekçeleri çağrıya özgüdür
     /// (süre, kapasite, bütçe, uygunluk) ve konu hakkında bir şey söylemez.
     /// </summary>
@@ -172,7 +172,8 @@ public class FirmSignalsBuilder : DomainService
 
         reacted.AddRange((await _interestRepo.GetListAsync(i => i.GrantCallId != null && i.WithdrawnAt == null && i.CreationTime >= since))
             .Select(i => (i.GrantCallId!.Value, true, i.CreationTime)));
-        reacted.AddRange((await _bookmarkRepo.GetListAsync(b => b.CreationTime >= since))
+        // Danışmanın "Firmalara gönder" ile firma adına açtığı takip firmanın tepkisi değildir.
+        reacted.AddRange((await _bookmarkRepo.GetListAsync(b => b.MarkedByUserId == null && b.CreationTime >= since))
             .Select(b => (b.GrantCallId, true, b.CreationTime)));
         reacted.AddRange((await _applicationRepo.GetListAsync(a => a.CreationTime >= since))
             .Select(a => (a.GrantCallId, true, a.CreationTime)));

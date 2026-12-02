@@ -1,0 +1,39 @@
+/* =============================================================================
+   Host · Öneri karnesi — Funnel.css'in başlık ve not sınıflarını kullanır; burada
+   yalnız iki tablo ve dönem düğmeleri. Metin rengi daima token.
+   ============================================================================= */
+
+.apya-lrn-window {
+    display: flex;
+    gap: var(--apya-space-2);
+    flex-wrap: wrap;
+}
+
+.apya-lrn-heading {
+    margin: 0 0 var(--apya-space-3);
+    color: var(--apya-text-primary);
+    font-size: var(--apya-fs-lg);
+    font-weight: var(--apya-weight-semibold);
+}
+
+.apya-lrn-table th {
+    color: var(--apya-text-secondary);
+    font-size: var(--apya-fs-xs);
+    font-weight: var(--apya-weight-semibold);
+    white-space: nowrap;
+}
+
+.apya-lrn-table td { color: var(--apya-text-primary); }
+
+.apya-lrn-name {
+    display: block;
+    font-weight: var(--apya-weight-semibold);
+}
+
+.apya-lrn-issuer,
+.apya-lrn-n {
+    color: var(--apya-text-secondary);
+    font-size: var(--apya-fs-sm);
+}
+
+.apya-lrn-table .apya-chip { margin: 2px 4px 2px 0; }

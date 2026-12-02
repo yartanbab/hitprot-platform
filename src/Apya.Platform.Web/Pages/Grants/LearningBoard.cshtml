@@ -1,0 +1,150 @@
+@page
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.LearningBoardModel
+@{
+    ViewBag.Title = L["Grants:Learning:Title"].Value;
+    var board = Model.Board;
+    // Fark ancak iki tarafta da yeterli çift varsa yorumlanır; azla ortalama gürültüdür.
+    const int minSamples = 3;
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/Funnel.css" />
+    <abp-style src="/Pages/Grants/LearningBoard.css" />
+}
+
+<div data-page-description="@L["Grants:Learning:Description"]" class="apya-page apya-grant-scope apya-fnl apya-lrn">
+    <partial name="_ReportTabs" model='"learning"' />
+
+    <div class="apya-fnl-head">
+        <div class="apya-fnl-head-text">
+            <h2 class="apya-fnl-title">@L["Grants:Learning:Title"]</h2>
+            <p class="apya-fnl-sub">@L["Grants:Learning:Sub", board.Days, board.TenantCount]</p>
+        </div>
+        <nav class="apya-lrn-window" aria-label="@L["Grants:Funnel:Window"]">
+            @foreach (var d in new[] { 90, 180, 365 })
+            {
+                <a class="btn btn-sm @(d == board.Days ? "btn-primary" : "btn-outline-secondary")" href="?days=@d"
+                   aria-current="@(d == board.Days ? "true" : null)">@L["Grants:Funnel:Days", d]</a>
+            }
+        </nav>
+    </div>
+
+    <section class="card mb-4">
+        <div class="card-body">
+            <h3 class="apya-lrn-heading">@L["Grants:Learning:Programs"]</h3>
+            @if (board.Programs.Count == 0)
+            {
+                <p class="apya-fnl-empty mb-0"><i class="fa fa-inbox" aria-hidden="true"></i>@L["Grants:Learning:Empty"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 apya-lrn-table">
+                        <thead>
+                            <tr>
+                                <th>@L["Grants:Learning:Col:Program"]</th>
+                                <th class="text-end" title="@L["Grants:Learning:Hint:Suitable"]">@L["Grants:Learning:Col:Suitable"]</th>
+                                <th class="text-end">@L["Grants:Learning:Col:HostRecommended"]</th>
+                                <th class="text-end" title="@L["Grants:Learning:Hint:Interested"]">@L["Grants:Learning:Col:Interested"]</th>
+                                <th class="text-end">@L["Grants:Learning:Col:Rate"]</th>
+                                <th>@L["Grants:Learning:Col:Dismissed"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var p in board.Programs)
+                            {
+                                <tr data-grant-id="@p.GrantId">
+                                    <td>
+                                        <span class="apya-lrn-name">@p.Name</span>
+                                        <span class="apya-lrn-issuer">@p.Issuer</span>
+                                    </td>
+                                    <td class="text-end apya-numeric">@(p.SuitableTenants?.ToString() ?? "—")</td>
+                                    <td class="text-end apya-numeric">@p.HostRecommended</td>
+                                    <td class="text-end apya-numeric">@p.Interested</td>
+                                    <td class="text-end apya-numeric">
+                                        @* Uygun görmediği programla da ilgilenen kurum olur; o zaman oran %100'ü aşar ve yanıltır. *@
+                                        @(p.SuitableTenants > 0 && p.Interested <= p.SuitableTenants
+                                            ? "%" + System.Math.Round(p.Interested * 100.0 / p.SuitableTenants.Value)
+                                            : "—")
+                                    </td>
+                                    <td>
+                                        @if (p.Dismissed == 0)
+                                        {
+                                            <span class="text-muted">—</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="apya-numeric me-1">@p.Dismissed</span>
+                                            @foreach (var r in p.DismissReasons)
+                                            {
+                                                <span class="apya-chip @(r.Reason == Apya.Platform.Grants.GrantDismissReason.OutOfScope ? "apya-chip-warning" : "apya-chip-neutral")">
+                                                    @L["Grants:Dismiss:Reason:" + (int)r.Reason] · @r.Count
+                                                </span>
+                                            }
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card mb-0">
+        <div class="card-body">
+            <h3 class="apya-lrn-heading">@L["Grants:Learning:Dimensions"]</h3>
+            <p class="apya-fnl-sub mb-3">@L["Grants:Learning:Dimensions:Sub"]</p>
+            @if (board.Dimensions.Count == 0)
+            {
+                <p class="apya-fnl-empty mb-0"><i class="fa fa-inbox" aria-hidden="true"></i>@L["Grants:Learning:Dimensions:Empty"]</p>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 apya-lrn-table">
+                        <thead>
+                            <tr>
+                                <th>@L["Grants:Learning:Col:Dimension"]</th>
+                                <th class="text-end">@L["Grants:Learning:Col:LikedAverage"]</th>
+                                <th class="text-end">@L["Grants:Learning:Col:OutOfScopeAverage"]</th>
+                                <th>@L["Grants:Learning:Col:Gap"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var d in board.Dimensions)
+                            {
+                                var enough = d.LikedCount >= minSamples && d.OutOfScopeCount >= minSamples;
+                                var gap = enough ? d.LikedAverage!.Value - d.OutOfScopeAverage!.Value : 0;
+                                <tr data-dimension="@d.Dimension">
+                                    <td>@L["Grants:Dimension:" + d.Dimension]</td>
+                                    <td class="text-end apya-numeric">@(d.LikedAverage?.ToString() ?? "—") <span class="apya-lrn-n">(@d.LikedCount)</span></td>
+                                    <td class="text-end apya-numeric">@(d.OutOfScopeAverage?.ToString() ?? "—") <span class="apya-lrn-n">(@d.OutOfScopeCount)</span></td>
+                                    <td>
+                                        @if (!enough)
+                                        {
+                                            <span class="text-muted">@L["Grants:Learning:Gap:FewSamples", minSamples]</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="apya-chip @(gap >= 20 ? "apya-chip-positive" : "apya-chip-warning")">
+                                                @(gap > 0 ? "+" : "")@gap · @L[gap >= 20 ? "Grants:Learning:Gap:Separates" : "Grants:Learning:Gap:Weak"]
+                                            </span>
+                                        }
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <p class="apya-fnl-note">@L["Grants:Learning:Note"]</p>
+</div>
