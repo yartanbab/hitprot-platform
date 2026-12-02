@@ -658,26 +658,8 @@
     color: var(--apya-text-secondary);
 }
 
-/* Uyum yüzdesi + "Neden?" (kart) */
-.apya-feed-match {
-    display: flex;
-    align-items: center;
-    gap: var(--apya-space-3);
-}
-
-.apya-feed-score {
-    padding: 2px 8px;
-    border-radius: var(--apya-radius-full);
-    background: var(--apya-accent-50);
-    color: var(--apya-accent-600);
-    font-size: var(--apya-fs-xs);
-    font-weight: var(--apya-weight-bold);
-    font-variant-numeric: tabular-nums;
-}
-
 /* Az ölçüte dayanan skor: "1 ölçüte göre" */
 .apya-feed-basis {
-    margin-inline-start: calc(-1 * var(--apya-space-2));
     font-size: var(--apya-fs-xs);
     color: var(--apya-text-secondary);
 }

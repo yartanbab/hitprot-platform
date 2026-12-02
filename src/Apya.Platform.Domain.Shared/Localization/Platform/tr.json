@@ -1732,6 +1732,8 @@
         "Grants:Feed:Card:Medium": "orta zorluk",
         "Grants:Feed:Card:Easy": "kolay başvuru",
         "Grants:Feed:Card:Rate": "%{0} destek",
+        "Grants:Feed:Card:NoAmount": "Tutar belirtilmemiş",
+        "Grants:Feed:Card:ExcludedShort": "Alan dışı dediniz · uyum skoru yarıya indirildi",
         "Grants:Feed:Bookmark:Hint": "Takip ettiğiniz çağrılar burada toplanır; danışmanınızın sizin için işaretledikleri de görünür.",
         "Grants:Feed:Bookmark:NoteTitle": "Takip notu",
         "Grants:Feed:Bookmark:NoteLabel": "Bu çağrıyla ilgili notunuz",
