@@ -2659,7 +2659,7 @@
         "Grants:Weights:Col:Calls": "Etkilenen çağrı",
         "Grants:Weights:Col:How": "Nasıl",
         "Grants:Weights:CampaignEmpty": "Firma profillerinde eksik alan yok.",
-        "Grants:Dimension:Sector": "Sektör (NACE)",
+        "Grants:Dimension:Sector": "Sektör ve konu",
         "Grants:Dimension:TechnicalMaturity": "TRL / olgunluk",
         "Grants:Dimension:RdStaff": "Ar-Ge personeli",
         "Grants:Dimension:Region": "Bölge",
