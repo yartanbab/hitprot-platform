@@ -398,6 +398,7 @@ $(function () {
             (r.supportRatePercent != null ? '<span class="apya-feed-rate">' + esc(l('Grants:Feed:Card:Rate', r.supportRatePercent)) + '</span>' : '') + '</div>' +
             // Uyum yüzdesi + gerekçe penceresi (MatchWhy.js; ayrıntı sayfasıyla aynı metin).
             '<div class="apya-feed-match"><span class="apya-feed-score">' + esc(l('Grants:Feed:Card:Fit', r.score)) + '</span>' +
+            (apya.grantWhy.thinBasis(r.scoreDimensions) ? '<span class="apya-feed-basis">' + esc(l('Grants:Feed:Card:FitBasis', apya.grantWhy.thinBasis(r.scoreDimensions))) + '</span>' : '') +
             '<button type="button" class="btn btn-link btn-sm p-0" data-why="' + r.grantCallId + '">' +
             '<i class="fa fa-circle-info me-1" aria-hidden="true"></i>' + esc(l('Grants:Why:Button')) + '</button></div>' +
             '<p class="apya-feed-why">' + esc(whySentence(r)) + '</p>' +

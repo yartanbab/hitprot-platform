@@ -675,6 +675,13 @@
     font-variant-numeric: tabular-nums;
 }
 
+/* Az ölçüte dayanan skor: "1 ölçüte göre" */
+.apya-feed-basis {
+    margin-inline-start: calc(-1 * var(--apya-space-2));
+    font-size: var(--apya-fs-xs);
+    color: var(--apya-text-secondary);
+}
+
 /* Uyum gerekçesi (MatchWhy.js) — kart penceresi ve ayrıntı sağ paneli ortak */
 .apya-why {
     display: flex;
