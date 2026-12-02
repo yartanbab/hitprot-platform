@@ -406,7 +406,7 @@ $(function () {
             // Nokta uygunluğu, cümle gerekçeyi söyler; zorluk aynı satırda.
             '<div class="apya-feed-fit is-' + bucketTone[r.bucket] + '"><span class="apya-feed-fit-dot" aria-hidden="true"></span>' +
             '<span class="apya-feed-fit-why">' + esc(whySentence(r).replace(/\.$/, '')) + '</span>' +
-            '<span class="apya-feed-fit-sep" aria-hidden="true">·</span><span>' + esc(difficultyWord(r.difficulty)) + '</span></div>' +
+            ' <span class="apya-feed-fit-diff"><span class="apya-feed-fit-sep" aria-hidden="true">·</span>' + esc(difficultyWord(r.difficulty)) + '</span></div>' +
             // H-07 · Danışmanın öneriyle gönderdiği not firmaya ulaşır.
             (r.hostRecommendationNote ? '<p class="apya-feed-host-note"><i class="fa fa-comment-dots" aria-hidden="true"></i><span><strong>' +
                 esc(l('Grants:Feed:Card:HostNote')) + '</strong> ' + esc(r.hostRecommendationNote) + '</span></p>' : '') +

@@ -396,12 +396,9 @@
 .apya-feed-reason.is-missing > i { color: var(--apya-warning-500); }
 .apya-feed-reason.is-bad > i { color: var(--apya-negative-500); }
 
-/* 11c · Uygunluk tek satır: nokta (uygunluk) + gerekçe cümlesi + zorluk. Kesilmez, alta kayar. */
+/* 11c · Uygunluk tek satır: nokta (uygunluk) + gerekçe cümlesi + zorluk. Kesilmez; uzun gerekçe
+   düz metin gibi akar (flex öğesi olsa cümle bütünüyle alta iner, nokta yalnız kalırdı). */
 .apya-feed-fit {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 8px;
     font-size: var(--apya-fs-base);
     line-height: 18px;
     color: var(--apya-text-secondary);
@@ -411,7 +408,9 @@
 .apya-feed-fit.is-positive .apya-feed-fit-why { color: var(--apya-positive-700); }
 
 .apya-feed-fit-dot {
-    flex: none;
+    display: inline-block;
+    margin: 0 8px 1px 0;
+    vertical-align: middle;
     width: 8px;
     height: 8px;
     border-radius: var(--apya-radius-full);
@@ -421,7 +420,8 @@
 .apya-feed-fit.is-positive .apya-feed-fit-dot { background: var(--apya-positive-500); }
 .apya-feed-fit.is-warning .apya-feed-fit-dot { background: var(--apya-warning-500); }
 .apya-feed-fit.is-neutral .apya-feed-fit-dot { background: var(--apya-neutral-400); }
-.apya-feed-fit-sep { color: inherit; }
+.apya-feed-fit-diff { white-space: nowrap; }
+.apya-feed-fit-sep { margin: 0 6px 0 2px; color: inherit; }
 
 /* 13a · Eşiğin altındakiler gizlenmez; akışın altında tek cümleyle çağrılır. */
 .apya-feed-more {
