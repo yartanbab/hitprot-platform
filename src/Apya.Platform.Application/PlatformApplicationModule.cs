@@ -79,6 +79,23 @@ public class PlatformApplicationModule : AbpModule
             ConnectCallback = Apya.Platform.DynamicAssets.Webhooks.WebhookUrlGuard.GuardedConnectAsync
         });
 
+        // 1a · Hibe kaynak tarayıcısı host'un girdiği adresleri çeker — aynı SSRF koruması.
+        // Yönlendirmeleri GrantPageFetcher izler (her adımda adres yeniden denetlenir).
+        // Kullanıcı aracısı genel bir istemci adıdır; kişisel bilgi taşımaz.
+        context.Services.AddHttpClient(Grants.GrantPageFetcher.HttpClientName, client =>
+        {
+            client.Timeout = System.TimeSpan.FromSeconds(20);
+            client.DefaultRequestHeaders.UserAgent.ParseAdd("Mozilla/5.0 (compatible; APYA-Platform-HibeTarayici/1.0)");
+            client.DefaultRequestHeaders.Accept.ParseAdd("text/html,application/xhtml+xml;q=0.9,*/*;q=0.5");
+            client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("tr-TR,tr;q=0.9,en;q=0.5");
+        })
+        .ConfigurePrimaryHttpMessageHandler(() => new System.Net.Http.SocketsHttpHandler
+        {
+            AllowAutoRedirect = false,
+            AutomaticDecompression = System.Net.DecompressionMethods.All,
+            ConnectCallback = Apya.Platform.DynamicAssets.Webhooks.WebhookUrlGuard.GuardedConnectAsync
+        });
+
         Configure<AbpAutoMapperOptions>(options =>
         {
             // PROJE İÇİNDEKİ MAPPING PROFİLLERİNİ TARA VE YÜKLE

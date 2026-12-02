@@ -109,5 +109,6 @@ public class PlatformDomainModule : AbpModule
         context.AddBackgroundWorkerAsync<Apya.Platform.Grants.GrantManagerDigestWorker>();
         context.AddBackgroundWorkerAsync<Apya.Platform.Invoices.InvoiceOverdueWorker>(); // B-16
         context.AddBackgroundWorkerAsync<Apya.Platform.Grants.FirmDataStaleWorker>(); // veri zenginleştirme 7
+        context.AddBackgroundWorkerAsync<Apya.Platform.Grants.GrantSourceScrapeWorker>(); // günlük hibe kaynak taraması
     }
 }

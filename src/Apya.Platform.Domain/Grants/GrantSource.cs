@@ -27,6 +27,12 @@ public class GrantSource : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>Son BAŞARILI koşunun zamanı — liste satırındaki "son tarama" değeri.</summary>
     public DateTime? LastScrapedAt { get; set; }
 
+    /// <summary>
+    /// Son taramada sayfadaki duyuru bağlantılarının özeti (SHA-256, hex). Sayfa değişmediyse
+    /// yeni bağlantı aranmaz — yapay zekâya hiç istek gitmez.
+    /// </summary>
+    public string? ListFingerprint { get; set; }
+
     protected GrantSource() { }
 
     public GrantSource(Guid id, string name) : base(id)
