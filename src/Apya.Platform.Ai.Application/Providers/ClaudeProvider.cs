@@ -46,7 +46,9 @@ public class ClaudeProvider : INamedAiProvider
         request.Content = JsonContent.Create(new
         {
             model = creds.Model,
-            max_tokens = 4096,
+            // Düşünme blokları da bu sınırdan yer (yeni modellerde düşünme kapatılamaz); 4096'da
+            // yanıt yarıda kesilip geçersiz JSON'a dönebiliyordu. Akışsız istek için önerilen değer.
+            max_tokens = 16000,
             system = systemPrompt,
             messages = new[] { new { role = "user", content = userMessage } }
         });
@@ -64,7 +66,14 @@ public class ClaudeProvider : INamedAiProvider
 
         using var doc = JsonDocument.Parse(body);
         var root = doc.RootElement;
-        var text = root.GetProperty("content")[0].GetProperty("text").GetString() ?? string.Empty;
+
+        if (root.TryGetProperty("stop_reason", out var stopReason) && stopReason.GetString() == "refusal")
+        {
+            _logger.LogWarning("Claude isteği güvenlik sınıflandırıcısı tarafından reddetti: {Body}", body);
+            throw new AiProviderException(PlatformDomainErrorCodes.AiResponseInvalid, "Claude bu isteği yanıtlamayı reddetti.");
+        }
+
+        var text = ExtractText(root);
 
         var inputTokens = 0;
         var outputTokens = 0;
@@ -81,5 +90,29 @@ public class ClaudeProvider : INamedAiProvider
             OutputTokens = outputTokens,
             Duration = stopwatch.Elapsed
         };
+    }
+
+    /// <summary>
+    /// Yanıttaki <c>text</c> bloklarının birleşimi. Yeni modellerde (Opus 5.5 vb.) düşünme her zaman
+    /// açıktır ve <c>content</c> metinden önce <c>thinking</c> blokları taşır; ilk bloğu metin saymak
+    /// <see cref="System.Collections.Generic.KeyNotFoundException"/> ile düşüyordu.
+    /// </summary>
+    public static string ExtractText(JsonElement root)
+    {
+        if (!root.TryGetProperty("content", out var content) || content.ValueKind != JsonValueKind.Array)
+        {
+            return string.Empty;
+        }
+
+        var builder = new System.Text.StringBuilder();
+        foreach (var block in content.EnumerateArray())
+        {
+            if (block.TryGetProperty("type", out var type) && type.GetString() == "text"
+                && block.TryGetProperty("text", out var text))
+            {
+                builder.Append(text.GetString());
+            }
+        }
+        return builder.ToString();
     }
 }
