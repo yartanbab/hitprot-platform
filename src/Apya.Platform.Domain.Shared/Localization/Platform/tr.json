@@ -1680,6 +1680,8 @@
         "Grants:Feed:Card:HostNote": "Danışmanınızın notu:",
         "Grants:Feed:Card:WhyNot": "Neden uymuyor?",
         "Grants:Feed:Card:Fit": "%{0} uyum",
+        "Grants:Feed:Card:FitBasis": "{0} ölçüte göre",
+        "Grants:Why:ThinBasis": "Bu skor yalnız {0} ölçüte dayanıyor: programın diğer ölçütleri için bilginiz yok. Kurumsal Verilerinizi tamamladıkça skor netleşir.",
         "Grants:Why:Button": "Neden?",
         "Grants:Why:Title": "Uyum skoru %{0} — neden?",
         "Grants:Why:Close": "Kapat",

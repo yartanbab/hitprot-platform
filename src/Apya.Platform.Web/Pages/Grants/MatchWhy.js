@@ -56,6 +56,16 @@
         };
     }
 
+    // Skor yalnız ölçülebilen boyutların ortalamasıdır: tek boyut tam tutarsa %100 çıkar. Bu sınırın
+    // altında yüzde, kaç ölçüte dayandığıyla birlikte gösterilir (kullanıcı kararı 2026-12-02).
+    var RELIABLE_DIMENSION_COUNT = 3;
+
+    /** Az ölçüte dayanan skorda ölçüt sayısı; yeterli ölçüt varsa ya da hiç yoksa null. */
+    function thinBasis(dimensions) {
+        var count = (dimensions || []).length;
+        return count > 0 && count < RELIABLE_DIMENSION_COUNT ? count : null;
+    }
+
     function list(titleKey, items, icon, tone) {
         if (!items.length) { return ''; }
         return '<div class="apya-why-group"><div class="apya-overline">' + esc(l(titleKey)) + '</div>' +
@@ -73,7 +83,9 @@
             }).join('')
             : '<p class="text-muted small mb-0">' + esc(l('Grants:Why:NoDimensions')) + '</p>';
         var excluded = exclusionKey(m.exclusion);
-        var notes = (m.isHostRecommended ? '<div class="apya-why-item is-accent"><i class="fa fa-star" aria-hidden="true"></i><span>' + esc(l('Grants:Why:HostRecommended')) + '</span></div>' : '') +
+        var thin = thinBasis(m.dimensions);
+        var notes = (thin ? '<div class="apya-why-item is-warning"><i class="fa fa-scale-unbalanced" aria-hidden="true"></i><span>' + esc(l('Grants:Why:ThinBasis', thin)) + '</span></div>' : '') +
+            (m.isHostRecommended ? '<div class="apya-why-item is-accent"><i class="fa fa-star" aria-hidden="true"></i><span>' + esc(l('Grants:Why:HostRecommended')) + '</span></div>' : '') +
             (m.isDesired ? '<div class="apya-why-item is-accent"><i class="fa fa-bullseye" aria-hidden="true"></i><span>' + esc(l('Grants:Why:Desired')) + '</span></div>' : '') +
             (excluded ? '<div class="apya-why-item is-warning"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span></div>' : '') +
             (m.similarLiked ? '<div class="apya-why-item is-accent"><i class="fa fa-thumbs-up" aria-hidden="true"></i><span>' + esc(l('Grants:Why:SimilarLiked', m.similarLiked)) + '</span></div>' : '') +
@@ -104,5 +116,5 @@
         Swal.fire(swal);
     }
 
-    window.apya.grantWhy = { fromFeed: fromFeed, fromDetail: fromDetail, html: html, show: show };
+    window.apya.grantWhy = { fromFeed: fromFeed, fromDetail: fromDetail, html: html, show: show, thinBasis: thinBasis };
 })();
