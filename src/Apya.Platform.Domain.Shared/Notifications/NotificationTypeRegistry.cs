@@ -256,6 +256,10 @@ public static class NotificationTypeRegistry
             // bildirimi bir hakkın süresini taşır, bu yalnız sonucu haber verir.
             // PRJ-08: bağlantı proje sayfasının Göstergeler sekmesine iner.
             // Kurum bilgisi kayda değil kurumun veri ekranına aittir: bağlantı Kurumsal Veriler'e gider.
+            [NotificationType.GrantScrapeDigest] = new(
+                NotificationCategory.Grants, NotificationSeverity.Normal,
+                "fa fa-satellite-dish", "/Grants/Sources", GroupSimilar: false),
+
             [NotificationType.FirmDataStale] = new(
                 NotificationCategory.Grants, NotificationSeverity.Normal,
                 "fa fa-clock-rotate-left", "/CompanyProfile/Data", GroupSimilar: false),

@@ -8,7 +8,14 @@ using Volo.Abp.Domain.Services;
 
 namespace Apya.Platform.Grants;
 
-public sealed record GrantScrapeSummary(int SourceCount, int SucceededCount, int FailedCount, int SkippedCount, int NewDraftCount);
+public sealed record GrantScrapeSummary(int SourceCount, int SucceededCount, int FailedCount, int SkippedCount, int NewDraftCount)
+{
+    /// <summary>Yeni taslaklardan otomatik yayına alınanlar.</summary>
+    public int PublishedCount { get; init; }
+
+    /// <summary>Koşu yapay zekâ kotası dolduğu için yarıda kaldı.</summary>
+    public bool QuotaHit { get; init; }
+}
 
 /// <summary>
 /// 1a · Etkin kaynakların tümünü sırayla tarar ve her kaynak için bir <see cref="GrantScrapeRun"/>
@@ -51,7 +58,8 @@ public class GrantScrapeRunner : DomainService
             .ThenBy(s => s.LastScrapedAt ?? DateTime.MinValue)
             .ThenBy(s => s.Name)
             .ToList();
-        int succeeded = 0, failed = 0, skipped = 0, newDrafts = 0;
+        int succeeded = 0, failed = 0, skipped = 0, newDrafts = 0, published = 0;
+        var quotaHit = false;
 
         foreach (var source in sources)
         {
@@ -100,16 +108,22 @@ public class GrantScrapeRunner : DomainService
                     newDrafts += outcome.NewCount;
                     break;
             }
+            published += outcome.PublishedCount;
 
             if (outcome.QuotaExhausted)
             {
+                quotaHit = true;
                 // Kalan kaynaklar bugün yapay zekâya ulaşamaz; her biri için "hatalı" koşu yazmak konsolu kirletirdi.
                 Logger.LogInformation("Günlük yapay zekâ kotası doldu; tarama {Source} kaynağında durdu.", source.Name);
                 break;
             }
         }
 
-        return new GrantScrapeSummary(sources.Count, succeeded, failed, skipped, newDrafts);
+        return new GrantScrapeSummary(sources.Count, succeeded, failed, skipped, newDrafts)
+        {
+            PublishedCount = published,
+            QuotaHit = quotaHit
+        };
     }
 
     /// <summary>Bugün (yerel saat) en az bir koşu yapıldı mı — günlük işin ikinci kez çalışmaması için.</summary>

@@ -121,5 +121,8 @@ public enum NotificationType
     FirmDataStale               = 65, // Kurum bilgisinin geçerlilik süresi doldu (kurum yöneticilerine)
 
     // Ücretsiz hesap Faz 1: süreli deneme bitti, hesap salt okunur.
-    TrialEnded                  = 66  // Deneme süresi doldu; hesap salt okunur (kurum yöneticilerine)
+    TrialEnded                  = 66, // Deneme süresi doldu; hesap salt okunur (kurum yöneticilerine)
+
+    // Hibe tam otomasyon 5. adım: günlük kaynak taraması sessiz çalışıyordu; ekip ancak konsolu açınca görüyordu.
+    GrantScrapeDigest           = 67  // Günlük hibe taraması özeti (HOST'a, Grants.Edit izniyle)
 }

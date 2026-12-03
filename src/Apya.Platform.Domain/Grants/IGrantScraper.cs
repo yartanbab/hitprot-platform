@@ -27,6 +27,9 @@ public sealed record GrantScrapeOutcome(
     /// </summary>
     public bool QuotaExhausted { get; init; }
 
+    /// <summary>Bu koşuda otomatik yayın kapısından geçip Açık olan çağrı sayısı (<see cref="NewCount"/>'un parçası).</summary>
+    public int PublishedCount { get; init; }
+
     public static GrantScrapeOutcome Skipped(string? message = null)
         => new(GrantScrapeRunStatus.Atlandi, 0, 0, message);
 }

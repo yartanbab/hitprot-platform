@@ -80,9 +80,12 @@ public class GrantSourceSchedule_Tests : PlatformEntityFrameworkCoreTestBase
             new GrantSource(Guid.NewGuid(), "C kaynağı") { Url = "https://c.gov.tr" });
         _scraper.QuotaAt = "B kaynağı";
 
-        await WithUnitOfWorkAsync(() => GetRequiredService<GrantScrapeRunner>().RunAllAsync(dueOnly: true));
+        GrantScrapeSummary summary = null!;
+        await WithUnitOfWorkAsync(async () => summary = await GetRequiredService<GrantScrapeRunner>().RunAllAsync(dueOnly: true));
 
         _scraper.Scraped.ShouldBe(new List<string> { "A kaynağı", "B kaynağı" });
+        summary.PublishedCount.ShouldBe(2, "günlük özet otomatik yayınlananları sayar");
+        summary.QuotaHit.ShouldBeTrue();
         await WithUnitOfWorkAsync(async () =>
         {
             var c = await Sources.SingleAsync(s => s.Name == "C kaynağı");
@@ -164,7 +167,7 @@ public class GrantSourceSchedule_Tests : PlatformEntityFrameworkCoreTestBase
             Scraped.Add(source.Name);
             return Task.FromResult(source.Name == QuotaAt
                 ? new GrantScrapeOutcome(GrantScrapeRunStatus.Atlandi, 3, 0, "kota") { QuotaExhausted = true }
-                : new GrantScrapeOutcome(GrantScrapeRunStatus.Basarili, 3, 0));
+                : new GrantScrapeOutcome(GrantScrapeRunStatus.Basarili, 3, 2) { PublishedCount = 2 });
         }
     }
 }

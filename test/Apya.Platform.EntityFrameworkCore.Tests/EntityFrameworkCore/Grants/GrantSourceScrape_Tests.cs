@@ -234,6 +234,7 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
         var outcome = await ScrapeAsync(sourceId);
 
         outcome.Message!.ShouldContain("1 çağrı otomatik yayınlandı");
+        outcome.PublishedCount.ShouldBe(1);
         var call = await QueryAsync(() => Calls.SingleAsync(c => c.SourceId == sourceId));
         call.Status.ShouldBe(GrantCallStatus.Acik, "kapıdan geçen çağrı yayına alınır; duyuruyu saatlik iş yapar");
 
