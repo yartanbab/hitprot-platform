@@ -2,6 +2,7 @@ using System;
 using System.Threading.Tasks;
 using Apya.Platform.Documents;
 using Apya.Platform.Expenses;
+using Apya.Platform.Permissions;
 using Apya.Platform.Web.Services;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Http;
@@ -9,7 +10,8 @@ using Microsoft.AspNetCore.Mvc;
 
 namespace Apya.Platform.Web.Pages.Expenses;
 
-[Authorize]
+// Masraf Yakala yalnız gider girmek içindir: Create izni olmayan sayfayı boşuna doldurmasın.
+[Authorize(PlatformPermissions.Expenses.Create)]
 public class CaptureModel : PlatformPageModel
 {
     private readonly IExpenseAppService _expenseAppService;

@@ -22,16 +22,17 @@
                 <button type="button" id="IncomesExportExcel" data-transfer-export class="btn btn-outline-secondary btn-sm me-1">
                     <i class="fa fa-file-excel"></i> @L["Export:ExcelButton"]
                 </button>
+                @* Görme izni olan herkes bu sayfayı açar; giriş düğmeleri yalnız gelir girebilene. *@
                 @if (await AuthorizationService.IsGrantedAsync(Apya.Platform.Permissions.PlatformPermissions.Incomes.Create))
                 {
                     <button type="button" id="IncomesImportExcel" class="btn btn-outline-secondary btn-sm me-1">
                         <i class="fa fa-file-import"></i> @L["Import:ExcelButton"]
                     </button>
+                    <button id="NewIncomeButton" class="btn btn-primary btn-sm">
+                        <i class="fa fa-plus"></i> Yeni Gelir
+                    </button>
+                    <apya-hint placement="bottom" text="Fatura kesmediğiniz gelirler için: hibe, bağış, nakit gelir. Kasa seçerseniz o kasaya giriş hareketi otomatik yazılır. DİKKAT: buraya girilen gelir, cari seçseniz bile cari bakiyesini değiştirmez — cari hesabı faturalar, tahsilatlar ve açılış kayıtları işler." />
                 }
-                <button id="NewIncomeButton" class="btn btn-primary btn-sm">
-                    <i class="fa fa-plus"></i> Yeni Gelir
-                </button>
-                <apya-hint placement="bottom" text="Fatura kesmediğiniz gelirler için: hibe, bağış, nakit gelir. Kasa seçerseniz o kasaya giriş hareketi otomatik yazılır. DİKKAT: buraya girilen gelir, cari seçseniz bile cari bakiyesini değiştirmez — cari hesabı faturalar, tahsilatlar ve açılış kayıtları işler." />
             </abp-column>
         </abp-row>
     </abp-card-header>
