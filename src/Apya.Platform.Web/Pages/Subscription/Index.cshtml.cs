@@ -31,23 +31,29 @@ public class IndexModel : AbpPageModel
     private readonly IMyAgreementAppService _myAgreementAppService;
     private readonly IMyBillingAppService _myBillingAppService;
     private readonly BillingFileStorage _fileStorage;
+    private readonly IReadOnlyStateAppService _readOnlyStateAppService;
 
     public IndexModel(
         IMySubscriptionAppService mySubscriptionAppService,
         IMyAgreementAppService myAgreementAppService,
         IMyBillingAppService myBillingAppService,
-        BillingFileStorage fileStorage)
+        BillingFileStorage fileStorage,
+        IReadOnlyStateAppService readOnlyStateAppService)
     {
         _mySubscriptionAppService = mySubscriptionAppService;
         _myAgreementAppService = myAgreementAppService;
         _myBillingAppService = myBillingAppService;
         _fileStorage = fileStorage;
+        _readOnlyStateAppService = readOnlyStateAppService;
     }
 
     /// <summary>Host bağlamında paket kavramı yoktur — ekran bilgi notuna düşer.</summary>
     public bool IsHost { get; private set; }
 
     public MySubscriptionDto Subscription { get; private set; } = new();
+
+    /// <summary>Deneme bitti mi / host kilitledi mi — durum rozeti ve uyarı için.</summary>
+    public ReadOnlyStateDto ReadOnlyState { get; private set; } = new();
 
     /// <summary>
     /// Kiracının hizmet protokolü. <c>null</c> = sözleşme YOK; protokol akışı devreye
@@ -123,6 +129,7 @@ public class IndexModel : AbpPageModel
         Subscription = await _mySubscriptionAppService.GetAsync();
         Agreement = await _myAgreementAppService.GetAsync();
         Invoices = await _myBillingAppService.GetListAsync();
+        ReadOnlyState = await _readOnlyStateAppService.GetAsync();
     }
 
     /// <summary>

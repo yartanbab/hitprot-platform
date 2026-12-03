@@ -4,12 +4,16 @@ using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
 using Apya.Platform.Documents;
+using Apya.Platform.Features;
+using Apya.Platform.Localization;
 using Apya.Platform.Web.Services;
 using Apya.Platform.Web.Pages.Documents;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.Data;
+using Volo.Abp.Features;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Security.Claims;
@@ -95,6 +99,13 @@ public class ScheduledReportWorker : AsyncPeriodicBackgroundWorkerBase
         {
             // Sahipsiz zamanlama kimin adına koşacağını bilemez.
             return "Zamanlamayı kuran kullanıcı bilinmiyor; yeniden oluşturun.";
+        }
+
+        // Salt okunur hesapta (deneme bitti) zamanlanmış üretim DURUR: çıktı belge olarak kaydedilir,
+        // yani yazmadır. Zamanlama silinmez; paket alınınca kaldığı yerden sürer.
+        if (schedule.TenantId.HasValue && await IsReadOnlyAsync(services, schedule.TenantId.Value))
+        {
+            return services.GetRequiredService<IStringLocalizer<PlatformResource>>()["ReadOnly:ScheduledReport.Skipped"].Value;
         }
 
         var principalAccessor = services.GetRequiredService<ICurrentPrincipalAccessor>();
@@ -196,6 +207,17 @@ public class ScheduledReportWorker : AsyncPeriodicBackgroundWorkerBase
                 // Bir abonenin adresi bozuksa diğerleri yine haber alsın; üretim
                 // zaten başarılı, e-posta ikincil kanal.
             }
+        }
+    }
+
+    private static async Task<bool> IsReadOnlyAsync(IServiceProvider services, Guid tenantId)
+    {
+        var currentTenant = services.GetRequiredService<ICurrentTenant>();
+        var featureChecker = services.GetRequiredService<IFeatureChecker>();
+
+        using (currentTenant.Change(tenantId))
+        {
+            return await featureChecker.IsEnabledAsync(PlatformFeatures.ReadOnly);
         }
     }
 }

@@ -1,0 +1,44 @@
+@model Apya.Platform.Tenants.ReadOnlyStateDto
+@inject Microsoft.Extensions.Localization.IStringLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Volo.Abp.Authorization.Permissions.IPermissionChecker PermissionChecker
+@{
+    var canViewSubscription = await PermissionChecker.IsGrantedAsync(
+        Apya.Platform.Permissions.PlatformPermissions.TenantSettings.Default);
+}
+
+<div class="apya-readonly-bar" role="status">
+    <i class="fa fa-lock me-2"></i>
+    @if (Model.TrialEndedOn.HasValue)
+    {
+        @L["ReadOnly:Banner.TrialEnded", Model.TrialEndedOn.Value.ToString("dd.MM.yyyy")]
+    }
+    else
+    {
+        @L["ReadOnly:Banner.Locked"]
+    }
+
+    @if (canViewSubscription)
+    {
+        <a class="btn btn-sm btn-primary ms-3" href="/Subscription">@L["ReadOnly:Banner.Cta"]</a>
+    }
+    else
+    {
+        <span class="ms-2">@L["ReadOnly:Banner.AskAdmin"]</span>
+    }
+</div>
+
+<style>
+    /* Bürünme şeridiyle aynı formül (soft zemin + tonlu metin); ayrım ikon ve metinle. */
+    .apya-readonly-bar {
+        position: relative;
+        z-index: var(--apya-z-sticky);
+        margin: 0;
+        padding: var(--apya-space-3) var(--apya-space-4);
+        text-align: center;
+        font-size: 13px;
+        font-weight: var(--apya-weight-medium);
+        background: color-mix(in srgb, var(--apya-warning-500) 20%, var(--apya-surface-base));
+        color: var(--apya-text-warning);
+        border-bottom: 2px solid var(--apya-warning-500);
+    }
+</style>

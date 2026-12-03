@@ -483,4 +483,5 @@ public static class PlatformDomainErrorCodes
 
     // Süreli deneme (ücretsiz hesap tasarımı Faz 1).
     public const string TrialDaysOutOfRange = "Platform:Subscription:TrialDaysOutOfRange";
+    public const string SubscriptionReadOnly = "Platform:Subscription:ReadOnly";
 }
