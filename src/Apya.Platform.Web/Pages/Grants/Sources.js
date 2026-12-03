@@ -4,6 +4,8 @@ $(function () {
 
     // GrantScrapeRunStatus enum sırasıyla birebir.
     var STATUS_OK = 0, STATUS_FAILED = 1, STATUS_SKIPPED = 2;
+    // GrantSourceFrequency enum sırasıyla birebir.
+    var FREQUENCY = ['Gunluk', 'Haftalik', 'Aylik'];
 
     var sources = [];
     var editingId = null;
@@ -50,7 +52,8 @@ $(function () {
             var meta = (s.lastScrapedAt
                 ? l('Grants:Sources:LastScrape') + ' ' + date(s.lastScrapedAt)
                 : l('Grants:Sources:NeverScraped')) +
-                ' · ' + l('Grants:Sources:CallCount', s.callCount);
+                ' · ' + l('Grants:Sources:CallCount', s.callCount) +
+                ' · ' + l('Grants:Sources:Frequency:' + FREQUENCY[s.frequency]);
 
             // 7c · Hatalı kaynakta "en son ne zaman VERİ geldi" ve kaç gündür
             // gelmediği yazılır. lastScrapedAt başarısız koşuyu da saydığı için
@@ -90,6 +93,9 @@ $(function () {
         $('#SourceName').val(s ? s.name : '');
         $('#SourceUrl').val(s ? (s.url || '') : '');
         $('#SourceActive').prop('checked', s ? s.isActive : true);
+        $('#SourceKind').val(s ? s.kind : 0);
+        $('#SourceReliability').val(s ? s.reliability : 0);
+        $('#SourceFrequency').val(s ? s.frequency : 0);
         $('#SourceDeleteBtn').toggleClass('d-none', !s || !abp.auth.isGranted('Platform.Grants.Delete'));
         $('#SourceForm').removeClass('d-none');
         $('#SourceAddBtn').addClass('d-none');
@@ -108,7 +114,10 @@ $(function () {
         return {
             name: $('#SourceName').val(),
             url: $('#SourceUrl').val() || null,
-            isActive: $('#SourceActive').is(':checked')
+            isActive: $('#SourceActive').is(':checked'),
+            kind: parseInt($('#SourceKind').val(), 10),
+            reliability: parseInt($('#SourceReliability').val(), 10),
+            frequency: parseInt($('#SourceFrequency').val(), 10)
         };
     }
 

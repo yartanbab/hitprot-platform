@@ -1,0 +1,1058 @@
+[
+  {
+    "name": "AB Türkiye Delegasyonu",
+    "url": "https://www.eeas.europa.eu/delegations/turkiye_tr",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "ABD Büyükelçiliği (Türkiye) hibeleri",
+    "url": "https://tr.usembassy.gov/",
+    "kind": "Buyukelcilik",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Ahiler Kalkınma Ajansı",
+    "url": "https://www.ahika.gov.tr/destekler/ahika-acik-destek-programlari/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "AI4Gov-X (Dijital Avrupa Programı)",
+    "url": "https://ai4gov-x.eu/bid-to-our-open-calls/",
+    "kind": "AvrupaBirligi",
+    "reliability": "YariResmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Aile ve Sosyal Hizmetler Bakanlığı",
+    "url": "https://www.aile.gov.tr/sygm/programlarimiz/proje-destek-programlarimiz/",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Ankara Kalkınma Ajansı",
+    "url": "https://ankaraka.org.tr/ajans-destek-programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa İnovasyon Konseyi (EIC) – Avrupa Komisyonu",
+    "url": "https://eic.ec.europa.eu/eic-funding-opportunities/eic-accelerator_en",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa İnovasyon Konseyi (EIC) – Avrupa Komisyonu",
+    "url": "https://www.horizon-europe.gouv.fr/eic-step-scale-41233",
+    "kind": "Diger",
+    "reliability": "Ikincil",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa İnovasyon ve Teknoloji Enstitüsü (EIT)",
+    "url": "https://www.eit.europa.eu/our-activities/opportunities",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa Komisyonu – Erasmus+ Program Rehberi",
+    "url": "https://erasmus-plus.ec.europa.eu/erasmus-programme-guide",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa Komisyonu – programlara katılan üçüncü ülke listeleri",
+    "url": "https://ec.europa.eu/info/funding-tenders/opportunities/docs/2021-2027/digital/guidance/list-3rd-country-participation_digital_en.pdf",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa Komisyonu – Ufuk Avrupa asosiye ülkeler",
+    "url": "https://research-and-innovation.ec.europa.eu/strategy/strategy-research-and-innovation/europe-world/international-cooperation/association-horizon-europe_en",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Avrupa Konseyi Ankara Program Ofisi",
+    "url": "https://www.coe.int/en/web/ankara",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": false
+  },
+  {
+    "name": "Avustralya Büyükelçiliği (DAP)",
+    "url": "https://turkey.embassy.gov.au/ankaturkish/Development_cooperatTR.html",
+    "kind": "Buyukelcilik",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Awesome Foundation (Conservation & Climate Chapter)",
+    "url": "https://www.awesomefoundation.org/en/chapters/conservationandclimate",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Batı Akdeniz Kalkınma Ajansı",
+    "url": "https://baka.gov.tr/destek-programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Batı Karadeniz Kalkınma Ajansı",
+    "url": "https://bakka.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Beyond Plastic Med (BeMed)",
+    "url": "https://www.beyondplasticmed.org/en/call-for-projects/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Bursa Eskişehir Bilecik Kalkınma Ajansı",
+    "url": "https://bebka.org.tr/acik-destek-programlari/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Celtic-Next (Eureka kümesi)",
+    "url": "https://www.celticnext.eu/current-open-calls/",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "CIVICUS",
+    "url": "https://civicus.org/index.php/engage-and-act/explore-resourcing-opportunities/crisis-response-fund",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Cold Noses Vakfı",
+    "url": "https://www.coldnosesfoundation.org/grant-guidelines",
+    "kind": "Vakif",
+    "reliability": "YariResmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Conservation Leadership Programme",
+    "url": "https://www.conservationleadershipprogramme.org/",
+    "kind": "Vakif",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Critical Ecosystem Partnership Fund (CEPF)",
+    "url": "https://www.cepf.net/grants/open-calls-for-proposals",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Culture Moves Europe",
+    "url": "https://culture.ec.europa.eu/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Çekya Cumhuriyeti Ankara Büyükelçiliği",
+    "url": "https://mzv.gov.cz/ankara/en/bilateral_relations/call_for_proposals_transition_promotion.html",
+    "kind": "Buyukelcilik",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Çukurova Kalkınma Ajansı",
+    "url": "https://www.cka.org.tr/tr/guncel-destekler",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "DIMFE",
+    "url": "https://www.dimfe.org/en/submit-a-project",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Dışişleri Bakanlığı AB Başkanlığı",
+    "url": "https://www.ab.gov.tr/guncel-hibeler_50801.html",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Dicle Kalkınma Ajansı",
+    "url": "https://www.dika.org.tr/destekler/acik-destek-programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Doğu Akdeniz Kalkınma Ajansı",
+    "url": "https://www.dogaka.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Doğu Anadolu Kalkınma Ajansı",
+    "url": "https://www.daka.org.tr/destekler",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Doğu Karadeniz Kalkınma Ajansı",
+    "url": "https://www.doka.org.tr/destekler.php?tab=acik",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Doğu Marmara Kalkınma Ajansı",
+    "url": "https://marka.org.tr/ajans-destek-programlari/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "EIT Community New European Bauhaus",
+    "url": "https://neb.eitcommunity.eu/catalyse-neb-2027/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "EIT Food",
+    "url": "https://www.eitfood.eu/open-calls/seedbed-venture-catalyst-call-for-startups",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "EIT Urban Mobility",
+    "url": "https://www.eiturbanmobility.eu/call-for-proposals/sme-market-expansion-open-call-2027/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "EIT Yükseköğretim Girişimi (EIT HEI)",
+    "url": "https://eit-hei.eu/calls/call-for-proposals-2026/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "ENHANCER PRO Projesi (ICMPD)",
+    "url": "https://enhancerpro.com.tr/",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "EP PerMed (Kişiselleştirilmiş Tıp Avrupa Ortaklığı)",
+    "url": "https://www.eppermed.eu/funding-projects/calls/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Erasmus for Young Entrepreneurs",
+    "url": "https://www.erasmus-entrepreneurs.eu/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "ETKİNİZ AB Programı",
+    "url": "https://etkiniz.eu/destekler/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "EUACC ve Hezelburcht (çağrı derleyici / danışmanlık siteleri)",
+    "url": "https://www.euacc.ai/knowledge/call/CASCADE-15342",
+    "kind": "Ozel",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "EUR-Lex (AB Resmî Gazetesi çağrı ilanları)",
+    "url": "https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=OJ:C_202606148",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Eureka Network",
+    "url": "https://www.eurekanetwork.org/open-calls/",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": false
+  },
+  {
+    "name": "Eurogia2030 (Eureka kümesi)",
+    "url": "https://www.eurogia.eu/eurogia-calls/",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "European Cultural Foundation",
+    "url": "https://culturalfoundation.eu/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "European Endowment for Democracy",
+    "url": "https://democracyendowment.eu/support",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "European Fact-Checking Standards Network (EFCSN)",
+    "url": "https://efcsn.com/funding-opportunities/efcsn-protection-grants/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Excel4Pro (Ufuk Avrupa projesi)",
+    "url": "https://excel4pro.eu/event/excel4pro-acceleration-programme-accelerate-your-foodtech-innovation-with-excel4pro-1st-cycle/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "FFG (Avusturya)",
+    "url": "https://www.ffg.at/europa/ausschreibungen/eurostars3-innowwide-2026",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Fırat Kalkınma Ajansı",
+    "url": "https://fka.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Fondation Maison des Sciences de l'Homme (FMSH)",
+    "url": "https://www.fmsh.fr/en/funding/themis-programme",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Free Rivers Fund",
+    "url": "https://freerivers.org/apply/regular-grant/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Front Line Defenders",
+    "url": "https://www.frontlinedefenders.org/en/programme/protection-grants",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "GEF Küçük Destek Programı (SGP) Türkiye",
+    "url": "https://gefsgp.com/yeni-proje-detay",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Gençlik ve Spor Bakanlığı",
+    "url": "https://genclikhizmetleri.gov.tr/duyurular/",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Global EbA Fund (IUCN / UNEP)",
+    "url": "https://globalebafund.org/news/",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Global Fund for Community Foundations (GFCF)",
+    "url": "https://globalfundcommunityfoundations.org/what-we-do/grants/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Goethe-Institut (IKF)",
+    "url": "https://www.goethe.de/en/kul/foe/int.html",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "GoFor / Sivil Toplum için Destek Vakfı (Alanı Genişlet)",
+    "url": "https://alanigenislet.org/haberler/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Güney Ege Kalkınma Ajansı",
+    "url": "https://www.geka.gov.tr/tr/basvurusu-devam-eden-destekler",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Güney Marmara Kalkınma Ajansı",
+    "url": "https://www.gmka.gov.tr/acik-destek-programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Higher Hope Foundation (Hope Grant)",
+    "url": "https://higherhope.org/hope-grant/",
+    "kind": "Vakif",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Hollanda Büyükelçiliği (MATRA / İnsan Hakları Fonu)",
+    "url": "https://netherlandsandyou.nl/web/turkiye/themes/economy-and-trade/human-rights-and-rule-of-law",
+    "kind": "Buyukelcilik",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Hrant Dink Vakfı",
+    "url": "https://hrantdink.org/tr/faaliyetler/projeler/turkiye-ermenistan-programi/4635-turkiye-ermenistan-seyahat-fonu-26-27",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Institute for Equality in Development Innovations (Generations Global Grant)",
+    "url": "https://generationsgrant.github.io/",
+    "kind": "Ozel",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Interreg NEXT Karadeniz Havzası",
+    "url": "https://blacksea-cbc.net/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Interreg NEXT MED (AB)",
+    "url": "https://www.interregnextmed.eu/apply-for-funding/third-call-for-proposals/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "IPA / Dışişleri Bakanlığı AB Başkanlığı (ipa.gov.tr, ab.gov.tr)",
+    "url": "https://ipa.gov.tr/",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "İçişleri Bakanlığı Sivil Toplumla İlişkiler Genel Müdürlüğü (PRODES)",
+    "url": "https://www.siviltoplum.gov.tr/proje-destek-sistemi-prodes",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "İKSV Ortaklaşa",
+    "url": "https://ortaklasa.iksv.org/ortaklasa-ab-turkiye-kulturel-isbirligi-proje-teklif-cagrisi/ortaklasa-ab-turkiye-kulturel-isbirligi-proje-teklif-cagrisi-hibe-rehberi/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "İpekyolu Kalkınma Ajansı",
+    "url": "https://ika.org.tr/duyurular",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "İstanbul Kalkınma Ajansı",
+    "url": "https://www.istka.org.tr/duyurular",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "İŞKUR (Türkiye İş Kurumu)",
+    "url": "https://www.iskur.gov.tr/duyurular/",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "İzmir Kalkınma Ajansı",
+    "url": "https://izka.org.tr/duyurular/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Japonya Büyükelçiliği (Yerel Projelere Hibe / GGP)",
+    "url": "https://www.tr.emb-japan.go.jp/",
+    "kind": "Buyukelcilik",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Journalismfund Europe",
+    "url": "https://www.journalismfund.eu/grants",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Kalkınma Ajansları Genel Müdürlüğü (ortak akış)",
+    "url": "https://ka.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Gunluk",
+    "isActive": true
+  },
+  {
+    "name": "Kanada Yerel Girişimler Fonu (CFLI)",
+    "url": "https://www.international.gc.ca/world-monde/funding-financement/cfli-fcil/index.aspx?lang=eng",
+    "kind": "Buyukelcilik",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Karacadağ Kalkınma Ajansı",
+    "url": "https://www.karacadag.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "KOSGEB (haberler ve duyurular)",
+    "url": "https://www.kosgeb.gov.tr/site/tr/genel/liste/4/haber",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Gunluk",
+    "isActive": true
+  },
+  {
+    "name": "Kuzey Anadolu Kalkınma Ajansı",
+    "url": "https://www.kuzka.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Kuzeydoğu Anadolu Kalkınma Ajansı",
+    "url": "https://kudaka.gov.tr/destekler/acik-destek-programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Kültür ve Turizm Bakanlığı",
+    "url": "https://sinema.ktb.gov.tr/",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Léargas (İrlanda Ulusal Ajansı) – karşılaştırma kaynağı",
+    "url": "https://www.leargas.ie/application-process/deadlines",
+    "kind": "AvrupaBirligi",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Merkezi Finans ve İhale Birimi (CFCU)",
+    "url": "https://www.cfcu.gov.tr/grant-page",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Mevlana Kalkınma Ajansı",
+    "url": "https://www.mevka.org.tr/tr/destek-programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "MIT Solve",
+    "url": "https://solve.mit.edu/challenges",
+    "kind": "Ozel",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Mohamed bin Zayed Species Conservation Fund",
+    "url": "https://www.speciesconservation.org/grants/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "National Endowment for Democracy",
+    "url": "https://www.ned.org/apply-for-grant/en/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "National Geographic Society",
+    "url": "https://www.nationalgeographic.org/society/grants-and-investments/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "National Geographic Society fon portalı",
+    "url": "https://funding.nationalgeographic.org/s/fundingopportunity/119Hr000000CohcIAC/rfp-the-human-thread",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Gunluk",
+    "isActive": false
+  },
+  {
+    "name": "Ocean Culture (Storytelling Grants)",
+    "url": "https://pagesoceanculturelife.com/storytelling-grants-programme",
+    "kind": "Ozel",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Oneness Revival Team",
+    "url": "https://onenessrevivalteam.info/grant-application/",
+    "kind": "Ozel",
+    "reliability": "Ikincil",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Open Technology Fund",
+    "url": "https://www.opentech.fund/funds/internet-freedom-fund/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Orta Anadolu Kalkınma Ajansı",
+    "url": "https://www.oran.org.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Orta Karadeniz Kalkınma Ajansı",
+    "url": "https://oka.gov.tr/destekler/basvurabileceklerim",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "POLICY ENLARGE (Ufuk Avrupa projesi / FundingBox)",
+    "url": "https://www.enlargement-infohub.eu/calls/policy-enlarge-funding-instrument-3-small-grants-for-people-to-people-cooperation-projects/",
+    "kind": "AvrupaBirligi",
+    "reliability": "YariResmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Pulitzer Center",
+    "url": "https://pulitzercenter.org/grants-fellowships/opportunities-journalists/gender-equality-grant",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Resmî Gazete",
+    "url": "https://www.resmigazete.gov.tr",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Rufford Foundation",
+    "url": "https://apply.ruffordsmallgrants.org",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Sabancı Vakfı Hibe Programı",
+    "url": "https://sabancivakfi.submittable.com/submit",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": false
+  },
+  {
+    "name": "Sanayi ve Teknoloji Bakanlığı (HAMLE)",
+    "url": "https://www.hamle.gov.tr/Home/CagriPlani",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": false
+  },
+  {
+    "name": "Sanayi ve Teknoloji Bakanlığı (Teknogirişim Rozeti)",
+    "url": "https://teknogirisim.sanayi.gov.tr/",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Selanik Uluslararası Belgesel Festivali",
+    "url": "https://filmfestival.gr/en/tidf/tidf-agora/agora-docs-in-progress/",
+    "kind": "Ozel",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Sense Foundation Brussels",
+    "url": "https://www.sensefoundationbrussels.org/submit-your-project",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Serhat Kalkınma Ajansı",
+    "url": "https://www.serka.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Sivil Düşün AB Programı",
+    "url": "https://www.sivildusun.net/destek-al/destekler/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Sivil Toplum Geliştirme Merkezi (STGM)",
+    "url": "https://www.stgm.org.tr/hibe-duyurulari",
+    "kind": "Vakif",
+    "reliability": "YariResmi",
+    "frequency": "Gunluk",
+    "isActive": true
+  },
+  {
+    "name": "Sumitomo Vakfı",
+    "url": "https://www.sumitomo.or.jp/e/kaigai/outside.htm",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "TAP Vakfı",
+    "url": "https://www.tapv.org.tr/haberler/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Tarım ve Orman Bakanlığı (Tarım Reformu Genel Müdürlüğü)",
+    "url": "https://www.tarimorman.gov.tr/TRGM",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "Ticaret Bakanlığı",
+    "url": "https://ticaret.gov.tr/destekler/ihracat-destekleri",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "TKDK (IPARD III)",
+    "url": "https://www.tkdk.gov.tr/ProjeIslemleri/CagriIlanArsiv",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "Trakya Kalkınma Ajansı",
+    "url": "https://www.trakyaka.org.tr/tr/33555/Acik-Olan-Destek-Programlari",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": true
+  },
+  {
+    "name": "TÜBA (Türkiye Bilimler Akademisi)",
+    "url": "https://tuba.gov.tr/tr/duyurular",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "TÜBİTAK (duyurular)",
+    "url": "https://tubitak.gov.tr/tr/duyuru",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Gunluk",
+    "isActive": true
+  },
+  {
+    "name": "TÜBİTAK Eureka Türkiye sitesi",
+    "url": "https://eureka.org.tr",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "TÜBİTAK Ufuk Avrupa Ulusal Koordinasyon Ofisi",
+    "url": "https://ufukavrupa.org.tr/tr/haberler",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Gunluk",
+    "isActive": true
+  },
+  {
+    "name": "Türkiye Ulusal Ajansı (Erasmus+ ve ESC)",
+    "url": "https://www.ua.gov.tr/anasayfa/icerikler/teklif-cagrilari-ve-rehberler/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Gunluk",
+    "isActive": true
+  },
+  {
+    "name": "TÜSEB (Türkiye Sağlık Enstitüleri Başkanlığı)",
+    "url": "https://www.tuseb.gov.tr",
+    "kind": "Kamu",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": false
+  },
+  {
+    "name": "UN Democracy Fund (UNDEF)",
+    "url": "https://www.un.org/democracyfund/en/apply-for-funding",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": false
+  },
+  {
+    "name": "UN Women Türkiye",
+    "url": "https://eca.unwomen.org/en/stories/announcement/2024/10/announcement-technical-and-logistical-support-for-womens-and-womens-organizations-networks-and-platforms-for-individual-members-or-affiliates-of-womens-civil-society-organizations-and-womens-rights-advocates-in-turkiye",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "UNDP Türkiye",
+    "url": "https://www.undp.org/tr/turkiye",
+    "kind": "UluslararasiKurulus",
+    "reliability": "Resmi",
+    "frequency": "Haftalik",
+    "isActive": false
+  },
+  {
+    "name": "Urgent Action Fund",
+    "url": "https://urgentactionfund.org/our-grants/security-grant/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Vinnova (İsveç İnovasyon Ajansı)",
+    "url": "https://www.vinnova.se/en/calls-for-proposals/eureka-innowwide-/eureka-innowwide-call-5/",
+    "kind": "Kamu",
+    "reliability": "YariResmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Whitley Fund for Nature",
+    "url": "https://whitleyaward.org/apply/",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Wikimedia Foundation",
+    "url": "https://meta.wikimedia.org/wiki/Grants:Programs/Wikimedia_Community_Fund/Rapid_Fund",
+    "kind": "Vakif",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Wildlife Acoustics",
+    "url": "https://www.wildlifeacoustics.com/grant-program",
+    "kind": "Ozel",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Women TechEU (EIC)",
+    "url": "https://womentecheurope.eu/active-calls/",
+    "kind": "AvrupaBirligi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  },
+  {
+    "name": "Zafer Kalkınma Ajansı",
+    "url": "https://www.zafer.gov.tr/",
+    "kind": "KalkinmaAjansi",
+    "reliability": "Resmi",
+    "frequency": "Aylik",
+    "isActive": true
+  }
+]

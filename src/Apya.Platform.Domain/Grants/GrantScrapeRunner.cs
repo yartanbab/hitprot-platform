@@ -37,12 +37,23 @@ public class GrantScrapeRunner : DomainService
     /// <summary>Kazıyıcı bağlı mı (AI modülü yüklü)? Değilse koşular "atlandı" olur.</summary>
     public bool IsScraperConnected => _scraper is not NotConfiguredGrantScraper;
 
-    public async Task<GrantScrapeSummary> RunAllAsync(CancellationToken cancellationToken = default)
+    /// <param name="dueOnly">
+    /// true: yalnız taranma zamanı gelen kaynaklar (<see cref="GrantSource.IsDue"/>) — günlük iş.
+    /// false: bütün etkin kaynaklar — konsoldaki "Tümünü Tara".
+    /// </param>
+    public async Task<GrantScrapeSummary> RunAllAsync(bool dueOnly = false, CancellationToken cancellationToken = default)
     {
-        var sources = await _sourceRepo.GetListAsync(s => s.IsActive, cancellationToken: cancellationToken);
+        var now = Clock.Now;
+        var sources = (await _sourceRepo.GetListAsync(s => s.IsActive, cancellationToken: cancellationToken))
+            .Where(s => !dueOnly || s.IsDue(now))
+            // Kota sınırlı: önce günlük kaynaklar, sonra en uzun süredir taranmayan (hiç taranmamış en başta).
+            .OrderBy(s => s.Frequency)
+            .ThenBy(s => s.LastScrapedAt ?? DateTime.MinValue)
+            .ThenBy(s => s.Name)
+            .ToList();
         int succeeded = 0, failed = 0, skipped = 0, newDrafts = 0;
 
-        foreach (var source in sources.OrderBy(s => s.Name))
+        foreach (var source in sources)
         {
             var startedAt = Clock.Now;
             GrantScrapeOutcome outcome;
@@ -86,7 +97,15 @@ public class GrantScrapeRunner : DomainService
                     break;
                 default:
                     skipped++;
+                    newDrafts += outcome.NewCount;
                     break;
+            }
+
+            if (outcome.QuotaExhausted)
+            {
+                // Kalan kaynaklar bugün yapay zekâya ulaşamaz; her biri için "hatalı" koşu yazmak konsolu kirletirdi.
+                Logger.LogInformation("Günlük yapay zekâ kotası doldu; tarama {Source} kaynağında durdu.", source.Name);
+                break;
             }
         }
 

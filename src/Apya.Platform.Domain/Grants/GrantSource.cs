@@ -33,7 +33,28 @@ public class GrantSource : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public string? ListFingerprint { get; set; }
 
+    public GrantSourceKind Kind { get; set; }
+
+    public GrantSourceReliability Reliability { get; set; }
+
+    public GrantSourceFrequency Frequency { get; set; }
+
     protected GrantSource() { }
+
+    /// <summary>
+    /// Günlük işte taranma zamanı geldi mi: hiç başarıyla taranmadıysa ya da son başarılı taramanın
+    /// üzerinden sıklığın gün sayısı geçtiyse. Başarısız koşu <see cref="LastScrapedAt"/>'i
+    /// değiştirmediği için hatalı kaynak ertesi gün yeniden denenir.
+    /// </summary>
+    public bool IsDue(DateTime now)
+        => LastScrapedAt is not { } last || last.Date <= now.Date.AddDays(-IntervalDays(Frequency));
+
+    public static int IntervalDays(GrantSourceFrequency frequency) => frequency switch
+    {
+        GrantSourceFrequency.Haftalik => 7,
+        GrantSourceFrequency.Aylik => 30,
+        _ => 1
+    };
 
     public GrantSource(Guid id, string name) : base(id)
     {

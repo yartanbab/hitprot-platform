@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
+using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 
@@ -96,9 +97,14 @@ public class GrantSourceScrapeManager : DomainService
             {
                 classifiedOrNull = await ClassifyNewLinksAsync(source, ai, links, items, cancellationToken);
             }
+            catch (Exception ex) when (IsQuotaExceeded(ex))
+            {
+                // Özet kaydedilmez; kaynak yarın yeniden sıraya girer.
+                return QuotaOutcome(links.Count, 0);
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
-                // Kota aşımı, sağlayıcı hatası, geçersiz yanıt: özet kaydedilmez ki sonraki koşu yeniden denesin.
+                // Sağlayıcı hatası, geçersiz yanıt: özet kaydedilmez ki sonraki koşu yeniden denesin.
                 Logger.LogWarning(ex, "Hibe kaynağı sınıflandırılamadı. Kaynak: {Source}", source.Name);
                 return Failed($"Yapay zekâ başlıkları sınıflandıramadı: {ex.Message}");
             }
@@ -115,7 +121,12 @@ public class GrantSourceScrapeManager : DomainService
             }
         }
 
-        var (created, detailError) = await ProcessPendingAsync(source, ai, items, cancellationToken);
+        var (created, detailError, quotaHit) = await ProcessPendingAsync(source, ai, items, cancellationToken);
+        if (quotaHit)
+        {
+            // Bekleyen detaylar kalır; yarınki koşu (özet değişmediği için yapay zekâya başlık sormadan) onları okur.
+            return QuotaOutcome(links.Count, created);
+        }
 
         var message = $"{links.Count} bağlantı, {classified} yeni başlık sınıflandı, {created} yeni taslak";
         if (classified < 0)
@@ -186,7 +197,7 @@ public class GrantSourceScrapeManager : DomainService
     }
 
     /// <summary>Bekleyen detayları okur. Döner: oluşturulan taslak sayısı ve (varsa) yarıda kesen hata.</summary>
-    private async Task<(int Created, string? Error)> ProcessPendingAsync(
+    private async Task<(int Created, string? Error, bool QuotaHit)> ProcessPendingAsync(
         GrantSource source,
         IGrantScrapeAi ai,
         List<GrantSourceItem> items,
@@ -232,11 +243,15 @@ public class GrantSourceScrapeManager : DomainService
             {
                 extraction = await ai.ExtractAsync(source, new GrantPageLink(item.Url, item.Title), text, cancellationToken);
             }
+            catch (Exception ex) when (IsQuotaExceeded(ex))
+            {
+                return (created, null, true);
+            }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // Bağlantı beklemede kalır; sonraki koşu yeniden dener.
                 Logger.LogWarning(ex, "Hibe detayı çıkarılamadı. Adres: {Url}", item.Url);
-                return (created, $"yapay zekâ detayı okuyamadı: {ex.Message}");
+                return (created, $"yapay zekâ detayı okuyamadı: {ex.Message}", false);
             }
 
             if (await TryCreateDraftAsync(source, item, extraction, cancellationToken))
@@ -246,7 +261,7 @@ public class GrantSourceScrapeManager : DomainService
             await _itemRepo.UpdateAsync(item, autoSave: true, cancellationToken: cancellationToken);
         }
 
-        return (created, null);
+        return (created, null, false);
     }
 
     private async Task<bool> TryCreateDraftAsync(GrantSource source, GrantSourceItem item, GrantCallExtraction extraction, CancellationToken cancellationToken)
@@ -337,6 +352,16 @@ public class GrantSourceScrapeManager : DomainService
         t = t.Replace("https://", string.Empty).Replace("http://", string.Empty).TrimEnd('/');
         return Regex.Replace(t, @"\s+", " ");
     }
+
+    private static bool IsQuotaExceeded(Exception ex)
+        => ex is BusinessException { Code: PlatformDomainErrorCodes.AiQuotaExceeded };
+
+    private static GrantScrapeOutcome QuotaOutcome(int found, int created)
+        => new(GrantScrapeRunStatus.Atlandi, found, created,
+            $"Günlük yapay zekâ kotası doldu; {created} yeni taslak. Kaynak yarın kaldığı yerden taranır.")
+        {
+            QuotaExhausted = true
+        };
 
     private static GrantScrapeOutcome Failed(string message)
         => new(GrantScrapeRunStatus.Hatali, 0, 0, Clip(message));

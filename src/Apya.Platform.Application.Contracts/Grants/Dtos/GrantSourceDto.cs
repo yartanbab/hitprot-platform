@@ -16,6 +16,10 @@ public class GrantSourceDto : EntityDto<Guid>
     /// <summary>Mono baş harf kutusu.</summary>
     public string Initial { get; set; } = string.Empty;
 
+    public GrantSourceKind Kind { get; set; }
+    public GrantSourceReliability Reliability { get; set; }
+    public GrantSourceFrequency Frequency { get; set; }
+
     /// <summary>Bu kaynaktan gelen toplam çağrı — satırdaki "N çağrı".</summary>
     public int CallCount { get; set; }
 
@@ -46,6 +50,10 @@ public class CreateUpdateGrantSourceDto
     public string? Url { get; set; }
 
     public bool IsActive { get; set; } = true;
+
+    public GrantSourceKind Kind { get; set; }
+    public GrantSourceReliability Reliability { get; set; }
+    public GrantSourceFrequency Frequency { get; set; }
 }
 
 /// <summary>1a · Konsolun tek yükü: KPI'lar, kaynak listesi ve taslak kuyruğu.</summary>

@@ -5,6 +5,7 @@ using System.Threading;
 using System.Threading.Tasks;
 using Microsoft.Extensions.DependencyInjection;
 using Shouldly;
+using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Xunit;
 using Apya.Platform.Grants;
@@ -174,6 +175,41 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
     }
 
     [Fact]
+    public async Task Siniflandirmada_kota_dolarsa_kosu_atlanir_ve_ozet_kaydedilmez()
+    {
+        var sourceId = await CreateSourceAsync();
+        _ai.QuotaOnClassify = true;
+
+        var outcome = await ScrapeAsync(sourceId);
+
+        outcome.Status.ShouldBe(GrantScrapeRunStatus.Atlandi);
+        outcome.QuotaExhausted.ShouldBeTrue();
+        (await QueryAsync(() => Sources.GetAsync(sourceId))).ListFingerprint.ShouldBeNull("yarın yeniden sınıflandırılmalı");
+    }
+
+    [Fact]
+    public async Task Detayda_kota_dolarsa_baglanti_bekler_ertesi_kosu_yalniz_detayi_okur()
+    {
+        var sourceId = await CreateSourceAsync();
+        _ai.QuotaOnExtract = true;
+
+        var outcome = await ScrapeAsync(sourceId);
+
+        outcome.Status.ShouldBe(GrantScrapeRunStatus.Atlandi);
+        outcome.QuotaExhausted.ShouldBeTrue();
+        var item = await QueryAsync(() => Items.SingleAsync(i => i.SourceId == sourceId && i.Url == GrantUrl));
+        item.State.ShouldBe(GrantSourceItemState.Bekliyor);
+        var classified = _ai.ClassifiedUrls.Count;
+
+        _ai.QuotaOnExtract = false;
+        var next = await ScrapeAsync(sourceId);
+
+        next.Status.ShouldBe(GrantScrapeRunStatus.Basarili);
+        next.NewCount.ShouldBe(1);
+        _ai.ClassifiedUrls.Count.ShouldBe(classified, "sınıflandırma ilk koşuda tamamlandı; başlıklar yeniden sorulmaz");
+    }
+
+    [Fact]
     public async Task Turkiyeden_basvurulamayan_cagri_taslak_olmaz()
     {
         _ai.Extraction = _ai.Extraction with { EligibleFromTurkey = false, Reason = "Yalnız AB üye devletleri." };
@@ -217,6 +253,8 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
         public Dictionary<string, bool> Verdicts { get; } = new();
         public GrantCallExtraction Extraction { get; set; } = null!;
         public bool FailClassify { get; set; }
+        public bool QuotaOnClassify { get; set; }
+        public bool QuotaOnExtract { get; set; }
         public List<string> ClassifiedUrls { get; } = new();
         public List<string> ExtractedUrls { get; } = new();
 
@@ -225,6 +263,10 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
             if (FailClassify)
             {
                 throw new InvalidOperationException("Sağlayıcı kullanılamıyor.");
+            }
+            if (QuotaOnClassify)
+            {
+                throw new BusinessException(PlatformDomainErrorCodes.AiQuotaExceeded);
             }
             ClassifiedUrls.AddRange(links.Select(l => l.Url));
             IReadOnlyList<GrantLinkVerdict> verdicts = links
@@ -236,6 +278,10 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
 
         public Task<GrantCallExtraction> ExtractAsync(GrantSource source, GrantPageLink link, string pageText, CancellationToken cancellationToken = default)
         {
+            if (QuotaOnExtract)
+            {
+                throw new BusinessException(PlatformDomainErrorCodes.AiQuotaExceeded);
+            }
             ExtractedUrls.Add(link.Url);
             return Task.FromResult(Extraction);
         }
