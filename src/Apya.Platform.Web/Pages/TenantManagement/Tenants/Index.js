@@ -5,7 +5,8 @@ $(function () {
     var createModal = new abp.ModalManager(abp.appPath + 'TenantManagement/Tenants/CreateModal');
     var editModal = new abp.ModalManager(abp.appPath + 'TenantManagement/Tenants/EditModal');
     var setPasswordModal = new abp.ModalManager(abp.appPath + 'TenantManagement/Tenants/SetPasswordModal');
-    var manageFeaturesModal = new abp.ModalManager(abp.appPath + 'TenantManagement/Tenants/FeatureManagementModal');
+    // Özellik penceresi ABP'nin FeatureManagement modülünden gelir; bu klasörde böyle bir sayfa YOK (eski adres 404 veriyordu).
+    var manageFeaturesModal = new abp.ModalManager(abp.appPath + 'FeatureManagement/FeatureManagementModal');
     var manageConnectionStringsModal = new abp.ModalManager(abp.appPath + 'TenantManagement/Tenants/ConnectionStringsModal');
 
     var dataTable = $('#TenantsTable').DataTable(abp.libs.datatables.normalizeConfiguration({
