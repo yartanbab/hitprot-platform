@@ -143,6 +143,22 @@ public class GrantScrapeAi_Tests
     }
 
     [Fact]
+    public void Hedefleme_etiketleri_dizi_ya_da_virgullu_metin_olarak_okunur()
+    {
+        var extraction = GrantScrapeAi.ParseExtraction("""
+            {"is_grant_call":true,"fields":[
+               {"key":"Sectors","value":["yazılım"," imalat ",""],"confidence":85},
+               {"key":"Regions","value":"Konya, Karaman","confidence":90},
+               {"key":"Keywords","value":[],"confidence":90}
+             ]}
+            """)!;
+
+        extraction.Fields.Single(f => f.FieldKey == "Sectors").Value.ShouldBe("yazılım, imalat");
+        extraction.Fields.Single(f => f.FieldKey == "Regions").Value.ShouldBe("Konya, Karaman");
+        extraction.Fields.ShouldNotContain(f => f.FieldKey == "Keywords", "boş dizi alan sayılmaz");
+    }
+
+    [Fact]
     public void Desteklenmeyen_para_birimi_ve_eksik_karar_ele_alinir()
     {
         GrantScrapeAi.ParseExtraction("{\"fields\":[]}").ShouldBeNull("is_grant_call yoksa yanıt geçersiz");

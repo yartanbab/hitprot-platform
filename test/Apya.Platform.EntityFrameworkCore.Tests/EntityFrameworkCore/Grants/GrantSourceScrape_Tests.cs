@@ -48,10 +48,12 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
     private IRepository<GrantCall, Guid> Calls => GetRequiredService<IRepository<GrantCall, Guid>>();
     private IRepository<Grant, Guid> Grants => GetRequiredService<IRepository<Grant, Guid>>();
 
-    private async Task<Guid> CreateSourceAsync()
+    private IRepository<GrantCriteriaTag, Guid> Tags => GetRequiredService<IRepository<GrantCriteriaTag, Guid>>();
+
+    private async Task<Guid> CreateSourceAsync(GrantSourceReliability reliability = GrantSourceReliability.Ikincil)
     {
         var id = Guid.NewGuid();
-        await WithUnitOfWorkAsync(() => Sources.InsertAsync(new GrantSource(id, "Test Kaynağı " + id.ToString("N")[..6]) { Url = ListUrl }));
+        await WithUnitOfWorkAsync(() => Sources.InsertAsync(new GrantSource(id, "Test Kaynağı " + id.ToString("N")[..6]) { Url = ListUrl, Reliability = reliability }));
         return id;
     }
 
@@ -222,6 +224,88 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
         item.State.ShouldBe(GrantSourceItemState.HibeDegil);
         item.Note.ShouldBe("Yalnız AB üye devletleri.");
     }
+
+    [Fact]
+    public async Task Resmi_kaynagin_eksiksiz_ve_guvenli_cagrisi_otomatik_yayinlanir()
+    {
+        var sourceId = await CreateSourceAsync(GrantSourceReliability.Resmi);
+        _ai.Extraction = PublishableExtraction();
+
+        var outcome = await ScrapeAsync(sourceId);
+
+        outcome.Message!.ShouldContain("1 çağrı otomatik yayınlandı");
+        var call = await QueryAsync(() => Calls.SingleAsync(c => c.SourceId == sourceId));
+        call.Status.ShouldBe(GrantCallStatus.Acik, "kapıdan geçen çağrı yayına alınır; duyuruyu saatlik iş yapar");
+
+        var tags = await QueryAsync(() => Tags.GetListAsync(t => t.GrantId == call.GrantId));
+        tags.Where(t => t.Kind == GrantCriteriaKind.Sektor).Select(t => t.Value).ShouldBe(new[] { "yazılım", "imalat" }, ignoreOrder: true);
+        tags.Where(t => t.Kind == GrantCriteriaKind.Bolge).Select(t => t.Value).ShouldBe(new[] { "Konya" }, "tanınmayan il atlanır");
+        tags.Where(t => t.Kind == GrantCriteriaKind.AnahtarKelime).Select(t => t.Value).ShouldBe(new[] { "dijital dönüşüm" });
+
+        var item = await QueryAsync(() => Items.SingleAsync(i => i.Url == GrantUrl && i.SourceId == sourceId));
+        item.Note.ShouldBeNull();
+    }
+
+    [Theory]
+    [InlineData("ikincil", "resmî değil")]
+    [InlineData("dusuk-guven", "SupportRatePercent")]
+    [InlineData("etiketsiz", "CriteriaTags")]
+    [InlineData("gecmis-tarih", "Son başvuru tarihi")]
+    [InlineData("turkiye-belirsiz", "Türkiye")]
+    public async Task Kapidan_gecemeyen_cagri_taslakta_kalir_nedeni_not_edilir(string scenario, string reason)
+    {
+        var sourceId = await CreateSourceAsync(scenario == "ikincil" ? GrantSourceReliability.Ikincil : GrantSourceReliability.Resmi);
+        var extraction = PublishableExtraction();
+        _ai.Extraction = scenario switch
+        {
+            "dusuk-guven" => extraction with { Fields = Replace(extraction, GrantTextExtractor.FieldSupportRate, "60", 60) },
+            "etiketsiz" => extraction with { Fields = extraction.Fields.Where(f => !GrantTextExtractor.TagFields.Contains(f.FieldKey)).ToList() },
+            "gecmis-tarih" => extraction with { Fields = Replace(extraction, GrantTextExtractor.FieldDeadline, "2020-01-15", 95) },
+            "turkiye-belirsiz" => extraction with { EligibleFromTurkey = null },
+            _ => extraction
+        };
+
+        await ScrapeAsync(sourceId);
+
+        var call = await QueryAsync(() => Calls.SingleAsync(c => c.SourceId == sourceId));
+        call.Status.ShouldBe(GrantCallStatus.Taslak);
+        var item = await QueryAsync(() => Items.SingleAsync(i => i.Url == GrantUrl && i.SourceId == sourceId));
+        item.State.ShouldBe(GrantSourceItemState.TaslakOlustu);
+        item.Note.ShouldNotBeNull().ShouldContain(reason);
+    }
+
+    [Theory]
+    [InlineData("https://www.kosgeb.gov.tr/duyurular", "https://kosgeb.gov.tr/site/tr/genel/detay/1", true)]
+    [InlineData("https://kosgeb.gov.tr/duyurular", "https://destek.kosgeb.gov.tr/cagri/5", true)]
+    [InlineData("https://kosgeb.gov.tr/duyurular", "https://kosgeb.gov.tr.example.com/cagri", false)]
+    [InlineData("https://kosgeb.gov.tr/duyurular", "https://hibeler.net/kosgeb-cagri", false)]
+    [InlineData("https://kosgeb.gov.tr/duyurular", "ftp://kosgeb.gov.tr/cagri", false)]
+    [InlineData(null, "https://kosgeb.gov.tr/cagri", false)]
+    public void Duyuru_kaynagin_kendi_sitesinde_olmali(string? sourceUrl, string callUrl, bool expected)
+        => GrantAutoPublishGate.IsOnSourceSite(sourceUrl, callUrl).ShouldBe(expected);
+
+    private static GrantCallExtraction PublishableExtraction()
+    {
+        var baseline = Extraction("Dijital Dönüşüm Destek Programı", "Test Kurumu");
+        return baseline with
+        {
+            Fields = Replace(baseline, GrantTextExtractor.FieldDeadline, "2030-06-30", 95)
+                .Concat(new[]
+                {
+                    new GrantDraftFieldInput(GrantTextExtractor.FieldSupportRate, "60", 90, "%60 oranında"),
+                    new GrantDraftFieldInput(GrantTextExtractor.FieldDuration, "24", 85, "en çok 24 ay"),
+                    new GrantDraftFieldInput(GrantTextExtractor.FieldSectors, "yazılım, imalat", 85, "yazılım ve imalat"),
+                    new GrantDraftFieldInput(GrantTextExtractor.FieldRegions, "Konya, Atlantis", 90, "Konya"),
+                    new GrantDraftFieldInput(GrantTextExtractor.FieldKeywords, "dijital dönüşüm", 80, "dijital dönüşüm")
+                })
+                .ToList()
+        };
+    }
+
+    private static List<GrantDraftFieldInput> Replace(GrantCallExtraction extraction, string key, string value, int confidence)
+        => extraction.Fields.Where(f => f.FieldKey != key)
+            .Append(new GrantDraftFieldInput(key, value, confidence, value))
+            .ToList();
 
     private static string List(params (string Url, string Title)[] links)
         => "<html><body><ul>" + string.Concat(links.Select(l => $"<li><a href=\"{l.Url}\">{l.Title}</a></li>")) + "</ul></body></html>";

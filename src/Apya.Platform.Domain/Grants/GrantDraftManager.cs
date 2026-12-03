@@ -53,6 +53,9 @@ public class GrantDraftManager : DomainService
     /// <summary><see cref="GrantDraftField.RawValue"/> ve alıntı kolonlarının sınırı.</summary>
     public const int MaxFieldTextLength = 512;
 
+    /// <summary><see cref="GrantCriteriaTag.Value"/> kolonunun sınırı.</summary>
+    private const int MaxTagLength = 64;
+
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly IRepository<GrantCall, Guid> _callRepo;
     private readonly IRepository<GrantDraftField, Guid> _fieldRepo;
@@ -143,6 +146,18 @@ public class GrantDraftManager : DomainService
                 autoSave: true);
         }
 
+        // Hedefleme etiketleri: tanınmayan il atlanır (il birebir eşleşir), etiket kolonu 64 karakter.
+        var tags = Items(values, GrantTextExtractor.FieldSectors).Select(v => (GrantCriteriaKind.Sektor, v))
+            .Concat(Items(values, GrantTextExtractor.FieldKeywords).Select(v => (GrantCriteriaKind.AnahtarKelime, v)))
+            .Concat(Items(values, GrantTextExtractor.FieldRegions)
+                .Select(v => TurkeyProvinces.Find(v)?.Name).OfType<string>().Select(v => (GrantCriteriaKind.Bolge, v)))
+            .Where(t => t.v.Length <= MaxTagLength)
+            .Distinct();
+        foreach (var (kind, value) in tags)
+        {
+            await _criteriaRepo.InsertAsync(new GrantCriteriaTag(GuidGenerator.Create(), grantId, kind, value), autoSave: true);
+        }
+
         var document = Text(values, GrantTextExtractor.FieldDocument);
         if (document != null)
         {
@@ -186,6 +201,11 @@ public class GrantDraftManager : DomainService
 
     private static string? Text(IReadOnlyDictionary<string, GrantDraftFieldInput> v, string key)
         => v.TryGetValue(key, out var f) && !string.IsNullOrWhiteSpace(f.Value) ? f.Value!.Trim() : null;
+
+    private static IEnumerable<string> Items(IReadOnlyDictionary<string, GrantDraftFieldInput> v, string key)
+        => (Text(v, key) ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries | StringSplitOptions.TrimEntries)
+            .Distinct(StringComparer.OrdinalIgnoreCase);
 
     private static DateTime? Date(IReadOnlyDictionary<string, GrantDraftFieldInput> v, string key)
         => Text(v, key) is { } s

@@ -34,6 +34,14 @@ public class GrantTextExtractor : DomainService
     public const string FieldNace = "Nace";
     public const string FieldDocument = "DocumentRequirement";
 
+    // Hedefleme etiketleri: yalnız kaynak tarayıcısının yapay zekâ çıkarımı doldurur (desenle okunmaz,
+    // elle taslak ekranında yoktur). Değer virgülle ayrılmış liste; taslak bunlardan etiket kurar.
+    public const string FieldSectors = "Sectors";
+    public const string FieldRegions = "Regions";
+    public const string FieldKeywords = "Keywords";
+
+    public static readonly string[] TagFields = { FieldSectors, FieldRegions, FieldKeywords };
+
     /// <summary>Formun "N / 13 alan dolu" sayacındaki payda.</summary>
     public static readonly string[] AllFields =
     {
