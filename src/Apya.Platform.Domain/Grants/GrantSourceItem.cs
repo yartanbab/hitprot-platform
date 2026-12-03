@@ -60,6 +60,9 @@ public class GrantSourceItem : AuditedAggregateRoot<Guid>, IMultiTenant
         Note = null;
     }
 
+    /// <summary>Taslak oluştu ama otomatik yayına alınmadı: neden notta durur.</summary>
+    public void NoteDraft(string note) => Note = Clip(note, MaxNoteLength);
+
     public void MarkDuplicate(Guid? grantCallId, string note)
     {
         State = GrantSourceItemState.Mukerrer;

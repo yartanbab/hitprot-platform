@@ -45,6 +45,7 @@ public class GrantSourceScrapeManager : DomainService
     private readonly IRepository<GrantCall, Guid> _callRepo;
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly GrantDraftManager _draftManager;
+    private readonly IRepository<GrantCriteriaTag, Guid> _criteriaRepo;
 
     public GrantSourceScrapeManager(
         IGrantPageFetcher fetcher,
@@ -52,7 +53,8 @@ public class GrantSourceScrapeManager : DomainService
         IRepository<GrantSourceItem, Guid> itemRepo,
         IRepository<GrantCall, Guid> callRepo,
         IRepository<Grant, Guid> grantRepo,
-        GrantDraftManager draftManager)
+        GrantDraftManager draftManager,
+        IRepository<GrantCriteriaTag, Guid> criteriaRepo)
     {
         _fetcher = fetcher;
         _sourceRepo = sourceRepo;
@@ -60,6 +62,7 @@ public class GrantSourceScrapeManager : DomainService
         _callRepo = callRepo;
         _grantRepo = grantRepo;
         _draftManager = draftManager;
+        _criteriaRepo = criteriaRepo;
     }
 
     public async Task<GrantScrapeOutcome> ScrapeAsync(GrantSource source, IGrantScrapeAi ai, CancellationToken cancellationToken = default)
@@ -121,7 +124,7 @@ public class GrantSourceScrapeManager : DomainService
             }
         }
 
-        var (created, detailError, quotaHit) = await ProcessPendingAsync(source, ai, items, cancellationToken);
+        var (created, published, detailError, quotaHit) = await ProcessPendingAsync(source, ai, items, cancellationToken);
         if (quotaHit)
         {
             // Bekleyen detaylar kalır; yarınki koşu (özet değişmediği için yapay zekâya başlık sormadan) onları okur.
@@ -132,6 +135,10 @@ public class GrantSourceScrapeManager : DomainService
         if (classified < 0)
         {
             message = $"{links.Count} bağlantı, {created} yeni taslak; başlıkların bir kısmı sonraki taramaya kaldı";
+        }
+        if (published > 0)
+        {
+            message += $"; {published} çağrı otomatik yayınlandı";
         }
         if (detailError != null)
         {
@@ -197,7 +204,7 @@ public class GrantSourceScrapeManager : DomainService
     }
 
     /// <summary>Bekleyen detayları okur. Döner: oluşturulan taslak sayısı ve (varsa) yarıda kesen hata.</summary>
-    private async Task<(int Created, string? Error, bool QuotaHit)> ProcessPendingAsync(
+    private async Task<(int Created, int Published, string? Error, bool QuotaHit)> ProcessPendingAsync(
         GrantSource source,
         IGrantScrapeAi ai,
         List<GrantSourceItem> items,
@@ -210,6 +217,7 @@ public class GrantSourceScrapeManager : DomainService
             .ToList();
 
         var created = 0;
+        var published = 0;
         foreach (var item in pending)
         {
             string text;
@@ -245,31 +253,30 @@ public class GrantSourceScrapeManager : DomainService
             }
             catch (Exception ex) when (IsQuotaExceeded(ex))
             {
-                return (created, null, true);
+                return (created, published, null, true);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
                 // Bağlantı beklemede kalır; sonraki koşu yeniden dener.
                 Logger.LogWarning(ex, "Hibe detayı çıkarılamadı. Adres: {Url}", item.Url);
-                return (created, $"yapay zekâ detayı okuyamadı: {ex.Message}", false);
+                return (created, published, $"yapay zekâ detayı okuyamadı: {ex.Message}", false);
             }
 
-            if (await TryCreateDraftAsync(source, item, extraction, cancellationToken))
-            {
-                created++;
-            }
+            var (isCreated, isPublished) = await TryCreateDraftAsync(source, item, extraction, cancellationToken);
+            created += isCreated ? 1 : 0;
+            published += isPublished ? 1 : 0;
             await _itemRepo.UpdateAsync(item, autoSave: true, cancellationToken: cancellationToken);
         }
 
-        return (created, null, false);
+        return (created, published, null, false);
     }
 
-    private async Task<bool> TryCreateDraftAsync(GrantSource source, GrantSourceItem item, GrantCallExtraction extraction, CancellationToken cancellationToken)
+    private async Task<(bool Created, bool Published)> TryCreateDraftAsync(GrantSource source, GrantSourceItem item, GrantCallExtraction extraction, CancellationToken cancellationToken)
     {
         if (!extraction.IsGrantCall || extraction.EligibleFromTurkey == false)
         {
             item.MarkNotGrant(extraction.Reason ?? (extraction.IsGrantCall ? "Türkiye'den başvurulamıyor." : "Hibe çağrısı değil."));
-            return false;
+            return (false, false);
         }
 
         var name = Value(extraction, GrantTextExtractor.FieldName);
@@ -277,12 +284,12 @@ public class GrantSourceScrapeManager : DomainService
         if (name == null || issuer == null)
         {
             item.MarkFailed("Program adı ya da kurum okunamadı; elle girilmeli.");
-            return false;
+            return (false, false);
         }
         if (name.Length > MaxGrantNameLength || issuer.Length > MaxIssuerLength)
         {
             item.MarkFailed($"Program adı ({MaxGrantNameLength}) ya da kurum adı ({MaxIssuerLength}) sınırı aşıyor; elle girilmeli.");
-            return false;
+            return (false, false);
         }
 
         var period = extraction.Period?.Trim();
@@ -303,7 +310,7 @@ public class GrantSourceScrapeManager : DomainService
             if (live != null)
             {
                 item.MarkDuplicate(live.Id, $"Listede zaten var: {existing.Name} ({live.Period}).");
-                return false;
+                return (false, false);
             }
         }
 
@@ -318,7 +325,19 @@ public class GrantSourceScrapeManager : DomainService
             ExistingGrant = existing
         });
         item.MarkDraftCreated(result.Call.Id);
-        return true;
+
+        var tagCount = await _criteriaRepo.CountAsync(t => t.GrantId == result.Grant.Id, cancellationToken);
+        var heldReason = GrantAutoPublishGate.Check(source, item.Url, extraction, result.Grant, result.Call,
+            tagCount, isNewGrant: existing == null, Clock.Now);
+        if (heldReason != null)
+        {
+            item.NoteDraft(heldReason);
+            return (true, false);
+        }
+
+        result.Call.Publish();
+        await _callRepo.UpdateAsync(result.Call, autoSave: true, cancellationToken: cancellationToken);
+        return (true, true);
     }
 
     /// <summary>Listedeki çağrı ve program adresleri → çağrı kimliği (program adresi için null).</summary>

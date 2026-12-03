@@ -74,6 +74,12 @@ public class GrantScrapeAi : DomainService, IGrantScrapeAi
         "  Trl: teknoloji hazırlık seviyesi aralığı \"en az-en çok\", ör. \"3-7\".\n" +
         "  Nace: uygun NACE kodları, virgülle.\n" +
         "  DocumentRequirement: istenen zorunlu belgelerin kısa listesi.\n" +
+        "  Sectors: çağrının hedeflediği sektörler/konular, virgülle, Türkçe küçük harf, en çok 5. Uygunsa şu terimleri " +
+        "kullan: imalat, tarım, turizm, yazılım, bilişim, ar-ge, enerji, yenilenebilir enerji, çevre, sağlık, eğitim, " +
+        "kültür, sanat, gençlik, istihdam, girişimcilik, sosyal girişim, kırsal kalkınma, ihracat, dijital dönüşüm.\n" +
+        "  Regions: çağrı yalnız belirli illere açıksa il adları, virgülle (ör. \"Ankara, Konya\"). Tüm Türkiye'ye " +
+        "açıksa bu alanı KOYMA.\n" +
+        "  Keywords: çağrıyı tanımlayan özgül anahtar kelimeler, virgülle, Türkçe küçük harf, en çok 5.\n" +
         "- period: çağrı dönemi, ör. \"2027\", \"2027/1\", \"2026-2\" (en çok 32 karakter); yazmıyorsa null.\n" +
         "- currency: tutarların para birimi ISO kodu (TRY, EUR, USD, GBP…); tutar yoksa null.\n" +
         "- reason: kararın kısa gerekçesi, en çok 120 karakter, Türkçe.\n\n" +
@@ -81,7 +87,7 @@ public class GrantScrapeAi : DomainService, IGrantScrapeAi
         "{\"is_grant_call\":true,\"eligible_from_turkey\":true,\"period\":\"2027/1\",\"currency\":\"TRY\",\"reason\":\"...\"," +
         "\"fields\":[{\"key\":\"Name\",\"value\":\"...\",\"confidence\":90,\"excerpt\":\"...\"}]}";
 
-    private static readonly HashSet<string> KnownKeys = GrantTextExtractor.AllFields.ToHashSet(StringComparer.Ordinal);
+    private static readonly HashSet<string> KnownKeys = GrantTextExtractor.AllFields.Concat(GrantTextExtractor.TagFields).ToHashSet(StringComparer.Ordinal);
 
     private readonly IAiProvider _aiProvider;
     private readonly IRepository<AiRequest, Guid> _aiRequestRepository;
@@ -268,7 +274,9 @@ public class GrantScrapeAi : DomainService, IGrantScrapeAi
                 {
                     continue;
                 }
-                var raw = key == GrantTextExtractor.FieldCompanySizes ? SizeMask(value) : RawOf(value);
+                var raw = key == GrantTextExtractor.FieldCompanySizes ? SizeMask(value)
+                    : GrantTextExtractor.TagFields.Contains(key) ? ListOf(value)
+                    : RawOf(value);
                 if (string.IsNullOrWhiteSpace(raw))
                 {
                     continue;
@@ -320,6 +328,11 @@ public class GrantScrapeAi : DomainService, IGrantScrapeAi
     };
 
     /// <summary>Ölçek dizisi → <see cref="CompanySize"/> bit maskesi (çıkarıcının biçimi).</summary>
+    /// <summary>Etiket alanı: model dizi de verebilir, virgüllü metin de; ikisi de virgüllü metne iner.</summary>
+    private static string? ListOf(JsonElement value) => value.ValueKind == JsonValueKind.Array
+        ? string.Join(", ", value.EnumerateArray().Select(RawOf).Where(v => !string.IsNullOrWhiteSpace(v)).Select(v => v!.Trim()))
+        : RawOf(value);
+
     private static string? SizeMask(JsonElement value)
     {
         if (value.ValueKind != JsonValueKind.Array)

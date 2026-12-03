@@ -24,10 +24,10 @@ namespace Apya.Platform.Grants;
 public class GrantParameterAppService : ApplicationService, IGrantParameterAppService
 {
     /// <summary>Yayın için doldurulması ZORUNLU alanların anahtarları — metinleri istemci yerelleştirir.</summary>
-    public const string FieldIssuer = "Issuer";
-    public const string FieldSupportRate = "SupportRatePercent";
-    public const string FieldProjectDuration = "ProjectDurationMonths";
-    public const string FieldCriteriaTags = "CriteriaTags";
+    public const string FieldIssuer = GrantPublishRequirements.FieldIssuer;
+    public const string FieldSupportRate = GrantPublishRequirements.FieldSupportRate;
+    public const string FieldProjectDuration = GrantPublishRequirements.FieldProjectDuration;
+    public const string FieldCriteriaTags = GrantPublishRequirements.FieldCriteriaTags;
 
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly IRepository<GrantCriteriaTag, Guid> _criteriaRepo;
@@ -483,28 +483,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
     }
 
     internal static List<string> FindMissingRequiredFields(Grant grant, int criteriaTagCount)
-    {
-        var missing = new List<string>();
-        if (string.IsNullOrWhiteSpace(grant.Issuer))
-        {
-            missing.Add(FieldIssuer);
-        }
-        if (!grant.SupportRatePercent.HasValue)
-        {
-            missing.Add(FieldSupportRate);
-        }
-        if (!grant.ProjectDurationMonths.HasValue)
-        {
-            missing.Add(FieldProjectDuration);
-        }
-        // Hedefleme etiketi olmayan program hiçbir firmayla eşleşmez (GrantMatchManager.Score
-        // etiketsiz programa 0 verir) — yayınlanması anlamsız olurdu.
-        if (criteriaTagCount == 0)
-        {
-            missing.Add(FieldCriteriaTags);
-        }
-        return missing;
-    }
+        => GrantPublishRequirements.FindMissing(grant, criteriaTagCount);
 
     /// <summary>
     /// Sol navdaki tamamlanma yüzdesi. Saf bool parametreler (ön ödeme, teminat, öncelikler)
