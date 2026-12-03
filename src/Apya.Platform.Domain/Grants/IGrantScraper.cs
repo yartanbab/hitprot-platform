@@ -21,6 +21,12 @@ public sealed record GrantScrapeOutcome(
     int NewCount,
     string? Message = null)
 {
+    /// <summary>
+    /// Günlük yapay zekâ kotası bu kaynakta doldu: koşu durur, kalan kaynaklara bugün dokunulmaz.
+    /// Kaynak "atlandı" kaydedilir; son başarılı tarama değişmediği için ertesi gün yeniden sıraya girer.
+    /// </summary>
+    public bool QuotaExhausted { get; init; }
+
     public static GrantScrapeOutcome Skipped(string? message = null)
         => new(GrantScrapeRunStatus.Atlandi, 0, 0, message);
 }

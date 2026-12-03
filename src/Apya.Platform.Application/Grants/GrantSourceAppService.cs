@@ -92,6 +92,9 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
                 IsActive = s.IsActive,
                 LastScrapedAt = s.LastScrapedAt,
                 Initial = s.Initial,
+                Kind = s.Kind,
+                Reliability = s.Reliability,
+                Frequency = s.Frequency,
                 CallCount = calls.Count(c => c.SourceId == s.Id),
                 LastRunStatus = lastRunBySource.TryGetValue(s.Id, out var run) ? run.Status : null,
                 LastRunNewCount = lastRunBySource.TryGetValue(s.Id, out var r2) ? r2.NewCount : 0,
@@ -135,7 +138,10 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         var source = new GrantSource(GuidGenerator.Create(), input.Name)
         {
             Url = input.Url,
-            IsActive = input.IsActive
+            IsActive = input.IsActive,
+            Kind = input.Kind,
+            Reliability = input.Reliability,
+            Frequency = input.Frequency
         };
         await _sourceRepo.InsertAsync(source, autoSave: true);
         return Map(source);
@@ -149,6 +155,9 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         source.SetName(input.Name);
         source.Url = input.Url;
         source.IsActive = input.IsActive;
+        source.Kind = input.Kind;
+        source.Reliability = input.Reliability;
+        source.Frequency = input.Frequency;
         await _sourceRepo.UpdateAsync(source, autoSave: true);
         return Map(source);
     }
@@ -173,7 +182,7 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         GrantScrapeSummary summary;
         using (LazyServiceProvider.LazyGetRequiredService<ICancellationTokenProvider>().Use(CancellationToken.None))
         {
-            summary = await _scrapeRunner.RunAllAsync(CancellationToken.None);
+            summary = await _scrapeRunner.RunAllAsync(cancellationToken: CancellationToken.None);
         }
         return new GrantScrapeResultDto
         {
@@ -192,7 +201,10 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         Url = s.Url,
         IsActive = s.IsActive,
         LastScrapedAt = s.LastScrapedAt,
-        Initial = s.Initial
+        Initial = s.Initial,
+        Kind = s.Kind,
+        Reliability = s.Reliability,
+        Frequency = s.Frequency
     };
 
     private void EnsureHostContext()

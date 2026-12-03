@@ -48,7 +48,7 @@ public class GrantSourceScrapeWorker : AsyncPeriodicBackgroundWorkerBase
                 return;
             }
 
-            var summary = await runner.RunAllAsync();
+            var summary = await runner.RunAllAsync(dueOnly: true);
             Logger.LogInformation(
                 "Günlük hibe taraması: {Sources} kaynak, {Ok} başarılı, {Failed} hatalı, {New} yeni taslak.",
                 summary.SourceCount, summary.SucceededCount, summary.FailedCount, summary.NewDraftCount);

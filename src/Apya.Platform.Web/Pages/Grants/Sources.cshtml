@@ -1,4 +1,5 @@
 @page
+@using Apya.Platform.Grants
 @using Apya.Platform.Localization
 @using Apya.Platform.Permissions
 @using Microsoft.AspNetCore.Authorization
@@ -87,6 +88,26 @@
                            maxlength="96" placeholder="@L["Grants:Sources:NamePlaceholder"]" />
                     <input type="url" id="SourceUrl" class="form-control form-control-sm apya-numeric"
                            maxlength="512" placeholder="@L["Grants:Sources:UrlPlaceholder"]" />
+                    <select id="SourceKind" class="form-select form-select-sm" aria-label="@L["Grants:Sources:KindLabel"]">
+                        @foreach (var kind in Enum.GetValues<GrantSourceKind>())
+                        {
+                            <option value="@((int)kind)">@L[$"Grants:Sources:Kind:{kind}"]</option>
+                        }
+                    </select>
+                    <div class="d-flex gap-2">
+                        <select id="SourceReliability" class="form-select form-select-sm" aria-label="@L["Grants:Sources:ReliabilityLabel"]">
+                            @foreach (var reliability in Enum.GetValues<GrantSourceReliability>())
+                            {
+                                <option value="@((int)reliability)">@L[$"Grants:Sources:Reliability:{reliability}"]</option>
+                            }
+                        </select>
+                        <select id="SourceFrequency" class="form-select form-select-sm" aria-label="@L["Grants:Sources:FrequencyLabel"]">
+                            @foreach (var frequency in Enum.GetValues<GrantSourceFrequency>())
+                            {
+                                <option value="@((int)frequency)">@L[$"Grants:Sources:Frequency:{frequency}"]</option>
+                            }
+                        </select>
+                    </div>
                     <div class="form-check mb-0">
                         <input class="form-check-input" type="checkbox" id="SourceActive" checked />
                         <label class="form-check-label small" for="SourceActive">@L["Grants:Sources:Active"]</label>

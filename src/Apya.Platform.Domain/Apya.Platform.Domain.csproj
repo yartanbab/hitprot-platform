@@ -14,6 +14,7 @@
 
   <ItemGroup>
     <EmbeddedResource Include="Grants\SeedData\*.json" />
+    <EmbeddedResource Include="Grants\SourceSeedData\*.json" />
   </ItemGroup>
 
   <ItemGroup>
