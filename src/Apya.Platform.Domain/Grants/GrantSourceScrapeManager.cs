@@ -103,7 +103,7 @@ public class GrantSourceScrapeManager : DomainService
             catch (Exception ex) when (IsQuotaExceeded(ex))
             {
                 // Özet kaydedilmez; kaynak yarın yeniden sıraya girer.
-                return QuotaOutcome(links.Count, 0);
+                return QuotaOutcome(links.Count, 0, 0);
             }
             catch (Exception ex) when (ex is not OperationCanceledException)
             {
@@ -128,7 +128,7 @@ public class GrantSourceScrapeManager : DomainService
         if (quotaHit)
         {
             // Bekleyen detaylar kalır; yarınki koşu (özet değişmediği için yapay zekâya başlık sormadan) onları okur.
-            return QuotaOutcome(links.Count, created);
+            return QuotaOutcome(links.Count, created, published);
         }
 
         var message = $"{links.Count} bağlantı, {classified} yeni başlık sınıflandı, {created} yeni taslak";
@@ -143,10 +143,10 @@ public class GrantSourceScrapeManager : DomainService
         if (detailError != null)
         {
             // Detay adımı yarıda kaldı (kota/sağlayıcı): üretilen taslaklar kalır, koşu hatalı görünür.
-            return new GrantScrapeOutcome(GrantScrapeRunStatus.Hatali, links.Count, created, Clip($"{message}; {detailError}"));
+            return new GrantScrapeOutcome(GrantScrapeRunStatus.Hatali, links.Count, created, Clip($"{message}; {detailError}")) { PublishedCount = published };
         }
 
-        return new GrantScrapeOutcome(GrantScrapeRunStatus.Basarili, links.Count, created, Clip(message));
+        return new GrantScrapeOutcome(GrantScrapeRunStatus.Basarili, links.Count, created, Clip(message)) { PublishedCount = published };
     }
 
     /// <summary>
@@ -375,11 +375,12 @@ public class GrantSourceScrapeManager : DomainService
     private static bool IsQuotaExceeded(Exception ex)
         => ex is BusinessException { Code: PlatformDomainErrorCodes.AiQuotaExceeded };
 
-    private static GrantScrapeOutcome QuotaOutcome(int found, int created)
+    private static GrantScrapeOutcome QuotaOutcome(int found, int created, int published)
         => new(GrantScrapeRunStatus.Atlandi, found, created,
             $"Günlük yapay zekâ kotası doldu; {created} yeni taslak. Kaynak yarın kaldığı yerden taranır.")
         {
-            QuotaExhausted = true
+            QuotaExhausted = true,
+            PublishedCount = published
         };
 
     private static GrantScrapeOutcome Failed(string message)

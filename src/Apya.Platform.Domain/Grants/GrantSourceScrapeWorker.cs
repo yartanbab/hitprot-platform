@@ -52,6 +52,9 @@ public class GrantSourceScrapeWorker : AsyncPeriodicBackgroundWorkerBase
             Logger.LogInformation(
                 "Günlük hibe taraması: {Sources} kaynak, {Ok} başarılı, {Failed} hatalı, {New} yeni taslak.",
                 summary.SourceCount, summary.SucceededCount, summary.FailedCount, summary.NewDraftCount);
+
+            await services.GetRequiredService<GrantScrapeDigestSender>()
+                .SendAsync(summary, services.GetRequiredService<IClock>().Now);
         }
     }
 }
