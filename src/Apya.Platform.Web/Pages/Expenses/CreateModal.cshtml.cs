@@ -8,13 +8,16 @@ using Microsoft.AspNetCore.Mvc.Rendering;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
 using Apya.Platform.Documents;
 using Apya.Platform.Expenses;
+using Apya.Platform.Permissions;
 using Apya.Platform.Projects;
 using Apya.Platform.Tasks;
 using Apya.Platform.Web.Services;
 
 namespace Apya.Platform.Web.Pages.Expenses;
 
-[Authorize]
+// Create izni pencere AÇILIRKEN sorulur (servis de kaydederken aynısını ister): yoksa form
+// doldurulup kaydederken 403 alınırdı.
+[Authorize(PlatformPermissions.Expenses.Create)]
 public class CreateModalModel : AbpPageModel
 {
     private readonly IExpenseAppService _expenseAppService;
