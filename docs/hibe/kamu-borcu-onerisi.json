@@ -1,0 +1,1683 @@
+[
+  {
+    "id": "8a7c798e-a816-4298-8857-a7ec2817b6e5",
+    "name": "TAP Vakfı 1 Aralık Gençlik Fonu (11. Dönem)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "belirsiz",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TAP Vakfı\", kaynak tapv.org.tr, para birimi belirtilmemiş(TL varsayılır) — özel/yerel vakıf ya da TÜBİTAK 1509 başvurusu; kamu fonu değil/karma, TR sayıldı. Önerilen değer kuralı uygular (TR → AÇIK); özel vakıf hibesinde kamu borcu şartı beklenmez, KAPALI yapmayı düşünün."
+  },
+  {
+    "id": "388422b2-e247-4024-8b51-340be59d10a0",
+    "name": "EIT Culture & Creativity Shape Acceleration ve Scale Post-Acceleration",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Culture & Creativity\", kaynak eit.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "715fdb17-ce17-46a9-8fa2-cdb68a9993ab",
+    "name": "Göç Bağlamında Adalete, Hukuki ve Diğer Hizmetlere Erişimi Artırma Hibe Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa Konseyi / Avrupa Birliği\", kaynak coe.int, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "06aebdff-96a1-400b-859d-ca9f522a09c5",
+    "name": "Kadınların Adalete Erişimini Güçlendirme STK Hibe Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa Konseyi / Avrupa Birliği\", kaynak coe.int, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "cb356854-3c35-4fef-8aca-9b3d4381ac93",
+    "name": "ÜNİDES - Üniversite Öğrenci Toplulukları İş Birliği ve Destek Programı (7. Dönem)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Gençlik ve Spor Bakanlığı\", kaynak genclikhizmetleri.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "48d9da42-eed0-4c1f-8032-e70428f30a95",
+    "name": "Ortaklaşa AB-Türkiye Kültürel İşbirliği Proje Teklif Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"İKSV - Ortaklaşa (AB)\", kaynak ortaklasa.iksv.org, para birimi EUR."
+  },
+  {
+    "id": "c6780461-3f98-42c9-8a8c-dd1f0c56a45e",
+    "name": "Avustralya Büyükelçiliği Doğrudan Yardım Programı (DAP) 2026-2027",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avustralya Büyükelçiliği\", kaynak turkey.embassy.gov.au, para birimi USD."
+  },
+  {
+    "id": "8d07b74a-2a3a-4cfc-8e07-8d5041836a0b",
+    "name": "Uluslararası Ortak Yapım Fonu (IKF) 2026",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Goethe-Institut\", kaynak goethe.de, para birimi EUR."
+  },
+  {
+    "id": "662c0fff-3c3a-45c0-80bf-f309b1f03044",
+    "name": "Global EbA Fonu 2026 Küçük ve Orta Ölçekli Hibeler",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Global EbA Fund\", kaynak globalebafund.org, para birimi USD."
+  },
+  {
+    "id": "f1a812af-74f9-4349-87c1-d7a169daa156",
+    "name": "İSTKA 2026 Yaratıcı Ekonominin Güçlendirilmesi Mali Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"İstanbul Kalkınma Ajansı\", kaynak istka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3949536e-8434-4c85-8e3d-90f57bdd259b",
+    "name": "Trakya KA 2026 Tarım ve Kırsal Kalkınma Teknik Destek Programı-02",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Trakya Kalkınma Ajansı\", kaynak trakyaka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "40ccffad-1dd1-45c5-8e87-ff30ea2584f4",
+    "name": "Ahiler KA 2026 Sanayide Verimlilik, Kalite ve Kurumsallaşma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ahiler Kalkınma Ajansı\", kaynak ahika.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "fec47e18-2c35-43f9-85af-9d277926165a",
+    "name": "Internet Freedom Fund",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Open Technology Fund\", kaynak opentech.fund, para birimi USD."
+  },
+  {
+    "id": "9d5b2fba-1b86-49a5-8b79-cf9e352d0d0d",
+    "name": "KOSGEB İstihdamı Koruma Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "84579860-a8c0-4cf9-8074-d2fbfdb8e9e6",
+    "name": "ETKİNİZ AB Programı Destekleri",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"ETKİNİZ AB Programı\", kaynak etkiniz.eu, para birimi EUR."
+  },
+  {
+    "id": "bf11296d-8d52-4c22-8fb9-0b128c0e2aea",
+    "name": "Ankara KA Kreatif Endüstriler Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ankara Kalkınma Ajansı\", kaynak ankaraka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "bbfe3c1e-e223-4d76-8299-87bd6ff467d4",
+    "name": "EIT Urban Mobility 2026 Startup Finansal Destek Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Urban Mobility\", kaynak eit.europa.eu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "5772c7c8-4376-4801-87f4-113a833c133c",
+    "name": "EED Demokrasi Aktörlerine Hibe Desteği",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"European Endowment for Democracy\", kaynak democracyendowment.eu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0360f5d9-dbe0-45f8-874c-ddcbf68ca7ce",
+    "name": "ORAN 2026 Orta Anadolu'yu Keşfet Alternatif Mali Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Tur sonrası) Vergi borcu olmadığına dair belge (6183 sayılı Kanun 22/A)"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Zorunlu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Orta Anadolu Kalkınma Ajansı\", kaynak oran.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0eb70ee3-959a-4a02-892d-1a61c510cd29",
+    "name": "Pulitzer Center Toplumsal Cinsiyet Eşitliği Hibe Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Pulitzer Center\", kaynak pulitzercenter.org, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3d04573f-8d8a-44c5-8bf3-37b658ed9880",
+    "name": "Eureka Celtic-Next 2026 Sonbahar Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "da482a5f-48fa-4302-8f6e-9247cf91301d",
+    "name": "DAKA 2026 Fizibilite Desteği Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme aşaması) Vergi borcu ve SGK borcu olmadığına dair belgeler (genel yönetim kapsamındaki idareler hariç)"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Kosullu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Doğu Anadolu Kalkınma Ajansı\", kaynak daka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "ef764094-62b1-4859-8ee7-29d9872a3f99",
+    "name": "DAKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Anadolu Kalkınma Ajansı\", kaynak daka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "69127840-3761-4dd5-8db2-6fb66fe3e52d",
+    "name": "Urgent Action Fund Güvenlik Hibesi",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Urgent Action Fund\", kaynak urgentactionfund.org, para birimi USD."
+  },
+  {
+    "id": "ff18da78-184e-4827-8112-c4833bc6e53c",
+    "name": "Urgent Action Fund Fırsat Hibesi",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Urgent Action Fund\", kaynak urgentactionfund.org, para birimi USD."
+  },
+  {
+    "id": "c46a8dc0-c744-48f8-8529-3dc2f0772feb",
+    "name": "Women TechEU 2 EIC Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Women TechEU (EIC)\", kaynak womentecheurope.eu, para birimi EUR."
+  },
+  {
+    "id": "e45def71-8011-4f77-8b26-31e061eff34e",
+    "name": "EIT Urban Mobility Öğrenci Girişimci Hibe Programı (SEGS)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Urban Mobility\", kaynak eit.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "d438b58b-cf0f-4f57-859c-fe11c8e7c66b",
+    "name": "DİKA 2026 Fizibilite Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Dicle Kalkınma Ajansı\", kaynak dika.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "13071c23-87a2-46cd-87b0-52ba9db8975b",
+    "name": "KOSGEB Yapay Zekâ Kredi Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "f0fb07a2-09f4-4e82-86a8-a4dc6f1e48ab",
+    "name": "ETKİNİZ Çevresel Haklar ve İklim Adaleti Tematik Desteği",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"ETKİNİZ AB Programı\", kaynak etkiniz.eu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "ad01f38c-1c62-404a-852d-34561be7385e",
+    "name": "Interreg NEXT MED 2026 Üçüncü Teklif Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Interreg NEXT MED (AB)\", kaynak interregnextmed.eu, para birimi EUR."
+  },
+  {
+    "id": "5548aa2b-b0bc-4517-8c59-8f26e0db50bc",
+    "name": "Trakya KA 2026 Teknik Destek-01 Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Trakya Kalkınma Ajansı\", kaynak trakyaka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "75ec7ab6-88b8-406f-85a4-8f29132da230",
+    "name": "AI4Gov-X Mali Destek Çağrısı (Cascade Funding)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"AI4Gov-X (Dijital Avrupa Programı)\", kaynak ai4gov-x.eu, para birimi EUR."
+  },
+  {
+    "id": "e4c88672-7296-41fc-8018-ef4d659c2d3a",
+    "name": "DOKA Yalın Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Karadeniz Kalkınma Ajansı\", kaynak doka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "c5b08132-d354-4af8-8133-44c9613996a3",
+    "name": "DOKA Mavi Ekonomi Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Karadeniz Kalkınma Ajansı\", kaynak doka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "1a77b8a5-5d08-4d64-8542-ad98769cf466",
+    "name": "Eureka Network Afetlerde Dirençlilik 2026 Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "1520121f-2593-4682-8510-847f1d68cd64",
+    "name": "Ahiler KA Tarımsal Üretimde Kapasite Geliştirme Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ahiler Kalkınma Ajansı\", kaynak ahika.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "e09bd00c-ab63-4e1d-87a1-875abf5755c2",
+    "name": "Türkiye-Ermenistan Seyahat Fonu 2026-2027",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "belirsiz",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Hrant Dink Vakfı\", kaynak hrantdink.org, para birimi belirtilmemiş(TL varsayılır) — özel/yerel vakıf ya da TÜBİTAK 1509 başvurusu; kamu fonu değil/karma, TR sayıldı. Önerilen değer kuralı uygular (TR → AÇIK); özel vakıf hibesinde kamu borcu şartı beklenmez, KAPALI yapmayı düşünün."
+  },
+  {
+    "id": "372301eb-10a5-43e0-87cd-269ef9b677c1",
+    "name": "TÜBİTAK 2224 Bilimsel Etkinliklere Katılımı Destekleme Programları",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "cc156473-17c3-437b-8cea-a23d749a86ad",
+    "name": "Ankara KA 2026 Türk Dünyası Turizm Başkenti Ankara Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ankara Kalkınma Ajansı\", kaynak ankaraka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "175b1d1a-25c8-4538-85d1-316b617b34b6",
+    "name": "DİKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Dicle Kalkınma Ajansı\", kaynak dika.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "87e724be-7c13-4657-8d58-e0a681b6cce2",
+    "name": "Çukurova KA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Çukurova Kalkınma Ajansı\", kaynak cka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "02f8c35b-f07a-4e1e-8e40-2a2eee07c8fc",
+    "name": "Eureka Network Biyoteknoloji 2026 Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "1fce25a0-d2a8-48ae-8c31-1d3e2e5073ee",
+    "name": "Ankara KA 2026 Kırsal İşletmeler Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ankara Kalkınma Ajansı\", kaynak ankaraka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "892ae8dc-89cb-4752-8886-cea404af75fd",
+    "name": "ORAN TR72 İmalat Sanayi Ekosistemini Geliştirme Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Orta Anadolu Kalkınma Ajansı\", kaynak oran.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0aa3e3dc-c760-483a-8ad5-a05afc704178",
+    "name": "DOĞAKA 2026 Yeşil Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Akdeniz Kalkınma Ajansı\", kaynak dogaka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "802c7104-182c-40fc-877d-5d5870b849a0",
+    "name": "ORAN Anadoludakiler - Kırsal Kalkınma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Orta Anadolu Kalkınma Ajansı\", kaynak oran.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "d55b781e-1258-4504-84ae-eac9c7f01749",
+    "name": "MEVKA 2026 Kırsal Kalkınma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Mevlana Kalkınma Ajansı\", kaynak mevka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "e323ba32-1c0c-4f1d-82ea-1c5c04d2a027",
+    "name": "FKA 2026 Yönetim Danışmanlığı Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Fırat Kalkınma Ajansı\", kaynak fka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "99394a88-144e-4912-872e-06a0c2c1d539",
+    "name": "IPARD III Programı 2026 Yılı Çağrı Takvimi",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TKDK (IPARD III)\", kaynak tkdk.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "33b93069-6643-4075-8c0d-c8296e30ae5e",
+    "name": "Erasmus for Young Entrepreneurs",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa Komisyonu\", kaynak erasmus-entrepreneurs.eu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "6a23d6a2-fb04-421a-8340-64b9b3d11e28",
+    "name": "MATRA Toplumsal Dönüşüm Programı 2026",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Hollanda Büyükelçiliği\", kaynak netherlandsandyou.nl, para birimi EUR."
+  },
+  {
+    "id": "7306790e-8373-4c98-84c4-d127cbbb8b04",
+    "name": "Eureka Network Projects Açık Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Eureka Network\", kaynak eurekanetwork.org, para birimi belirtilmemiş(TL varsayılır) — özel/yerel vakıf ya da TÜBİTAK 1509 başvurusu; kamu fonu değil/karma, TR sayıldı; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "13926ab6-eaec-4472-8ca4-ca2ccb778c57",
+    "name": "GEKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Güney Ege Kalkınma Ajansı\", kaynak geka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "5134561e-5983-46bc-8e83-1d995e1bc262",
+    "name": "Ankara KA 2026 Ankara Sağlık Turizmi Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ankara Kalkınma Ajansı\", kaynak ankaraka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3a4e8184-8e66-4cc8-86ed-d09b9a9d6c57",
+    "name": "Karacadağ KA 2026 İmalat Sektörlerinde Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Karacadağ Kalkınma Ajansı\", kaynak karacadag.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "51e32fda-9cc6-48f9-822c-ad89e668358f",
+    "name": "Ankara KA 2026 Sosyal Yenilik ve Sosyal Kalkınma Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ankara Kalkınma Ajansı\", kaynak ankaraka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "37ad1d41-c7a4-4747-8f2d-3a5050cf38b3",
+    "name": "GMKA 2026 Teknik Destek Programları (3 Program)",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Güney Marmara Kalkınma Ajansı\", kaynak gmka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3f461312-cd72-4470-8f18-08bf81597cef",
+    "name": "MARKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Marmara Kalkınma Ajansı\", kaynak marka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "8d9dd44b-c954-4686-89c3-d13701c60dd6",
+    "name": "MARKA 2026 Fizibilite Desteği Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Marmara Kalkınma Ajansı\", kaynak marka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "475efa8d-bff0-4e3c-8b1c-be7e66edabeb",
+    "name": "BEBKA 2026 Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Bursa Eskişehir Bilecik Kalkınma Ajansı\", kaynak bebka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "87620271-0b86-4295-8c6d-d4437ba67194",
+    "name": "GEKA 2026 Rekabetçi Sanayi İşletmeleri Alternatif Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme imzası) Yetki belgesi, Vergi Borcu Yoktur Belgesi, SGK Borcu Yoktur Belgesi"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Zorunlu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Güney Ege Kalkınma Ajansı\", kaynak geka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0745f21e-45c6-4e4e-82da-c08dbb1a2ca5",
+    "name": "SERKA 2026 Fizibilite Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme aşaması) SGK ve vergi borcu olmadığına dair belge; yapılandırılmış borçta düzenli ödeme belgesi; vergiden muaf…"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Kosullu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Serhat Kalkınma Ajansı\", kaynak serka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "ef8c6952-cfa0-40e2-8999-5af669cc2e23",
+    "name": "MEVKA 2026 İmalat Sanayinde Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Mevlana Kalkınma Ajansı\", kaynak mevka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "d8915764-4f30-40e4-8d6f-451df659e3f5",
+    "name": "OKA 2026 Anadoludakiler: Turizm ve Yöresel Değerler Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Orta Karadeniz Kalkınma Ajansı\", kaynak oka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "c25a7c71-31b4-4e78-8377-f9f55dab0ab0",
+    "name": "OKA 2026 İhracatta İkiz Dönüşüm Teknik Destek Programı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Orta Karadeniz Kalkınma Ajansı\", kaynak oka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "4a3ff82e-296f-433b-8a71-d0cbebb5266c",
+    "name": "UN Women Kadın Haklarını Güçlendirmeye Yönelik Teknik ve Lojistik Destek Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"UN Women\", kaynak eca.unwomen.org, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "8c5b438f-4b6c-41eb-8b75-fe9ba623d7e9",
+    "name": "Erasmus+ 2023 Yılı Teklif Çağrısı",
+    "file": "ab-ilan-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa Komisyonu\", kaynak erasmus-plus.ec.europa.eu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3c5e8f64-7be9-539c-8ede-d521f2bab00d",
+    "name": "EIC Accelerator 2026 (Open ve Challenges)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa İnovasyon Konseyi (EIC) – Avrupa Komisyonu\", kaynak eic.ec.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "28a84d03-d0e7-5035-9a3c-b9b92ae19cd4",
+    "name": "EIC Pathfinder Challenges 2026",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa İnovasyon Konseyi (EIC) – Avrupa Komisyonu\", kaynak eic.ec.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "91b6fb9f-8377-5817-bd5d-bf171ed6eb0f",
+    "name": "EIC STEP Scale Up 2026",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa İnovasyon Konseyi (EIC) – Avrupa Komisyonu\", kaynak horizon-europe.gouv.fr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "723270f3-9860-57fd-a997-ad7778bfe415",
+    "name": "EIC Transition 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa İnovasyon Konseyi (EIC) – Avrupa Komisyonu\", kaynak eic.ec.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "5f7285f3-8cbb-595c-b1f7-6672e165b75b",
+    "name": "Innowwide 5. Çağrı – Uluslararası Pazar Fizibilite Projeleri",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "belirsiz",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Eureka / Avrupa Komisyonu (Innovative SMEs Ortaklığı)\", kaynak ffg.at, para birimi EUR. Aynı çağrının TÜBİTAK ilanı (\"Innowwide 5. Çağrısı\", veren kurum TÜBİTAK/Eureka) TR sayıldı; bu kayıt Eureka/Avrupa Komisyonu ilanı olduğundan AB sayıldı — iki kaydın kökeni tutarsız, gözden geçirilmeli."
+  },
+  {
+    "id": "c59d8b94-d207-57ca-a035-a40467ee5dbb",
+    "name": "EIT Urban Mobility KOBİ Pazar Genişleme Açık Çağrısı 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Urban Mobility\", kaynak eiturbanmobility.eu, para birimi EUR."
+  },
+  {
+    "id": "9f83d8aa-432a-538e-9ff0-27f8133cfb7d",
+    "name": "EIT Community Enhance NEB 2027 Açık Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Community New European Bauhaus\", kaynak eiturbanmobility.eu, para birimi EUR."
+  },
+  {
+    "id": "3a017e07-487f-5a60-940c-fde8403b36c6",
+    "name": "EIT Health İnovasyon Doğrulama Çağrısı 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Health\", kaynak eit.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "1f71977b-ccdb-5ae2-9f93-f93a2e8bbd92",
+    "name": "EIT Yükseköğretim Girişimi (EIT HEI) 2026 Teklif Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa İnovasyon ve Teknoloji Enstitüsü (EIT)\", kaynak eit-hei.eu, para birimi EUR."
+  },
+  {
+    "id": "5d082801-8d8d-5a54-adfc-5c17b06b47ee",
+    "name": "EIT Culture & Creativity İnovasyon Projeleri Açık Çağrısı 2026",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Culture & Creativity\", kaynak eit.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "2566ae34-f5c0-5db5-91d8-aed6b66024bf",
+    "name": "EIT Culture & Creativity Yaratıcı Teknolojide Yeni Girişimler (Spark) Kuluçka Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Culture & Creativity\", kaynak eit.europa.eu, para birimi EUR."
+  },
+  {
+    "id": "d67eb040-0a89-55d4-b031-93806b91bc1b",
+    "name": "Global EbA Fonu Orta Ölçekli Hibeler – 1. Çağrı (2026)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Global EbA Fund (IUCN / UNEP, IKI)\", kaynak globalebafund.org, para birimi USD."
+  },
+  {
+    "id": "ab8c22bb-36c4-5ee9-9d00-b102272fac23",
+    "name": "EIT Food Seedbed Venture Catalyst Startup Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EIT Food\", kaynak eitfood.eu, para birimi EUR."
+  },
+  {
+    "id": "6cdb6da6-cc47-5f4d-a2ae-e57a71a8f739",
+    "name": "2027 Avrupa Kadın Yenilikçiler Ödülü",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Avrupa İnovasyon Konseyi (EIC) ve EIT\", kaynak eit.europa.eu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "8ecdb24d-cc45-5671-8088-cb6359f04a94",
+    "name": "Alanı Genişlet Cansuyu Desteği (Dönem I)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"GoFor / Sivil Toplum için Destek Vakfı\", kaynak alanigenislet.org, para birimi EUR."
+  },
+  {
+    "id": "a57d3ee0-8194-5f6e-a413-5163e3d251c4",
+    "name": "Alanı Genişlet Çekirdek Destek (Dönem I)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"GoFor / Sivil Toplum için Destek Vakfı\", kaynak alanigenislet.org, para birimi EUR."
+  },
+  {
+    "id": "5b5ff2d8-039b-5e31-aa59-9c259e837f34",
+    "name": "Alanı Genişlet Köklenme Desteği",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"GoFor / Sivil Toplum için Destek Vakfı\", kaynak alanigenislet.org, para birimi EUR."
+  },
+  {
+    "id": "ae8c001d-64f0-5138-a74b-15182366e695",
+    "name": "Wikimedia Rapid Fund (Hızlı Fon) 2026/3",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Wikimedia Foundation\", kaynak meta.wikimedia.org, para birimi USD."
+  },
+  {
+    "id": "71a81335-c407-56e1-87de-05f05ee69aa7",
+    "name": "NED (National Endowment for Democracy) Hibe Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"National Endowment for Democracy\", kaynak ned.org, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "092bceef-01bc-51ff-9d30-c3e69637aab0",
+    "name": "Front Line Defenders Koruma Hibeleri",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Front Line Defenders\", kaynak frontlinedefenders.org, para birimi EUR."
+  },
+  {
+    "id": "a5c31d06-dce3-5532-9d58-53649d10a243",
+    "name": "MIT Solve 2027 Küresel Ekonomik Refah Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"MIT Solve\", kaynak solve.mit.edu, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "dd89fb1b-62a9-54cd-9d07-78130c0f027a",
+    "name": "Awesome Foundation Doğa Koruma ve İklim Mikro Hibesi",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Awesome Foundation (Conservation & Climate Chapter)\", kaynak awesomefoundation.org, para birimi USD."
+  },
+  {
+    "id": "f239946e-3c3f-5007-8f4a-337edf1c5794",
+    "name": "FMSH THEMIS Araştırma Hareketliliği Programı 2027",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Fondation Maison des Sciences de l'Homme (FMSH)\", kaynak fmsh.fr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "319d5064-5bed-5845-beac-ba1774d64f41",
+    "name": "POLICY ENLARGE Halklar Arası İş Birliği Küçük Hibeleri (Araç 3)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"POLICY ENLARGE (Ufuk Avrupa projesi / FundingBox)\", kaynak enlargement-infohub.eu, para birimi EUR."
+  },
+  {
+    "id": "ee50c0c0-74b4-597b-b234-ab95215d0469",
+    "name": "Mohamed bin Zayed Tür Koruma Fonu — Ocak 2027 Dönemi",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Mohamed bin Zayed Species Conservation Fund\", kaynak speciesconservation.org, para birimi USD."
+  },
+  {
+    "id": "3e139d0a-d192-5020-bf28-31d5f4e19365",
+    "name": "National Geographic Society — The Human Thread Hikâye Anlatımı Hibesi",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"National Geographic Society\", kaynak nationalgeographic.org, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "04170776-319e-5056-8265-dd21ee3a106e",
+    "name": "TÜBİTAK 1007 Balistik Kıyafet Geliştirilmesi Projesi Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "c0c5e321-8a40-5244-a530-465425493299",
+    "name": "TÜBİTAK 1007 Balistik Amaçlı Aromatik Poliamid Geliştirilmesi Projesi Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3d2c65e7-3157-5bda-bb2e-786448d0e2b0",
+    "name": "Ufuk Avrupa BiodivERsA+ 2026 Ortak Çağrısı (BiodivFuture)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Ufuk Avrupa\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "054078ac-cacb-51e1-93bd-da003d8a62d0",
+    "name": "TÜBİTAK 1831 Yeşil İnovasyon Teknoloji Mentörlük Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "6073a4db-f895-5004-ba3b-d5a32857fa8c",
+    "name": "Teknoloji Hamlesi Programı – İleri Malzeme Teknolojileri ve Kritik Hammaddeler Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Sanayi ve Teknoloji Bakanlığı\", kaynak hamle.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "74c6f62e-07f6-5847-ad0a-2a7fb068b7bc",
+    "name": "KOSGEB Stratejik Ürün Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "f50f9c52-d8e3-5f10-bf79-f9095836dc11",
+    "name": "KOSGEB Girişimci Destek Programı – İş Kurma Desteği",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "5a824ebc-1bec-5564-94dd-56270a37c4ed",
+    "name": "KOSGEB KOBİ Dijital Dönüşüm Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "685162bb-914e-5e47-ad61-2b9d24d54fdb",
+    "name": "KOSGEB YÖNDE – Yönderlik ve Değerlendirme Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "f4e978f1-78c5-5279-98dc-3727556c6662",
+    "name": "KOSGEB Sektörel Gelişim Merkezi (SEGEM) Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "335711c4-c3b1-5294-aa0a-e958f0ff4841",
+    "name": "KOSGEB Teknoloji Merkezi (TEKMER) Destek Programı – Kuruluş Desteği",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"KOSGEB\", kaynak kosgeb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "873dd1de-0276-5ffd-baa6-4b90fde49e37",
+    "name": "Ticaret Bakanlığı Pazara Giriş Belgesi Desteği (5973 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ticaret Bakanlığı\", kaynak ticaret.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "f1ebd5ca-8d41-5e96-86eb-a6a3afaa33b2",
+    "name": "Ticaret Bakanlığı Yurt Dışı Fuar Katılım Desteği (5973 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ticaret Bakanlığı\", kaynak ticaret.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "ebf1067f-88c7-50f6-b9ee-cdcda67ea842",
+    "name": "Ticaret Bakanlığı Marka ve TURQUALITY® Desteği (5973 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ticaret Bakanlığı\", kaynak ticaret.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "1fb6921e-9069-51ef-bf3f-1657cfaae6de",
+    "name": "Ticaret Bakanlığı E-İhracat Destekleri (5986 sayılı Karar)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Ticaret Bakanlığı\", kaynak ticaret.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "d1a040b3-059d-5e99-8b5a-c28028701b7d",
+    "name": "İŞKUR İşbaşı Eğitim Programı (İşveren Desteği)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"İŞKUR (Türkiye İş Kurumu)\", kaynak iskur.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "5ec5b72b-1720-5943-aa16-21b3a5e4fc44",
+    "name": "Kültür ve Turizm Bakanlığı Sinema Genel Müdürlüğü Etkinlik ve Proje Destekleri",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Kültür ve Turizm Bakanlığı\", kaynak sinema.ktb.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0e407df0-6559-545d-b141-b4c9614d2f33",
+    "name": "Teknogirişim Rozeti (Sanayi ve Teknoloji Bakanlığı)",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Sanayi ve Teknoloji Bakanlığı\", kaynak teknogirisim.sanayi.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "78a5de12-6a92-52dd-a264-22ad2bda00ae",
+    "name": "Yatırım Teşvik Belgesi – 9903 sayılı Yatırımlarda Devlet Yardımları Hakkında Karar",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "SGK ve vergi borcu bulunmaması şartı aranır",
+      "SGK borcu bulunmadığına dair yazı/barkodlu belge"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Zorunlu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Sanayi ve Teknoloji Bakanlığı\", kaynak resmigazete.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "2503a5be-ee7d-5cfe-9718-3d96a9cade91",
+    "name": "IPARD III M7 – Çiftlik Faaliyetlerinin Çeşitlendirilmesi ve İş Geliştirme 2026 Çağrısı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TKDK (IPARD III)\", kaynak tkdk.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "461717ee-9d9c-5c79-99e0-bb9a81d07e2c",
+    "name": "OKA 2026 Katma Değerli Üretim ve İhracat Odaklı Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme aşaması) Vergi dairesinden vadesi geçmiş borç olmadığına dair yazı (genel yönetim kapsamı dışındaki tüzel kişiler…",
+      "(Sözleşme aşaması) SGK'ya vadesi geçmiş borç olmadığına dair belge"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Kosullu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Orta Karadeniz Kalkınma Ajansı\", kaynak oka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "184b1bc3-ace6-5a61-b317-5e463678a452",
+    "name": "OKA 2026 Turizm Odaklı Yatırım Projeleri Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme aşaması) Vergi dairesinden vadesi geçmiş borç olmadığına dair yazı; SGK borcu olmadığına dair belge; %3 haciz…"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Kosullu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Orta Karadeniz Kalkınma Ajansı\", kaynak oka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "7c889b04-3702-5d48-8f96-6bded3ec0195",
+    "name": "OKA 2026 Sosyal Kalkınma ve Girişimcilik Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Orta Karadeniz Kalkınma Ajansı\", kaynak oka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "c4650853-d173-54fb-b809-ac09a56e0310",
+    "name": "KUZKA 2026 Destinasyon Geliştirme Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Kuzey Anadolu Kalkınma Ajansı\", kaynak kuzka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "1d771135-4e91-5489-a99f-0a002538bc94",
+    "name": "KUZKA 2026 Tarımda Verimlilik ve Katma Değerin Artırılması Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Kuzey Anadolu Kalkınma Ajansı\", kaynak kuzka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "4ef474eb-d82c-5990-bb8c-23e3fb1fabf6",
+    "name": "KUZKA 2026 Yerel Ürün Ticarileştirme ve KOBİ Destek Merkezi Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Kuzey Anadolu Kalkınma Ajansı\", kaynak kuzka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "1f0bc60a-0f50-524b-9da2-ea234badcf0d",
+    "name": "MEVKA 2026 Sosyal Kalkınma ve Girişimcilik Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Mevlana Kalkınma Ajansı\", kaynak mevka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "468182b3-d1b5-5d58-a303-86fe6ece496d",
+    "name": "MEVKA 2026 Turizm Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Mevlana Kalkınma Ajansı\", kaynak mevka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "da393418-ce2f-54b8-9857-ed928a663aec",
+    "name": "DOKA 2026 Turizm Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Doğu Karadeniz Kalkınma Ajansı\", kaynak doka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "b599401a-de52-5c82-b567-161c1bff4d0f",
+    "name": "Çukurova KA 2026 Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Çukurova Kalkınma Ajansı\", kaynak cka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "48d0272a-9f03-5de3-a1ec-4d95d9e56a93",
+    "name": "SERKA 2026 Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Serhat Kalkınma Ajansı\", kaynak serka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0d4da783-af47-53c3-acc0-b62fe0a7985f",
+    "name": "MARKA 2026 Yenilikçi Tarım Faizsiz Kredi Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme aşaması) Vergi Borcu Yoktur Yazısı (sözleşmeden en fazla 15 gün önce; merkez ve tüm şubeleri kapsayan)",
+      "(Sözleşme aşaması) SGK Borcu Yoktur Yazısı (en fazla 15 gün önce)"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Zorunlu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Doğu Marmara Kalkınma Ajansı\", kaynak marka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "e52f4149-a666-59d8-8312-7bceacca5665",
+    "name": "BAKKA 2026 Yönetim Danışmanlığı Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Batı Karadeniz Kalkınma Ajansı\", kaynak bakka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0c93d2b2-9cdf-56e9-bc4b-de0455756f63",
+    "name": "BAKKA 2026 Yerel Ürünlerin Markalaşması Teknik Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Batı Karadeniz Kalkınma Ajansı\", kaynak bakka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "4e5e6dd1-4f50-558d-ab20-039b3506e3e4",
+    "name": "BAKKA 2026 Fizibilite Desteği Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Batı Karadeniz Kalkınma Ajansı\", kaynak bakka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "83e8d687-9581-58ab-aa51-0de844b2c1ac",
+    "name": "KUDAKA 2026 Anadoludakiler Coğrafi İşaretli Ürünlerin Üretimi ve Tanıtımı Mali Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Kuzeydoğu Anadolu Kalkınma Ajansı\", kaynak kudaka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "e314c1df-62e2-5a01-8329-eace8ade8d62",
+    "name": "FKA 2026 Uygulamalı Dış Ticaret Danışmanlığı Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"Fırat Kalkınma Ajansı\", kaynak fka.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "6b0a1a42-66e9-5282-86d4-27feb9d2237b",
+    "name": "İSTKA GovTech İstanbul Destek Programı",
+    "file": "arastirma-2026-10-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"İstanbul Kalkınma Ajansı\", kaynak istka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "766724c8-4fed-4410-8a97-80583376d2cf",
+    "name": "Alanı Genişlet Gençlik Örgütleri Destek Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"GoFor / Sivil Toplum için Destek Vakfı\", kaynak alanigenislet.org, para birimi EUR."
+  },
+  {
+    "id": "e5b71c13-ee84-4c84-8812-460ed537fb29",
+    "name": "Selanik Belgesel Festivali Docs in Progress Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Selanik Uluslararası Belgesel Festivali\", kaynak filmfestival.gr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3229c14f-477d-4ebb-8709-89ff2105063d",
+    "name": "Sumitomo Vakfı Yurt Dışı Kültürel Miras Koruma Hibesi",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Sumitomo Vakfı\", kaynak sumitomo.or.jp, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "578731a1-f2b4-4f9d-8647-8d9e2d5aad5c",
+    "name": "Cold Noses Vakfı Hayvan Refahı Hibesi",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Cold Noses Vakfı\", kaynak coldnosesfoundation.org, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "77d3a820-8f60-4a0e-8fef-311739307834",
+    "name": "EFCSN Doğruluk Kontrolü Kuruluşları Koruma Hibesi",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"EFCSN (Avrupa Birliği)\", kaynak protection.efcsn.com, para birimi EUR."
+  },
+  {
+    "id": "81b44b1d-f341-4405-8846-a6ef06191b4d",
+    "name": "Akdeniz Tatlı Su Ekosistemleri Donörler Girişimi (DIMFE) 2026 Hibe Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"DIMFE\", kaynak dimfe.org, para birimi EUR."
+  },
+  {
+    "id": "fc3259eb-0b42-4cc6-8609-d4265997bb9b",
+    "name": "Ankara KA Sosyal Girişimcilik Ekosistemi Kapasite Geliştirme Mali Destek Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "kesin",
+    "sources": [
+      "(Sözleşme aşaması) SGK prim ve vergi borcu olmadığına/yapılandırıldığına dair belge (en fazla 15 gün önce alınmış)"
+    ],
+    "note": "Açık kanıt: borç yoktur belgesi/şartı. Belge yükümlülüğü: Zorunlu (çoğu sözleşme aşamasında; \"Kosullu\" = genel yönetim kapsamı dışındaki kuruluşlar için). Köken TR: veren kurum \"Ankara Kalkınma Ajansı\", kaynak ankaraka.org.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "b87559bc-af4b-4102-88b7-b1f25dc24650",
+    "name": "Oneness Revival Team Yerel ve Taban Örgütleri Hibesi (2026)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Oneness Revival Team\", kaynak onenessrevivalteam.info, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "609f2d58-40ee-4a2b-8873-ee848ccf0771",
+    "name": "CIVICUS Kriz Müdahale Fonu 2026",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"CIVICUS\", kaynak civicus.org, para birimi USD."
+  },
+  {
+    "id": "3c0598f4-f4c9-4957-83bf-e18844fe6190",
+    "name": "Wildlife Acoustics Ekipman Hibesi 2026",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Wildlife Acoustics\", kaynak stgm.org.tr, para birimi USD."
+  },
+  {
+    "id": "25cddf28-e126-4616-8702-cbfb39ca986e",
+    "name": "Sense Foundation Brussels 2026 Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Sense Foundation Brussels\", kaynak sensefoundationbrussels.org, para birimi EUR."
+  },
+  {
+    "id": "d5f9c648-601d-48c8-89cd-47eaffb7b8b0",
+    "name": "Generations Global Grant — Çocuk İstismarını Önleme Öğrenci Projeleri",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": false,
+    "origin": "AB/Uluslararası",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → AB/Uluslararası varsayılanı KAPALI. Köken AB/Uluslararası: veren kurum \"Institute for Equality in Development Innovations\", kaynak generationsgrant.github.io, para birimi USD."
+  },
+  {
+    "id": "c46ec97e-d232-458c-85be-f65138e0db56",
+    "name": "TÜBİTAK 2531 TÜBİTAK–DAAD (Almanya) İkili İş Birliği Seyahat Desteği 7. Çağrı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "fd923a54-5e63-43db-8bf7-33cecdfca71e",
+    "name": "TÜBİTAK 2247-A Ulusal Lider Araştırmacılar ve 2247-D Ulusal Genç Liderler Programı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "4f93e10a-9547-4226-830c-778dec2b1097",
+    "name": "Eureka Globalstars Japonya 2026 Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "12a5e73a-118a-43bc-84b7-3f6cb2acc24a",
+    "name": "TÜBİTAK 2572 TÜBİTAK–Ürdün (NCRD) İkili İşbirliği Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "43c377e6-a42d-4a28-86b1-b25b09e7b4dc",
+    "name": "TÜBİTAK 2223 Yurt İçi Bilimsel Etkinlikleri Destekleme Programları",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "0d49f7e2-9170-4f78-8b64-a7ebe5a89ea6",
+    "name": "TÜBİTAK 1007 Alternatif Haberleşme Sistemi Geliştirilmesi Projesi Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "3aeaba1d-909f-4880-872c-b15909d0c5fc",
+    "name": "Innowwide 5. Çağrısı (Yenilikçi KOBİ’ler İçin Avrupa Ortaklığı)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "c7d8b6ec-0fa8-4632-800e-240b2f6648d6",
+    "name": "Ufuk Avrupa Sürdürülebilir Mavi Ekonomi Ortaklığı (SBEP) 2026 Ortak Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Ufuk Avrupa\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "34359703-6065-46ae-87c7-f911e87ef752",
+    "name": "Ufuk Avrupa FOREST Ortaklığı 2026 Ortak Çağrısı (FORESTPathways)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Ufuk Avrupa\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "8cfbe5ec-ad48-48f4-89c6-faa21f711c0a",
+    "name": "TÜBİTAK 4006 Bilim Fuarları Destekleme Programı (13. Dönem)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "06ae482e-e0fa-429a-8659-7c99e8807957",
+    "name": "TÜBİTAK 2518 TÜBİTAK–Özbekistan (MHESI) İkili İşbirliği Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "606fb1a2-5cb9-4649-80fe-42ecda745ab6",
+    "name": "Ufuk Avrupa Su Güvenliği Ortaklığı (Water4All) 2026 Ortak Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Ufuk Avrupa\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "816b6af9-4803-4cf2-8291-3ec700252a06",
+    "name": "Ufuk Avrupa Kentsel Geçişler Ortaklığı (DUT) 2026 Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Ufuk Avrupa\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "fc3e1045-ec8c-4285-80aa-e4c9f665596c",
+    "name": "TÜBİTAK 1707 Siparişe Dayalı Ar-Ge KOBİ Destekleme Çağrısı (2026/3)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "bc2c7522-af99-4942-8021-27cf85f36137",
+    "name": "BiGG+ Tohum Yatırım 2026 Yılı 1. Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "ada2a97f-f366-47de-8dff-eba3a4f33df6",
+    "name": "Eureka EUROGIA2030 Kümesi 31. Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "33b39068-2df9-4292-8cf1-d279ba5a9cfe",
+    "name": "TÜBİTAK 1501 Sanayi Ar-Ge Destek Programı (2026/2)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "eb8cfcb6-0cad-4f04-8679-cfb171f97471",
+    "name": "TÜBİTAK 1507 KOBİ Ar-Ge Başlangıç Destek Programı (2026/2)",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  },
+  {
+    "id": "dbfe4bbe-8633-47fc-89b6-07668278fdc7",
+    "name": "Eureka Xecs 2026 Uygulamalı Kuantum Teknolojileri Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "82420e3c-0298-4775-8e9f-d5cd1f0e2e39",
+    "name": "Eureka SMART Kümesi 10. Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Eureka\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır); KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "ab87050d-729d-4a4d-861e-0798b29293d5",
+    "name": "Temiz Enerji Geçişi Ortaklığı (CETPartnership) 2026 Ortak Çağrısı",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK / Ufuk Avrupa\", kaynak tubitak.gov.tr, para birimi EUR; KARMA: yurt içi/AB ortak çağrı, Türk ortağı ulusal kurum (TÜBİTAK/TKDK) fonluyor → TR sayıldı."
+  },
+  {
+    "id": "372301eb-10a5-43e0-87cd-269ef9b677c1",
+    "name": "TÜBİTAK 2224 Bilimsel Etkinliklere Katılımı Destekleme Programları",
+    "file": "stgm-tubitak-hibe-duyurulari.json",
+    "requiresNoPublicDebt": true,
+    "origin": "TR",
+    "confidence": "varsayılan",
+    "sources": [],
+    "note": "Seed metin/belgelerinde kamu borcu şartı geçmiyor → TR varsayılanı AÇIK. Köken TR: veren kurum \"TÜBİTAK\", kaynak tubitak.gov.tr, para birimi belirtilmemiş(TL varsayılır)."
+  }
+]
