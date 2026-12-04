@@ -1,6 +1,6 @@
 # Hibe kataloğu — asgari proje deneyimi önerisi
 
-> **Durum:** ÖNERİ — kullanıcı onayı bekliyor. Seed JSON'larına ve koda dokunulmadı. Makine verisi: [`proje-deneyimi-onerisi.json`](proje-deneyimi-onerisi.json) (`id, name, file, minExperienceBand, isPreference, confidence, sources, note`).
+> **Durum:** UYGULANMAYACAK (2026-12-04 kararı). Şart yalnız 3 programda var. Programda bu alan yok ve profildeki "Proje deneyimi" eşleştirmede kullanılmıyor. 3 program için eşleştirme kuralı açmaya değmez görüldü. Tohum verisine ve koda dokunulmadı; bu doküman kayıt olarak duruyor. Makine verisi: [`proje-deneyimi-onerisi.json`](proje-deneyimi-onerisi.json) (`id, name, file, minExperienceBand, isPreference, confidence, sources, note`).
 
 Bant değerleri (`NgoProjectExperienceBand`): Yok=0, BirUc=1 (1-3 proje), DortOn=2, OnBirYirmiBes=3, YirmiBesUstu=4. `null` = şart yok. Kaynak yalnız seed metinleridir (`eligibleApplicants`, `description`, `objective`, `priorities`, `documents`); gerçek çağrı rehberlerindeki puanlama ölçütleri seed'de yoksa burada da yoktur.
 
