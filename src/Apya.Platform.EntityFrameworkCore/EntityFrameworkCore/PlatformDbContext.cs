@@ -693,6 +693,9 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.Name).IsRequired().HasMaxLength(128);
                 b.Property(x => x.Code).IsRequired().HasMaxLength(32);
                 b.Property(x => x.CoverImageFileName).HasMaxLength(256);
+                // Faz 3 · Durum int saklanır; mevcut satırlar göçte Active (1) olur. Modelde varsayılan
+                // YOK: Planned (0) CLR varsayılanı olduğundan EF onu "atanmamış" sayıp DB varsayılanını yazardı.
+                b.Property(x => x.StatusReason).HasMaxLength(Project.MaxStatusReasonLength);
                 b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId);
                 // APYA-132: Customer ilişkisi + Type filtreleme
                 b.HasOne<Customer>().WithMany().HasForeignKey(x => x.CustomerId).OnDelete(DeleteBehavior.SetNull);

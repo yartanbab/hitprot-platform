@@ -139,6 +139,9 @@ public class BoardColumnAppService : PlatformAppService, IBoardColumnAppService
             throw new BusinessException("Apya:BoardColumn:CrossProjectMove");
         }
 
+        // Faz 3 · Kapalı projenin panosunda kart taşınmaz.
+        await LazyServiceProvider.LazyGetRequiredService<ProjectManager>().EnsureOpenAsync(task.ProjectId);
+
         // HER kolon Status'u kendi temel durumuna çeker; ayrım kolon bağında:
         // sistem kolonunda bağ TEMİZLENİR (kart durum kolonunda yaşar), özel
         // kolonda KORUNUR (kart kolonda durur, durumu da hizalanır).
@@ -163,6 +166,14 @@ public class BoardColumnAppService : PlatformAppService, IBoardColumnAppService
             throw new UserFriendlyException("Sistem kolonunun temsil ettiği durum değiştirilemez.");
         }
 
+        // Faz 3 · Mevcut kartlara uygulanacaksa görev durumunu değiştirmenin kapısı burada da
+        // geçerli — eşleme kaydedilmeden ÖNCE: durum değiştirme izni ve açık proje.
+        if (input.ApplyToExistingTasks)
+        {
+            await AuthorizationService.CheckAsync(PlatformPermissions.Tasks.ChangeStatus);
+            await LazyServiceProvider.LazyGetRequiredService<ProjectManager>().EnsureOpenAsync(col.ProjectId);
+        }
+
         col.SetStatusValue(input.StatusValue);
         await _columnRepository.UpdateAsync(col, autoSave: true);
 
@@ -170,11 +181,16 @@ public class BoardColumnAppService : PlatformAppService, IBoardColumnAppService
         // kullanıcı isterse kolonda hâlihazırda duranları da hizalar.
         if (input.ApplyToExistingTasks)
         {
+            // İptal edilmiş görev dokunulmaz (iptalden yalnız geri alma ile çıkılır); her değişiklik
+            // pano sürüklemesindeki gibi bildirim yayınlar.
+            var actorName = TaskPersonName.Of(CurrentUser.Name, CurrentUser.SurName, CurrentUser.UserName);
             var tasks = await _taskRepository.GetListAsync(t => t.BoardColumnId == id);
-            foreach (var t in tasks)
+            foreach (var t in tasks.Where(t => t.Status != Apya.Platform.Tasks.TaskStatus.Cancelled))
             {
+                var before = TaskChangeSnapshot.Of(t);
                 t.ChangeStatus((Apya.Platform.Tasks.TaskStatus)col.GetEffectiveStatusValue(), Clock.Now);
-                await _taskRepository.UpdateAsync(t);
+                await _taskRepository.UpdateAsync(t, autoSave: true);
+                await _taskManager.PublishChangesAsync(t, before, CurrentUser.Id, actorName);
             }
         }
 

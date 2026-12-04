@@ -69,6 +69,7 @@ public class InvoiceManager : DomainService
         Guid? budgetLineId = null,
         string? vatExemptionReference = null)
     {
+        await EnsureProjectOpenAsync(projectId); // Faz 3 · kapalı projeye fatura kesilmez
         var invoice = new Invoice(
             GuidGenerator.Create(),
             CurrentTenant.Id,
@@ -138,6 +139,7 @@ public class InvoiceManager : DomainService
         var query = await _invoiceRepository.WithDetailsAsync(x => x.Items);
         var invoice = await AsyncExecuter.FirstOrDefaultAsync(query.Where(x => x.Id == invoiceId))
             ?? throw new Volo.Abp.Domain.Entities.EntityNotFoundException(typeof(Invoice), invoiceId);
+        await EnsureProjectOpenAsync(invoice.ProjectId); // Faz 3
 
         invoice.Update(invoiceNumber, invoiceDate, dueDate, taxRate, direction, customerId);
         foreach (var item in items)
@@ -194,6 +196,7 @@ public class InvoiceManager : DomainService
         }
 
         var invoice = await _invoiceRepository.GetAsync(invoiceId);
+        await EnsureProjectOpenAsync(invoice.ProjectId); // Faz 3
         var isSales = invoice.Direction == InvoiceDirection.Sales;
 
         // İptal faturada UpdateStatus sessizce dönüyordu ama ödeme, kasa ve cari kaydı yine yazılıyordu.
@@ -250,6 +253,7 @@ public class InvoiceManager : DomainService
     public async Task<Invoice> CancelAsync(Guid invoiceId, string reason)
     {
         var invoice = await _invoiceRepository.GetAsync(invoiceId);
+        await EnsureProjectOpenAsync(invoice.ProjectId); // Faz 3
 
         if (await _paymentRepository.AnyAsync(p => p.InvoiceId == invoiceId))
         {
@@ -280,6 +284,7 @@ public class InvoiceManager : DomainService
     {
         var payment = await _paymentRepository.GetAsync(paymentId);
         var invoice = await _invoiceRepository.GetAsync(payment.InvoiceId);
+        await EnsureProjectOpenAsync(invoice.ProjectId); // Faz 3
 
         var movements = await _cashMovementRepository.GetListAsync(
             m => m.ReferenceId == paymentId && m.Source == CashMovementSource.Invoice);
@@ -400,4 +405,7 @@ public class InvoiceManager : DomainService
             (isSales ? "Tahsilat: " : "Tedarikçi ödemesi: ") + invoice.InvoiceNumber,
             CurrentTenant.Id), autoSave: true);
     }
+
+    private Task EnsureProjectOpenAsync(Guid projectId)
+        => LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>().EnsureOpenAsync(projectId);
 }

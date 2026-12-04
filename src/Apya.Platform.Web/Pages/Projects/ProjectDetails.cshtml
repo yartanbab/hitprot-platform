@@ -138,6 +138,21 @@
             <span class="apya-chip apya-chip-brand apya-console-code-chip">
                 <i class="fa fa-tag me-1" aria-hidden="true"></i>@Model.Project?.Code
             </span>
+            @* Faz 3 · Elle verilen durum; "Devam ediyor" çip basmaz (varsayılan). *@
+            @switch (Model.Project?.Status)
+            {
+                case Apya.Platform.Projects.ProjectStatus.Closed:
+                    <span class="apya-chip apya-chip-neutral" title="Görev ve finans kaydı eklenemez, değiştirilemez. Yeniden açmak için ⋯ menüsünden durumu değiştirin.">
+                        <i class="fa fa-lock me-1" aria-hidden="true"></i>Kapandı
+                    </span>
+                    break;
+                case Apya.Platform.Projects.ProjectStatus.OnHold:
+                    <span class="apya-chip apya-chip-warning">Beklemede</span>
+                    break;
+                case Apya.Platform.Projects.ProjectStatus.Planned:
+                    <span class="apya-chip apya-chip-neutral">Planlandı</span>
+                    break;
+            }
             <button type="button" class="apya-console-copy" data-copy-code="@Model.Project?.Code"
                     aria-label="Proje kodunu kopyala" title="Proje kodunu kopyala">
                 <i class="fa fa-copy" aria-hidden="true"></i>
@@ -407,6 +422,10 @@
                         <span class="apya-console-menu-icon"><i class="fa fa-pen" aria-hidden="true"></i></span>
                         Projeyi düzenle
                     </a>
+                    <button type="button" class="apya-console-menu-item" data-project-status="@Model.Id">
+                        <span class="apya-console-menu-icon"><i class="fa fa-flag" aria-hidden="true"></i></span>
+                        Durumu değiştir
+                    </button>
                 }
                 @if (hasBudget)
                 {

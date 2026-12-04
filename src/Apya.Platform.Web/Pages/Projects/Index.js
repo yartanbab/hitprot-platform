@@ -186,7 +186,7 @@ $(function () {
         };
     }
 
-    var STATUS_TONE = { 'Aktif': 'positive', 'Risk': 'negative', 'Planlama': 'neutral' };
+    var STATUS_TONE = { 'Aktif': 'positive', 'Risk': 'negative', 'Planlama': 'neutral', 'Beklemede': 'warning', 'Kapandı': 'neutral' };
 
     // ============================================================ RİSK (§5)
     // TEK FONKSİYON: liste, kart, mobil ve panel hepsi bunu kullanır.
@@ -216,9 +216,14 @@ $(function () {
         // kategorisini yeniden adlandıramaz ama kendi kategorisine "Hibe" diyebilir —
         // ada bakılsa o projeler de hibe sayılırdı.
         { key: 'grant', label: 'Hibe', test: function (p) { return p.categorySystemKey === 1; } },
-        { key: 'event', label: 'Etkinlik', test: function (p) { return p.categorySystemKey === 2; } }
+        { key: 'event', label: 'Etkinlik', test: function (p) { return p.categorySystemKey === 2; } },
+        // Faz 3 · Kapalı projeler varsayılan olarak gizli; yalnız bu çipte görünür.
+        { key: 'closed', label: 'Kapalı', test: function (p) { return isClosed(p); } }
     ];
     var FILTER_KEYS = FILTERS.map(function (f) { return f.key; });
+    function isClosed(p) { return p.status === 3; }
+    // Kapalı projeler yalnız "Kapalı" çipinde; diğer her çip (Tümü dahil) onları dışarıda bırakır.
+    function closedMatches(key) { return function (p) { return isClosed(p) === (key === 'closed'); }; }
     function filterByKey(key) {
         for (var i = 0; i < FILTERS.length; i++) { if (FILTERS[i].key === key) { return FILTERS[i]; } }
         return FILTERS[0];
@@ -263,7 +268,7 @@ $(function () {
     }
 
     function visible() {
-        return sortItems(scoped().filter(filterByKey(state.filter).test));
+        return sortItems(scoped().filter(closedMatches(state.filter)).filter(filterByKey(state.filter).test));
     }
 
     function hasActiveNarrowing() {
@@ -520,6 +525,8 @@ $(function () {
         var all = state.myScope
             ? state.items.filter(function (p) { return p.isAssignedToMe; })
             : state.items;
+        // Faz 3 · Kapalı projeler portföy sayaçlarına girmez (listede de varsayılan gizli).
+        all = all.filter(function (p) { return !isClosed(p); });
 
         // Liste hiç gelmediyse (yükleniyor ya da yüklenemedi) proje sayaçları "—": boş
         // diziden hesaplanan "0 aktif proje · %0" yalan olurdu. Görev sayaçları ayrı
@@ -528,7 +535,7 @@ $(function () {
             $('#KpiActiveProjects, #KpiTotalBudget, #KpiAvgProgress, #KpiAtRisk').text('—');
             $('#KpiOverdueTasks, #KpiDueSoonTasks').text('—');
         } else {
-            $('#KpiActiveProjects').text(all.filter(function (p) { return p.displayStatus !== 'Planlama'; }).length);
+            $('#KpiActiveProjects').text(all.filter(function (p) { return p.displayStatus !== 'Planlama' && p.displayStatus !== 'Beklemede'; }).length);
             if (CAN_VIEW_BUDGET) {
                 $('#KpiTotalBudget').text(money(all.reduce(function (s, p) { return s + (p.totalBudget || 0); }, 0)));
             }
@@ -564,7 +571,7 @@ $(function () {
 
         var base = scoped();
         var html = FILTERS.map(function (f) {
-            var count = base.filter(f.test).length;
+            var count = base.filter(closedMatches(f.key)).filter(f.test).length;
             // is-empty: sayısı 0 olan çip mobilde basılmaz (apya-shell.css §22.10).
             // "Tümü" dışarıda — o sıfırlama çipi, sayısı 0 olsa da kalmalı.
             var cls = 'apya-chip apya-proj-filter' +
@@ -1136,9 +1143,11 @@ $(function () {
         var id = String($(this).closest('[data-task-id]').data('task-id'));
         var t = drawer.tasks.filter(function (x) { return x.id === id; })[0];
         if (!t || drawer.busy[id]) { return; }
+        // Faz 3: iptalden yalnız "İptali geri al" ile çıkılır (görev ayrıntısı/pano).
+        if (t.status === 0) { abp.notify.info('İptal edilen görev buradan açılamaz; önce iptali geri alın.'); return; }
 
         var previous = t.status;
-        t.status = taskIsOpen(t) ? 4 : 1;       // Done <-> Todo
+        t.status = t.status === 4 ? 2 : 4;      // Tamamla <-> geri aç (Faz 3: geri açılan görev "Sürüyor"a döner)
         drawer.busy[id] = true;
         afterTaskMutation();
 

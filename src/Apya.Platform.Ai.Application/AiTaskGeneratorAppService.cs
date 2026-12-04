@@ -82,6 +82,7 @@ public class AiTaskGeneratorAppService : ApplicationService, IAiTaskGeneratorApp
         await AuthorizationService.CheckAsync(PlatformPermissions.Tasks.Create);
 
         var project = await _projectRepository.GetAsync(input.ProjectId);
+        project.EnsureOpenForWrites(); // Faz 3 · kapalı projeye görev açılmaz
         var approvedTasks = input.ApprovedTasks.Where(t => t.IsSelected).ToList();
 
         if (!approvedTasks.Any())

@@ -1,6 +1,9 @@
 using System;
 using System.Threading.Tasks;
+using Volo.Abp.Data;
+using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
+using Volo.Abp.MultiTenancy;
 
 namespace Apya.Platform.Projects;
 
@@ -55,5 +58,25 @@ public class ProjectManager : DomainService
         );
 
         return Task.FromResult(project);
+    }
+
+    /// <summary>
+    /// Faz 3 · Kapalı projeye görev/finans yazımını reddeder. Proje kimliği boşsa (bağımsız
+    /// kayıt) ya da proje bulunamazsa sessiz geçer — varlık/kiracı kontrolü çağıranın işidir.
+    /// Kiracı süzgeci kapatılarak okunur: host bir kiracının kaydını yazarken de kilit geçerli.
+    /// </summary>
+    public async Task EnsureOpenAsync(Guid? projectId)
+    {
+        if (!projectId.HasValue) return;
+
+        var repository = LazyServiceProvider.LazyGetRequiredService<IRepository<Project, Guid>>();
+        var dataFilter = LazyServiceProvider.LazyGetRequiredService<IDataFilter>();
+        Project? project;
+        using (dataFilter.Disable<IMultiTenant>())
+        {
+            project = await repository.FindAsync(projectId.Value, includeDetails: false);
+        }
+
+        project?.EnsureOpenForWrites();
     }
 }

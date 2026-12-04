@@ -51,7 +51,14 @@ public class Project : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public DateTime? StartDate { get; private set; }
     public DateTime? EndDate { get; private set; }
 
-    public bool IsApproved { get; private set; }
+    /// <summary>
+    /// Faz 3 · Projenin yaşam döngüsü. Eskiden yalnız hiç atanmayan bir <c>IsApproved</c> vardı;
+    /// liste "durumu" görevlerden türetiliyordu. Mevcut projeler göçte <see cref="ProjectStatus.Active"/> olur.
+    /// </summary>
+    public ProjectStatus Status { get; private set; } = ProjectStatus.Active;
+
+    /// <summary>Son durum değişikliğinin gerekçesi (kapatma/yeniden açma). Yeniden açarken zorunlu.</summary>
+    public string? StatusReason { get; private set; }
 
     /// <summary>
     /// Kapak görselinin App_Data/uploads altındaki saklanan dosya adı (GUID.uzantı).
@@ -290,6 +297,32 @@ public class Project : FullAuditedAggregateRoot<Guid>, IMultiTenant
         => VatExemptionCertificateNo != null
            && (VatExemptionValidUntil == null || date.Date <= VatExemptionValidUntil.Value.Date);
 
-    public void Approve() => IsApproved = true;
-    public void Unapprove() => IsApproved = false;
+    public const int MaxStatusReasonLength = 500;
+
+    /// <summary>
+    /// Durumu değiştirir. Kapalı projeyi yeniden açmak gerekçe ister (kilit bilinçli kaldırılsın);
+    /// kapatırken gerekçe isteğe bağlıdır. Gerekçe <see cref="StatusReason"/>'da kalır.
+    /// </summary>
+    public void ChangeStatus(ProjectStatus status, string? reason)
+    {
+        if (Status == status) return;
+        if (Status == ProjectStatus.Closed && string.IsNullOrWhiteSpace(reason))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.ProjectReopenReasonRequired);
+        }
+
+        Status = status;
+        StatusReason = string.IsNullOrWhiteSpace(reason)
+            ? null
+            : Check.Length(reason.Trim(), nameof(reason), MaxStatusReasonLength);
+    }
+
+    /// <summary>Kapalı projeye görev/finans yazımını reddeder. Okuma ve rapor serbesttir.</summary>
+    public void EnsureOpenForWrites()
+    {
+        if (Status == ProjectStatus.Closed)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.ProjectClosed).WithData("Code", Code);
+        }
+    }
 }

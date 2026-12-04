@@ -129,6 +129,9 @@ public class IncomeEntryAppService :
         entity.RateLocked = stamp.DonorAmount != null;
     }
 
+    private Task EnsureProjectOpenAsync(Guid? projectId)
+        => LazyServiceProvider.LazyGetRequiredService<ProjectManager>().EnsureOpenAsync(projectId);
+
     /// <summary>Kalem doğrulaması türetilmiş projeye göre — bkz. ExpenseAppService.</summary>
     private async Task<Guid?> ResolveEffectiveProjectIdAsync(CreateUpdateIncomeEntryDto input)
         => input.TaskId.HasValue
@@ -152,6 +155,7 @@ public class IncomeEntryAppService :
     public override async Task<IncomeEntryDto> CreateAsync(CreateUpdateIncomeEntryDto input)
     {
         await EnsureProjectIsValidAsync(input, currentProjectId: null);
+        await EnsureProjectOpenAsync(await ResolveEffectiveProjectIdAsync(input)); // Faz 3
         // Giderdeki ile aynı koşullu kural; bkz. ExpenseAppService.
         await _budgetManager.EnsureBudgetLineIsValidAsync(
             await ResolveEffectiveProjectIdAsync(input), input.BudgetLineId);
@@ -182,7 +186,11 @@ public class IncomeEntryAppService :
 
     public override async Task<IncomeEntryDto> UpdateAsync(Guid id, CreateUpdateIncomeEntryDto input)
     {
-        await EnsureProjectIsValidAsync(input, (await Repository.GetAsync(id)).ProjectId);
+        var currentProjectId = (await Repository.GetAsync(id)).ProjectId;
+        await EnsureProjectIsValidAsync(input, currentProjectId);
+        // Faz 3 · Kapalı projenin kaydı değişmez, kapalı projeye de taşınmaz.
+        await EnsureProjectOpenAsync(currentProjectId);
+        await EnsureProjectOpenAsync(await ResolveEffectiveProjectIdAsync(input));
         var effectiveProjectId = await ResolveEffectiveProjectIdAsync(input);
 
         await _budgetManager.EnsureBudgetLineIsValidAsync(effectiveProjectId, input.BudgetLineId);
@@ -228,6 +236,7 @@ public class IncomeEntryAppService :
 
     public override async Task DeleteAsync(Guid id)
     {
+        await EnsureProjectOpenAsync((await Repository.GetAsync(id)).ProjectId); // Faz 3
         // FIN-06: kasa hareketine dokunmadan ÖNCE doğrula. Silme reddedilecekse hiçbir
         // şey silinmemiş olmalı (ABP denetimi istisnada da SaveChanges çağırır).
         await _budgetManager.EnsureIncomeEntryCanBeDeletedAsync(id);
@@ -252,6 +261,7 @@ public class IncomeEntryAppService :
 
         var income = await Repository.GetAsync(id);
         var oldProjectId = income.ProjectId;
+        await EnsureProjectOpenAsync(oldProjectId); // Faz 3
 
         Guid? newTaskId = null;
         Guid? newProjectId = null; // ikisi de boş = bağımsız
@@ -271,6 +281,7 @@ public class IncomeEntryAppService :
         // (UpdateAsync) bunu soruyordu; bu granüler uç sormuyor, aynı taşımayı denetimsiz
         // yapıyordu. Doğrulama DEĞİŞİKLİKTEN önce: reddedilen çağrı hiçbir alanı yazmamalı.
         await _budgetManager.EnsureIncomeEntryCanMoveToProjectAsync(id, newProjectId);
+        await EnsureProjectOpenAsync(newProjectId); // Faz 3
 
         income.TaskId = newTaskId;
         income.ProjectId = newProjectId;

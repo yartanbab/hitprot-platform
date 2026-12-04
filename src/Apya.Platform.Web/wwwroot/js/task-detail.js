@@ -6656,14 +6656,15 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       const T = await window.Swal.fire({
         title: "Görev iptal edilsin mi?",
         input: "text",
-        inputLabel: "İptal nedeni (isteğe bağlı)",
+        inputLabel: "İptal nedeni",
         inputAttributes: { maxlength: 256 },
+        inputValidator: (Q) => (Q || "").trim() ? void 0 : "İptal nedeni yazılmalı.",
         showCancelButton: !0,
         confirmButtonText: "İptal et",
         cancelButtonText: "Vazgeç"
       });
       if (!T.isConfirmed) return;
-      k = (T.value || "").trim() || null;
+      k = (T.value || "").trim();
     }
     await os(
       0,

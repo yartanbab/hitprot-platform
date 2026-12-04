@@ -88,11 +88,19 @@ namespace Apya.Platform.Web.Pages.Tasks
         }
 
         // Birleşik "Durum / Kolon" listesini kurar: proje varsa kanban kolonları
-        // (sistem = s:<status>, özel = c:<guid>) + İptal; yoksa sistem durumları.
+        // (sistem = s:<status>, özel = c:<guid>); yoksa sistem durumları.
         private async Task BuildStatusOrColumnListAsync(Guid? projectId, Apya.Platform.Tasks.TaskStatus status, Guid? boardColumnId)
         {
             var selected = boardColumnId.HasValue ? "c:" + boardColumnId.Value : "s:" + (int)status;
             StatusOrColumnList = new List<SelectListItem>();
+
+            // Faz 3 · İptal ayrı akış: iptal edilmiş görevin durumu formdan değişmez (önce iptali
+            // geri al), açık görevde form İptal önermez (neden, görevin "İptal et" komutunda istenir).
+            if (status == Apya.Platform.Tasks.TaskStatus.Cancelled)
+            {
+                StatusOrColumnList.Add(new SelectListItem("İptal", "s:0", true));
+                return;
+            }
 
             // Sistem durumları her zaman (seed durumundan bağımsız, board'la aynı isimler)
             foreach (var (label, sv) in new[] { ("Yapılacak", 1), ("Sürüyor", 2), ("Testte", 3), ("Tamamlandı", 4) })
@@ -114,8 +122,6 @@ namespace Apya.Platform.Web.Pages.Tasks
                 }
                 catch { /* yetki/erişim yoksa yalnızca sistem durumları */ }
             }
-
-            StatusOrColumnList.Add(new SelectListItem("İptal", "s:0", selected == "s:0"));
         }
 
         // Form'dan gelen birleşik seçimi Task.Status + Task.BoardColumnId'ye uzlaştırır.

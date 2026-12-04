@@ -212,8 +212,26 @@ public class TaskItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     /// <summary>
     /// Görev durumunu değiştirir. Done olursa tamamlanma tarihi otomatik atanır.
+    /// <para>Faz 3 · Durum matrisi: Yapılacak/Sürüyor/Testte/Tamamlandı arası serbest (pano
+    /// sürüklemesi). İptal'e YALNIZ <see cref="Cancel"/> ile (gerekçeli) girilir, iptalden YALNIZ
+    /// <see cref="RestoreFromCancel"/> ile çıkılır — hangi uçtan gelinirse gelinsin.</para>
     /// </summary>
     public void ChangeStatus(TaskStatus newStatus, DateTime? now = null)
+    {
+        if (Status == newStatus) return;
+        if (newStatus == TaskStatus.Cancelled)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.TaskCancelOnlyWithReason);
+        }
+        if (Status == TaskStatus.Cancelled)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.TaskCancelledRestoreFirst);
+        }
+
+        SetStatus(newStatus, now);
+    }
+
+    private void SetStatus(TaskStatus newStatus, DateTime? now)
     {
         if (Status == newStatus) return;
 
@@ -246,13 +264,18 @@ public class TaskItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
     }
 
     /// <summary>
-    /// Görevi iptal eder ve nedenini kaydeder. <see cref="ChangeStatus"/> zaten
-    /// iptal muhasebesini tutuyor; bu metot yalnız nedeni ekler.
+    /// Görevi gerekçesiyle iptal eder (Faz 3: gerekçe zorunlu). İptal muhasebesi
+    /// (önceki durum, iptal tarihi) <see cref="SetStatus"/> içinde tutulur.
     /// </summary>
     public void Cancel(string? reason, DateTime? now = null)
     {
-        ChangeStatus(TaskStatus.Cancelled, now);
-        CancelReason = string.IsNullOrWhiteSpace(reason) ? null : reason.Trim();
+        if (string.IsNullOrWhiteSpace(reason))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.TaskCancelReasonRequired);
+        }
+
+        SetStatus(TaskStatus.Cancelled, now);
+        CancelReason = Check.Length(reason.Trim(), nameof(reason), 256);
     }
 
     /// <summary>
@@ -264,7 +287,7 @@ public class TaskItem : FullAuditedAggregateRoot<Guid>, IMultiTenant
         if (Status != TaskStatus.Cancelled) return;
         var target = StatusBeforeCancel.HasValue ? (TaskStatus)StatusBeforeCancel.Value : TaskStatus.Todo;
         if (target == TaskStatus.Cancelled) { target = TaskStatus.Todo; }
-        ChangeStatus(target, now);
+        SetStatus(target, now);
     }
 
     /// <summary>

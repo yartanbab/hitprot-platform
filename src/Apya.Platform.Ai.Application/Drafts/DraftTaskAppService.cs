@@ -113,6 +113,13 @@ public class DraftTaskAppService : ApplicationService, IDraftTaskAppService
         var drafts = await _draftTaskRepository.GetListAsync(x => x.ImportBatchId == input.BatchId && !x.IsApproved);
         var selectedDrafts = drafts.Where(d => input.SelectedDraftIds.Contains(d.Id)).ToList();
 
+        // Faz 3 · Kapalı projeye taslaktan görev açılmaz.
+        var projectManager = LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>();
+        foreach (var projectId in selectedDrafts.Select(d => d.ProjectId).Distinct())
+        {
+            await projectManager.EnsureOpenAsync(projectId);
+        }
+
         // APYA-121: Publish integration event instead of directly creating TaskItem.
         // The Tasks bounded context owns task creation — AI just signals intent.
         foreach (var draft in selectedDrafts)

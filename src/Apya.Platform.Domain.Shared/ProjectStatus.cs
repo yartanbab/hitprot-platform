@@ -1,10 +1,13 @@
 ﻿namespace Apya.Platform.Projects;
 
+/// <summary>
+/// Projenin yaşam döngüsü (Faz 3). Kapandı: görev ve finans YAZIMI kilitlidir, okuma/rapor serbest;
+/// yeniden açmak gerekçe ister. Sayısal değerler kalıcıdır (veritabanında int).
+/// </summary>
 public enum ProjectStatus
 {
-    Draft = 0,
+    Planned = 0,
     Active = 1,
     OnHold = 2,
-    Completed = 3,
-    Cancelled = 4
+    Closed = 3
 }
