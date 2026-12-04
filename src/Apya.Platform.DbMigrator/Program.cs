@@ -12,7 +12,7 @@ namespace Apya.Platform.DbMigrator;
 
 public class Program
 {
-    public static async Task Main(string[] args)
+    public static async Task<int> Main(string[] args)
     {
         // Plesk Zamanlanmış Görev çalışma dizinini ayarlamaz → exe kendi klasörünü cwd yapsın ki
         // appsettings(.secrets).json ve Logs/ exe'nin yanından okunsun/yazılsın (cwd-bağımsız çalışma).
@@ -36,10 +36,14 @@ public class Program
         {
             Log.Information("Starting DbMigrator...");
             await CreateHostBuilder(args).RunConsoleAsync();
+            return 0;
         }
         catch (Exception ex)
         {
+            // Sıfır olmayan çıkış kodu ŞART: Docker/zamanlanmış görev migration'ın
+            // patladığını yalnız buradan anlar; 0 dönünce uygulama yarım şemayla kalkıyordu.
             Log.Fatal(ex, "DbMigrator terminated unexpectedly!");
+            return 1;
         }
         finally
         {
