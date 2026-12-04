@@ -184,6 +184,27 @@ public class ProtocolApproval_Tests : PlatformEntityFrameworkCoreTestBase
         (await _protocolAppService.GetByTokenAsync(second.Token)).RegistrationRequestId.ShouldBe(id);
     }
 
+    /// <summary>
+    /// Davet üretildikten sonra talep reddedilir ya da kapatılırsa bağlantı ölmeli:
+    /// aksi halde reddedilen aday eski bağlantıyla protokolü onaylayıp kiracı açabiliyordu.
+    /// </summary>
+    [Theory]
+    [InlineData(RegistrationRequestStatus.Rejected)]
+    [InlineData(RegistrationRequestStatus.Closed)]
+    public async Task Davetten_sonra_reddedilen_talebin_baglantisi_calismaz(RegistrationRequestStatus status)
+    {
+        var id = await CreateApprovedRequestAsync();
+        var invite = await _requestAppService.IssueInviteAsync(id);
+
+        await _requestAppService.UpdateAsync(id, new UpdateRegistrationRequestDto { Status = status });
+
+        var exception = await Should.ThrowAsync<BusinessException>(
+            () => _protocolAppService.GetByTokenAsync(invite.Token));
+        exception.Code.ShouldBe(PlatformDomainErrorCodes.AgreementInviteInvalid);
+
+        (await _requestRepository.GetAsync(id)).TenantId.ShouldBeNull();
+    }
+
     // --- Jeton doğrulama ---
 
     [Fact]
