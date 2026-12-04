@@ -137,3 +137,11 @@ public class CustomerLookupDto
     public Guid Id { get; set; }
     public string Name { get; set; } = string.Empty;
 }
+
+/// <summary>Fatura iptali: gerekçe zorunlu, faturanın notlarına eklenir.</summary>
+public class CancelInvoiceDto
+{
+    [Required]
+    [StringLength(500)]
+    public string Reason { get; set; } = null!;
+}
