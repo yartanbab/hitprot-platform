@@ -1066,6 +1066,14 @@ namespace Apya.Platform.Tasks
 
             var before = TaskChangeSnapshot.Of(task); // N-03
 
+            // Durumu değiştiren her uç Tasks.ChangeStatus ister (UpdateStatus, Cancel, kanban
+            // taşıma); form yolu yalnız Edit istediği için bu izin atlatılıyordu. Kontrol görev
+            // DEĞİŞMEDEN yapılır: sonradan atılırsa arada kaydedilen değişiklik geri alınmayabilir.
+            if (input.Status != task.Status)
+            {
+                await CheckPolicyAsync(PlatformPermissions.Tasks.ChangeStatus);
+            }
+
             // Rich Domain: tüm alanları tek metotta güncelle
             var previousAssigneeId = task.Update(
                 input.Title,
@@ -1103,6 +1111,12 @@ namespace Apya.Platform.Tasks
             if (!projectChanged)
             {
                 await ApplyColumnSelectionAsync(task, input.BoardColumnId);
+            }
+
+            // Kolon seçimi de durumu çekebilir (form durumu aynı bıraksa bile).
+            if (task.Status != before.Status)
+            {
+                await CheckPolicyAsync(PlatformPermissions.Tasks.ChangeStatus);
             }
 
             await Repository.UpdateAsync(task);
