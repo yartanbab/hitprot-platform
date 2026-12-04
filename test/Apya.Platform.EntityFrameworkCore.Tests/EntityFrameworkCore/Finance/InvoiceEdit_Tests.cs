@@ -300,4 +300,29 @@ public class InvoiceEdit_Tests : PlatformEntityFrameworkCoreTestBase
         updated.TaxRate.ShouldBe(20m);
         updated.TotalAmount.ShouldBe(1200m);
     }
+
+    /// <summary>
+    /// S03 · Ödeme tarihi formdan gelir; kasa hareketi de o güne yazılır. Eskiden ikisi de hep
+    /// "şimdi"ydi. Gelecek tarihli tahsilat reddedilir.
+    /// </summary>
+    [Fact]
+    public async Task Odeme_tarihi_formdan_gelir_kasa_hareketi_ayni_gune_yazilir()
+    {
+        var projectId = await ProjectAsync();
+        var created = await InvoiceAsync(projectId, customerId: null);
+        var cash = await GetRequiredService<IRepository<Apya.Platform.CashAccounts.CashAccount, Guid>>()
+            .InsertAsync(new Apya.Platform.CashAccounts.CashAccount(Guid.NewGuid(), "Tarih kasası", currency: "TRY"), autoSave: true);
+        var paidOn = new DateTime(2026, 10, 25);
+
+        await _invoices.AddPaymentAsync(created.Id, 300m, "Havale", "tarihli-odeme", cash.Id, paidOn);
+
+        (await _invoices.GetPaymentsAsync(created.Id)).ShouldHaveSingleItem().PaymentDate.ShouldBe(paidOn);
+        var movement = (await GetRequiredService<IRepository<Apya.Platform.CashMovements.CashMovement, Guid>>()
+            .GetListAsync(m => m.CashAccountId == cash.Id)).ShouldHaveSingleItem();
+        movement.MovementDate.ShouldBe(paidOn);
+
+        (await Should.ThrowAsync<BusinessException>(() => _invoices.AddPaymentAsync(
+                created.Id, 100m, "Havale", "gelecek-odeme", null, DateTime.Today.AddDays(2))))
+            .Code.ShouldBe(PlatformDomainErrorCodes.PaymentDateInFuture);
+    }
 }

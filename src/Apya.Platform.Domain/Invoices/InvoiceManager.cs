@@ -175,8 +175,16 @@ public class InvoiceManager : DomainService
         decimal amount,
         string paymentMethod,
         string reference,
-        Guid? cashAccountId)
+        Guid? cashAccountId,
+        DateTime? paymentDate = null)
     {
+        // S03: tarih eskiden hep Clock.Now'dı — geçmiş tarihli tahsilat bugüne yazılıyor, kasa
+        // hareketi ve kur da yanlış güne düşüyordu. Boş gelirse (eski çağıranlar) yine "şimdi".
+        if (paymentDate.HasValue && paymentDate.Value.Date > Clock.Now.Date)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.PaymentDateInFuture);
+        }
+
         // CORR-001: Sıfır/negatif ödeme tutarı geçersiz — yan etkiler zaten amount>0 ile korunuyordu
         // ama Payment satırı yine de oluşup payments.Sum'ı (fatura durumunu) kirletiyordu.
         // (Aşırı ödeme kasıtlı olabilir — avans/kısmi — o bilinçli olarak engellenmiyor.)
@@ -203,7 +211,7 @@ public class InvoiceManager : DomainService
             }
         }
 
-        var payment = new Payment(GuidGenerator.Create(), invoiceId, amount, Clock.Now, paymentMethod)
+        var payment = new Payment(GuidGenerator.Create(), invoiceId, amount, paymentDate ?? Clock.Now, paymentMethod)
         {
             ReferenceNumber = reference,
             CashAccountId = cashAccountId
@@ -300,7 +308,7 @@ public class InvoiceManager : DomainService
             cashAccountId,
             isSales ? CashMovementDirection.In : CashMovementDirection.Out,
             cashAmount,
-            Clock.Now,
+            payment.PaymentDate,
             (isSales ? "Fatura tahsilatı: " : "Tedarikçi ödemesi: ") + invoice.InvoiceNumber,
             CashMovementSource.Invoice,
             payment.Id,
@@ -318,7 +326,7 @@ public class InvoiceManager : DomainService
             invoice.CustomerId!.Value,
             isSales ? CustomerLedgerDirection.Credit : CustomerLedgerDirection.Debit,
             amount,
-            Clock.Now,
+            payment.PaymentDate,
             CustomerLedgerSource.Payment,
             invoice.Currency,
             payment.Id,

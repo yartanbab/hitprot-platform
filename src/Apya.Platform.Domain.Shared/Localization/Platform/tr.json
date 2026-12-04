@@ -2894,6 +2894,7 @@
         "Platform:Invoice:SortingInvalid": "Fatura listesi bu biçimde sıralanamaz: \"{Sorting}\". Sıralama fatura tarihi, vade tarihi, fatura no, tutar, para birimi, durum, yön ya da oluşturma zamanına göre, artan (asc) ya da azalan (desc) yapılabilir.",
         "Platform:Payment:ExchangeRateMissing": "Tahsilat tarihi için kur bulunamadı. Lütfen ilgili kuru tanımlayın.",
         "Platform:Payment:AmountInvalid": "Ödeme tutarı sıfırdan büyük olmalıdır.",
+        "Platform:Payment:DateInFuture": "Ödeme tarihi bugünden sonra olamaz.",
         "Platform:FxRevaluation:RateMissing": "Değerleme tarihi için kur bulunamadı. Lütfen ilgili kuru tanımlayın.",
         "Projects:Edit:BudgetFromLines": "Bu projede bütçe kalemleri tanımlı. Finans ekranları ve bütçe çubuğu buradaki rakamı değil, kalemlerin toplamını gösterir: {0}.",
         "Projects:Edit:BudgetFromLines:Open": "Bütçe kalemlerini aç",

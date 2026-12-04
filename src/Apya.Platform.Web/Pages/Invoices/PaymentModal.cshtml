@@ -17,7 +17,14 @@
                     <abp-input asp-for="Method" label="Ödeme Yöntemi" />
                 </abp-column>
             </abp-row>
-            <abp-input asp-for="Reference" label="Referans No" />
+            <abp-row>
+                <abp-column size-md="_6">
+                    <abp-input asp-for="PaymentDate" type="date" label="Ödeme Tarihi" max="@DateTime.Today.ToString("yyyy-MM-dd")" />
+                </abp-column>
+                <abp-column size-md="_6">
+                    <abp-input asp-for="Reference" label="Referans No" />
+                </abp-column>
+            </abp-row>
             <abp-select asp-for="CashAccountId" asp-items="Model.Accounts" label="Tahsilatın Girdiği Kasa (boş = sadece fatura işaretlenir)">
                 <option value="">— Kasaya işlenmesin —</option>
             </abp-select>

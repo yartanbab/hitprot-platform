@@ -39,6 +39,10 @@ public class PaymentModalModel : AbpPageModel
     [BindProperty]
     public Guid? CashAccountId { get; set; }
 
+    /// <summary>Tahsilatın gerçekleştiği gün; kasa hareketi ve kur da bu güne yazılır (S03).</summary>
+    [BindProperty]
+    public DateTime PaymentDate { get; set; } = DateTime.Today;
+
     /// <summary>"Belge ekle" alanından gelen dekont dosyaları; faturaya bağlanır.</summary>
     [BindProperty]
     public List<IFormFile> DocumentFiles { get; set; } = new();
@@ -68,6 +72,7 @@ public class PaymentModalModel : AbpPageModel
         var invoice = await _invoiceAppService.GetAsync(InvoiceId);
         InvoiceCurrency = invoice.Currency;
         Amount = invoice.TotalAmount;
+        PaymentDate = Clock.Now.Date;
 
         var accounts = await _cashAccountAppService.GetListAsync(
             new GetCashAccountsInput { MaxResultCount = 1000, IsActive = true });
@@ -88,7 +93,7 @@ public class PaymentModalModel : AbpPageModel
         try
         {
             await _invoiceAppService.AddPaymentAsync(
-                InvoiceId, Amount, Method, Reference ?? string.Empty, CashAccountId);
+                InvoiceId, Amount, Method, Reference ?? string.Empty, CashAccountId, PaymentDate);
             foreach (var upload in uploads)
             {
                 await _financeDocuments.AttachToInvoiceAsync(
