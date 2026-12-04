@@ -167,6 +167,13 @@ public class PackageAppService : PlatformAppService, IPackageAppService
             .Distinct(StringComparer.Ordinal)
             .ToList();
 
+        // Boş liste "tavan yok" demektir (PackageCeilingStore'un tohumlanmamış paket supabı):
+        // "Tümünü kaldır" kaydedilirse paket kısıtlanmak yerine BÜTÜN izinlere açılırdı.
+        if (selected.Count == 0)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.PackagePermissionsEmpty);
+        }
+
         pkg.ReplacePermissions(selected.Select(name => (GuidGenerator.Create(), name)));
 
         // Modül feature'ları seçimden TÜRETİLİR: host "Ai.Prompts"u işaretleyip AiAssist'i
