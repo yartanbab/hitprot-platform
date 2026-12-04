@@ -208,9 +208,9 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
         => LazyServiceProvider.LazyGetRequiredService<IRepository<Apya.Platform.ProjectBudgets.ProjectBudgetLine, Guid>>();
 
     [Authorize(PlatformPermissions.Invoices.Edit)]
-    public async Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null)
+    public async Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null, DateTime? paymentDate = null)
     {
-        await _invoiceManager.RecordPaymentAsync(invoiceId, amount, method, reference, cashAccountId);
+        await _invoiceManager.RecordPaymentAsync(invoiceId, amount, method, reference, cashAccountId, paymentDate);
     }
 
     /// <inheritdoc />

@@ -18,7 +18,7 @@ public interface IInvoiceAppService : IApplicationService
 
     /// <summary>Vade, not ve bütçe kalemi — ödeme alınmış faturada da değişir.</summary>
     Task<InvoiceDto> UpdateDetailsAsync(Guid id, UpdateInvoiceDetailsDto input);
-    Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null);
+    Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null, DateTime? paymentDate = null);
     Task<List<PaymentDto>> GetPaymentsAsync(Guid invoiceId);
     Task<ListResultDto<ProjectLookupDto>> GetProjectLookupAsync();
     Task<ListResultDto<CustomerLookupDto>> GetCustomerLookupAsync();
