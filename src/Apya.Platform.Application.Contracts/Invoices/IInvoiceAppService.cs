@@ -28,6 +28,12 @@ public interface IInvoiceAppService : IApplicationService
     /// görme izni olmayan kullanıcıda uyarı çıkmaz.
     /// </summary>
     Task<FinanceCrossCheckDto> GetExpenseCrossCheckAsync(Guid id);
+
+    /// <summary>Faturayı gerekçeyle iptal eder; ödemesi olan fatura iptal edilemez.</summary>
+    Task<InvoiceDto> CancelAsync(Guid id, CancelInvoiceDto input);
+
+    /// <summary>Ödemeyi, kasa hareketi ve cari kaydıyla birlikte geri alır.</summary>
+    Task ReversePaymentAsync(Guid paymentId);
 }
 
 public class PaymentDto : FullAuditedEntityDto<Guid>

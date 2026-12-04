@@ -144,6 +144,22 @@ public class Invoice : FullAuditedAggregateRoot<Guid>, IMultiTenant
     }
 
     /// <summary>
+    /// Faturayı iptal eder; fatura bundan sonra salt okunurdur. Gerekçe zorunludur ve notlara
+    /// "İptal (gg.aa.yyyy): gerekçe" satırı olarak eklenir (ayrı kolon yok, kullanıcı kararı).
+    /// Ödemesi olan fatura burada değil <see cref="InvoiceManager.CancelAsync"/>'te reddedilir.
+    /// </summary>
+    public void Cancel(string reason, DateTime now)
+    {
+        EnsureNotCancelled();
+        if (string.IsNullOrWhiteSpace(reason))
+            throw new BusinessException(PlatformDomainErrorCodes.InvoiceCancelReasonRequired);
+
+        var line = $"İptal ({now:dd.MM.yyyy}): {reason.Trim()}";
+        Notes = string.IsNullOrWhiteSpace(Notes) ? line : Notes + Environment.NewLine + line;
+        Status = InvoiceStatus.Cancelled;
+    }
+
+    /// <summary>
     /// Toplam ödemeye göre fatura durumunu günceller.
     /// İptal edilmiş faturalar bu çağrıdan etkilenmez.
     /// </summary>

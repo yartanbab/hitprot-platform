@@ -6,6 +6,7 @@ $(function () {
     var createModal = new abp.ModalManager(abp.appPath + 'Invoices/CreateModal');
     var paymentModal = new abp.ModalManager(abp.appPath + 'Invoices/PaymentModal');
     var editModal = new abp.ModalManager(abp.appPath + 'Invoices/EditModal');
+    var cancelModal = new abp.ModalManager(abp.appPath + 'Invoices/CancelModal');
     // FIN-05 · Fatura bütçe harcamasına sayılmaz; kaleme harcama, karşılığı olan gider kaydıyla düşer.
     var expenseModal = new abp.ModalManager({ viewUrl: abp.appPath + 'Expenses/CreateModal' });
 
@@ -177,9 +178,13 @@ $(function () {
             (d.status !== 3 && abp.auth.isGranted('Platform.Invoices.Edit')
                 ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="InvoiceDetailEdit"><i class="fa fa-pen me-1"></i>Düzenle</button>'
                 : '') +
-            (d.status !== 2 && abp.auth.isGranted('Platform.Invoices.Edit')
+            (d.status !== 2 && d.status !== 3 && abp.auth.isGranted('Platform.Invoices.Edit')
                 ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="InvoiceDetailPay"><i class="fa fa-hand-holding-dollar me-1"></i>Ödeme Ekle</button>' +
                   apya.hint('Faturaya kısmi ya da tam tahsilat kaydı ekler. Ödenen tutar genel toplamı karşılayınca fatura Ödendi durumuna geçer.', 'bottom')
+                : '') +
+            (d.status !== 3 && abp.auth.isGranted('Platform.Invoices.Delete')
+                ? '<button type="button" class="btn btn-sm btn-outline-danger" id="InvoiceDetailCancel"><i class="fa fa-ban me-1"></i>İptal Et</button>' +
+                  apya.hint('Faturayı gerekçeyle iptal eder; iptal edilen fatura düzenlenemez ve ödeme alamaz. Ödemesi olan fatura iptal edilemez: önce aşağıdaki ödemeleri geri alın.', 'bottom')
                 : '') +
             '    <button type="button" class="btn btn-sm btn-outline-secondary" id="InvoiceDetailPrint"><i class="fa fa-print me-1"></i>Yazdır</button>' +
             '    <a class="btn btn-sm btn-outline-secondary" id="InvoiceDetailPdf" href="' + abp.appPath + 'Invoices/Print/' + d.id + '?handler=Pdf"><i class="fa fa-file-pdf me-1"></i>' + esc(l('Invoice:Pdf:Download')) + '</a>' +
@@ -197,6 +202,8 @@ $(function () {
 
             '<div class="mb-3"><div class="apya-md-overline">Bütçe kalemi</div><div style="font-size:12.5px">' +
             (d.budgetLineId ? esc(d.budgetLineName || '—') : '<span class="text-muted">Bağlı değil</span>') + '</div></div>' +
+
+            '<div id="InvoiceDetailPayments" class="mb-3"></div>' +
 
             '<div class="table-responsive mb-3">' +
             '  <table class="table table-sm mb-0">' +
@@ -230,13 +237,54 @@ $(function () {
         $('#InvoiceDetailEdit').on('click', function () {
             editModal.open({ id: d.id });
         });
+        $('#InvoiceDetailCancel').on('click', function () {
+            cancelModal.open({ invoiceId: d.id });
+        });
+        renderPayments(d);
         offerExpense(d);
     }
+
+    // Ödemeler ayrı uçtan gelir; yanlış girilen ödeme buradan geri alınır (kasa ve cari kaydıyla
+    // birlikte). Geç dönen yanıt başka bir faturanın paneline yazılmaz.
+    function renderPayments(d) {
+        if (!(d.paidAmount > 0)) { return; }
+        var canReverse = d.status !== 3 && abp.auth.isGranted('Platform.Invoices.Edit');
+        Promise.resolve(service.getPayments(d.id)).then(function (payments) {
+            if ($detail.attr('data-invoice-id') !== String(d.id) || !payments || !payments.length) { return; }
+            var rows = payments.map(function (p) {
+                return '<tr>' +
+                    '<td>' + fmtDate(p.paymentDate) + '</td>' +
+                    '<td>' + esc(p.paymentMethod || '—') + (p.referenceNumber ? ' · ' + esc(p.referenceNumber) : '') + '</td>' +
+                    '<td class="text-end apya-numeric">' + fmt(p.amount) + ' ' + esc(d.currency) + '</td>' +
+                    '<td class="text-end">' + (canReverse
+                        ? '<button type="button" class="btn btn-sm btn-link text-danger p-0 js-payment-reverse" data-id="' + esc(p.id) + '">Geri al</button>'
+                        : '') + '</td>' +
+                    '</tr>';
+            }).join('');
+            $('#InvoiceDetailPayments').html(
+                '<div class="apya-md-overline mb-1">Ödemeler</div>' +
+                '<div class="table-responsive"><table class="table table-sm mb-0"><tbody>' + rows + '</tbody></table></div>');
+        }, function () { /* liste gelmezse panel ödemesiz kalır; detay etkilenmez */ });
+    }
+
+    $detail.on('click', '.js-payment-reverse', function () {
+        var paymentId = $(this).data('id');
+        abp.message.confirm(
+            'Ödeme, kasa hareketi ve cari kaydıyla birlikte silinir; fatura durumu kalan ödemelere göre yeniden hesaplanır.',
+            'Ödeme geri alınsın mı?',
+            function (ok) {
+                if (!ok) { return; }
+                service.reversePayment(paymentId).then(function () {
+                    abp.notify.success(l('Notify:Invoice:PaymentReversed'));
+                    load(true);
+                });
+            });
+    });
 
     // Alış faturasının karşılığı olan gider yoksa (ölçüt FinanceCrossCheck'te) gider penceresi
     // faturanın bilgileriyle dolu açılır. Gider izni olmayana sunucu uyarı döndürmez.
     function offerExpense(d) {
-        if (d.direction !== 1 || !abp.auth.isGranted('Platform.Expenses.Create')) { return; }
+        if (d.direction !== 1 || d.status === 3 || !abp.auth.isGranted('Platform.Expenses.Create')) { return; }
         Promise.resolve(service.getExpenseCrossCheck(d.id, { abpHandleError: false })).then(function (r) {
             if (!r || !r.shouldWarn || $detail.attr('data-invoice-id') !== String(d.id)) { return; }
             $('<button type="button" class="btn btn-sm btn-outline-primary" id="InvoiceDetailExpense"><i class="fa fa-receipt me-1"></i>Gider kaydı oluştur</button>')
@@ -356,6 +404,7 @@ $(function () {
     createModal.onResult(function () { abp.notify.success(l('Notify:Invoice:Created')); load(true); });
     paymentModal.onResult(function () { abp.notify.success(l('Notify:Invoice:PaymentRecorded')); load(true); });
     editModal.onResult(function () { abp.notify.success(l('Notify:Invoice:Updated')); load(true); });
+    cancelModal.onResult(function () { abp.notify.success(l('Notify:Invoice:Cancelled')); load(true); });
     expenseModal.onResult(function () { abp.notify.success(l('Notify:Invoice:ExpenseCreated')); load(true); });
 
     $('#NewInvoiceButton').click(function (e) { e.preventDefault(); createModal.open(); });

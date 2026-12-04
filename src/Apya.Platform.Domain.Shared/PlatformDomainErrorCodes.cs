@@ -84,6 +84,8 @@ public static class PlatformDomainErrorCodes
     public const string InvoiceCurrencyInvalid = "Platform:Invoice:CurrencyInvalid";
     public const string InvoiceItemAmountInvalid = "Platform:Invoice:ItemAmountInvalid";
     public const string InvoiceSortingInvalid = "Platform:Invoice:SortingInvalid";
+    public const string InvoiceCancelReasonRequired = "Platform:Invoice:CancelReasonRequired";
+    public const string InvoiceHasPayments = "Platform:Invoice:HasPayments";
 
     // --- Fatura Tahsilatı → Kasa (APYA-136) ---
     public const string PaymentExchangeRateMissing = "Platform:Payment:ExchangeRateMissing";

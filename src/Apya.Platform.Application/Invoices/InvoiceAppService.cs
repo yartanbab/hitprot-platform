@@ -213,6 +213,21 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
         await _invoiceManager.RecordPaymentAsync(invoiceId, amount, method, reference, cashAccountId, paymentDate);
     }
 
+    // İptal faturayı kalıcı olarak salt okunur yapar: silme izniyle aynı ağırlıkta sayılır.
+    [Authorize(PlatformPermissions.Invoices.Delete)]
+    public async Task<InvoiceDto> CancelAsync(Guid id, CancelInvoiceDto input)
+    {
+        await _invoiceManager.CancelAsync(id, input.Reason);
+        return await GetAsync(id);
+    }
+
+    // Ödeme eklemenin tersi: ödeme ekleyebilen yanlış girdiği ödemeyi geri alabilir.
+    [Authorize(PlatformPermissions.Invoices.Edit)]
+    public async Task ReversePaymentAsync(Guid paymentId)
+    {
+        await _invoiceManager.ReversePaymentAsync(paymentId);
+    }
+
     /// <inheritdoc />
     public async Task<FinanceCrossCheckDto> GetExpenseCrossCheckAsync(Guid id)
     {

@@ -196,6 +196,13 @@ public class InvoiceManager : DomainService
         var invoice = await _invoiceRepository.GetAsync(invoiceId);
         var isSales = invoice.Direction == InvoiceDirection.Sales;
 
+        // İptal faturada UpdateStatus sessizce dönüyordu ama ödeme, kasa ve cari kaydı yine yazılıyordu.
+        if (invoice.Status == InvoiceStatus.Cancelled)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.InvoiceNotEditable)
+                .WithData("Status", invoice.Status);
+        }
+
         // Idempotency pre-check. Original successful call'un side-effect'leri (CashMovement,
         // CustomerLedgerEntry, Invoice.Status) zaten persist edilmiş — sessizce return ile
         // caller'a aynı sonucu sunuyoruz. Boş reference = manuel giriş, idempotency dışı.
@@ -233,6 +240,65 @@ public class InvoiceManager : DomainService
         var payments = await _paymentRepository.GetListAsync(p => p.InvoiceId == invoiceId);
         invoice.UpdateStatus(payments.Sum(p => p.Amount));
         await _invoiceRepository.UpdateAsync(invoice);
+    }
+
+    /// <summary>
+    /// Faturayı iptal eder. Ödemesi olan fatura iptal edilemez: önce ödemeler
+    /// <see cref="ReversePaymentAsync"/> ile geri alınır (kasa ve cari kayıtları ödemeyle birlikte
+    /// gitsin diye). Faturanın cari tahakkuku silinir.
+    /// </summary>
+    public async Task<Invoice> CancelAsync(Guid invoiceId, string reason)
+    {
+        var invoice = await _invoiceRepository.GetAsync(invoiceId);
+
+        if (await _paymentRepository.AnyAsync(p => p.InvoiceId == invoiceId))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.InvoiceHasPayments)
+                .WithData("InvoiceNumber", invoice.InvoiceNumber);
+        }
+
+        invoice.Cancel(reason, Clock.Now);
+        await _invoiceRepository.UpdateAsync(invoice, autoSave: true);
+
+        var accruals = await _customerLedgerRepository.GetListAsync(
+            e => e.ReferenceId == invoiceId && e.Source == CustomerLedgerSource.Invoice);
+        await _customerLedgerRepository.DeleteManyAsync(accruals, autoSave: true);
+        return invoice;
+    }
+
+    /// <summary>
+    /// Yanlış girilen ödemeyi geri alır: ödeme, onun kasa hareketi ve cari kaydı birlikte
+    /// (yumuşak) silinir — gider silmedeki kuralla aynı; kimin/ne zaman sildiği denetim
+    /// alanlarında kalır. Fatura durumu kalan ödemelerden yeniden hesaplanır.
+    /// <para>
+    /// 🔑 Tekil indeks (TenantId, InvoiceId, ReferenceNumber) silinmiş satırları da sayar; referans
+    /// olduğu gibi kalsa düzeltilmiş ödeme aynı dekont numarasıyla yeniden girilemezdi. Silinen
+    /// satırın referansına ödeme kimliği eklenir: iz korunur, numara boşa çıkar.
+    /// </para>
+    /// </summary>
+    public async Task ReversePaymentAsync(Guid paymentId)
+    {
+        var payment = await _paymentRepository.GetAsync(paymentId);
+        var invoice = await _invoiceRepository.GetAsync(payment.InvoiceId);
+
+        var movements = await _cashMovementRepository.GetListAsync(
+            m => m.ReferenceId == paymentId && m.Source == CashMovementSource.Invoice);
+        await _cashMovementRepository.DeleteManyAsync(movements, autoSave: true);
+
+        var ledger = await _customerLedgerRepository.GetListAsync(
+            e => e.ReferenceId == paymentId && e.Source == CustomerLedgerSource.Payment);
+        await _customerLedgerRepository.DeleteManyAsync(ledger, autoSave: true);
+
+        if (!string.IsNullOrWhiteSpace(payment.ReferenceNumber))
+        {
+            payment.ReferenceNumber = payment.ReferenceNumber + "#" + payment.Id.ToString("N");
+            await _paymentRepository.UpdateAsync(payment, autoSave: true);
+        }
+        await _paymentRepository.DeleteAsync(payment, autoSave: true);
+
+        var remaining = await _paymentRepository.GetListAsync(p => p.InvoiceId == invoice.Id);
+        invoice.UpdateStatus(remaining.Sum(p => p.Amount));
+        await _invoiceRepository.UpdateAsync(invoice, autoSave: true);
     }
 
     // ======================== Private Helpers ========================

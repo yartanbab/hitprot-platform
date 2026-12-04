@@ -70,6 +70,7 @@ public class FinanceCrossCheck : ITransientDependency
 
         return !await _invoiceRepository.AnyAsync(i =>
             i.Direction == InvoiceDirection.Purchase
+            && i.Status != InvoiceStatus.Cancelled
             && i.ProjectId == projectId
             && i.Currency == currency
             && i.TotalAmount >= min && i.TotalAmount <= max
