@@ -227,7 +227,10 @@ public class RegistrationRequest : AuditedAggregateRoot<Guid>
     /// </summary>
     public void EnsureInviteUsable(DateTime now)
     {
-        if (InviteTokenHash.IsNullOrWhiteSpace() || InviteUsedAt.HasValue)
+        // Durum da şart: davet üretilince talep AwaitingProtocol olur. Host sonra talebi
+        // reddeder ya da kapatırsa eski bağlantıyla kiracı açılabiliyordu.
+        if (InviteTokenHash.IsNullOrWhiteSpace() || InviteUsedAt.HasValue
+            || Status != RegistrationRequestStatus.AwaitingProtocol)
         {
             throw new BusinessException(PlatformDomainErrorCodes.AgreementInviteInvalid);
         }
