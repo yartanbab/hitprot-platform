@@ -227,6 +227,42 @@ public class PackagePermissionCeiling_Tests : PlatformEntityFrameworkCoreTestBas
     }
 
     [Fact]
+    public async Task Saving_An_Empty_Ceiling_Should_Be_Rejected_And_Keep_The_Limit()
+    {
+        var tenantId = Guid.Empty;
+        await WithUnitOfWorkAsync(async () =>
+        {
+            await _packageManager.EnsureDefaultPackagesAsync();
+            tenantId = await CreateTenantWithPackageAsync(PackageCode.Basic);
+        });
+
+        // "Tümünü kaldır + Kaydet" ve yalnız elenen (host'a özel) izin gönderimi: ikisi de boş liste.
+        foreach (var names in new[]
+                 {
+                     new List<string>(),
+                     new List<string> { TenantManagementPermissions.Tenants.Default }
+                 })
+        {
+            var ex = await Should.ThrowAsync<Volo.Abp.BusinessException>(() =>
+                WithUnitOfWorkAsync(() => _packageAppService.UpdatePermissionsAsync(new UpdatePackagePermissionsDto
+                {
+                    Code = PackageCode.Basic,
+                    PermissionNames = names
+                })));
+            ex.Code.ShouldBe(PlatformDomainErrorCodes.PackagePermissionsEmpty);
+        }
+
+        // Boş liste tavanı kaldırırdı; reddedildiği için Basic hâlâ hibeyi kapatır.
+        await WithUnitOfWorkAsync(async () =>
+        {
+            using (_currentTenant.Change(tenantId))
+            {
+                (await IsPermissionEnabledAsync(PlatformPermissions.Grants.Default)).ShouldBeFalse();
+            }
+        });
+    }
+
+    [Fact]
     public async Task Saving_The_Ceiling_Should_Derive_Module_Feature_Values()
     {
         var selected = new List<string>();

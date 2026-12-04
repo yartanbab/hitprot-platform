@@ -369,6 +369,7 @@
         "Platform:Error:MaxUsersReached": "Paket sınırınıza ulaştınız: en fazla {Max} kullanıcı oluşturabilirsiniz. Daha fazlası için paketinizi yükseltin.",
         "Platform:Subscription:TrialDaysOutOfRange": "Deneme süresi {Min} ile {Max} gün arasında olmalı.",
         "Platform:Subscription:ReadOnly": "Hesabınız salt okunur. Verilerinizi görmeye ve dışa aktarmaya devam edebilirsiniz; kayıt eklemek, değiştirmek ve silmek için paket seçin.",
+        "Platform:Package:PermissionsEmpty": "Pakette en az bir izin seçili olmalı. Boş bırakılan paket kısıtlanmaz, tüm izinlere açılır.",
         "Connection:Reconnecting": "Bağlantı geçici olarak kesildi, yeniden bağlanıyor...",
         "Connection:Reconnected": "Bağlantı geri sağlandı.",
         "Connection:Lost": "Sunucu bağlantısı koptu. Lütfen sayfayı yenileyin.",
