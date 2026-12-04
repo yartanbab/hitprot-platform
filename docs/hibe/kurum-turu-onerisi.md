@@ -1,6 +1,6 @@
 # Hibe kataloğu — başvurabilecek kurum türü önerisi
 
-> **Durum:** ÖNERİ — kullanıcı onayı bekliyor. Seed JSON'larına ve koda dokunulmadı. Onaylandığında 2. adımın (hibeye "başvurabilecek kurum türleri", bit maskesi, 0 = kısıt yok) tohum verisine yazılacak.
+> **Durum:** UYGULANDI — #958 ile tohum verisine yazıldı (`applicantTypes`, `closedToPlatform`; bit maskesi, 0 = kısıt yok). 166 programın 165'i bu öneriyle aynı. Tek fark EIT Yükseköğretim Girişimi (EIT HEI): lideri yükseköğretim kurumu olmak zorunda olduğu için tohumda "platforma kapalı".
 
 Kaynak: `src/Apya.Platform.Domain/Grants/SeedData/` altındaki 3 dosya, **166 program** (ab-ilan 68, arastirma-2026-10 64, stgm-tubitak 34). Makine verisi: [`kurum-turu-onerisi.json`](kurum-turu-onerisi.json) — her kayıt: `id, name, file, proposedTypes, outsidePlatform, closedToPlatform, confidence, sources, note`.
 

@@ -1,6 +1,6 @@
 # Hibe kataloğu — kamu (vergi/SGK) borcu olmaması şartı önerisi
 
-> **Durum:** ÖNERİ — kullanıcı onayı bekliyor. Seed JSON'larına ve koda dokunulmadı. Makine verisi: [`kamu-borcu-onerisi.json`](kamu-borcu-onerisi.json) (`id, name, file, requiresNoPublicDebt, origin, confidence, sources, note`).
+> **Durum:** UYGULANDI — #963 ile 97 programa "vadesi geçmiş kamu borcu = hayır" eleyici ölçütü tohumlandı (`requiresNoPublicDebt`). Öneriden farklı 9 program bilerek dışarıda: 2 özel vakıf programı (TAP Vakfı 1 Aralık Gençlik Fonu, Türkiye-Ermenistan Seyahat Fonu) ve platforma kapalı 7 program (TÜBİTAK 2223, 2224 ×2, 2247-A, 4006; KOSGEB SEGEM, TEKMER). Makine verisi: [`kamu-borcu-onerisi.json`](kamu-borcu-onerisi.json) (`id, name, file, requiresNoPublicDebt, origin, confidence, sources, note`).
 
 ## Yöntem
 
