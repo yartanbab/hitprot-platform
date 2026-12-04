@@ -1105,6 +1105,14 @@ namespace Apya.Platform.Tasks
                 await ApplyColumnSelectionAsync(task, input.BoardColumnId);
             }
 
+            // Durumu değiştiren her uç Tasks.ChangeStatus ister (UpdateStatus, Cancel, kanban
+            // taşıma); form yolu yalnız Edit istediği için bu izin atlatılıyordu. Kolon seçimi de
+            // durumu çektiği için kontrol uzlaştırmadan SONRA yapılır.
+            if (task.Status != before.Status)
+            {
+                await CheckPolicyAsync(PlatformPermissions.Tasks.ChangeStatus);
+            }
+
             await Repository.UpdateAsync(task);
 
             // --- BAĞIMLILIKLARIN GÜNCELLENMESI (APYA-30) ---
