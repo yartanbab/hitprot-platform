@@ -21,6 +21,9 @@ public static class PlatformDomainErrorCodes
     public const string TaskAssigneeNotFound = "Platform:Task:AssigneeNotFound";
     public const string TaskTransferNoTarget = "Platform:Task:TransferNoTarget";
     public const string TaskTransferSameProject = "Platform:Task:TransferSameProject";
+    public const string TaskCancelReasonRequired = "Platform:Task:CancelReasonRequired";
+    public const string TaskCancelOnlyWithReason = "Platform:Task:CancelOnlyWithReason";
+    public const string TaskCancelledRestoreFirst = "Platform:Task:CancelledRestoreFirst";
 
     // --- Görev dış paylaşım linki (misafir erişimi) ---
     public const string TaskShareLinkExpired = "Platform:Task:ShareLinkExpired";
@@ -101,6 +104,8 @@ public static class PlatformDomainErrorCodes
     public const string ProjectNameRequired = "Platform:Project:NameRequired";
     public const string ProjectBudgetInvalid = "Platform:Project:BudgetInvalid";
     public const string ProjectScheduleInvalid = "Platform:Project:ScheduleInvalid";
+    public const string ProjectClosed = "Platform:Project:Closed";
+    public const string ProjectReopenReasonRequired = "Platform:Project:ReopenReasonRequired";
 
     // PRJ-08 · Proje göstergeleri
     public const string ProjectIndicatorNameRequired = "Platform:Project:IndicatorNameRequired";

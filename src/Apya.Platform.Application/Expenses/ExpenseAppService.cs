@@ -154,6 +154,9 @@ public class ExpenseAppService :
         entity.RateLocked = stamp.DonorAmount != null;
     }
 
+    private Task EnsureProjectOpenAsync(Guid? projectId)
+        => LazyServiceProvider.LazyGetRequiredService<ProjectManager>().EnsureOpenAsync(projectId);
+
     /// <summary>Kalem doğrulaması türetilmiş projeye göre yapılır — TaskId dolu
     /// girdide istemcinin ProjectId'si bağlayıcı değildir (kapsam kuralı).</summary>
     private async Task<Guid?> ResolveEffectiveProjectIdAsync(CreateUpdateExpenseDto input)
@@ -178,6 +181,7 @@ public class ExpenseAppService :
     public override async Task<ExpenseDto> CreateAsync(CreateUpdateExpenseDto input)
     {
         await EnsureProjectIsValidAsync(input, currentProjectId: null);
+        await EnsureProjectOpenAsync(await ResolveEffectiveProjectIdAsync(input)); // Faz 3
         // Kalem kuralı DTO attribute'uyla ifade edilemez (projeye bağlı koşullu
         // zorunluluk) — kaydetmeden önce burada doğrulanır.
         await _budgetManager.EnsureBudgetLineIsValidAsync(
@@ -215,7 +219,11 @@ public class ExpenseAppService :
 
     public override async Task<ExpenseDto> UpdateAsync(Guid id, CreateUpdateExpenseDto input)
     {
-        await EnsureProjectIsValidAsync(input, (await Repository.GetAsync(id)).ProjectId);
+        var currentProjectId = (await Repository.GetAsync(id)).ProjectId;
+        await EnsureProjectIsValidAsync(input, currentProjectId);
+        // Faz 3 · Kapalı projenin kaydı değişmez, kapalı projeye de taşınmaz.
+        await EnsureProjectOpenAsync(currentProjectId);
+        await EnsureProjectOpenAsync(await ResolveEffectiveProjectIdAsync(input));
         await _budgetManager.EnsureBudgetLineIsValidAsync(
             await ResolveEffectiveProjectIdAsync(input), input.BudgetLineId);
 
@@ -278,6 +286,7 @@ public class ExpenseAppService :
 
     public override async Task DeleteAsync(Guid id)
     {
+        await EnsureProjectOpenAsync((await Repository.GetAsync(id)).ProjectId); // Faz 3
         // ARCH-014: Önceki kod tüm linked CashMovement'leri belleğe yüklüyor sonra
         // foreach ile siliyor. Predicate overload'u tek aksiyonda halleder; audit
         // history korunur (change tracker üzerinden, DeleteDirectAsync DEĞİL).
@@ -305,6 +314,7 @@ public class ExpenseAppService :
 
         var expense = await Repository.GetAsync(id);
         var oldProjectId = expense.ProjectId;
+        await EnsureProjectOpenAsync(oldProjectId); // Faz 3
 
         if (input.TaskId.HasValue)
         {
@@ -323,6 +333,8 @@ public class ExpenseAppService :
             expense.TaskId = null;
             expense.ProjectId = null; // bağımsız → Genel gider havuzu
         }
+
+        await EnsureProjectOpenAsync(expense.ProjectId); // Faz 3 · kapalı projeye taşınmaz
 
         if (expense.ProjectId != oldProjectId)
         {

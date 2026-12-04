@@ -70,7 +70,7 @@ public class ProjectScopeAppService : ApplicationService, IProjectScopeAppServic
                 .OrderBy(p => p.Name)
                 .Select(p => new
                 {
-                    p.Id, p.Name, p.Code, p.StartDate, p.EndDate, p.Currency, p.IsApproved,
+                    p.Id, p.Name, p.Code, p.StartDate, p.EndDate, p.Currency, p.Status,
                 }));
 
         if (projects.Count == 0)
@@ -129,7 +129,13 @@ public class ProjectScopeAppService : ApplicationService, IProjectScopeAppServic
                 Depth = 0,
                 Kind = ScopeRowKind.Project,
                 Name = string.IsNullOrWhiteSpace(p.Code) ? p.Name : $"{p.Code} — {p.Name}",
-                Status = p.IsApproved ? ScopeStatus.InProgress : ScopeStatus.Planned,
+                // Faz 3 · Gerçek proje durumu (eski IsApproved hiç atanmıyordu → hep "Planlandı").
+                Status = p.Status switch
+                {
+                    ProjectStatus.Planned => ScopeStatus.Planned,
+                    ProjectStatus.Closed => ScopeStatus.Done,
+                    _ => ScopeStatus.InProgress
+                },
                 StartDate = p.StartDate,
                 EndDate = p.EndDate,
                 DocumentCount = projectFiles.Count,

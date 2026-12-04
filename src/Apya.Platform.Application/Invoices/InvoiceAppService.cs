@@ -177,6 +177,7 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
     public async Task<InvoiceDto> UpdateDetailsAsync(Guid id, UpdateInvoiceDetailsDto input)
     {
         var invoice = await _invoiceRepository.GetAsync(id, includeDetails: false);
+        await LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>().EnsureOpenAsync(invoice.ProjectId); // Faz 3
         await EnsureBudgetLineBelongsToProjectAsync(input.BudgetLineId, invoice.ProjectId);
 
         invoice.SetDueDate(input.DueDate);

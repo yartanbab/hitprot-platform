@@ -61,7 +61,9 @@ public class WorkStepProgressFromTasks_Tests : PlatformEntityFrameworkCoreTestBa
         await _tasks.SetWorkStepAsync(id, stepId);
         if (status != TaskStatus.Todo)
         {
-            await _tasks.UpdateStatusAsync(id, status);
+            // Faz 3: İptal yalnız nedenle, kendi ucundan.
+            if (status == TaskStatus.Cancelled) { await _tasks.CancelAsync(id, "test"); }
+            else { await _tasks.UpdateStatusAsync(id, status); }
         }
         return id;
     }

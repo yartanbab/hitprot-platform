@@ -60,7 +60,8 @@ public class FormChoiceSources_Tests : PlatformEntityFrameworkCoreTestBase
         var task = new TaskItem(Guid.NewGuid(), title, projectId, tenantId: tenantId, now: DateTime.Now);
         if (status != null)
         {
-            task.ChangeStatus(status.Value, DateTime.Now);
+            if (status == TaskStatus.Cancelled) { task.Cancel("test", DateTime.Now); } // Faz 3: iptal yalnız nedenle
+            else { task.ChangeStatus(status.Value, DateTime.Now); }
         }
 
         return await GetRequiredService<IRepository<TaskItem, Guid>>().InsertAsync(task, autoSave: true);

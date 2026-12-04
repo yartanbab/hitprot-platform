@@ -503,14 +503,15 @@ $(function () {
         Swal.fire({
             title: ids.length + ' görev iptal edilecek',
             input: 'text',
-            inputLabel: 'İptal nedeni (isteğe bağlı)',
+            inputLabel: 'İptal nedeni',
             inputAttributes: { maxlength: 256 },
+            inputValidator: function (value) { return (value || '').trim() ? undefined : 'İptal nedeni yazılmalı.'; },
             showCancelButton: true,
             confirmButtonText: 'İptal et',
             cancelButtonText: 'Vazgeç'
         }).then(function (result) {
             if (!result.isConfirmed) { return; }
-            var reason = (result.value || '').trim() || null;
+            var reason = (result.value || '').trim();
             runBulk(function (id) { return taskService.cancel(id, reason, { abpHandleError: false }); }, 'görev iptal edildi.');
         });
     });
@@ -1431,6 +1432,17 @@ $(function () {
         e.preventDefault();
         var pid = $(this).data('project-id');
         if (pid) budgetModal.open({ projectId: pid });
+    });
+
+    // Faz 3 · Proje durumu (Planlandı / Devam ediyor / Beklemede / Kapandı). Kapanış görev ve
+    // finans yazımını kilitler; sayfanın her yeri etkilendiği için sonuçta sayfa yenilenir.
+    var projectStatusModal = new abp.ModalManager(abp.appPath + 'Projects/ChangeStatusModal');
+    projectStatusModal.onResult(function () {
+        abp.notify.success('Proje durumu güncellendi.');
+        location.reload();
+    });
+    $(document).on('click', '[data-project-status]', function () {
+        projectStatusModal.open({ projectId: $(this).data('project-status') });
     });
 
     // --- 6. Proje kodunu kopyala (şerit ikonu + ⋯ menü öğesi) ---

@@ -714,14 +714,15 @@ $(function () {
             Swal.fire({
                 title: ids.length + ' görev iptal edilecek',
                 input: 'text',
-                inputLabel: 'İptal nedeni (isteğe bağlı)',
+                inputLabel: 'İptal nedeni',
                 inputAttributes: { maxlength: 256 },
+                inputValidator: function (value) { return (value || '').trim() ? undefined : 'İptal nedeni yazılmalı.'; },
                 showCancelButton: true,
                 confirmButtonText: 'İptal et',
                 cancelButtonText: 'Vazgeç'
             }).then(function (result) {
                 if (!result.isConfirmed) { return; }
-                var reason = (result.value || '').trim() || null;
+                var reason = (result.value || '').trim();
                 runBulk(function (id) { return taskService.cancel(id, reason, { abpHandleError: false }); }, 'görev iptal edildi.');
             });
         });

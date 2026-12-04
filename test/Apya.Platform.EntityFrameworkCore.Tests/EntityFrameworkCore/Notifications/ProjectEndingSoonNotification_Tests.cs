@@ -112,7 +112,8 @@ public class ProjectEndingSoonNotification_Tests : PlatformEntityFrameworkCoreTe
         async Task TaskAsync(TaskStatus status)
         {
             var task = new TaskItem(Guid.NewGuid(), "Görev", project.Id, tenantId: project.TenantId, now: _now);
-            if (status != TaskStatus.Todo) { task.ChangeStatus(status, _now); }
+            if (status == TaskStatus.Cancelled) { task.Cancel("test", _now); } // Faz 3: iptal yalnız nedenle
+            else if (status != TaskStatus.Todo) { task.ChangeStatus(status, _now); }
             await _taskRepository.InsertAsync(task, autoSave: true);
         }
 

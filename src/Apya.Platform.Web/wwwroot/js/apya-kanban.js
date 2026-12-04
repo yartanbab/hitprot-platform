@@ -33,6 +33,8 @@
     function el(tag, cls) { var e = document.createElement(tag); if (cls) { e.className = cls; } return e; }
     // Swal html'ine kullanıcı girdisi (kolon/görev adı) basılıyor — kaçış şart.
     function esc(s) { var d = document.createElement('div'); d.textContent = s == null ? '' : String(s); return d.innerHTML; }
+    // Faz 3: görev nedensiz iptal edilmez (sunucu da reddeder).
+    function cancelReasonValidator(value) { return (value || '').trim() ? undefined : 'İptal nedeni yazılmalı.'; }
 
     // Özel kolon colorClass (Bootstrap renk adı, kullanıcı seçimi) -> apya-chip tone.
     var COLOR_TONE = { primary: 'brand', success: 'positive', danger: 'negative', warning: 'warning', info: 'brand', secondary: 'neutral', dark: 'neutral' };
@@ -2180,19 +2182,21 @@
                         var columnId = col.attr('data-column-id');
                         var statusId = col.attr('data-status-id');
                         var promise;
-                        // İptal kolonuna bırakma sebep sorar; iptal SEBEPSİZ de olur
-                        // (kullanıcı boş geçebilir) ama işlem sessizce yapılmaz.
+                        // İptal kolonuna bırakma sebep sorar; Faz 3: iptal SEBEPSİZ olmaz
+                        // (sunucu da reddeder), işlem sessizce yapılmaz.
                         if (col.attr('data-cancel-col')) {
                             Swal.fire({
                                 title: 'Görev iptal edilsin mi?',
                                 input: 'text',
-                                inputPlaceholder: 'Sebep (isteğe bağlı)',
+                                inputPlaceholder: 'Sebep',
+                                inputAttributes: { maxlength: 256 },
+                                inputValidator: cancelReasonValidator,
                                 showCancelButton: true,
                                 confirmButtonText: 'İptal et',
                                 cancelButtonText: 'Vazgeç'
                             }).then(function (r) {
                                 if (!r.isConfirmed) { load(); return; }   // bırakmayı geri al
-                                taskSvc.cancel(taskId, r.value || null).then(function () {
+                                taskSvc.cancel(taskId, (r.value || '').trim()).then(function () {
                                     abp.notify.info('Görev iptal edildi.');
                                     load();
                                     onChanged();
@@ -2371,9 +2375,23 @@
         $doc.on('click', '.js-kb-cancel-tasks', function () {
             var ids = selectedIds();
             if (!ids.length) { return; }
-            var before = snapshot(ids);
-            runSequential(ids, function (id) { return taskSvc.updateStatus(id, 0); })
-                .then(function (failed) { finishBulk(ids, failed, 'iptal edildi.', before); });
+            // Faz 3: iptal yalnız nedenle ve kendi ucundan; geri alma da iptali geri alma ucundan.
+            var before = snapshot(ids).map(function (e) { e.restore = true; return e; });
+            Swal.fire({
+                title: ids.length + ' görev iptal edilecek',
+                input: 'text',
+                inputLabel: 'İptal nedeni',
+                inputAttributes: { maxlength: 256 },
+                inputValidator: cancelReasonValidator,
+                showCancelButton: true,
+                confirmButtonText: 'İptal et',
+                cancelButtonText: 'Vazgeç'
+            }).then(function (r) {
+                if (!r.isConfirmed) { return; }
+                var reason = (r.value || '').trim();
+                runSequential(ids, function (id) { return taskSvc.cancel(id, reason); })
+                    .then(function (failed) { finishBulk(ids, failed, 'iptal edildi.', before); });
+            });
         });
 
         $doc.on('click', '.js-kb-assign', function () {
@@ -2428,6 +2446,7 @@
             lastBulk = null;
             runSequential(entries.map(function (e) { return e.id; }), function (id) {
                 var e = entries.filter(function (x) { return x.id === id; })[0];
+                if (e.restore) { return taskSvc.restoreFromCancel(id); }
                 return e.columnId ? colSvc.moveTaskToColumn(id, e.columnId)
                                   : taskSvc.updateStatus(id, e.status);
             }).then(function (failed) {

@@ -403,7 +403,13 @@ namespace Apya.Platform.Tasks
             {
                 throw new Volo.Abp.BusinessException(PlatformDomainErrorCodes.TaskUpdateDenied);
             }
+
+            // Faz 3 · Kapalı projenin görevi değiştirilemez (okuma serbest).
+            await EnsureProjectOpenAsync(task.ProjectId);
         }
+
+        private Task EnsureProjectOpenAsync(Guid? projectId)
+            => LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>().EnsureOpenAsync(projectId);
 
         // Yorum/dosya entity'leri IMultiTenant DEĞİL (TaskComment: FullAuditedEntity,
         // TaskAttachment: CreationAuditedEntity) → üzerlerinde global tenant filtresi
@@ -671,6 +677,7 @@ namespace Apya.Platform.Tasks
             foreach (var targetProjectId in (input.TargetProjectIds ?? new List<Guid>()).Distinct())
             {
                 await EnsureProjectAccessAllowedAsync(targetProjectId);
+                await EnsureProjectOpenAsync(targetProjectId);
             }
 
             var createdIds = await _taskManager.TransferAsync(
@@ -954,6 +961,7 @@ namespace Apya.Platform.Tasks
             if (input.ProjectId.HasValue)
             {
                 await EnsureProjectAccessAllowedAsync(input.ProjectId.Value);
+                await EnsureProjectOpenAsync(input.ProjectId);
             }
 
             var newTask = new TaskItem(
@@ -1103,6 +1111,7 @@ namespace Apya.Platform.Tasks
             if (projectChanged && input.ProjectId.HasValue)
             {
                 await EnsureProjectAccessAllowedAsync(input.ProjectId.Value);
+                await EnsureProjectOpenAsync(input.ProjectId);
             }
             task.MoveToProject(input.ProjectId);
 
@@ -1197,6 +1206,7 @@ namespace Apya.Platform.Tasks
             // Sahiplik kuralı gizli görev kuralını kapsamıyordu: bürünme oturumu, göremediği gizli
             // görevi kimliğiyle silebiliyordu.
             await EnsureTaskPrivacyAllowedAsync(task);
+            await EnsureProjectOpenAsync(task.ProjectId); // Faz 3 · kapalı projede görev silinmez
 
             // Özel Yetki Kuralı: Görevi sadece oluşturan veya atanan kişi (ya da projelere yönetim yetkisi olan) silebilir.
             if (task.CreatorId != CurrentUser.Id && task.AssigneeId != CurrentUser.Id)

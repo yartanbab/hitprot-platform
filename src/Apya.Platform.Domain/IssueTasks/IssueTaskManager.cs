@@ -214,6 +214,7 @@ public class IssueTaskManager : DomainService
                 throw new BusinessException(PlatformDomainErrorCodes.IssueTaskTargetProjectNotFound)
                     .WithData("projectId", options.ProjectId);
             }
+            project.EnsureOpenForWrites(); // Faz 3 · kapalı projeye görev açılmaz
 
             var task = new TaskItem(
                 GuidGenerator.Create(),

@@ -1,0 +1,30 @@
+@page
+@model Apya.Platform.Web.Pages.Projects.ChangeStatusModalModel
+@using Apya.Platform.Projects
+@using Volo.Abp.AspNetCore.Mvc.UI.Bootstrap.TagHelpers.Modal
+@{
+    Layout = null;
+    var closed = Model.CurrentStatus == ProjectStatus.Closed;
+}
+<form method="post" action="@Url.Page("/Projects/ChangeStatusModal")">
+    <abp-modal>
+        <abp-modal-header title="Proje Durumu"></abp-modal-header>
+        <abp-modal-body>
+            <abp-input asp-for="ProjectId" />
+            <p class="mb-3">
+                <strong>@Model.ProjectName</strong>
+                @if (closed)
+                {
+                    <span>kapalı. Yeniden açmak için gerekçe yazın; gerekçe projede saklanır.</span>
+                }
+                else
+                {
+                    <span>— <strong>Kapandı</strong> seçilirse görev ve finans kaydı eklenemez, değiştirilemez; görme ve raporlar açık kalır. Proje listede varsayılan olarak gizlenir.</span>
+                }
+            </p>
+            <abp-select asp-for="Status" asp-items="Model.StatusOptions" label="Durum" />
+            <abp-input asp-for="Reason" label="@(closed ? "Gerekçe (zorunlu)" : "Gerekçe")" />
+        </abp-modal-body>
+        <abp-modal-footer buttons="@(AbpModalButtons.Cancel | AbpModalButtons.Save)"></abp-modal-footer>
+    </abp-modal>
+</form>

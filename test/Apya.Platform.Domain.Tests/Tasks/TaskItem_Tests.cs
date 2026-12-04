@@ -86,40 +86,59 @@ public class TaskItem_Tests
         task.CancelledDate.ShouldBeNull();
     }
 
+    // ── Faz 3: Durum matrisi ─────────────────────────────────────────────
+    // Dört açık durum arası serbest; İptal'e yalnız Cancel (gerekçeli), çıkış yalnız RestoreFromCancel.
+
     [Fact]
-    public void RestoreFromCancel_Should_Fall_Back_To_Todo_When_Previous_Unknown()
+    public void Open_Statuses_Move_Freely_Including_Done_Back_To_Todo()
     {
-        // Eski kayıt: iptal edilmiş ama StatusBeforeCancel yok.
         var now = DateTime.UtcNow;
         var task = new TaskItem(Guid.NewGuid(), "Görev", now: now);
-        task.ChangeStatus(TaskStatus.Cancelled, now);
-        task.RestoreFromCancel(now);
+
+        task.ChangeStatus(TaskStatus.Done, now);
+        task.ChangeStatus(TaskStatus.Todo, now);
+        task.ChangeStatus(TaskStatus.InReview, now);
+
+        task.Status.ShouldBe(TaskStatus.InReview);
+        task.CompletedDate.ShouldBeNull();
+    }
+
+    [Fact]
+    public void ChangeStatus_To_Cancelled_Is_Refused()
+    {
+        var task = new TaskItem(Guid.NewGuid(), "Görev", now: DateTime.UtcNow);
+
+        Assert.Throws<BusinessException>(() => task.ChangeStatus(TaskStatus.Cancelled, DateTime.UtcNow))
+            .Code.ShouldBe(PlatformDomainErrorCodes.TaskCancelOnlyWithReason);
+        task.Status.ShouldBe(TaskStatus.Todo);
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("   ")]
+    public void Cancel_Without_Reason_Is_Refused(string? reason)
+    {
+        var task = new TaskItem(Guid.NewGuid(), "Görev", now: DateTime.UtcNow);
+
+        Assert.Throws<BusinessException>(() => task.Cancel(reason, DateTime.UtcNow))
+            .Code.ShouldBe(PlatformDomainErrorCodes.TaskCancelReasonRequired);
         task.Status.ShouldBe(TaskStatus.Todo);
     }
 
     [Fact]
-    public void Cancelling_Through_ChangeStatus_Should_Also_Record_Accounting()
-    {
-        // Liste/toplu işlem UpdateStatusAsync üzerinden geliyor: aynı muhasebe.
-        var now = DateTime.UtcNow;
-        var task = new TaskItem(Guid.NewGuid(), "Görev", now: now);
-        task.ChangeStatus(TaskStatus.InProgress, now);
-
-        task.ChangeStatus(TaskStatus.Cancelled, now);
-
-        task.StatusBeforeCancel.ShouldBe((int)TaskStatus.InProgress);
-        task.CancelledDate.ShouldBe(now);
-    }
-
-    [Fact]
-    public void Leaving_Cancelled_Should_Clear_Cancel_Traces()
+    public void Cancelled_Task_Leaves_Only_Through_Restore()
     {
         var now = DateTime.UtcNow;
         var task = new TaskItem(Guid.NewGuid(), "Görev", now: now);
+        task.ChangeStatus(TaskStatus.Done, now);
         task.Cancel("sebep", now);
 
-        task.ChangeStatus(TaskStatus.Done, now);
+        Assert.Throws<BusinessException>(() => task.ChangeStatus(TaskStatus.InProgress, now))
+            .Code.ShouldBe(PlatformDomainErrorCodes.TaskCancelledRestoreFirst);
 
+        task.RestoreFromCancel(now);
+
+        task.Status.ShouldBe(TaskStatus.Done); // önceki durumuna döner
         task.CancelReason.ShouldBeNull();
         task.CancelledDate.ShouldBeNull();
         task.StatusBeforeCancel.ShouldBeNull();

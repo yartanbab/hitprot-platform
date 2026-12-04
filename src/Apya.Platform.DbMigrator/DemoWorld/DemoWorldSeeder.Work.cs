@@ -164,7 +164,6 @@ public partial class DemoWorldSeeder
                 customerId: customerId,
                 categoryId: ProjectCategoryConsts.IdFor(category));
 
-            project.Approve();
             projects.Add(project);
 
             result.Add(new DemoProject(project.Id, name, project.Code, customerId, budget, start, end, category));

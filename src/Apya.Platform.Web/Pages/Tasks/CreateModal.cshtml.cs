@@ -184,8 +184,8 @@ public class CreateModalModel : PlatformPageModel
         return NoContent();
     }
 
-    // Proje verilmişse kanban kolonlarını (sistem = s:<status>, özel = c:<guid>) + İptal,
-    // yoksa sistem durumlarını listeler. Varsayılan seçili: Yapılacak.
+    // Proje verilmişse kanban kolonlarını (sistem = s:<status>, özel = c:<guid>), yoksa sistem
+    // durumlarını listeler (Faz 3: yeni görev iptal olarak açılmaz). Varsayılan seçili: Yapılacak.
     private async System.Threading.Tasks.Task BuildStatusOrColumnListAsync(Guid? projectId)
     {
         StatusOrColumnList = new List<SelectListItem>();
@@ -213,7 +213,5 @@ public class CreateModalModel : PlatformPageModel
             }
             catch { /* yetki/erişim yoksa yalnızca sistem durumları */ }
         }
-
-        StatusOrColumnList.Add(new SelectListItem("İptal", "s:0", selected == "s:0"));
     }
 }

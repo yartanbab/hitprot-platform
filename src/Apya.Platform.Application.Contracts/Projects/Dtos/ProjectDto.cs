@@ -42,7 +42,11 @@ public class ProjectDto : AuditedEntityDto<Guid>
 
     public DateTime? EndDate { get; set; }
 
-    public bool IsApproved { get; set; }
+    /// <summary>Faz 3 · Yaşam döngüsü durumu (Planlandı/Devam ediyor/Beklemede/Kapandı).</summary>
+    public ProjectStatus Status { get; set; }
+
+    /// <summary>Son durum değişikliğinin gerekçesi (kapatma/yeniden açma).</summary>
+    public string? StatusReason { get; set; }
 
     /// <summary>Kapak görselinin saklanan dosya adı; boşsa kartta kategori ikonu gösterilir.</summary>
     public string? CoverImageFileName { get; set; }

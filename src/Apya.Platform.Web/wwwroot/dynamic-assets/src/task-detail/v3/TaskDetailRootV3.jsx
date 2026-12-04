@@ -360,22 +360,23 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
             notifyError(err, failText);
         }
     };
-    /* Liste ve panoyla aynı: iptal nedeni sorulur (isteğe bağlı) ve iptal kendi ucundan yapılır, neden
-       görevin geçmişine yazılır. Vazgeçilirse hiçbir şey olmaz. Swal yüklü değilse nedensiz iptal edilir. */
+    /* Liste ve panoyla aynı: iptal nedeni sorulur (Faz 3: zorunlu, sunucu da reddeder) ve iptal kendi
+       ucundan yapılır, neden görevin geçmişine yazılır. Vazgeçilirse hiçbir şey olmaz. */
     const handleCancelTask = async () => {
         let reason = null;
         if (window.Swal) {
             const answer = await window.Swal.fire({
                 title: 'Görev iptal edilsin mi?',
                 input: 'text',
-                inputLabel: 'İptal nedeni (isteğe bağlı)',
+                inputLabel: 'İptal nedeni',
                 inputAttributes: { maxlength: 256 },
+                inputValidator: (value) => ((value || '').trim() ? undefined : 'İptal nedeni yazılmalı.'),
                 showCancelButton: true,
                 confirmButtonText: 'İptal et',
                 cancelButtonText: 'Vazgeç'
             });
             if (!answer.isConfirmed) return;
-            reason = (answer.value || '').trim() || null;
+            reason = (answer.value || '').trim();
         }
         await applyStatusNow(0, 'Görev iptal edildi.', 'Görev iptal edilemedi.',
             () => svc()?.cancel(currentTaskId, reason));

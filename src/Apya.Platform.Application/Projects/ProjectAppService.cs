@@ -389,6 +389,24 @@ public class ProjectAppService :
         }
     }
 
+    /// <summary>
+    /// Faz 3 · Proje durumunu değiştirir. Kapandı'da görev/finans yazımı kilitlenir
+    /// (<see cref="Project.EnsureOpenForWrites"/>); yeniden açma gerekçe ister. Host, okuma
+    /// tarafıyla aynı kapsamda kiracı projesinin durumunu değiştirebilir.
+    /// </summary>
+    [Authorize(PlatformPermissions.Projects.Edit)]
+    public async Task<ProjectDto> ChangeStatusAsync(Guid id, ChangeProjectStatusDto input)
+    {
+        using (CurrentTenant.Id == null ? DataFilter.Disable<IMultiTenant>() : null)
+        {
+            var project = await Repository.GetAsync(id);
+            project.ChangeStatus(input.Status, input.Reason);
+            await Repository.UpdateAsync(project, autoSave: true);
+        }
+
+        return await GetAsync(id);
+    }
+
     // --- ATTACHMENTS ---
     [Authorize(PlatformPermissions.Projects.Edit)]
     // Saklanan dosya adını çağırandan alır: yalnız süreç içinden (dosyayı yazan sayfa) çağrılır.
@@ -820,8 +838,8 @@ public class ProjectAppService :
     }
 
     /// <summary>
-    /// Kart/KPI için görev-bazlı türetilmiş alanlar. IsApproved KULLANILMAZ (hiçbir yerden
-    /// set edilmiyor, fiilen ölü kod) — durum StartDate/görev-tamamlanma/risk skorundan türetilir.
+    /// Kart/KPI için görev-bazlı türetilmiş alanlar. Faz 3: elle verilen <see cref="ProjectDto.Status"/>
+    /// Planlandı/Beklemede/Kapandı'da etiketi belirler; Devam ediyor'da etiket görev-tamamlanma/risk skorundan türetilir.
     /// </summary>
     private static void EnrichProgressAndRisk(ProjectDto dto, List<Apya.Platform.Tasks.TaskDto> projectTasks, DateTime now, Guid? currentUserId = null)
     {
@@ -870,9 +888,17 @@ public class ProjectAppService :
             ? (int)Math.Floor((dto.EndDate.Value.Date - now.Date).TotalDays)
             : null;
 
-        dto.DisplayStatus = (progress.Total == 0 || time.notStarted)
-            ? "Planlama"
-            : risk.color == "danger" ? "Risk" : "Aktif";
+        // Faz 3 · Elle verilen durum türetilmiş etiketi ezer: Planlandı/Beklemede/Kapandı
+        // görevlerden çıkarılamaz. Devam eden projede eski türetme (Planlama/Risk/Aktif) sürer.
+        dto.DisplayStatus = dto.Status switch
+        {
+            ProjectStatus.Planned => "Planlama",
+            ProjectStatus.OnHold => "Beklemede",
+            ProjectStatus.Closed => "Kapandı",
+            _ => (progress.Total == 0 || time.notStarted)
+                ? "Planlama"
+                : risk.color == "danger" ? "Risk" : "Aktif"
+        };
     }
 
     /// <summary>İlerleme/gecikme alanları — liste kartı, proje detayı şeridi ve Finans sekmesi

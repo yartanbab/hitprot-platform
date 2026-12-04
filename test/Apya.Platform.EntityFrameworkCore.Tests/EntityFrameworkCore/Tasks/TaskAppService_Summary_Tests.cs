@@ -44,7 +44,8 @@ public class TaskAppService_Summary_Tests : PlatformEntityFrameworkCoreTestBase
 
         if (status.HasValue)
         {
-            task.ChangeStatus(status.Value, DateTime.Now);
+            if (status == Apya.Platform.Tasks.TaskStatus.Cancelled) { task.Cancel("test", DateTime.Now); } // Faz 3: iptal yalnız nedenle
+            else { task.ChangeStatus(status.Value, DateTime.Now); }
         }
 
         await _taskRepository.InsertAsync(task, autoSave: true);

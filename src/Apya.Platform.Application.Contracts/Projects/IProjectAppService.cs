@@ -32,6 +32,12 @@ namespace Apya.Platform.Projects
         Task<ProjectsSummaryDto> GetProjectsSummaryAsync();
 
         /// <summary>
+        /// Faz 3 · Proje durumunu değiştirir (Projects.Edit). Kapandı: görev ve finans yazımı
+        /// kilitlenir; yeniden açmak gerekçe ister.
+        /// </summary>
+        Task<ProjectDto> ChangeStatusAsync(Guid id, ChangeProjectStatusDto input);
+
+        /// <summary>
         /// "Yeni Proje" formunun açılışta doldurduğu boş proje kodu: PRJ-{yıl}-{sıra}.
         /// Sıra, hedef kiracıdaki aynı yıla ait en büyük koddan bir fazlasıdır.
         /// </summary>
