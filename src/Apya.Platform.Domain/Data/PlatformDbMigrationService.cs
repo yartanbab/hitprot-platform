@@ -25,19 +25,22 @@ public class PlatformDbMigrationService : ITransientDependency
     private readonly ITenantRepository _tenantRepository;
     private readonly ICurrentTenant _currentTenant;
     private readonly DuplicateUserNameRenamer _duplicateUserNameRenamer;
+    private readonly DuplicateEmailReporter _duplicateEmailReporter;
 
     public PlatformDbMigrationService(
         IDataSeeder dataSeeder,
         IEnumerable<IPlatformDbSchemaMigrator> dbSchemaMigrators,
         ITenantRepository tenantRepository,
         ICurrentTenant currentTenant,
-        DuplicateUserNameRenamer duplicateUserNameRenamer)
+        DuplicateUserNameRenamer duplicateUserNameRenamer,
+        DuplicateEmailReporter duplicateEmailReporter)
     {
         _dataSeeder = dataSeeder;
         _dbSchemaMigrators = dbSchemaMigrators;
         _tenantRepository = tenantRepository;
         _currentTenant = currentTenant;
         _duplicateUserNameRenamer = duplicateUserNameRenamer;
+        _duplicateEmailReporter = duplicateEmailReporter;
 
         Logger = NullLogger<PlatformDbMigrationService>.Instance;
     }
@@ -87,6 +90,10 @@ public class PlatformDbMigrationService : ITransientDependency
 
         var renamedUsers = await _duplicateUserNameRenamer.RenameAsync();
         Logger.LogInformation("Duplicate user names resolved: {Count} user(s) renamed.", renamedUsers);
+
+        // E-posta çakışmalarına DOKUNULMAZ; yalnız log'a yazılır (bkz. DuplicateEmailReporter).
+        var sharedEmails = await _duplicateEmailReporter.ReportAsync();
+        Logger.LogInformation("Duplicate e-mail addresses reported (left untouched): {Count}.", sharedEmails);
 
         Logger.LogInformation("Successfully completed all database migrations.");
         Logger.LogInformation("You can safely end this process...");
