@@ -1458,4 +1458,30 @@ $(function () {
     // burada yalnız segmentin aktif durumu senkronlanır. Uygulama geneli ayardır,
     // topbar'daki düğmeyle aynı değeri yazar. Bağlama ortak modülde.
     console_.bindDensitySegment();
+
+    // --- 8. Özet şeridi: iki satır varsayılan, tek satır yalnız SIĞARSA ---
+    // Şerit bir an tek satır + tam boy (is-measuring: width max-content) dizilir,
+    // gereken genişlik mevcut genişliğe sığıyorsa .is-single-line kalır. Ölçüm
+    // aynı kare içinde biter, ara hâl boyanmaz. Mobil (<768px) kendi düzeninde.
+    var rail = document.querySelector('.apya-project-console .apya-console-rail');
+    if (rail) {
+        var mobile = window.matchMedia('(max-width: 767.98px)');
+        var fitRail = function () {
+            if (mobile.matches) { rail.classList.remove('is-single-line'); return; }
+            rail.classList.remove('is-single-line');
+            var available = rail.offsetWidth;
+            rail.classList.add('is-single-line', 'is-measuring');
+            var needed = rail.offsetWidth;
+            rail.classList.remove('is-measuring');
+            rail.classList.toggle('is-single-line', needed <= available);
+        };
+        // Şerit genişliği (pencere, kenar çubuğu) ya da aksiyon kümesi (kanban
+        // kolon araçları görünümle açılıp kapanır) değişince yeniden ölç. Sınıf
+        // değişimi yalnız yüksekliği oynatır; ikinci çağrı aynı sonucu verir, döngü yok.
+        var observer = new ResizeObserver(fitRail);
+        observer.observe(rail);
+        var actions = rail.querySelector('.apya-console-actions');
+        if (actions) observer.observe(actions);
+        if (document.fonts) document.fonts.ready.then(fitRail);
+    }
 });
