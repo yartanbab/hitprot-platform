@@ -14,7 +14,10 @@
         row = L["Import:Col:Row"].Value,
         errors = L["Import:Col:Errors"].Value,
         chooseFile = L["Import:ChooseFile"].Value,
-        failed = L["Import:Error:Unexpected"].Value
+        failed = L["Import:Error:Unexpected"].Value,
+        suggestLabel = L["Import:Suggest:Label"].Value,
+        suggestChoose = L["Import:Suggest:Choose"].Value,
+        suggestAllRows = L["Import:Suggest:AllRows"].Value
     };
 }
 
@@ -57,6 +60,8 @@
         var confirmBtn = form.querySelector('[data-import-confirm]');
         var message = form.querySelector('[data-import-message]');
         var table = form.querySelector('[data-import-table]');
+        // Önizlemede seçilen düzeltmeler: "sütun + hatalı değer" başına bir hedef; dosya değişince sıfırlanır.
+        var fixes = {};
 
         function show(kind, text) {
             message.className = 'alert alert-' + kind;
@@ -79,8 +84,30 @@
                 var tr = body.insertRow();
                 if (r.errors.length) { tr.className = 'table-danger'; }
                 [String(r.number)].concat(r.values, [r.errors.join(' ')]).forEach(function (v) { tr.appendChild(cell('td', v)); });
+                (r.suggestions || []).forEach(function (s) { tr.lastChild.appendChild(suggestion(s)); });
             });
             table.classList.remove('d-none');
+        }
+
+        // "Bunu mu demek istediniz?" seçimi: aynı değerin geçtiği bütün satırlara uygulanır, önizleme yenilenir.
+        function suggestion(s) {
+            var box = document.createElement('div');
+            box.className = 'mt-1';
+            var label = cell('label', texts.suggestLabel);
+            label.className = 'form-label small mb-0 d-block';
+            var select = document.createElement('select');
+            select.className = 'form-select form-select-sm';
+            select.title = texts.suggestAllRows;
+            label.appendChild(select);
+            select.appendChild(new Option(texts.suggestChoose, ''));
+            s.candidates.forEach(function (c) { select.appendChild(new Option(c, c)); });
+            select.addEventListener('change', function () {
+                if (!select.value) { return; }
+                fixes[s.header + '\u0000' + s.value] = { header: s.header, from: s.value, to: select.value };
+                previewBtn.click();
+            });
+            box.appendChild(label);
+            return box;
         }
 
         function post(handler) {
@@ -90,6 +117,7 @@
             }
             var data = new FormData();
             data.append('file', fileInput.files[0]);
+            data.append('fixes', JSON.stringify(Object.keys(fixes).map(function (k) { return fixes[k]; })));
             data.append('__RequestVerificationToken', form.querySelector('input[name="__RequestVerificationToken"]').value);
             previewBtn.disabled = confirmBtn.disabled = true;
             return fetch(path + (path.indexOf('?') < 0 ? '?' : '&') + 'handler=' + handler, { method: 'POST', body: data, credentials: 'same-origin' })
@@ -98,6 +126,7 @@
         }
 
         fileInput.addEventListener('change', function () {
+            fixes = {};
             confirmBtn.disabled = true;
             message.className = 'alert d-none';
             render({});
