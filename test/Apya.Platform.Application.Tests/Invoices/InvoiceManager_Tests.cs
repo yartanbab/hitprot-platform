@@ -6,6 +6,7 @@ using Microsoft.Extensions.DependencyInjection;
 using NSubstitute;
 using Shouldly;
 using Volo.Abp;
+using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
@@ -18,6 +19,7 @@ using Apya.Platform.CustomerLedger;
 using Apya.Platform.ExchangeRates;
 using Apya.Platform.Invoices;
 using Apya.Platform.ProjectBudgets;
+using Apya.Platform.Projects;
 
 namespace Apya.Platform.Tests.Application.Invoices;
 
@@ -61,6 +63,10 @@ public class InvoiceManager_Tests
         clock.Now.Returns(new DateTime(2026, 1, 15, 10, 0, 0, DateTimeKind.Utc));
         services.AddSingleton<IClock>(clock);
         services.AddLogging();
+        // #1020: ödeme, faturanın projesi kapalı mı diye ProjectManager'a sorar. Proje bulunamazsa kilit yok.
+        services.AddSingleton(Substitute.For<IRepository<Project, Guid>>());
+        services.AddSingleton(Substitute.For<IDataFilter>());
+        services.AddTransient(sp => new ProjectManager { LazyServiceProvider = new AbpLazyServiceProvider(sp) });
         _sut.LazyServiceProvider = new AbpLazyServiceProvider(services.BuildServiceProvider());
     }
 
