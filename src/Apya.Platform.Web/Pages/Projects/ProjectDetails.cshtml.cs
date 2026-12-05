@@ -79,6 +79,12 @@ public class ProjectDetailsModel : PlatformPageModel
     public bool CanManageIndicators { get; set; }
 
     /// <summary>
+    /// Host bir kurumun projesini kiracılar üstü görünümle açtı: görev yazma uçları kurum filtresinden
+    /// geçtiği için proje "bulunamadı" sayılır. Sayfa bu durumda görevler için salt okunurdur (karar 2026-12-05).
+    /// </summary>
+    public bool IsHostViewingTenantProject => CurrentTenant.Id == null && Project?.TenantId != null;
+
+    /// <summary>
     /// Kullanıcının BU PROJE için açık sekmeleri ("project:{id}" scope'u) —
     /// HAM JSON, sayfaya olduğu gibi basılır ve ProjectDetails.js ayrıştırır.
     /// Sekmeler sayfayla gelir (ayrı istek yok) — gerekçe Tasks/Index.cshtml.cs.
