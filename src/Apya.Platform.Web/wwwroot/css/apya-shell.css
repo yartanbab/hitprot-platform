@@ -738,6 +738,9 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--apya-surface-sunken);
     color: var(--apya-text-tertiary);
     font-size: 13px;
+    /* Kutu daralınca metin ve "Ctrl K" alt satıra kırılıyordu (iki satırlık
+       düğme). Tek satır: metin "…" ile kısalır, ikon ve rozet hiç küçülmez. */
+    white-space: nowrap;
     cursor: pointer;
     transition: border-color var(--apya-motion-base) ease, background var(--apya-motion-base) ease;
 }
@@ -746,7 +749,14 @@ h1, h2, h3, h4, h5, h6 {
     background: var(--apya-surface-raised);
     color: var(--apya-text-secondary);
 }
+.apya-command-palette-trigger > .fa { flex: 0 0 auto; }
+.apya-command-palette-trigger-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+}
 .apya-command-palette-trigger-kbd {
+    flex: 0 0 auto;
     padding: 1px 6px;
     border: 1px solid var(--apya-border-default);
     border-radius: var(--apya-radius-sm);
@@ -755,8 +765,10 @@ h1, h2, h3, h4, h5, h6 {
     font-size: 10.5px;
     color: var(--apya-text-tertiary);
 }
-/* Dar viewport'ta yalnız ikon (metin + kısayol rozeti gizlenir). */
-@media (max-width: 900px) {
+/* Dar viewport'ta yalnız ikon (metin + kısayol rozeti gizlenir). Eşik 900px'ti;
+   uzun proje adıyla 1280–1400px'te de bar sığmıyordu → 1400px altı ikon. Düğmenin
+   barda daralması "7) Bar düzeni" bölümünde. */
+@media (max-width: 1399.98px) {
     .apya-command-palette-trigger-text,
     .apya-command-palette-trigger-kbd {
         display: none;
@@ -3763,6 +3775,11 @@ table.dataTable td.dt-empty > .apya-console-state { position: sticky; left: 0; m
        etiketi "KALAN S…"e düşüyordu. */
     .apya-console-bar { flex: 1 1 0; }
     .apya-console-actions { margin-left: auto; }
+    /* Kimlik kalan yeri doldurur ve gerekirse KISALIR (ad "…" ile). Basis 0
+       olmazsa satır kırılımı adın tam genişliğine bakıyordu: uzun proje adında
+       aksiyonlar kendi satırına iniyor, solda boşluk kalıyor, şerit 3 satır
+       (165px) oluyordu. Mobil kural (§10) bunu kendi `flex`iyle ezer. */
+    .apya-project-console .apya-console-identity { flex: 1 1 0; }
 }
 @container (max-width: 760px) {
     /* İki sütunlu ızgara, yana kaydırma YOK (2026-11-04). Eskiden şerit
@@ -5317,16 +5334,29 @@ table.dataTable td.dt-empty > .apya-console-state { position: sticky; left: 0; m
    → arama gerçekten barın ortasında durur. */
 .lpx-topbar > .apya-command-palette-trigger {
     flex: 1 1 auto;
-    min-width: 0;
+    min-width: 180px;
     max-width: 440px;
     height: 36px;
     margin-inline: auto;
     border-radius: var(--apya-radius-lg);
     background: var(--apya-surface-raised);
 }
-.lpx-topbar > .lpx-breadcrumb-container,
-.lpx-topbar > .lpx-topbar-content {
+/* Yer daralınca kısalan TEK şey breadcrumb (sayfa adı "…" ile kesilir). Sağ
+   küme eskiden küçülüp alt satıra kırılıyordu: uzun proje adında yardım/zil/
+   avatar ikinci satıra iniyor, bar 64px'ten 73px'e çıkıyordu. */
+.lpx-topbar > .lpx-breadcrumb-container {
     flex: 0 1 auto;
+    min-width: 0;
+}
+.lpx-topbar > .lpx-topbar-content {
+    flex: 0 0 auto;
+    flex-wrap: nowrap;
+}
+/* 1400px altı arama yalnız ikon (bkz. "12) KOMUT PALETİ") → 180px tabanı
+   gereksiz; ikon genişliğine kadar daralabilir. Esneme (flex-grow) KORUNUR:
+   mobilde açılan üst şeritte arama tam genişlik kalmalı (theme-bridge §6). */
+@media (max-width: 1399.98px) {
+    .lpx-topbar > .apya-command-palette-trigger { min-width: 0; }
 }
 /* Sağ küme artık esnemediği için içindeki auto-marj gereksiz. */
 .lpx-topbar-content > .apya-tenant-switch { margin-right: 0; }
