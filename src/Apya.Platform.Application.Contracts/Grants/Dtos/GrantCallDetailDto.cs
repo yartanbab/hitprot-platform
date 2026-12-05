@@ -60,6 +60,9 @@ public class GrantCallDetailDto
     public int Score { get; set; }
     public List<GrantScoreDimensionDto> ScoreDimensions { get; set; } = new();
 
+    /// <summary>Programın şart koyduğu ama kurumun verisi olmadığı için ölçülemeyen boyutlar.</summary>
+    public List<GrantMatchDimension> MissingFirmData { get; set; } = new();
+
     /// <summary>Program kurumun başvurmak istediği programlar arasında mı.</summary>
     public bool IsDesiredProgram { get; set; }
 

@@ -386,6 +386,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                         Weight = d.Weight
                     })
                     .ToList(),
+                MissingFirmData = breakdown.MissingFirmData?.ToList() ?? new(),
                 Difficulty = difficulty.Level,
                 DifficultyReasons = difficulty.Reasons.ToList(),
                 IsHard = difficulty.IsHard,
@@ -646,6 +647,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     ScoreDimensions = breakdown.Dimensions
                         .Select(d => new GrantScoreDimensionDto { Dimension = d.Dimension, Value = d.Value, Weight = d.Weight })
                         .ToList(),
+                    MissingFirmData = breakdown.MissingFirmData?.ToList() ?? new(),
                     AlreadyApplied = appliedIds.Contains(call.Id),
                     InterestStatus = interestByCall.TryGetValue(call.Id, out var interestStatus)
                         ? interestStatus
