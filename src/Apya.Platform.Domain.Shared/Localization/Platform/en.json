@@ -1025,6 +1025,7 @@
     "Import:Error:Number": "{0} must be a number.",
     "Import:Error:Positive": "{0} must be greater than zero.",
     "Import:Error:NotFound": "{0}: \"{1}\" was not found.",
+    "Import:Error:ProjectNotWritable": "Tasks cannot be added to this project from this account. Sign in with the organization's account to add tasks to its project.",
     "Import:Error:Ambiguous": "{0}: \"{1}\" matches more than one record.",
     "Import:Error:Currency": "{0} must be a three-letter code (TRY, EUR, USD…).",
     "Import:Error:BudgetLineRequired": "This project has budget lines; {0} must be filled in.",

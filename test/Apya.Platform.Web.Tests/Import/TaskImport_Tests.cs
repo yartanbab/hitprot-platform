@@ -151,4 +151,26 @@ public class TaskImport_Tests : PlatformWebTestBase
         (await repo.SingleAsync(t => t.Title == "Görev " + _code + " bos")).ProjectId.ShouldBe(project.Id);
         (await repo.SingleAsync(t => t.Title == "Görev " + _code + " dolu")).ProjectId.ShouldBe(other.Id);
     }
+
+    [Fact]
+    public async Task Host_kurum_projesinden_acinca_proje_hucresi_bos_satir_acik_nedenle_reddedilir()
+    {
+        // Test istemcisi host bağlamında: kurumun projesi yazma filtresinde görünmez, oluşturma "bulunamadı" ile düşerdi.
+        var tenantProject = new Project(Guid.NewGuid(), Guid.NewGuid(), null, "Kurum projesi " + _code, "TNT-" + _code, "");
+        using (var seed = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            await GetRequiredService<IRepository<Project, Guid>>().InsertAsync(tenantProject, autoSave: true);
+            await seed.CompleteAsync();
+        }
+
+        var file = await FilledTemplateAsync(["Görev " + _code + " kurum", null, null, null, null, null, null, null]);
+        var query = "?projectId=" + tenantProject.Id;
+
+        var preview = await PostAsync("Preview", file, query);
+        preview.GetProperty("ok").GetBoolean().ShouldBeFalse();
+        preview.GetProperty("rows")[0].GetProperty("errors")[0].GetString()
+            .ShouldBe("Bu projeye bu hesaptan görev eklenemez. Kurumun projesine görev eklemek için o kurumun hesabıyla giriş yapın.");
+
+        (await PostAsync("Import", file, query)).GetProperty("done").GetBoolean().ShouldBeFalse();
+    }
 }

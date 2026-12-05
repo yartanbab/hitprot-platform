@@ -109,6 +109,12 @@ public class ImportModalModel : ExcelImportPageModel<TaskImportLookups, CreateUp
         else if (project.Length == 0)
         {
             dto.ProjectId = ProjectId;
+            // Pencere açıldığı proje bu hesabın yazabildikleri arasında değilse (host'un kurum projesi)
+            // oluşturma "bulunamadı" ile düşerdi; önizlemede açık nedeniyle reddedilir.
+            if (ProjectId.HasValue && lookups.Projects.All(p => p.Id != ProjectId.Value))
+            {
+                row.Errors.Add(L["Import:Error:ProjectNotWritable"]);
+            }
         }
 
         // Başlangıç boşsa bugün (pencerenin varsayılanı); son tarih isteğe bağlı.

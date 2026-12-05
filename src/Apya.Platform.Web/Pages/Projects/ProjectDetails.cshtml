@@ -87,6 +87,9 @@
     // P-04 · Toplu atama ile toplu erteleme/öncelik/iş adımı da toplu işlemdir (panoyla aynı uçlar).
     var canAssignTasks = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Assign);
     var canBulk = canChangeStatus || canDeleteTasks || canEditTasks || canAssignTasks;
+    // Host kurumun projesinde görev oluşturamaz (yazma kurum filtresinden geçer): düğmeler basılmaz.
+    var canCreateTasks = !Model.IsHostViewingTenantProject
+        && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create);
 }
 
 <style>
@@ -378,7 +381,7 @@
             <i class="fa fa-magnifying-glass" aria-hidden="true"></i>
             <input type="search" id="console-search" placeholder="Görev ara" aria-label="Görev ara" />
         </div>
-        @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create))
+        @if (canCreateTasks)
         {
             <button id="btn-ai-task-generator"
                     class="btn btn-outline-primary"
@@ -409,7 +412,7 @@
                 <div class="apya-console-menu-head">Proje</div>
                 @* Mobilde şeritteki AI butonu gizlenir, akış buradan açılır
                    (data-state-action="ai" → şeritteki gerçek butonu tetikler). *@
-                @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create))
+                @if (canCreateTasks)
                 {
                     <button type="button" class="apya-console-menu-item d-md-none" data-state-action="ai">
                         <span class="apya-console-menu-icon"><i class="apya-ai-icon" aria-hidden="true"></i></span>
@@ -479,7 +482,7 @@
                         <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
                         @L["Export:ExcelButton"]
                     </button>
-                    @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create))
+                    @if (canCreateTasks)
                     {
                         <button type="button" class="apya-console-menu-item" id="menu-import-tasks">
                             <span class="apya-console-menu-icon"><i class="fa fa-file-import" aria-hidden="true"></i></span>
@@ -935,7 +938,7 @@
    konsolun içinde de çalışırdı (ölçüldü: `container-type: inline-size` kabı
    fixed için containing block yapmıyor), ama yeri burası daha doğru.
    Şeritteki "Yeni Görev Ekle" mobilde gizlenir — tek birincil aksiyon kalır. *@
-@if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create))
+@if (canCreateTasks)
 {
     <button type="button" class="apya-console-fab" id="btn-create-task-fab"
             data-project-id="@Model.Id" aria-label="Yeni görev ekle" title="Yeni görev ekle">
