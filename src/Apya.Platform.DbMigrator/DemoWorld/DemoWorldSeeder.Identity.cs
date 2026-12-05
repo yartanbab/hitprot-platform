@@ -72,9 +72,6 @@ public partial class DemoWorldSeeder
         PlatformPermissions.ExchangeRates.Default, PlatformPermissions.ExchangeRates.Create,
         PlatformPermissions.ExchangeRates.Edit, PlatformPermissions.ExchangeRates.Delete,
 
-        PlatformPermissions.FxRevaluations.Default, PlatformPermissions.FxRevaluations.Run,
-        PlatformPermissions.FxRevaluations.Delete,
-
         PlatformPermissions.Grants.Default, PlatformPermissions.Grants.Create,
         PlatformPermissions.Grants.Edit, PlatformPermissions.Grants.Delete,
 
@@ -87,7 +84,7 @@ public partial class DemoWorldSeeder
         PlatformPermissions.DynamicAssets.Publish, PlatformPermissions.DynamicAssets.ViewResponses,
         PlatformPermissions.DynamicAssets.Export, PlatformPermissions.DynamicAssets.ManageCategories,
 
-        PlatformPermissions.Reports.Default, PlatformPermissions.Reports.TrialBalance,
+        PlatformPermissions.Reports.Default,
 
         PlatformPermissions.Feedbacks.Default, PlatformPermissions.Feedbacks.Respond,
         PlatformPermissions.Feedbacks.Assign, PlatformPermissions.Feedbacks.Delete,
@@ -137,7 +134,7 @@ public partial class DemoWorldSeeder
         PlatformPermissions.DynamicAssets.Edit, PlatformPermissions.DynamicAssets.Publish,
         PlatformPermissions.DynamicAssets.ViewResponses, PlatformPermissions.DynamicAssets.Export,
 
-        PlatformPermissions.Reports.Default, PlatformPermissions.Reports.TrialBalance,
+        PlatformPermissions.Reports.Default,
         PlatformPermissions.Feedbacks.Default, PlatformPermissions.Feedbacks.Respond,
         PlatformPermissions.Notifications.Default,
         PlatformPermissions.Calendars.Default, PlatformPermissions.Calendars.Connect,

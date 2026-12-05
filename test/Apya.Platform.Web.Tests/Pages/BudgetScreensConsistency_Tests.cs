@@ -72,10 +72,8 @@ public class BudgetScreensConsistency_Tests : PlatformWebTestBase
             await GetResponseAsStringAsync($"/Projects/BudgetSummaryModal?projectId={projectId}"));
         var hub = WebUtility.HtmlDecode(
             await GetResponseAsStringAsync($"/Finance?projectId={projectId}&tab=genel"));
-        var report = WebUtility.HtmlDecode(
-            await GetResponseAsStringAsync($"/Reports/ProjectBudget?ProjectId={projectId}"));
 
-        foreach (var html in new[] { modal, hub, report })
+        foreach (var html in new[] { modal, hub })
         {
             html.ShouldContain("Sözleşme bütçesi");
             html.ShouldContain("Onaylanan bütçe");
@@ -112,6 +110,10 @@ public class BudgetScreensConsistency_Tests : PlatformWebTestBase
         detail.ShouldContain($"/Documents/Scope?projectId={projectId}");
         detail.ShouldContain("Bütçe durumu");
 
+        // Bütçe raporu Excel/PDF artık Finans Merkezi'nden iner (eski /Reports/ProjectBudget kaldırıldı).
+        detail.ShouldContain($"/Finance?projectId={projectId}&handler=BudgetExcel");
+        detail.ShouldContain($"/Finance?projectId={projectId}&handler=BudgetPdf");
+
         // Proje listesi: menü kabuğu sayfa KÖKÜNDE durur (kart overflow:hidden
         // taşıdığı için içeride kırpılırdı); adresleri Index.js yazar.
         var list = WebUtility.HtmlDecode(await GetResponseAsStringAsync("/Projects"));
@@ -120,5 +122,29 @@ public class BudgetScreensConsistency_Tests : PlatformWebTestBase
         list.ShouldContain("data-link=\"budget\"");
         list.ShouldContain("data-link=\"finance\"");
         list.ShouldContain("data-link=\"documents\"");
+    }
+
+    /// <summary>Faz 6a · Bütçe raporu Excel/PDF olarak Finans Merkezi'nden iner; proje seçilmeden istenemez.</summary>
+    [Fact]
+    public async Task Butce_raporu_Finans_Merkezinden_iner()
+    {
+        var projectId = await CreateProjectWithRevisedLineAsync("BSC-3");
+
+        var excel = await GetResponseAsync($"/Finance?projectId={projectId}&handler=BudgetExcel");
+        excel.Content.Headers.ContentType!.MediaType.ShouldBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+        (await excel.Content.ReadAsByteArrayAsync()).Length.ShouldBeGreaterThan(0);
+
+        var pdf = await GetResponseAsync($"/Finance?projectId={projectId}&handler=BudgetPdf");
+        pdf.Content.Headers.ContentType!.MediaType.ShouldBe("application/pdf");
+
+        // Proje seçilmeden dosya inmez.
+        var none = await Client.GetAsync("/Finance?handler=BudgetExcel");
+        none.StatusCode.ShouldNotBe(HttpStatusCode.OK);
+        none.Content.Headers.ContentType?.MediaType.ShouldNotBe("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
+
+        // Önceden gönderilmiş bildirimler eski adresi taşır: Finans Merkezi'ne yönlenir, 404 vermez.
+        var old = await Client.GetAsync($"/Reports/ProjectBudget?ProjectId={projectId}");
+        old.StatusCode.ShouldBe(HttpStatusCode.MovedPermanently);
+        old.Headers.Location!.OriginalString.ShouldBe($"/Finance?projectId={projectId}&tab=kalemler");
     }
 }

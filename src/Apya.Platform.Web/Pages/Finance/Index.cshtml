@@ -86,6 +86,15 @@
                     <i class="fa fa-sliders me-1" aria-hidden="true"></i>@L["Finance:ConfigureProject"]
                 </a>
             }
+            @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.ViewBudget))
+            {
+                <a href="/Finance?projectId=@Model.SelectedProject.Id&handler=BudgetExcel" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:BudgetReportExcel"]
+                </a>
+                <a href="/Finance?projectId=@Model.SelectedProject.Id&handler=BudgetPdf" class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-file-pdf me-1" aria-hidden="true"></i>@L["Export:BudgetReportPdf"]
+                </a>
+            }
             <a href="/Projects/ProjectDetails/@Model.SelectedProject.Id" class="btn btn-sm btn-outline-secondary">
                 <i class="fa fa-rocket me-1" aria-hidden="true"></i>@L["Finance:OpenProject"]
             </a>

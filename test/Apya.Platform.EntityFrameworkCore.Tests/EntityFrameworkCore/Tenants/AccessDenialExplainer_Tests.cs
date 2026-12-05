@@ -94,12 +94,6 @@ public class AccessDenialExplainer_Tests : PlatformEntityFrameworkCoreTestBase
         var grants = await ExplainInTenantAsync(tenantId, PlatformPermissions.Grants.Default);
         grants.Reason.ShouldBe(AccessDenialReason.Package);
         grants.ModuleDisplayName.ShouldBe("Hibe Yönetimi");
-
-        // Kur değerleme Finans VE Gelişmiş Raporlar kapısının arkasında; Basic'te Finans açık →
-        // kapalı olan kapsayıcı söylenir.
-        var fx = await ExplainInTenantAsync(tenantId, PlatformPermissions.FxRevaluations.Default);
-        fx.Reason.ShouldBe(AccessDenialReason.Package);
-        fx.ModuleDisplayName.ShouldBe("Gelişmiş Raporlar");
     }
 
     /// <summary>

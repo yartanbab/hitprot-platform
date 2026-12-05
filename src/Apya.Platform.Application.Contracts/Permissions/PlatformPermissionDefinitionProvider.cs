@@ -95,18 +95,9 @@ public class PlatformPermissionDefinitionProvider : PermissionDefinitionProvider
         exchangeRatesPermission.AddChild(PlatformPermissions.ExchangeRates.Edit, L("Permission:ExchangeRates.Edit"));
         exchangeRatesPermission.AddChild(PlatformPermissions.ExchangeRates.Delete, L("Permission:ExchangeRates.Delete"));
 
-        // FX değerleme: finans modülünün gelişmiş raporu → Finance + AdvancedReports ikisi de şart.
-        // (Yalnız AdvancedReports'a bağlıyken, Finance kapalı bir pakette de görünüyordu.)
-        var fxRevaluationPermission = financeGroup.AddPermission(PlatformPermissions.FxRevaluations.Default, L("Permission:FxRevaluations"));
-        fxRevaluationPermission.RequireFeatures(PlatformFeatures.Finance, PlatformFeatures.AdvancedReports);
-        fxRevaluationPermission.AddChild(PlatformPermissions.FxRevaluations.Run, L("Permission:FxRevaluations.Run"));
-        fxRevaluationPermission.AddChild(PlatformPermissions.FxRevaluations.Delete, L("Permission:FxRevaluations.Delete"));
-
+        // Yıl sonu kur değerlemesi ve Mizan izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
         var reportsPermission = financeGroup.AddPermission(PlatformPermissions.Reports.Default, L("Permission:Reports"));
         reportsPermission.RequireFeatures(PlatformFeatures.Finance);
-        // Mizan: gelişmiş rapor → AdvancedReports (menüyle hizalı).
-        reportsPermission.AddChild(PlatformPermissions.Reports.TrialBalance, L("Permission:Reports.TrialBalance"))
-            .RequireFeatures(PlatformFeatures.AdvancedReports);
 
         // ============================================================
         // CARİ & KASA

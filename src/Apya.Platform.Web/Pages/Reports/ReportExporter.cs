@@ -9,7 +9,6 @@ using Apya.Platform.DynamicAssets.Dtos;
 using Apya.Platform.Feedbacks;
 using Apya.Platform.Feedbacks.Dtos;
 using Apya.Platform.ProjectBudgets.Dtos;
-using Apya.Platform.Reports;
 using ClosedXML.Excel;
 using QuestPDF.Fluent;
 using QuestPDF.Helpers;
@@ -18,133 +17,10 @@ using QuestPDF.Infrastructure;
 namespace Apya.Platform.Web.Pages.Reports;
 
 /// <summary>
-/// Mizan, Cari Ekstre ve Proje Bütçe raporları için Excel/PDF byte dizisi üreticisi.
+/// Cari Ekstre ve Proje Bütçe raporları (ve birkaç liste çıktısı) için Excel/PDF byte dizisi üreticisi.
 /// </summary>
 internal static class ReportExporter
 {
-    // ─── TRIAL BALANCE ────────────────────────────────────────────────────────
-
-    public static byte[] TrialBalanceToExcel(TrialBalanceReportDto r, DateTime? from, DateTime? to)
-    {
-        using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet("Mizan");
-
-        var title = "Mizan (Yönetim Özeti)";
-        if (from.HasValue || to.HasValue)
-            title += $" — {from?.ToString("dd.MM.yyyy") ?? "..."} / {to?.ToString("dd.MM.yyyy") ?? "..."}";
-
-        ws.Cell(1, 1).Value = title;
-        ws.Range(1, 1, 1, 5).Merge().Style.Font.Bold = true;
-
-        string[] headers = ["Kod", "Hesap Grubu", "Borç", "Alacak", "Bakiye"];
-        for (int i = 0; i < headers.Length; i++)
-        {
-            ws.Cell(2, i + 1).Value = headers[i];
-            ws.Cell(2, i + 1).Style.Font.Bold = true;
-            ws.Cell(2, i + 1).Style.Fill.BackgroundColor = XLColor.LightGray;
-        }
-
-        int row = 3;
-        foreach (var l in r.Lines)
-        {
-            ws.Cell(row, 1).Value = l.GroupCode.ToString();
-            ws.Cell(row, 2).Value = l.GroupName;
-            ws.Cell(row, 3).Value = l.Debit;
-            ws.Cell(row, 4).Value = l.Credit;
-            ws.Cell(row, 5).Value = l.Balance;
-            for (int c = 3; c <= 5; c++)
-                ws.Cell(row, c).Style.NumberFormat.Format = "#,##0.00";
-            if (l.Balance < 0)
-                ws.Cell(row, 5).Style.Font.FontColor = XLColor.Red;
-            row++;
-        }
-
-        // Toplam satırı
-        ws.Cell(row, 2).Value = "TOPLAM";
-        ws.Cell(row, 2).Style.Font.Bold = true;
-        ws.Cell(row, 3).Value = r.TotalDebit;
-        ws.Cell(row, 4).Value = r.TotalCredit;
-        ws.Cell(row, 5).Value = r.TotalDebit - r.TotalCredit;
-        for (int c = 3; c <= 5; c++)
-        {
-            ws.Cell(row, c).Style.NumberFormat.Format = "#,##0.00";
-            ws.Cell(row, c).Style.Font.Bold = true;
-        }
-
-        ws.Columns().AdjustToContents();
-        using var ms = new MemoryStream();
-        wb.SaveAs(ms);
-        return ms.ToArray();
-    }
-
-    // ARCH-047: DateTime.Now kaldırıldı — static class IClock inject edemez; çağıran Clock.Now geçirir.
-    public static byte[] TrialBalanceToPdf(TrialBalanceReportDto r, DateTime? from, DateTime? to, DateTime? now = null)
-    {
-        var title = "Mizan (Yönetim Özeti)";
-        if (from.HasValue || to.HasValue)
-            title += $"\n{from?.ToString("dd.MM.yyyy") ?? "..."} – {to?.ToString("dd.MM.yyyy") ?? "..."}";
-
-        return Document.Create(container =>
-        {
-            container.Page(page =>
-            {
-                page.Size(PageSizes.A4.Landscape());
-                page.Margin(1.5f, Unit.Centimetre);
-                page.DefaultTextStyle(t => t.FontSize(10));
-
-                page.Header().Text(title).Bold().FontSize(13);
-
-                page.Content().Table(table =>
-                {
-                    table.ColumnsDefinition(c =>
-                    {
-                        c.ConstantColumn(50);
-                        c.RelativeColumn();
-                        c.ConstantColumn(90);
-                        c.ConstantColumn(90);
-                        c.ConstantColumn(90);
-                    });
-
-                    static IContainer HeaderCell(IContainer c) =>
-                        c.Background("#e0e0e0").Padding(4).AlignCenter();
-                    static IContainer DataCell(IContainer c) =>
-                        c.BorderBottom(0.5f, Unit.Point).Padding(4);
-
-                    table.Header(h =>
-                    {
-                        foreach (var t in new[] { "Kod", "Hesap Grubu", "Borç", "Alacak", "Bakiye" })
-                            h.Cell().Element(HeaderCell).Text(t).Bold();
-                    });
-
-                    foreach (var l in r.Lines)
-                    {
-                        table.Cell().Element(DataCell).Text(l.GroupCode.ToString());
-                        table.Cell().Element(DataCell).Text(l.GroupName);
-                        table.Cell().Element(DataCell).AlignRight().Text(l.Debit.ToString("N2"));
-                        table.Cell().Element(DataCell).AlignRight().Text(l.Credit.ToString("N2"));
-                        var balCell = table.Cell().Element(DataCell).AlignRight();
-                        balCell.Text(l.Balance.ToString("N2"))
-                               .FontColor(l.Balance < 0 ? Colors.Red.Medium : Colors.Black);
-                    }
-
-                    // Toplam
-                    table.Cell().ColumnSpan(2).Element(DataCell)
-                         .Text("TOPLAM").Bold();
-                    table.Cell().Element(DataCell).AlignRight()
-                         .Text(r.TotalDebit.ToString("N2")).Bold();
-                    table.Cell().Element(DataCell).AlignRight()
-                         .Text(r.TotalCredit.ToString("N2")).Bold();
-                    table.Cell().Element(DataCell).AlignRight()
-                         .Text((r.TotalDebit - r.TotalCredit).ToString("N2")).Bold();
-                });
-
-                page.Footer().AlignRight()
-                    .Text($"Oluşturma: {(now ?? DateTime.UtcNow):dd.MM.yyyy HH:mm}  |  Yönetim özeti — resmi THP mizanı değildir.")
-                    .FontSize(8).Italic().FontColor(Colors.Grey.Medium);
-            });
-        }).GeneratePdf();
-    }
-
     // ─── CUSTOMER STATEMENT ───────────────────────────────────────────────────
 
     public static byte[] CustomerStatementToExcel(CustomerStatementDto s, DateTime? from, DateTime? to)

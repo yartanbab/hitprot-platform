@@ -798,33 +798,15 @@ public class PlatformNavigationResolver : IScopedDependency
         // olurdu.
         var financeReports = new ApplicationMenuItem(
             "Apya.Finance.Reports", l["Menu:Finance:Reports"], icon: "fa fa-chart-simple", order: 4);
-        // Sayfa bütçe özetinden beslenir; kapı sayfayla AYNI izin olmalı, yoksa
-        // menüdeki öğe tıklanınca 403 verir. (PR #311'den geldi — bu PR aynı
-        // satırı taşıdığı için merge'de çakışmıştı.)
+        // Proje bütçe raporu Finans Merkezi'ne taşındı (2026-10-14); sayfası Faz 6a'da
+        // kaldırıldı, Excel/PDF çıktısı Finans Merkezi'nden iner. Mizan ve yıl sonu kur
+        // değerlemesi de Faz 6a'da (2026-12-04 kararı) sayfa ve izinleriyle birlikte silindi.
         //
-        // Finans Merkezi'ne taşındı (2026-10-14) — gerekçe çatının başında.
-        // Alt grubun son öğesiydi: grup aşağıdaki Count denetimiyle kendiliğinden
-        // basılmaz, öğelerden biri geri açılırsa "Raporlar" da geri gelir.
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.Projects.ViewBudget))
-        //     financeReports.AddItem(new ApplicationMenuItem("Apya.Reports.ProjectBudget", l["Menu:ProjectBudget"], icon: "fa fa-chart-bar", url: "/Reports/ProjectBudget"));
-
         // ── GÖMÜLDÜ (2026-09-06, kullanıcı kararı) ───────────────────────────
-        // Cari ekstre, mizan ve yıl sonu değerleme menüden kaldırıldı. Muhasebe
-        // ekseni (cari kartı, cari defter, mizan, kur değerlemesi) bugünkü hâliyle
-        // sunulmayacak; zamanı gelince yeniden tasarlanıp açılacak.
-        //
-        // SAYFALAR, İZİNLER VE VERİ AYNEN DURUYOR — yalnız menü kaydı yok. Aynı
-        // desen Cariler için 2026-06-22'de kullanıldı (yukarı bak). Geri açmak
-        // için aşağıyı yorumdan çıkarmak yeterli, başka değişiklik gerekmez.
+        // Cari ekstre menüden kaldırıldı; sayfası Faz 6a'nın Cari adımında silinecek.
         //
         // if (await _permission.IsGrantedAsync(PlatformPermissions.Customers.Default))
         //     financeReports.AddItem(new ApplicationMenuItem("Apya.Reports.CustomerStatement", l["Menu:CustomerStatement"], icon: "fa fa-file-lines", url: "/Reports/CustomerStatement"));
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.Reports.TrialBalance)
-        //     && await _feature.IsEnabledAsync(PlatformFeatures.AdvancedReports))
-        //     financeReports.AddItem(new ApplicationMenuItem("Apya.Reports.TrialBalance", l["Menu:TrialBalance"], icon: "fa fa-scale-unbalanced", url: "/Reports/TrialBalance"));
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.FxRevaluations.Default)
-        //     && await _feature.IsEnabledAsync(PlatformFeatures.AdvancedReports))
-        //     financeReports.AddItem(new ApplicationMenuItem("Apya.Reports.FxRevaluation", l["Menu:FxRevaluation"], icon: "fa fa-scale-balanced", url: "/FxRevaluations"));
 
         if (financeReports.Items.Count > 0) finance.AddItem(financeReports);
 

@@ -34,13 +34,13 @@
     Finans
 </a>
 
-<a href="/Reports/ProjectBudget?handler=Excel&projectId=@Model.ProjectId"
+<a href="/Finance?projectId=@Model.ProjectId&handler=BudgetExcel"
    class="apya-console-menu-item text-decoration-none">
     <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
     @L["Export:BudgetReportExcel"]
 </a>
 
-<a href="/Reports/ProjectBudget?handler=Pdf&projectId=@Model.ProjectId"
+<a href="/Finance?projectId=@Model.ProjectId&handler=BudgetPdf"
    class="apya-console-menu-item text-decoration-none">
     <span class="apya-console-menu-icon"><i class="fa fa-file-pdf" aria-hidden="true"></i></span>
     @L["Export:BudgetReportPdf"]
