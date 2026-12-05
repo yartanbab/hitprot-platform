@@ -95,9 +95,6 @@ public static class PlatformDomainErrorCodes
     public const string PaymentAmountInvalid = "Platform:Payment:AmountInvalid";
     public const string PaymentDateInFuture = "Platform:Payment:DateInFuture";
 
-    // --- Yıl Sonu Değerleme (APYA-138) ---
-    public const string FxRevaluationRateMissing = "Platform:FxRevaluation:RateMissing";
-
     // --- Proje (Project) Modülü ---
     public const string ProjectNotFound = "Platform:Project:NotFound";
     public const string ProjectCodeAlreadyExists = "Platform:Project:CodeAlreadyExists";

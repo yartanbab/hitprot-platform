@@ -6,7 +6,7 @@ namespace Apya.Platform.ProjectBudgets;
 /// Bir tutarın diğer defterlerdeki karşılığı. SAF fonksiyon — kur çözümlemesi
 /// (hangi günün kuru, hangi kayıt) dışarıda yapılır.
 ///
-/// Mevcut <c>PaymentCashConverter</c> ve <c>FxRevaluationCalculator</c> ile aynı
+/// Mevcut <c>PaymentCashConverter</c> ile aynı
 /// desen: dönüşüm burada, veri erişimi app service'te.
 /// </summary>
 public static class FxLedgerCalculator

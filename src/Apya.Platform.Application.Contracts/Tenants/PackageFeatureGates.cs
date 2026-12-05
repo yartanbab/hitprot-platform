@@ -16,7 +16,7 @@ namespace Apya.Platform.Tenants;
 /// kaldı" tuzağı oluşmaz.</item>
 /// </list>
 ///
-/// <para>Burada YER ALMAYAN feature'lar (MultiCurrency, MaxUsers, MaxProjects) izinle ifade
+/// <para>Burada YER ALMAYAN feature'lar (MultiCurrency, AdvancedReports, MaxUsers, MaxProjects) izinle ifade
 /// edilemez; onlar paket ekranından elle düzenlenmeye devam eder.</para>
 ///
 /// <para>Ön ek eşleşmesi tam ad ya da "<c>ön ek + nokta</c>": "Platform.Grants" dışlaması
@@ -37,7 +37,6 @@ public static class PackageFeatureGates
             PlatformPermissions.Invoices.Default,
             PlatformPermissions.ExchangeRates.Default,
             PlatformPermissions.Reports.Default,
-            PlatformPermissions.FxRevaluations.Default,
             PlatformPermissions.Customers.Default,
             PlatformPermissions.CashAccounts.Default,
             PlatformPermissions.CashMovements.Default,
@@ -58,11 +57,6 @@ public static class PackageFeatureGates
             AiGroupPrefix,
             PlatformPermissions.TenantSettings.ManageAi,
             PlatformPermissions.Projects.UseAiFeatures,
-        },
-        [PlatformFeatures.AdvancedReports] = new[]
-        {
-            PlatformPermissions.Reports.TrialBalance,
-            PlatformPermissions.FxRevaluations.Default,
         },
     };
 

@@ -110,7 +110,7 @@ public static class TransferCatalog
         new(M("ledger"), "Menu:Finance", "fa fa-scale-balanced", "/Finance?tab=gelir-gider", [Xlsx],
             [Out("/Finance/Index", "LedgerExcel")]),
         new(M("project-budget-report"), "Menu:Finance", "fa fa-chart-pie", "/Finance?tab=butce", [Xlsx, Pdf],
-            [Out("/Reports/ProjectBudget")]),
+            [Out("/Finance/Index", "BudgetExcel")]),
 
         // ── Hibeler ──
         new(M("grant-calls"), "Menu:Grants:Group", "fa fa-bullhorn", "/Grants", Table,
@@ -178,10 +178,10 @@ public static class TransferCatalog
 
     /// <summary>
     /// Çalışma alanında listelenmeyen ama aynı erişim kuralına giren uçlar: arayüzden gizli
-    /// Cari ekstresi ve Mizan raporlarının Excel çıktıları (adresle hâlâ çağrılabilirler).
+    /// Cari ekstresinin Excel çıktısı (adresle hâlâ çağrılabilir).
     /// </summary>
     private static readonly TransferEndpoint[] Unlisted =
-        [Out("/Reports/CustomerStatement"), Out("/Reports/TrialBalance")];
+        [Out("/Reports/CustomerStatement")];
 
     public static readonly IReadOnlyList<TransferEndpoint> Endpoints =
         [.. Screens.SelectMany(s => s.Endpoints), .. Unlisted];

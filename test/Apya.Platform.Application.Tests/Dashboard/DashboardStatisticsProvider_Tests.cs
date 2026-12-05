@@ -9,7 +9,6 @@ using Apya.Platform.Dashboard.Dtos;
 using Apya.Platform.Documents;
 using Apya.Platform.DynamicAssets;
 using Apya.Platform.Expenses;
-using Apya.Platform.FxRevaluations;
 using Apya.Platform.Grants;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
@@ -75,7 +74,6 @@ public class DashboardStatisticsProvider_Tests
             Substitute.For<IRepository<CashAccount, Guid>>(),
             Substitute.For<IRepository<CashMovement, Guid>>(),
             Substitute.For<IRepository<CustomerLedgerEntry, Guid>>(),
-            Substitute.For<IRepository<FxRevaluationSnapshot, Guid>>(),
             Substitute.For<IRepository<Notification, Guid>>(),
             Substitute.For<IRepository<Document, Guid>>(),
             Substitute.For<IRepository<AppResponse, Guid>>(),

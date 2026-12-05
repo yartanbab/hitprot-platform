@@ -101,7 +101,7 @@ public class MenuLayoutHardening_Tests
     [Theory]
     [InlineData("/Tasks")]
     [InlineData("/Projects?view=list")]
-    [InlineData("/Reports/ProjectBudget")]
+    [InlineData("/Finance?projectId=1")]
     public void Normalize_KeepsSitePaths(string url)
     {
         var layout = new MenuLayout();

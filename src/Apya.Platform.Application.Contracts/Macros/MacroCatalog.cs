@@ -49,8 +49,9 @@ public static class MacroCatalog
         Menu("Boards", "Apya.Work.Boards", Work, "Menu:Boards", "/Tasks/Detail"),
         Menu("Projects", "Apya.Work.Projects", Work, "Menu:Projects", "/Projects/ProjectDetails"),
         Menu("Calendar", "Apya.Calendar", Calendar, "Menu:Calendar"),
-        // B-16 · Geciken fatura bildirimi (/Invoices?invoiceId=) de finans çatısının rozetine düşer.
-        Menu("FinanceHub", "Apya.Finance.Hub", Finance, "Menu:FinanceHub", "/Reports/ProjectBudget", "/Invoices"),
+        // B-16 · Geciken fatura bildirimi (/Invoices?invoiceId=) de finans çatısının rozetine düşer;
+        // bütçe bildirimleri /Finance?projectId= ile gelir (eski /Reports/ProjectBudget sayfası kaldırıldı).
+        Menu("FinanceHub", "Apya.Finance.Hub", Finance, "Menu:FinanceHub", "/Finance", "/Invoices"),
         Menu("Documents", "Apya.Content.Documents", Content, "Menu:Documents", "/Documents")
     };
 

@@ -11,7 +11,6 @@ using Apya.Platform.Documents;
 using Apya.Platform.DynamicAssets;
 using Apya.Platform.Expenses;
 using Apya.Platform.Features;
-using Apya.Platform.FxRevaluations;
 using Apya.Platform.Grants;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
@@ -71,7 +70,6 @@ public class DashboardStatisticsProvider : ITransientDependency
     private readonly IRepository<CashAccount, Guid> _cashAccountRepo;
     private readonly IRepository<CashMovement, Guid> _cashMovementRepo;
     private readonly IRepository<CustomerLedgerEntry, Guid> _ledgerRepo;
-    private readonly IRepository<FxRevaluationSnapshot, Guid> _fxRepo;
     private readonly IRepository<Notification, Guid> _notificationRepo;
     private readonly IRepository<Document, Guid> _documentRepo;
     private readonly IRepository<AppResponse, Guid> _responseRepo;
@@ -101,7 +99,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         IRepository<CashAccount, Guid> cashAccountRepo,
         IRepository<CashMovement, Guid> cashMovementRepo,
         IRepository<CustomerLedgerEntry, Guid> ledgerRepo,
-        IRepository<FxRevaluationSnapshot, Guid> fxRepo,
         IRepository<Notification, Guid> notificationRepo,
         IRepository<Document, Guid> documentRepo,
         IRepository<AppResponse, Guid> responseRepo,
@@ -129,7 +126,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         _cashAccountRepo = cashAccountRepo;
         _cashMovementRepo = cashMovementRepo;
         _ledgerRepo = ledgerRepo;
-        _fxRepo = fxRepo;
         _notificationRepo = notificationRepo;
         _documentRepo = documentRepo;
         _responseRepo = responseRepo;
@@ -343,8 +339,6 @@ public class DashboardStatisticsProvider : ITransientDependency
             StatUnit.Money, CashBalanceAsync),
         new("receivables-payables", DashboardStatGroup.Finance, PlatformPermissions.Customers.Default,
             StatUnit.Money, ReceivablesPayablesAsync),
-        new("fx-revaluation", DashboardStatGroup.Finance, PlatformPermissions.FxRevaluations.Default,
-            StatUnit.Money, FxRevaluationAsync, PlatformFeatures.MultiCurrency),
 
         // --- Hibe ---
         new("active-grants", DashboardStatGroup.Grants, PlatformPermissions.Grants.Default,
@@ -654,17 +648,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         var credit = rows.Where(r => r.Direction == CustomerLedgerDirection.Credit).Sum(r => r.Total);
 
         return StatValue.Of(debit - credit);
-    }
-
-    /// <summary>En son değerleme anlık görüntüsünün toplam TL karşılığı.</summary>
-    private async Task<StatValue> FxRevaluationAsync(DashboardPeriod period, Guid? projectId)
-    {
-        var latest = await _executer.FirstOrDefaultAsync(
-            (await _fxRepo.GetQueryableAsync())
-                .OrderByDescending(s => s.AsOfDate)
-                .Select(s => new { s.TotalTryValue }));
-
-        return latest == null ? new StatValue(null, null) : StatValue.Of(latest.TotalTryValue);
     }
 
     // ─────────────────────────── Hibe ───────────────────────────

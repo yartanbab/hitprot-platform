@@ -47,7 +47,6 @@ public static class TenantRoleTemplates
         PlatformPermissions.CashAccounts.Default,
         PlatformPermissions.CashMovements.Default,
         PlatformPermissions.ExchangeRates.Default,
-        PlatformPermissions.FxRevaluations.Default,
         PlatformPermissions.Notifications.Default,
         PlatformPermissions.Calendars.Default,
         // Aktarım: görebilen dışa aktarabilir (DataTransferPermissionDataSeedContributor ilkesi).
@@ -93,7 +92,6 @@ public static class TenantRoleTemplates
                 PlatformPermissions.CashAccounts.Default,
                 PlatformPermissions.CashMovements.Default,
                 PlatformPermissions.ExchangeRates.Default,
-                PlatformPermissions.FxRevaluations.Default,
                 PlatformPermissions.Reports.Default,
                 PlatformPermissions.Calendars.Default,
                 PlatformPermissions.Notifications.Default,

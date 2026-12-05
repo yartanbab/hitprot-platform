@@ -75,7 +75,6 @@ public class PackagePermissionCeiling_Tests : PlatformEntityFrameworkCoreTestBas
             basicNodes[PlatformPermissions.DynamicAssets.Default].ShouldBeFalse();
             basicNodes[PlatformPermissions.Calendars.Default].ShouldBeFalse();
             basicNodes[PlatformPermissions.TenantSettings.ManageAi].ShouldBeFalse();
-            basicNodes[PlatformPermissions.Reports.TrialBalance].ShouldBeFalse();
 
             // Basic'te açık olanlar (Finance = true).
             basicNodes[PlatformPermissions.Incomes.Default].ShouldBeTrue();

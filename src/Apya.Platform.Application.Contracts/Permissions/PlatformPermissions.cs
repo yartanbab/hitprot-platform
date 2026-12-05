@@ -25,14 +25,6 @@ public static class PlatformPermissions
         public const string Delete = Default + ".Delete";
     }
 
-    // --- YIL SONU DEĞERLEME YETKİLERİ ---
-    public static class FxRevaluations
-    {
-        public const string Default = GroupName + ".FxRevaluations";
-        public const string Run = Default + ".Run";
-        public const string Delete = Default + ".Delete";
-    }
-
     // --- CARİ (MÜŞTERİ) YETKİLERİ ---
     public static class Customers
     {
@@ -185,7 +177,6 @@ public static class PlatformPermissions
     public static class Reports
     {
         public const string Default = GroupName + ".Reports";
-        public const string TrialBalance = Default + ".TrialBalance";
     }
 
     // --- RIZA / KVKK ANALİZ YETKİLERİ ---

@@ -4,7 +4,6 @@ using System.Threading.Tasks;
 using Apya.Platform.CashAccounts;
 using Apya.Platform.CashMovements;
 using Apya.Platform.ExchangeRates;
-using Apya.Platform.FxRevaluations;
 using Shouldly;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
@@ -132,37 +131,5 @@ public class CashTransferRate_Tests : PlatformEntityFrameworkCoreTestBase
 
         result.RateApplied.ShouldBeNull();
         result.ConvertedAmount.ShouldBe(250m);
-    }
-
-    /// <summary>Kur değerleme de aynı kapıdan: yalnız ters yönde girilmiş kur değerlemeye girer.</summary>
-    [Fact]
-    public async Task Kur_degerleme_ters_yonde_girilmis_kuru_kullanir()
-    {
-        // Kasa DKK; yalnız TRY→DKK girilmiş (1 TRY = 0,2 DKK → 1 DKK = 5 TRY).
-        var id = Guid.NewGuid();
-        await WithUnitOfWorkAsync(async () =>
-        {
-            using (_currentTenant.Change(Tenant))
-            {
-                await _cashAccountRepository.InsertAsync(
-                    new CashAccount(id, "Kasa DKK", currency: "DKK", openingBalance: 100m, tenantId: Tenant),
-                    autoSave: true);
-            }
-        });
-        await AddRateAsync("TRY", "DKK", 0.2m, new DateTime(2026, 3, 1));
-
-        FxRevaluationSnapshotDto snapshot = null!;
-        await WithUnitOfWorkAsync(async () =>
-        {
-            using (_currentTenant.Change(Tenant))
-            {
-                snapshot = await GetRequiredService<IFxRevaluationAppService>()
-                    .RunAsync(new RunFxRevaluationDto { AsOfDate = new DateTime(2026, 3, 31) });
-            }
-        });
-
-        var line = snapshot.Lines.Single(l => l.CashAccountId == id);
-        line.Rate.ShouldBe(5m);
-        line.TryValue.ShouldBe(500m);
     }
 }

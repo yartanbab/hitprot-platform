@@ -934,6 +934,28 @@ public class IndexModel : AbpPageModel
         return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Gelir-Gider-{code}.xlsx");
     }
 
+    /// <summary>Seçili projenin bütçe raporu (Excel). Eski /Reports/ProjectBudget sayfasının yerini aldı.</summary>
+    public async Task<IActionResult> OnGetBudgetExcelAsync()
+    {
+        if (!ProjectId.HasValue) return BadRequest();
+        if (!await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.ViewBudget)) return Forbid();
+
+        var s = await _projectBudgetAppService.GetOverviewAsync(ProjectId.Value);
+        var bytes = Reports.ReportExporter.ProjectBudgetToExcel(s);
+        return File(bytes, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet", $"Butce_{s.ProjectName.Replace(" ", "_")}.xlsx");
+    }
+
+    /// <summary>Seçili projenin bütçe raporu (PDF).</summary>
+    public async Task<IActionResult> OnGetBudgetPdfAsync()
+    {
+        if (!ProjectId.HasValue) return BadRequest();
+        if (!await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.ViewBudget)) return Forbid();
+
+        var s = await _projectBudgetAppService.GetOverviewAsync(ProjectId.Value);
+        var bytes = Reports.ReportExporter.ProjectBudgetToPdf(s, Clock.Now);
+        return File(bytes, "application/pdf", $"Butce_{s.ProjectName.Replace(" ", "_")}.pdf");
+    }
+
     /// <summary>F-05 · Dönem seçeneği: öbür süzgeçler korunur, yalnız dönem değişir (boş = tüm zamanlar).</summary>
     public string LedgerPeriodUrl(string? period)
     {

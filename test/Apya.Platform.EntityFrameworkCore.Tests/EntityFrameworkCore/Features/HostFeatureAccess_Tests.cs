@@ -1,4 +1,5 @@
 using System;
+using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Features;
 using Apya.Platform.Permissions;
@@ -60,13 +61,18 @@ public class HostFeatureAccess_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Host_Should_See_Feature_Gated_Permissions()
     {
-        // AdvancedReports'a bağlı izinler: host'ta feature kapalıyken state checker bunları
-        // devre dışı bırakıyor, yetki ekranında hiç listelenmiyorlardı.
-        var trialBalance = await _permissionDefinitionManager.GetAsync(PlatformPermissions.Reports.TrialBalance);
-        (await _stateCheckerManager.IsEnabledAsync(trialBalance)).ShouldBeTrue();
+        // Feature'a bağlı izinler: host'ta feature kapalıyken state checker bunları devre dışı
+        // bırakıyor, yetki ekranında hiç listelenmiyorlardı. (Eskiden örnek olarak Mizan ve kur
+        // değerlemesi izinleri ölçülüyordu; Faz 6a'da kalktılar — artık kapılı HER izin ölçülür.)
+        var gated = (await _permissionDefinitionManager.GetPermissionsAsync())
+            .Where(p => p.StateCheckers.Count > 0)
+            .ToList();
+        gated.ShouldNotBeEmpty();
 
-        var fxRevaluation = await _permissionDefinitionManager.GetAsync(PlatformPermissions.FxRevaluations.Default);
-        (await _stateCheckerManager.IsEnabledAsync(fxRevaluation)).ShouldBeTrue();
+        foreach (var permission in gated)
+        {
+            (await _stateCheckerManager.IsEnabledAsync(permission)).ShouldBeTrue(permission.Name);
+        }
     }
 
     [Fact]

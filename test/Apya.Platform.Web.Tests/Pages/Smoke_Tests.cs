@@ -50,7 +50,6 @@ public class Smoke_Tests : PlatformWebTestBase
     [InlineData("/Expenses")]
     [InlineData("/CashMovements")]
     [InlineData("/ExchangeRates")]
-    [InlineData("/Reports/TrialBalance")]
     [InlineData("/Tasks")]
     [InlineData("/Grants")]
     [InlineData("/Documents")]

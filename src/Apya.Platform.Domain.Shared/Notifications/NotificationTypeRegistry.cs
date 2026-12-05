@@ -287,9 +287,9 @@ public static class NotificationTypeRegistry
                 "fa fa-right-left", "/Grants/Wizard?id={0}", GroupSimilar: false),
 
             // ── Finans ────────────────────────────────────────────────────────
-            // Derin link hepsinde proje bütçe raporu: sayfa Projects.ViewBudget
-            // denetimli olduğu için bildirimden gelen kullanıcı yetkisi yoksa
-            // içeriği göremez — bildirim yetki açığı üretmez.
+            // Derin link hepsinde projenin Finans Merkezi (/Finance): sayfa ve sekmeleri
+            // kendi izinleriyle (Projects.ViewBudget…) denetlendiği için yetkisi olmayan
+            // kullanıcı içeriği göremez — bildirim yetki açığı üretmez.
             //
             // Eşik/aşım/vade bildirimleri GroupSimilar KAPALI: bunlar
             // PublishOnceAsync ile kendi tekillik anahtarlarını taşır. Gruplama
@@ -297,32 +297,32 @@ public static class NotificationTypeRegistry
             // sözleşmesini sessizce bozardı.
             [NotificationType.BudgetRevisionApplied] = new(
                 NotificationCategory.Finance, NotificationSeverity.Normal,
-                "fa fa-file-pen", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: true),
+                "fa fa-file-pen", "/Finance?projectId={0}", GroupSimilar: true),
 
             [NotificationType.BudgetUsageThresholdReached] = new(
                 NotificationCategory.Finance, NotificationSeverity.High,
-                "fa fa-gauge-high", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: false),
+                "fa fa-gauge-high", "/Finance?projectId={0}", GroupSimilar: false),
 
             // Aşım kritik: bütçesi aşılmış bir kalem donör denetiminde bulgu üretir.
             [NotificationType.BudgetOverrun] = new(
                 NotificationCategory.Finance, NotificationSeverity.Critical,
-                "fa fa-triangle-exclamation", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: false),
+                "fa fa-triangle-exclamation", "/Finance?projectId={0}", GroupSimilar: false),
 
             [NotificationType.FundingTrancheCollected] = new(
                 NotificationCategory.Finance, NotificationSeverity.Info,
-                "fa fa-hand-holding-dollar", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: true),
+                "fa fa-hand-holding-dollar", "/Finance?projectId={0}", GroupSimilar: true),
 
             [NotificationType.FundingTrancheOverdue] = new(
                 NotificationCategory.Finance, NotificationSeverity.High,
-                "fa fa-hourglass-end", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: false),
+                "fa fa-hourglass-end", "/Finance?projectId={0}", GroupSimilar: false),
 
             [NotificationType.TrancheDeductionAdded] = new(
                 NotificationCategory.Finance, NotificationSeverity.High,
-                "fa fa-scissors", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: true),
+                "fa fa-scissors", "/Finance?projectId={0}", GroupSimilar: true),
 
             [NotificationType.TrancheDisputed] = new(
                 NotificationCategory.Finance, NotificationSeverity.Normal,
-                "fa fa-flag", "/Reports/ProjectBudget?ProjectId={0}", GroupSimilar: true),
+                "fa fa-flag", "/Finance?projectId={0}", GroupSimilar: true),
 
             [NotificationType.AiWorkflowTriggered] = new(
                 NotificationCategory.Ai, NotificationSeverity.Info,
