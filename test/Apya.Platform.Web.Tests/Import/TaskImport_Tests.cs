@@ -59,7 +59,7 @@ public class TaskImport_Tests : PlatformWebTestBase
         return stream.ToArray();
     }
 
-    private async Task<JsonElement> PostAsync(string handler, byte[] file, string query = "")
+    private async Task<JsonElement> PostAsync(string handler, byte[] file, string query = "", string? fixes = null)
     {
         var doc = new HtmlDocument();
         doc.LoadHtml(await GetResponseAsStringAsync(Url + query));
@@ -71,6 +71,7 @@ public class TaskImport_Tests : PlatformWebTestBase
         part.Headers.ContentType = new MediaTypeHeaderValue("application/vnd.openxmlformats-officedocument.spreadsheetml.sheet");
         content.Add(part, "file", "gorevler.xlsx");
         content.Add(new StringContent(token.GetAttributeValue("value", "")), "__RequestVerificationToken");
+        if (fixes != null) content.Add(new StringContent(fixes), "fixes");
 
         using var request = new HttpRequestMessage(HttpMethod.Post, Url + (query.Length > 0 ? query + "&" : "?") + "handler=" + handler) { Content = content };
         request.Headers.Add("X-Requested-With", "XMLHttpRequest");
@@ -122,6 +123,44 @@ public class TaskImport_Tests : PlatformWebTestBase
         rows[1].GetProperty("errors").GetArrayLength().ShouldBe(1);
 
         (await PostAsync("Import", file)).GetProperty("done").GetBoolean().ShouldBeFalse();
+    }
+
+    [Fact]
+    public async Task Bulunamayan_proje_icin_oneri_gelir_ve_secilen_oneri_butun_satirlara_uygulanir()
+    {
+        // Uzun tire (–) ile kayıtlı proje, dosyada kısa tireyle (-) yazılmış: birebir eşleşmez.
+        var project = new Project(Guid.NewGuid(), null, null, "Öneri – projesi " + _code, "SUG-" + _code, "");
+        using (var seed = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            await GetRequiredService<IRepository<Project, Guid>>().InsertAsync(project, autoSave: true);
+            await seed.CompleteAsync();
+        }
+
+        var typed = "Öneri - projesi " + _code;
+        var file = await FilledTemplateAsync(
+            ["Görev " + _code + " o1", typed, null, null, null, null, null, null],
+            ["Görev " + _code + " o2", typed, null, null, null, null, null, null]);
+
+        var preview = await PostAsync("Preview", file);
+        preview.GetProperty("ok").GetBoolean().ShouldBeFalse();
+        var suggestion = preview.GetProperty("rows")[0].GetProperty("suggestions")[0];
+        suggestion.GetProperty("value").GetString().ShouldBe(typed);
+        suggestion.GetProperty("candidates")[0].GetString().ShouldBe(project.Name);
+
+        var fixes = JsonSerializer.Serialize(new[]
+        {
+            new { header = suggestion.GetProperty("header").GetString(), from = typed, to = project.Name }
+        });
+        (await PostAsync("Preview", file, fixes: fixes)).GetProperty("ok").GetBoolean().ShouldBeTrue();
+
+        var import = await PostAsync("Import", file, fixes: fixes);
+        import.GetProperty("done").GetBoolean().ShouldBeTrue(import.GetProperty("message").GetString());
+
+        using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+        var prefix = "Görev " + _code + " o";
+        var saved = await GetRequiredService<IRepository<TaskItem, Guid>>().GetListAsync(t => t.Title.StartsWith(prefix));
+        saved.Count.ShouldBe(2);
+        saved.ShouldAllBe(t => t.ProjectId == project.Id);
     }
 
     [Fact]

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using System.Text.Json;
 using System.Threading.Tasks;
 using Apya.Platform.Web.Export;
 using Apya.Platform.Web.Pages;
@@ -72,15 +73,16 @@ public abstract class ExcelImportPageModel<TLookups, TRow> : PlatformPageModel
     public async Task<IActionResult> OnGetColumnsAsync()
         => new JsonResult(Columns(await LoadLookupsAsync()).Select(c => new { key = c.Header, required = c.Required }));
 
-    public async Task<IActionResult> OnPostPreviewAsync(IFormFile? file)
+    public async Task<IActionResult> OnPostPreviewAsync(IFormFile? file, [FromForm] string? fixes)
     {
-        var (sheet, rows) = await ReadAsync(file);
+        var (sheet, rows) = await ReadAsync(file, fixes);
         return new JsonResult(ImportResponse.Preview(sheet, L, Summarize(rows)));
     }
 
-    public async Task<IActionResult> OnPostImportAsync(IFormFile? file, [FromServices] IUnitOfWorkManager unitOfWorkManager)
+    public async Task<IActionResult> OnPostImportAsync(IFormFile? file, [FromForm] string? fixes,
+        [FromServices] IUnitOfWorkManager unitOfWorkManager)
     {
-        var (sheet, rows) = await ReadAsync(file);
+        var (sheet, rows) = await ReadAsync(file, fixes);
         var failed = sheet.Rows.Count(r => r.Errors.Count > 0);
         if (sheet.Errors.Count > 0 || failed > 0)
         {
@@ -117,7 +119,7 @@ public abstract class ExcelImportPageModel<TLookups, TRow> : PlatformPageModel
             TotalRows = total, SucceededRows = succeeded, FailedRows = failed
         });
 
-    private async Task<(ImportSheet Sheet, List<TRow> Rows)> ReadAsync(IFormFile? file)
+    private async Task<(ImportSheet Sheet, List<TRow> Rows)> ReadAsync(IFormFile? file, string? fixes)
     {
         var rows = new List<TRow>();
         if (file == null || file.Length == 0)
@@ -132,28 +134,58 @@ public abstract class ExcelImportPageModel<TLookups, TRow> : PlatformPageModel
         {
             sheet.Errors.AddRange(await ReadAttachedSheetsAsync(file, sheet, lookups));
         }
+        var chosen = ParseFixes(fixes).Where(f => sheet.Headers.Contains(f.Header)).ToList();
         foreach (var row in sheet.Rows)
         {
+            chosen.ForEach(row.Apply);
             rows.Add(await MapAsync(row, lookups));
         }
 
         return (sheet, rows);
     }
 
+    /// <summary>Önizlemede seçilen düzeltmeler (JSON dizi); okunamayan gövde düzeltme yok sayılır.</summary>
+    private static List<ImportFix> ParseFixes(string? fixes)
+    {
+        if (string.IsNullOrWhiteSpace(fixes)) return [];
+        try
+        {
+            return (JsonSerializer.Deserialize<List<ImportFix>>(fixes, new JsonSerializerOptions(JsonSerializerDefaults.Web)) ?? [])
+                .Where(f => f is { Header.Length: > 0, From.Length: > 0, To.Length: > 0 }).ToList();
+        }
+        catch (JsonException)
+        {
+            return [];
+        }
+    }
+
+    // Aynı hatalı değer yüzlerce satırda tekrar edebilir; öneri bir kez hesaplanır.
+    private readonly Dictionary<(string Header, string Text), IReadOnlyList<string>> _suggestions = new();
+
     /// <summary>Ad eşleşmesi: büyük/küçük harf (Türkçe kural) ve "*" yok sayılır.</summary>
     protected static bool Same(string a, string b) => ExcelImport.Normalize(a) == ExcelImport.Normalize(b);
 
     /// <summary>
-    /// Metni seçeneklerden tam bir taneyle eşler; yoksa ya da birden çoksa satıra hata yazar.
+    /// Metni seçeneklerden tam bir taneyle eşler; yoksa ya da birden çoksa satıra hata ve (varsa) seçilebilecek
+    /// öneriler yazar.
     /// </summary>
     protected bool TryMatch<T>(ImportRow row, string header, string text, IEnumerable<T> options,
         Func<T, IEnumerable<string>> names, out T? match)
     {
-        var found = options.Where(o => names(o).Any(n => Same(n, text))).ToList();
+        var all = options as IReadOnlyList<T> ?? options.ToList();
+        var found = all.Where(o => names(o).Any(n => Same(n, text))).ToList();
         match = found.Count == 1 ? found[0] : default;
         if (found.Count != 1)
         {
             row.Errors.Add(L[found.Count == 0 ? "Import:Error:NotFound" : "Import:Error:Ambiguous", header, text]);
+            var key = (header, ExcelImport.Normalize(text));
+            if (!_suggestions.TryGetValue(key, out var candidates))
+            {
+                candidates = found.Count == 0 ? ImportSuggest.Rank(text, all, names) : ImportSuggest.Disambiguate(found, all, names);
+                _suggestions[key] = candidates;
+            }
+
+            if (candidates.Count > 0) row.Suggestions.Add(new ImportSuggestion(header, text, candidates));
         }
 
         return found.Count == 1;

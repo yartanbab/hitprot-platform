@@ -29,6 +29,19 @@ public sealed class ImportRow
 
     public List<string> Errors { get; } = new();
 
+    /// <summary>Eşleşmeyen değerler için önizlemede seçilebilecek öneriler.</summary>
+    public List<ImportSuggestion> Suggestions { get; } = new();
+
+    /// <summary>Kullanıcının seçtiği düzeltme: sütundaki değer düzeltmenin kaynağıysa yerine hedef okunur.</summary>
+    public void Apply(ImportFix fix)
+    {
+        var text = Text(fix.Header);
+        if (text.Length > 0 && ExcelImport.Normalize(text) == ExcelImport.Normalize(fix.From))
+        {
+            _cells[fix.Header] = fix.To;
+        }
+    }
+
     public object? Value(string header) => _cells.TryGetValue(header, out var v) ? v : null;
 
     /// <summary>Sütun dosyada var mı? Boş hücreyi, dosyadan silinmiş sütundan ayırır.</summary>
@@ -57,13 +70,22 @@ internal static class ImportResponse
         var message = sheet.Errors.Count > 0 ? string.Join(" ", sheet.Errors)
             : ok ? $"{l["Import:Ready", sheet.Rows.Count].Value} {summary}".TrimEnd()
             : l["Import:HasErrors", sheet.Rows.Count, failed].Value;
+        if (!ok && sheet.Errors.Count == 0 && sheet.Rows.Any(r => r.Suggestions.Count > 0))
+        {
+            message += " " + l["Import:Suggest:Hint"].Value;
+        }
+
         return new
         {
             ok,
             done = false,
             message,
             headers = sheet.Headers,
-            rows = sheet.Rows.Select(r => new { number = r.Number, values = sheet.Headers.Select(r.Text), errors = r.Errors })
+            rows = sheet.Rows.Select(r => new
+            {
+                number = r.Number, values = sheet.Headers.Select(r.Text), errors = r.Errors,
+                suggestions = r.Suggestions.Select(s => new { header = s.Header, value = s.Value, candidates = s.Candidates })
+            })
         };
     }
 
