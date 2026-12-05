@@ -26,6 +26,82 @@ public static class ReleaseNoteCatalog
     public static IReadOnlyList<ReleaseNote> All { get; } = new List<ReleaseNote>
     {
         new ReleaseNote(
+            version: "2026.12.05",
+            date: "5 Aralık 2026",
+            title: "Proje durumu, fatura iptali ve hibe önerilerinde uyum gerekçesi",
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Projelerin durumu: Planlandı, Devam ediyor, Beklemede, Kapandı",
+                "Proje detayının ⋯ menüsündeki \"Durumu değiştir\" ile projenin durumunu seçersiniz. Kapalı projeye görev ya da gelir-gider kaydı eklenemez ve bu kayıtlar değiştirilemez; kayıtları " +
+                "okumaya ve raporlamaya devam edersiniz. Kapalı projeyi yeniden açarken gerekçe yazmanız istenir. Projeler " +
+                "listesinde kapalı projeler varsayılan olarak gizlidir, \"Kapalı\" çipinde görünür. Mevcut projeleriniz " +
+                "\"Devam ediyor\" durumundadır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Fatura iptali ve ödeme geri alma",
+                "Faturanın menüsündeki \"İptal Et\" ile faturayı gerekçesini yazarak iptal edersiniz. Gerekçe, tarihiyle " +
+                "birlikte fatura notlarına eklenir ve fatura artık değiştirilemez. Ödemesi olan fatura iptal edilemez; önce " +
+                "ödemeleri geri almanız gerekir. Faturanın Ödemeler bölümündeki \"Geri al\", yanlış girilen ödemeyi kasa " +
+                "hareketiyle birlikte kaldırır ve faturanın durumu kalan ödemelere göre yeniden hesaplanır. Düzeltilmiş " +
+                "ödemeyi aynı dekont numarasıyla yeniden girebilirsiniz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Hibe kartında uyum yüzdesi ve gerekçesi",
+                "Fırsatlar ekranındaki her kartta uyum yüzdesi görünür. Yüzdeye tıklayınca açılan pencere, uyumun hangi " +
+                "ölçütlerden geldiğini, karşıladığınız, karşılamadığınız ve bilgisi eksik şartları gösterir; çağrı " +
+                "ayrıntısının sağ panelinde de aynı gerekçe yer alır. Yüzde yalnız bir iki ölçüte dayanıyorsa kartta " +
+                "\"N ölçüte göre\" notu çıkar; Kurumsal Verilerinizi tamamladıkça skor netleşir. Uyum skoru başvurunun " +
+                "kabul edilme olasılığı değildir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Tepkileriniz benzer çağrıların uyumunu değiştirir",
+                "İlgi bildirdiğiniz, takibe aldığınız ya da başvurduğunuz bir programa konu bakımından benzeyen çağrıların " +
+                "uyumu yükselir. \"Alan dışı\" gerekçesiyle kapattığınız bir programa benzeyen çağrıların uyumu düşer; bu " +
+                "çağrılar gizlenmez. \"Neden?\" penceresi hangi programa benzediğini adıyla söyler. Son 180 gündeki " +
+                "tepkileriniz sayılır; \"Geri al\" ile etkisi kalkar."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Daha sade hibe kartı",
+                "Fırsatlar ekranındaki kartlarda tutar ile uyum aynı satırda, uygunluk durumu ile gerekçesi tek satırda " +
+                "yer alır. \"İlgilenmiyorum\" ve \"İncele\" düğmeleri kartın altında yan yanadır. Tutar belirtilmemiş " +
+                "çağrılarda bu açıkça yazar."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Profili Düzenle Kurumsal Veriler'e götürür",
+                "Hibeler ekranındaki \"Profili Düzenle\" artık Kurumsal Veriler sayfasının başındaki kurum profili " +
+                "bölümünü açar; kurum türü, iller ve tematik alan, ciro ve ortaklık bilgilerinizle aynı sayfadadır. " +
+                "\"Kaydet ve hibelere dön\" ile kaydedip güncel önerilerinize dönersiniz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Tahsilat tarihini siz girersiniz",
+                "Faturaya ödeme girerken ödeme tarihini formda seçersiniz; kasa hareketi ve kur o güne göre yazılır. " +
+                "Geçmiş tarihli bir tahsilat artık girildiği güne düşmez. İleri bir tarih kabul edilmez."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Görev iptali her yerden gerekçeyle",
+                "Görevi panoda İptal sütununa bırakırken, listede ya da panoda toplu iptal ederken ve görev ayrıntısından " +
+                "iptal ederken neden yazmanız istenir. Görev formunun durum seçicisinde artık \"İptal\" yoktur. İptal " +
+                "edilmiş görevin durumunu değiştirmek için önce iptali geri alırsınız; görev önceki durumuna döner."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Bir e-posta adresi tek hesapta kullanılır",
+                "Kullanıcı eklerken ya da profilinizi düzenlerken başka bir hesapta kayıtlı e-posta adresini girerseniz " +
+                "\"Bu e-posta adresi kullanılamaz.\" uyarısı çıkar. Mevcut hesaplarınız olduğu gibi çalışmaya devam eder."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Otomatik hibe önerileri geliyor",
+                "Bazı kurumlarda \"Size uygun\" sekmesine kendiliğinden hiçbir program önerilmiyordu: kurumunuzun tematik " +
+                "alanları çağrıların konularıyla eşleşmiyor, Türkçe harfler karşılaştırmayı bozuyordu. Artık kurum " +
+                "verilerinize uyan programlar önerilir. Programın bölgesi dışındaysanız çağrı önerilmez, \"Tümü\" " +
+                "sekmesinde gerekçesiyle durur."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Gelir ve gider düğmeleri yetkinize göre",
+                "Gelir ya da gider girme yetkiniz yoksa \"Yeni Gelir\", \"Yeni Gider\" ve \"Masraf Yakala\" düğmeleri " +
+                "görünmez. Eskiden form doldurulduktan sonra kaydederken hata alınıyordu.")
+        ),
+
+        new ReleaseNote(
             version: "2026.12.01",
             date: "1 Aralık 2026",
             title: "Kurumsal Verilerde satır satır listeler, hibe tercihleri ve belgeden liste satırı",
