@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Identity;
@@ -8,6 +9,8 @@ using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.TenantManagement;
+using Volo.Abp.Uow;
 
 namespace Apya.Platform.Accounts;
 
@@ -21,7 +24,9 @@ namespace Apya.Platform.Accounts;
 /// (ölçülen giriş yavaşlığının kaynağı) ve kullanıcı hangi hesabına düştüğünü bilemez.</para>
 ///
 /// <para>🔴 Kiracı filtresi BİLEREK kapatılır — soru zaten "başka bir kiracıda var mı".
-/// Yumuşak silinmiş kullanıcılar sayılmaz: silinen bir hesabın e-postası rezerve kalmamalı.</para>
+/// Sayılmayanlar: yumuşak silinmiş kullanıcılar ve silinmiş kiracıların kullanıcıları —
+/// ikisi de giriş yapamaz, e-postalarını rezerve etmemeli (kullanıcı adı kuralıyla aynı,
+/// bkz. <see cref="Identity.UniqueUserNameChecker"/>).</para>
 ///
 /// <para>Bu bir AppService DEĞİL. <see cref="LoginTenantFinder"/> ile aynı gerekçe: REST ucu
 /// olarak yayınlansaydı oturumsuz uçlardan "bu e-posta sistemde var mı" diye sorgulanabilen
@@ -30,15 +35,18 @@ namespace Apya.Platform.Accounts;
 public class RegisteredEmailChecker : DomainService
 {
     private readonly IRepository<IdentityUser, Guid> _userRepository;
+    private readonly ITenantRepository _tenantRepository;
     private readonly ILookupNormalizer _lookupNormalizer;
     private readonly IDataFilter<IMultiTenant> _multiTenantFilter;
 
     public RegisteredEmailChecker(
         IRepository<IdentityUser, Guid> userRepository,
+        ITenantRepository tenantRepository,
         ILookupNormalizer lookupNormalizer,
         IDataFilter<IMultiTenant> multiTenantFilter)
     {
         _userRepository = userRepository;
+        _tenantRepository = tenantRepository;
         _lookupNormalizer = lookupNormalizer;
         _multiTenantFilter = multiTenantFilter;
     }
@@ -47,24 +55,15 @@ public class RegisteredEmailChecker : DomainService
     /// E-posta bir kullanıcıya tanımlı mı? Boş adres <c>false</c> döner — boşluğu burada
     /// hata saymak, zorunluluk doğrulamasını iki yere dağıtmak olurdu.
     /// </summary>
-    public async Task<bool> IsRegisteredAsync(string? email)
+    [UnitOfWork]
+    public virtual async Task<bool> IsRegisteredAsync(string? email)
     {
         if (email.IsNullOrWhiteSpace())
         {
             return false;
         }
 
-        // AbpUsers'ta arama normalize edilmiş sütun üzerinden yapılır; ham metinle
-        // karşılaştırmak büyük/küçük harf yüzünden sessizce ıskalar.
-        var normalizedEmail = _lookupNormalizer.NormalizeEmail(email!.Trim());
-
-        using (_multiTenantFilter.Disable())
-        {
-            var queryable = await _userRepository.GetQueryableAsync();
-
-            return await AsyncExecuter.AnyAsync(
-                queryable.Where(u => u.NormalizedEmail == normalizedEmail));
-        }
+        return (await FindOwnerTenantIdsAsync(email!)).Count > 0;
     }
 
     /// <summary>
@@ -78,6 +77,53 @@ public class RegisteredEmailChecker : DomainService
             // email! güvenli: IsRegisteredAsync boş adrese false döner, buraya gelinemez.
             throw new BusinessException(PlatformDomainErrorCodes.TenantAdminEmailAlreadyInUse)
                 .WithData("Email", email!);
+        }
+    }
+
+    /// <summary>
+    /// Bu e-postayı taşıyan, giriş yapabilecek kullanıcıların kiracı kimlikleri (host = <c>null</c>).
+    /// <paramref name="exceptUserId"/> kendi kaydını saymamak içindir.
+    /// </summary>
+    [UnitOfWork]
+    public virtual async Task<List<Guid?>> FindOwnerTenantIdsAsync(string email, Guid? exceptUserId = null)
+    {
+        // AbpUsers'ta arama normalize edilmiş sütun üzerinden yapılır; ham metinle
+        // karşılaştırmak büyük/küçük harf yüzünden sessizce ıskalar.
+        var normalizedEmail = _lookupNormalizer.NormalizeEmail(email.Trim());
+
+        List<Guid?> tenantIds;
+        using (_multiTenantFilter.Disable())
+        {
+            var queryable = await _userRepository.GetQueryableAsync();
+            tenantIds = await AsyncExecuter.ToListAsync(
+                queryable
+                    .Where(u => u.NormalizedEmail == normalizedEmail && u.Id != exceptUserId)
+                    .Select(u => u.TenantId)
+                    .Distinct());
+        }
+
+        var owners = new List<Guid?>();
+        foreach (var tenantId in tenantIds)
+        {
+            // Kiracı kataloğu yumuşak silme süzgeciyle okunur: silinmiş kiracı bulunmaz.
+            if (tenantId == null || await _tenantRepository.FindAsync(tenantId.Value, includeDetails: false) != null)
+            {
+                owners.Add(tenantId);
+            }
+        }
+
+        return owners;
+    }
+
+    /// <summary>Kullanıcının veritabanındaki normalize e-postası; kayıt henüz yoksa <c>null</c>.</summary>
+    [UnitOfWork]
+    public virtual async Task<string?> FindStoredNormalizedEmailAsync(Guid userId)
+    {
+        using (_multiTenantFilter.Disable())
+        {
+            var queryable = await _userRepository.GetQueryableAsync();
+            return await AsyncExecuter.FirstOrDefaultAsync(
+                queryable.Where(u => u.Id == userId).Select(u => u.NormalizedEmail));
         }
     }
 }

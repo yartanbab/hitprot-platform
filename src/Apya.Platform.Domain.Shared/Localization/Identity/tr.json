@@ -1,6 +1,7 @@
 {
   "culture": "tr",
   "texts": {
-    "Volo.Abp.Identity:DuplicateUserName": "Bu kullanıcı adı kullanılamaz."
+    "Volo.Abp.Identity:DuplicateUserName": "Bu kullanıcı adı kullanılamaz.",
+    "Volo.Abp.Identity:DuplicateEmail": "Bu e-posta adresi kullanılamaz."
   }
 }

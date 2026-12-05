@@ -79,6 +79,11 @@ public class PlatformDomainModule : AbpModule
         context.Services.TryAddEnumerable(
             ServiceDescriptor.Scoped<Microsoft.AspNetCore.Identity.IUserValidator<IdentityUser>, Identity.GlobalUniqueUserNameValidator>());
 
+        // E-posta da host + bütün kiracılarda tekil; e-postası DEĞİŞMEYEN eski çakışan hesap
+        // etkilenmez. Bkz. GlobalUniqueEmailValidator.
+        context.Services.TryAddEnumerable(
+            ServiceDescriptor.Scoped<Microsoft.AspNetCore.Identity.IUserValidator<IdentityUser>, Identity.GlobalUniqueEmailValidator>());
+
         // ABP 10.0.2'nin Scriban motoru Scriban 6.x'e derlenmiş; Scriban 7'de render anında TypeLoadException
         // verir ve ABP'nin tüm e-posta şablonları (şifre sıfırlama, e-posta doğrulama) çalışmaz. "Scriban" motor
         // adı Scriban 7'ye derlenmiş kendi motorumuza yönlendirilir; ABP'ninki hiç örneklenmez.
