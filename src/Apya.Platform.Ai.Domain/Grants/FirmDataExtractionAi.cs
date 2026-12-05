@@ -103,7 +103,12 @@ public class FirmDataExtractionAi : DomainService, IFirmDataExtractionAi
         AiCompletionResult result;
         try
         {
-            result = await _aiProvider.CompleteAsync(SystemPrompt, userMessage, cancellationToken);
+            // "Belgeden doldur" maskelemeden MUAF (12-04 kararı): işi belgedeki telefonu, IBAN'ı kurum
+            // verisine çıkarmak. Rıza kapısı yine işler.
+            using (PersonalDataMask.Suppress())
+            {
+                result = await _aiProvider.CompleteAsync(SystemPrompt, userMessage, cancellationToken);
+            }
         }
         catch (AiProviderException ex)
         {

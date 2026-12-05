@@ -36,4 +36,15 @@ public class AiDecisionTrace : Entity<Guid>
         InputTokens = inputTokens;
         OutputTokens = outputTokens;
     }
+
+    /// <summary>
+    /// Saklama süresi dolunca istem ve yanıt metnini boşaltır (bkz. <see cref="AiTraceRetentionCleaner"/>).
+    /// Zaman ve token bilgisi kalır. Kolonlar NOT NULL olduğundan boş metin, null değil.
+    /// </summary>
+    public void PurgeContent()
+    {
+        SystemPrompt = string.Empty;
+        UserMessage = string.Empty;
+        Response = string.Empty;
+    }
 }

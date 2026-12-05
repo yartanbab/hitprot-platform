@@ -1,4 +1,6 @@
+using Volo.Abp;
 using Volo.Abp.BackgroundJobs;
+using Volo.Abp.BackgroundWorkers;
 using Volo.Abp.DistributedLocking;
 using Volo.Abp.Domain;
 using Volo.Abp.EventBus;
@@ -16,4 +18,9 @@ namespace Apya.Platform.Ai;
 )]
 public class PlatformAiDomainModule : AbpModule
 {
+    public override void OnApplicationInitialization(ApplicationInitializationContext context)
+    {
+        // Yapay zekâ istem/yanıt metinlerinin saklama süresi (12-04 kararı, Faz 5).
+        context.AddBackgroundWorkerAsync<AiTraceRetentionWorker>();
+    }
 }

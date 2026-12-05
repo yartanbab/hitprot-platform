@@ -4,6 +4,7 @@ using System.Threading.Tasks;
 using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.CircuitBreaker;
+using Apya.Platform.Ai.Security;
 using Volo.Abp.DependencyInjection;
 
 namespace Apya.Platform.Ai.Providers;
@@ -26,21 +27,34 @@ public class AiGateway : IAiProvider, ITransientDependency
     private readonly IAiProviderResolver _resolver;
     private readonly ResiliencePipeline<AiCompletionResult> _pipeline;
     private readonly ILogger<AiGateway> _logger;
+    private readonly AiOutboundGuard _guard;
 
     public AiGateway(
         IAiProviderResolver resolver,
         ResiliencePipeline<AiCompletionResult> pipeline,
-        ILogger<AiGateway> logger)
+        ILogger<AiGateway> logger,
+        AiOutboundGuard guard)
     {
         _resolver = resolver;
         _pipeline = pipeline;
         _logger = logger;
+        _guard = guard;
     }
 
-    public async Task<AiCompletionResult> CompleteAsync(
+    /// <summary>
+    /// Önce kapı (<see cref="AiOutboundGuard"/>): kurumun yapay zekâ aktarım izni yoksa istek buradan
+    /// öteye geçmez; kişisel veri maskelenip yanıtta geri konur.
+    /// </summary>
+    public Task<AiCompletionResult> CompleteAsync(
         string systemPrompt,
         string userMessage,
         CancellationToken cancellationToken = default)
+        => _guard.RunAsync(systemPrompt, userMessage, (system, user) => SendAsync(system, user, cancellationToken));
+
+    private async Task<AiCompletionResult> SendAsync(
+        string systemPrompt,
+        string userMessage,
+        CancellationToken cancellationToken)
     {
         // Provider selection runs outside the resilience pipeline: a missing/misconfigured provider
         // is a configuration error (fail fast), not a transient fault worth retrying.
