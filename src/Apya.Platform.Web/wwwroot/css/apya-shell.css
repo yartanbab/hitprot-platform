@@ -3767,20 +3767,29 @@ table.dataTable td.dt-empty > .apya-console-state { position: sticky; left: 0; m
     .apya-page.apya-task-console { container-type: inline-size; }
 }
 
-@container (max-width: 1460px) {
-    /* Kimlik + aksiyonlar üstte, barlar altta (handoff <1200px kuralı). */
-    .apya-console-rail { padding: var(--apya-space-2) var(--apya-space-3); }
-    .apya-console-bars { order: 3; flex: 1 0 100%; }
+/* 2026-12-05 kullanıcı kararı: iki satır VARSAYILAN, eşik yok. Tek satıra yalnız
+   her şey tam boyunda sığdığında geçilir; bunu ProjectDetails.js ölçer ve şeride
+   `.is-single-line` koyar. Sabit 1460px eşiği uzun adda/5 barda tek satırı
+   zorlayıp adı ve barları eziyordu. `min-width: 0` her kapta tutar: proje
+   konsolunda hep, /Tasks'ta yalnız kabın tanımlı olduğu mobilde (eskisi gibi).
+   `:where` özgüllüğü artırmaz — mobil kurallar (§10) yine üstün gelir. */
+@container (min-width: 0px) {
+    /* Kimlik + aksiyonlar üstte, barlar altta. */
+    .apya-console-rail:where(:not(.is-single-line)) { padding: var(--apya-space-2) var(--apya-space-3); }
+    :where(.apya-console-rail:not(.is-single-line)) .apya-console-bars { order: 3; flex: 1 0 100%; }
     /* Alt satırın tamamına eşit dağıl — 104px'e sıkışınca "KALAN SÜRE"
        etiketi "KALAN S…"e düşüyordu. */
-    .apya-console-bar { flex: 1 1 0; }
-    .apya-console-actions { margin-left: auto; }
+    :where(.apya-console-rail:not(.is-single-line)) .apya-console-bar { flex: 1 1 0; }
+    :where(.apya-console-rail:not(.is-single-line)) .apya-console-actions { margin-left: auto; }
     /* Kimlik kalan yeri doldurur ve gerekirse KISALIR (ad "…" ile). Basis 0
        olmazsa satır kırılımı adın tam genişliğine bakıyordu: uzun proje adında
        aksiyonlar kendi satırına iniyor, solda boşluk kalıyor, şerit 3 satır
        (165px) oluyordu. Mobil kural (§10) bunu kendi `flex`iyle ezer. */
-    .apya-project-console .apya-console-identity { flex: 1 1 0; }
+    .apya-project-console :where(.apya-console-rail:not(.is-single-line)) .apya-console-identity { flex: 1 1 0; }
 }
+/* Ölçüm anı (ProjectDetails.js): şerit tek satırda, öğeler tam boyunda —
+   genişliği "tek satır için gereken" genişliktir. Bir kare bile boyanmaz. */
+.apya-console-rail.is-measuring { width: max-content; flex-wrap: nowrap; }
 @container (max-width: 760px) {
     /* İki sütunlu ızgara, yana kaydırma YOK (2026-11-04). Eskiden şerit
        `overflow-x:auto` idi; bu, dikey ekseni de kaydırılabilir yapar ve
