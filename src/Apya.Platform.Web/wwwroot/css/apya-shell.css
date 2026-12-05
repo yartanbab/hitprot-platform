@@ -2435,7 +2435,10 @@ i.apya-priority-dot {
     }
     /* Kalkan üst dolgu konsol yüksekliğine eklenir (56 → 28, yalnız alt dolgu). */
     .apya-page.apya-project-console,
-    .apya-page.apya-task-console { height: calc(100vh - var(--apya-header-h) - 28px); }
+    .apya-page.apya-task-console { height: calc(100vh - var(--apya-header-h) - 28px); gap: var(--apya-space-2); }
+    /* Şeridin altındaki ana kart da iki yana yaslanır (kullanıcı kararı 2026-12-05):
+       Proje detayı ve Görevler'de .apya-console-main, Finans Merkezi'nde sekmeli kart. */
+    .apya-page > .apya-console-rail:first-child ~ .card { margin-inline: -28px; }
 }
 .apya-console-sep {
     flex: none;
