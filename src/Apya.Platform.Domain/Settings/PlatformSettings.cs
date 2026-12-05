@@ -261,6 +261,17 @@ public static class PlatformSettings
         public const string RetentionDays = Prefix + ".Telemetry.RetentionDays";
     }
 
+    public static class Ai
+    {
+        /// <summary>
+        /// Yapay zekâ istem/yanıt metinlerinin (AiDecisionTrace) saklanma süresi (gün). Süre dolunca metin
+        /// boşaltılır; istek özeti (token, maliyet, durum) kalır. Global ayar; okurken açık varsayılan ŞART.
+        /// </summary>
+        public const string TraceRetentionDays = Prefix + ".Ai.TraceRetentionDays";
+
+        public const int DefaultTraceRetentionDays = 90;
+    }
+
     /// <summary>
     /// Giriş ekranı ayarları — host (Global) seviyesinde, oturumsuz da okunur.
     /// KRİTİK: .WithProviders(Global) DefaultValueSettingValueProvider'ı zincirden

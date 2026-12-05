@@ -240,6 +240,16 @@ public class PlatformSettingDefinitionProvider : SettingDefinitionProvider
                 .WithProviders(GlobalSettingValueProvider.ProviderName)
         );
 
+        // --- Yapay zekâ izleri (12-04 kararı) --- Global (host) ayarı.
+        context.Add(
+            new SettingDefinition(
+                PlatformSettings.Ai.TraceRetentionDays,
+                defaultValue: PlatformSettings.Ai.DefaultTraceRetentionDays.ToString(),
+                displayName: L("Setting:Ai.TraceRetentionDays"),
+                description: L("Setting:Ai.TraceRetentionDays.Description"))
+                .WithProviders(GlobalSettingValueProvider.ProviderName)
+        );
+
         // --- Satış paketi bedelleri --- (host seviyesinde)
         // Varsayılan "0" = TANIMLI DEĞİL. Uydurulmuş bir rakamın sözleşmeye geçmesindense
         // alanın boş kalması yeğdir; host onay ekranında elle girer.

@@ -314,6 +314,11 @@ public static class PlatformDomainErrorCodes
     public const string AiResponseInvalid = "Platform:Ai:ResponseInvalid";
     public const string AiQuotaExceeded = "Platform:Ai:QuotaExceeded";
     /// <summary>
+    /// Kurumun yapay zekâ aktarım izni (<c>ConsentType.AiTransfer</c>) yok: istek sağlayıcıya gitmez.
+    /// Kurum yöneticisi Kurumsal Veriler ekranından verir.
+    /// </summary>
+    public const string AiTransferConsentRequired = "Platform:Ai:TransferConsentRequired";
+    /// <summary>
     /// Kiracı AI ayarında kayıtlı olmayan sağlayıcı adı gönderildi; geçerli adlar kayıtlı
     /// <c>INamedAiProvider.Name</c> değerleridir.
     /// </summary>

@@ -368,6 +368,35 @@ else
 
     @if (Model.CanEdit)
     {
+        @* Yapay zekâ aktarım izni (12-04 kararı, Faz 5): kapalıyken kurumun hiçbir yapay zekâ isteği sağlayıcıya
+           gitmez. Geliştirme izninden AYRI (KVKK amaca özgü rıza); kendi gönderimi var. *@
+        <abp-card class="mt-4" data-firm-ai-transfer>
+            <abp-card-body>
+                <div class="d-flex flex-wrap align-items-start gap-3">
+                    <div class="flex-grow-1">
+                        <h2 class="h6 mb-1"><i class="apya-ai-icon me-1" aria-hidden="true"></i>@L["FirmData:AiTransfer.Title"]</h2>
+                        <p class="small mb-1">@L["FirmData:AiTransfer.Body"]</p>
+                        <div class="small text-muted" data-firm-ai-transfer-state>
+                            @if (Model.AiTransfer.Granted)
+                            {
+                                <i class="fa fa-circle-check text-success me-1" aria-hidden="true"></i>@L["FirmData:AiTransfer.On", Model.AiTransfer.ChangedAt?.ToString("dd.MM.yyyy") ?? "—"]
+                            }
+                            else
+                            {
+                                <i class="fa fa-circle-minus me-1" aria-hidden="true"></i>@L["FirmData:AiTransfer.Off"]
+                            }
+                        </div>
+                    </div>
+                    <form method="post" asp-page-handler="AiTransfer">
+                        <input type="hidden" name="granted" value="@(Model.AiTransfer.Granted ? "false" : "true")" />
+                        <button type="submit" class="btn @(Model.AiTransfer.Granted ? "btn-outline-secondary" : "btn-outline-primary")">
+                            @(Model.AiTransfer.Granted ? L["FirmData:AiTransfer.Withdraw"] : L["FirmData:AiTransfer.Grant"])
+                        </button>
+                    </form>
+                </div>
+            </abp-card-body>
+        </abp-card>
+
         @* Yapay zekâ geliştirme izni (Faz 6): kurum bazında açık rıza, varsayılan kapalı. Ana formun DIŞINDA
            ve SONRASINDA: kendi gönderimi var, "Kaydet" ile birlikte gitmez. *@
         <abp-card class="mt-4" data-firm-ai-training>

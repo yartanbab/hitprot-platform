@@ -27,19 +27,25 @@ public class DataModel : AbpPageModel
     private readonly IFirmDataAppService _firmDataAppService;
     private readonly IFirmDataExtractionAppService _extractions;
     private readonly IAiTrainingConsentAppService _aiTraining;
+    private readonly IAiTransferConsentAppService _aiTransfer;
 
     public DataModel(
         IFirmDataAppService firmDataAppService,
         IFirmDataExtractionAppService extractions,
-        IAiTrainingConsentAppService aiTraining)
+        IAiTrainingConsentAppService aiTraining,
+        IAiTransferConsentAppService aiTransfer)
     {
         _firmDataAppService = firmDataAppService;
         _extractions = extractions;
         _aiTraining = aiTraining;
+        _aiTransfer = aiTransfer;
     }
 
     /// <summary>Yapay zekâ geliştirme izni; yalnız kurum verisini değiştirebilene gösterilir.</summary>
     public AiTrainingConsentDto AiTraining { get; private set; } = new();
+
+    /// <summary>Yapay zekâ aktarım izni (Faz 5); kapalıyken kurumun yapay zekâ özellikleri çalışmaz.</summary>
+    public AiTransferConsentDto AiTransfer { get; private set; } = new();
 
     public bool IsHost { get; private set; }
 
@@ -144,6 +150,28 @@ public class DataModel : AbpPageModel
         return RedirectToPage();
     }
 
+    /// <summary>Yapay zekâ aktarım iznini açar/kapatır. IP ve tarayıcı rıza delili olarak sunucuda yakalanır.</summary>
+    public async Task<IActionResult> OnPostAiTransferAsync(bool granted)
+    {
+        if (CurrentTenant.Id == null)
+        {
+            return RedirectToPage();
+        }
+        if (!await AuthorizationService.IsGrantedAsync(PlatformPermissions.TenantSettings.Default))
+        {
+            return Forbid();
+        }
+
+        await _aiTransfer.SetMineAsync(new SetAiTransferConsentInput
+        {
+            Granted = granted,
+            IpAddress = HttpContext.Connection.RemoteIpAddress?.ToString(),
+            UserAgent = Request.Headers.UserAgent.ToString()
+        });
+        TempData["FirmDataSaved"] = L[granted ? "FirmData:AiTransfer.Granted" : "FirmData:AiTransfer.Withdrawn"].Value;
+        return RedirectToPage();
+    }
+
     private async Task LoadAsync()
     {
         Data = await _firmDataAppService.GetMineAsync();
@@ -155,6 +183,7 @@ public class DataModel : AbpPageModel
             // Paket sonradan düşse de bekleyen öneriler kaybolmaz: sayı yine gösterilir.
             PendingSuggestionCount = (await _extractions.GetListAsync()).Sum(e => e.PendingCount);
             AiTraining = await _aiTraining.GetMineAsync();
+            AiTransfer = await _aiTransfer.GetMineAsync();
         }
     }
 

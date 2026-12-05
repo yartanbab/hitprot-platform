@@ -34,6 +34,12 @@ public static class ConsentConsts
     /// </summary>
     public const string AiTrainingPolicyVersion = "ai-egitim-v1";
 
+    /// <summary>
+    /// Yapay zekâ aktarım izni metninin (<see cref="ConsentType.AiTransfer"/>) güncel sürümü.
+    /// 🔴 Metin hukuk görüşüyle değişince artırılır.
+    /// </summary>
+    public const string AiTransferPolicyVersion = "ai-aktarim-v1";
+
     /// <summary>Oturumsuz ziyaretçiyi tanımlayan çerezin adı (rıza tekrarını önler).</summary>
     public const string AnonymousIdCookieName = "apya_cid";
 
