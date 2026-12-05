@@ -22,6 +22,7 @@
         return {
             score: r.score,
             dimensions: r.scoreDimensions || [],
+            missingFirmData: r.missingFirmData || [],
             passed: (r.passedRules || []).map(function (x) { return l('Grants:Rule:' + RULES[x]); }),
             unknown: (r.unknownRules || []).map(function (x) { return l('Grants:Rule:' + RULES[x]); }).concat(r.unknownParameters || []),
             failed: (r.failedRules || []).map(function (x) { return l('Grants:Rule:' + RULES[x]); }).concat(r.failedParameters || []),
@@ -45,6 +46,7 @@
         return {
             score: d.score,
             dimensions: d.scoreDimensions || [],
+            missingFirmData: d.missingFirmData || [],
             passed: rulesWith(0),
             unknown: rulesWith(2).concat(paramsWith(function (x) { return x.outcome === 2; })),
             failed: rulesWith(1).concat(paramsWith(function (x) { return x.isEliminating && x.outcome === 1; })),
@@ -84,7 +86,13 @@
             : '<p class="text-muted small mb-0">' + esc(l('Grants:Why:NoDimensions')) + '</p>';
         var excluded = exclusionKey(m.exclusion);
         var thin = thinBasis(m.dimensions);
-        var notes = (thin ? '<div class="apya-why-item is-warning"><i class="fa fa-scale-unbalanced" aria-hidden="true"></i><span>' + esc(l('Grants:Why:ThinBasis', thin)) + '</span></div>' : '') +
+        // Az ölçüt iki yerden gelir: kurumun verisi eksikse ne eklemesi gerektiği söylenir; değilse eksik
+        // programın bilgisidir ve kurumu veri girmeye yönlendirmek yanıltır.
+        var missing = (m.missingFirmData || []).map(function (x) { return l('Grants:Dimension:' + DIMENSIONS[x]); });
+        var thinText = thin && (missing.length
+            ? l('Grants:Why:ThinBasis:FirmMissing', thin, missing.join(', '))
+            : l('Grants:Why:ThinBasis', thin));
+        var notes = (thin ? '<div class="apya-why-item is-warning"><i class="fa fa-scale-unbalanced" aria-hidden="true"></i><span>' + esc(thinText) + '</span></div>' : '') +
             (m.isHostRecommended ? '<div class="apya-why-item is-accent"><i class="fa fa-star" aria-hidden="true"></i><span>' + esc(l('Grants:Why:HostRecommended')) + '</span></div>' : '') +
             (m.isDesired ? '<div class="apya-why-item is-accent"><i class="fa fa-bullseye" aria-hidden="true"></i><span>' + esc(l('Grants:Why:Desired')) + '</span></div>' : '') +
             (excluded ? '<div class="apya-why-item is-warning"><i class="fa fa-filter-circle-xmark" aria-hidden="true"></i><span>' + esc(l('Grants:Feed:Card:Excluded:' + excluded)) + '</span></div>' : '') +
