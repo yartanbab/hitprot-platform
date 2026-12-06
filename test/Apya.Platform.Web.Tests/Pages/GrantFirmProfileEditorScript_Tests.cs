@@ -65,23 +65,25 @@ public class GrantFirmProfileEditorScript_Tests
         Regex.Matches(text, Regex.Escape(part)).Count;
 
     /// <summary>
-    /// JS hiç çalışmasa da Kaydet kapalı: form ve düğme markup'ta kilitli basılır. Tekrar dene
-    /// kutusu fieldset'in DIŞINDA — içeride olsaydı kendi düğmesi de kilitlenirdi.
+    /// JS hiç çalışmasa da profil alanları kapalı: form markup'ta kilitli basılır. Tekrar dene
+    /// kutusu fieldset'in DIŞINDA — içeride olsaydı kendi düğmesi de kilitlenirdi. Profilin kendi
+    /// Kaydet'i yok (12-06): sayfanın tek Kaydet'i önce profili kaydeder.
     /// </summary>
     [Fact]
-    public void Profil_formu_ve_Kaydet_markupta_kilitli_basilir()
+    public void Profil_formu_markupta_kilitli_basilir()
     {
         var markup = Markup();
 
         ShouldAppearInOrder(markup,
-            "id=\"hibe-profili\"",
+            "id=\"hibe-profili\" data-dirty-ignore",
             "<div id=\"ProfileLoadState\"></div>",
             "<fieldset id=\"ProfileForm\" class=\"d-flex flex-column gap-3\" disabled>",
             "id=\"ProfileOrgType\"",
             "class=\"apya-tag-input\" data-kind=\"2\"",
-            "id=\"SaveProfileBtn\"",
-            "id=\"SaveProfileAndBackBtn\"",
             "</fieldset>");
+        markup.ShouldNotContain("SaveProfileBtn");
+        // Alanların adı yok: sayfanın POST'una karışmaz, profil yalnız kendi API'siyle kaydolur.
+        Regex.IsMatch(markup, "<(input|select|textarea)[^>]*\\sname=").ShouldBeFalse();
         Count(markup, "<fieldset id=\"ProfileForm\"").ShouldBe(1);
     }
 
@@ -277,10 +279,9 @@ public class GrantFirmProfileEditorScript_Tests
     }
 
     /// <summary>
-    /// Bölüm Kurumsal Veriler'in ana formunun DIŞINDA, kendi Kaydet'iyle kaydolur: alttaki Kaydet'e basan
-    /// ya da sayfadan ayrılan kurum buradaki değişikliği sessizce kaybediyordu (12-06 değerlendirmesi).
-    /// Etiket ve tematik alan düğme olduğundan alan taraması onları görmez; koruma kayda gidecek profilin
-    /// anlık görüntüsüne bakar. Başarılı kayıtta (yönlendirmeden ÖNCE) ve sunucudan boyamada temizlenir.
+    /// Profil kendi API'siyle kaydolur; kaydedilmemiş değişikliği sessizce kaybolmasın diye kendi
+    /// korumasındadır (12-06). Etiket ve tematik alan düğme olduğundan alan taraması onları görmez; koruma
+    /// kayda gidecek profilin anlık görüntüsüne bakar. Sunucudan boyamada temizlenir.
     /// </summary>
     [Fact]
     public void Kaydedilmemis_profil_degisikligi_korunur()
@@ -289,14 +290,41 @@ public class GrantFirmProfileEditorScript_Tests
 
         script.ShouldContain("apya.dirtyGuard.watch($editor[0], {");
         script.ShouldContain("snapshot: function () { return JSON.stringify(collectProfile()); }");
+        ShouldAppearInOrder(Body(script, "function load()"), "paintProfile(p);", "guard.reset();");
+    }
 
-        var save = Body(script, "function saveProfile(backToGrants)");
-        ShouldAppearInOrder(save,
+    /// <summary>
+    /// Sayfanın TEK Kaydet'i (12-06): profil kirliyse gönderim durdurulur, profil ÖNCE kaydedilir, başarıda
+    /// koruma temizlenip form gönderilir. Profil kaydı düşerse form GÖNDERİLMEZ (yalnız düğmeler açılır).
+    /// Ertelenmiş gönderimde düğmenin adı gitmediği için "hibelere dön" gizli alanla taşınır; formun kendi
+    /// koruması allowUnload ile serbest bırakılır. "Hâlâ güncel" (formaction) araya alınmaz.
+    /// Yazma izni olmayanın profili kaydedilmeye çalışılmaz; kurumsal veri izni yoksa form gönderilmez.
+    /// </summary>
+    [Fact]
+    public void Tek_Kaydet_once_profili_sonra_formu_kaydeder()
+    {
+        var script = Script();
+
+        script.ShouldNotContain("SaveProfileBtn");
+        script.ShouldContain("var formEditable = $form.attr('data-firm-data-editable') === 'true';");
+
+        var from = script.IndexOf("$form.on('submit', function (e) {", StringComparison.Ordinal);
+        from.ShouldBeGreaterThan(0);
+        var handler = script.Substring(from, script.IndexOf("\n    });\n", from, StringComparison.Ordinal) - from);
+
+        ShouldAppearInOrder(handler,
+            "if (submitter && submitter.hasAttribute('formaction')) { return; }",
+            "var profileDirty = canWrite && guard.isDirty();",
+            "if (!profileDirty && formEditable) { return; }",
+            "e.preventDefault();",
             "profileSvc.updateMyProfile(collectProfile()).then(function () {",
             "guard.reset();",
-            "location.href = '/Grants';");
-
-        ShouldAppearInOrder(Body(script, "function load()"), "paintProfile(p);", "guard.reset();");
+            "if (formEditable) {",
+            "name=\"ReturnToGrants\" value=\"true\"",
+            "apya.dirtyGuard.allowUnload();",
+            "$form[0].submit();",
+            "}, function () { $buttons.prop('disabled', false); });");
+        Count(handler, "$form[0].submit()").ShouldBe(1, "form yalnız profil kaydı başarılıysa gönderilir");
     }
 
     /// <summary>"Konsorsiyum ortağı" evet/hayır sorusudur; kaynak ekranının "Etkin / pasif" metni gösteriliyordu.</summary>

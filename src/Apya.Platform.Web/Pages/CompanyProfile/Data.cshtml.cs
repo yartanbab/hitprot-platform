@@ -63,7 +63,30 @@ public class DataModel : AbpPageModel
     /// </summary>
     public bool ShowGrantProfile { get; private set; }
 
+    /// <summary>Hibe profilini değiştirebilir mi (hibe yazma izni; kurumsal veri izninden AYRI).</summary>
+    public bool CanEditProfile { get; private set; }
+
     public FirmDataDto Data { get; private set; } = new();
+
+    /// <summary>
+    /// Ekran bölümleri (12-06 kararı): yedi parametre grubu kurumun sorduğu üç soruya toplanır. Gruplar
+    /// veride aynen kalır (eşleştirme, Excel, eğitim verisi onları okur); yalnız ekranda birleşir.
+    /// Bölüm içindeki grup sırası buradaki sıradır.
+    /// </summary>
+    public static readonly IReadOnlyList<(string Key, FirmParameterGroup[] Groups)> Sections = new[]
+    {
+        ("Identity", new[] { FirmParameterGroup.Kimlik }),
+        ("Goals", new[] { FirmParameterGroup.Strateji, FirmParameterGroup.Tercih }),
+        ("Capacity", new[] { FirmParameterGroup.Deneyim, FirmParameterGroup.Ortaklik, FirmParameterGroup.Kapasite, FirmParameterGroup.Finans })
+    };
+
+    /// <summary>Bölümün ekranda olan grupları, <see cref="Sections"/> sırasıyla.</summary>
+    public List<FirmDataGroupDto> GroupsOf(FirmParameterGroup[] groups) =>
+        groups.Select(g => Data.Groups.FirstOrDefault(d => d.Group == g)).OfType<FirmDataGroupDto>().ToList();
+
+    /// <summary>"Kaydet ve hibelere dön": kayıt başarılıysa güncel eşleşmeyle /Grants açılır.</summary>
+    [BindProperty]
+    public bool ReturnToGrants { get; set; }
 
     public string? ErrorMessage { get; private set; }
 
@@ -107,6 +130,10 @@ public class DataModel : AbpPageModel
             return Page();
         }
 
+        if (ReturnToGrants)
+        {
+            return Redirect("/Grants");
+        }
         TempData["FirmDataSaved"] = L["FirmData:Saved"].Value;
         return RedirectToPage();
     }
@@ -177,6 +204,10 @@ public class DataModel : AbpPageModel
         Data = await _firmDataAppService.GetMineAsync();
         ShowGrantProfile = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Default);
         CanEdit = await AuthorizationService.IsGrantedAsync(PlatformPermissions.TenantSettings.Default);
+        // GrantProfile.js'teki canWrite ile aynı kural: firma ManageApplications, danışman Edit.
+        CanEditProfile = ShowGrantProfile &&
+            (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.ManageApplications) ||
+             await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit));
         if (CanEdit)
         {
             CanExtract = await _extractions.CanExtractAsync();

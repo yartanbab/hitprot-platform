@@ -165,8 +165,8 @@ public class GrantReadOnlyViewer_Tests : PlatformWebTestBase
             "src", "Apya.Platform.Web", "Pages", "CompanyProfile", "GrantProfile.js"));
         grantProfile.ShouldContain(ask, Case.Sensitive);
         grantProfile.ShouldContain("$('#ProfileForm').prop('disabled', !canWrite);", Case.Sensitive);
-        grantProfile.ShouldContain("$('#SaveProfileBtn').addClass('d-none');", Case.Sensitive);
-        grantProfile.ShouldContain("$('#SaveProfileAndBackBtn').addClass('d-none');", Case.Sensitive);
+        // Profilin kendi Kaydet'i yok (12-06): sayfanın Kaydet'i yazma izni olmayanın profilini göndermez.
+        grantProfile.ShouldContain("var profileDirty = canWrite && guard.isDirty();", Case.Sensitive);
         tenant.ShouldContain("(canWrite ? '<button type=\"button\" class=\"apya-feed-bookmark-edit\"", Case.Sensitive);
 
         var idea = ReadScript("Idea.js");

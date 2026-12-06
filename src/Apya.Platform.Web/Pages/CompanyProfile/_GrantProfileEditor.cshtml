@@ -1,15 +1,18 @@
 @using Apya.Platform.Localization
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<PlatformResource> L
-@* Hibe profili editörü — Kurumsal Veriler'in başında. Eskiden /Grants'ta "Profili Düzenle" ile açılan
-   katlanır paneldi; kurum bilgisi tek ekranda toplansın diye buraya taşındı. Davranışı GrantProfile.js.
+@* Hibe profili editörü — Kurumsal Veriler'in 1. bölümünün ("Kurum kimliği") başı. Davranışı GrantProfile.js.
+   Sayfanın formunun İÇİNDE durur ama alanlarının adı yoktur, POST'a karışmaz: kendi API'siyle kaydolur, sayfanın
+   tek Kaydet'i önce bunu kaydeder (12-06 kararı). Kendi kaydedilmemiş değişiklik korumasını taşır
+   (data-dirty-ignore: formun koruması onu ayrıca saymaz).
    apya-grant-scope: alan ölçüleri hibe ekranındakiyle aynı kalsın (Grants/Shared.css). *@
-<section class="card mt-3 apya-grant-scope" id="hibe-profili">
-    <div class="card-body d-flex flex-column gap-3">
+<div class="apya-grant-scope d-flex flex-column gap-3" id="hibe-profili" data-dirty-ignore>
+        @* Yüzde, bölümün "N / M girildi" sayısından AYRI ölçüdür: yalnız açık çağrıların ölçtüğü profil
+           bilgilerini sayar (11-17 kararı) ve "N çağrı daha ölçülebilir" cümlesini besler. *@
         <div>
             <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
-                <div class="fw-bold"><i class="fa fa-id-card-clip me-2"></i>@L["Grants:Feed:Profile:Title"]</div>
-                <span class="apya-numeric fw-bold" id="ProfileCompleteText">—</span>
+                <div class="small fw-semibold">@L["FirmData:MatchProfile"]</div>
+                <span class="apya-numeric small fw-semibold" id="ProfileCompleteText">—</span>
             </div>
             <div class="small text-muted" id="ProfileGain"></div>
         </div>
@@ -149,15 +152,5 @@
             </div>
         </div>
 
-        <div class="d-flex flex-wrap gap-2" id="SaveProfileActions">
-            <button type="button" id="SaveProfileBtn" class="btn btn-sm btn-primary">
-                <i class="fa fa-save me-1"></i>@L["Grants:Sources:Save"]
-            </button>
-            @* Eşleşme profile göre değişir: kurum kaydedip doğrudan güncel hibe listesine dönebilsin. *@
-            <button type="button" id="SaveProfileAndBackBtn" class="btn btn-sm btn-outline-primary">
-                <i class="fa fa-arrow-right me-1"></i>@L["Grants:Feed:Profile:SaveAndBack"]
-            </button>
-        </div>
         </fieldset>
-    </div>
-</section>
+</div>
