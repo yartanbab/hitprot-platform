@@ -606,7 +606,7 @@
    Kiracı akışı (Tenant.css: soluk kart, yer imi, "neden uygun") ve host Çağrılar ekranı
    (Calls.css: durum rozeti, erişim sayıları) ortak kullanır. Kurallar Tenant.css'ten birebir taşındı. */
 
-/* Kart akışı: Size uygun 2 sütun, diğer sekmeler 3 sütun (13) */
+/* Kart akışı: varsayılan 2 sütun; data-cols="3" (kiracı akışının tüm sekmeleri, Çağrılar) 3 sütun */
 .apya-feed-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
