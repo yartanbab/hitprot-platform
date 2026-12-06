@@ -77,6 +77,9 @@ internal sealed class GrantProgramSheet : ParameterSheet<GrantParameterDto, Upda
             Currency(),
             Whole("SupportRate", d => d.SupportRatePercent, (t, v) => t.SupportRatePercent = v),
             Whole("Duration", d => d.ProjectDurationMonths, (t, v) => t.ProjectDurationMonths = v),
+            // Tam güncelleme: sütun olmasa içe aktarma host'un "belirtilmemiş" işaretini sessizce silerdi.
+            YesNo("SupportRateUnspecified", d => d.SupportRateUnspecified, (t, v) => t.SupportRateUnspecified = v),
+            YesNo("DurationUnspecified", d => d.ProjectDurationUnspecified, (t, v) => t.ProjectDurationUnspecified = v),
             Repayment(),
             YesNo("Advance", d => d.HasAdvancePayment, (t, v) => t.HasAdvancePayment = v),
             YesNo("Guarantee", d => d.RequiresGuaranteeLetter, (t, v) => t.RequiresGuaranteeLetter = v),

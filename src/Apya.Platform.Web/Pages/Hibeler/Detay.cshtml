@@ -167,7 +167,8 @@
             <div class="apya-pub-metric">
                 <span class="apya-pub-metric-label">@L["Grants:Public:Detail:Rate"]</span>
                 <span class="apya-pub-metric-value">
-                    @(Model.Detail.SupportRatePercent.HasValue ? "%" + Model.Detail.SupportRatePercent : "—")
+                    @* Yayındaki programda boş oran = host "duyuruda belirtilmemiş" dedi (yayın kapısı). *@
+                    @(Model.Detail.SupportRatePercent.HasValue ? "%" + Model.Detail.SupportRatePercent : L["Grants:Parameters:Unspecified"].Value)
                 </span>
             </div>
             <div class="apya-pub-metric">
@@ -185,7 +186,7 @@
                     }
                     else
                     {
-                        @:—
+                        @L["Grants:Parameters:Unspecified"]
                     }
                 </span>
             </div>

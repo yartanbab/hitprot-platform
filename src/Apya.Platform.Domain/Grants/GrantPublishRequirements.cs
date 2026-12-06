@@ -20,11 +20,12 @@ public static class GrantPublishRequirements
         {
             missing.Add(FieldIssuer);
         }
-        if (!grant.SupportRatePercent.HasValue)
+        // "Duyuruda belirtilmemiş" işareti boş değeri bilinçli bir cevaba çevirir.
+        if (!grant.SupportRatePercent.HasValue && !grant.SupportRateUnspecified)
         {
             missing.Add(FieldSupportRate);
         }
-        if (!grant.ProjectDurationMonths.HasValue)
+        if (!grant.ProjectDurationMonths.HasValue && !grant.ProjectDurationUnspecified)
         {
             missing.Add(FieldProjectDuration);
         }
