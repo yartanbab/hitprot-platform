@@ -6,9 +6,31 @@ import { getVisibleTabs, getPickerEntries, TASK_FEATURE_REGISTRY } from './TaskF
 import { isGranted } from './hooks/useTaskDetail';
 
 describe('getVisibleTabs', () => {
-    it('hicbir sey atanmamisken sadece implemented core sekmeler gorunur (Genel + Alt Gorevler + Dosyalar)', () => {
+    beforeEach(() => { isGranted.mockReset(); isGranted.mockReturnValue(true); });
+
+    it('hicbir sey atanmamisken core sekmeler sirayla gorunur (Genel + Alt Gorevler + Dosyalar + Finans)', () => {
         const tabs = getVisibleTabs([]);
-        expect(tabs.map((t) => t.code)).toEqual(['general', 'subtasks', 'files']);
+        expect(tabs.map((t) => t.code)).toEqual(['general', 'subtasks', 'files', 'finance']);
+    });
+
+    it('Finans, finans izni hic yoksa gorunmez', () => {
+        isGranted.mockReturnValue(false);
+        expect(getVisibleTabs([]).map((t) => t.code)).toEqual(['general', 'subtasks', 'files']);
+    });
+
+    it('Finans icin tek bir finans izni yeter (orn. yalniz butce gorme)', () => {
+        isGranted.mockImplementation((p) => p === 'Platform.Projects.ViewBudget');
+        expect(getVisibleTabs([]).map((t) => t.code)).toContain('finance');
+    });
+
+    it('eskiden "+" ile eklenmis Finans atamasi sekmeyi ikilemez', () => {
+        const codes = getVisibleTabs(['finance', 'subtask-table']).map((t) => t.code);
+        expect(codes.filter((c) => c === 'finance')).toHaveLength(1);
+        expect(codes).toEqual(['general', 'subtasks', 'files', 'finance', 'subtask-table']);
+    });
+
+    it('Finans "+" menusunde listelenmez (cekirdek)', () => {
+        expect(getPickerEntries([]).some((e) => e.code === 'finance')).toBe(false);
     });
 
     it('implemented olmayan bir non-core atanmis olsa bile gorunmez', () => {

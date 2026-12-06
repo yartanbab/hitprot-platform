@@ -2,7 +2,7 @@ import { j as e, r as p, b as Me } from "./react-vendor-D7YDiBbi.js";
 import { t as ue, n as E, E as ys, e as gs, R as vs, m as Da, I as js, a as Ns } from "./index-DgpuJ91w.js";
 import { D as It, g as Ft, d as Tt, B as re, I as He, M as ws } from "./Dialog-BHF0cPzq.js";
 import { a as dt } from "./QueryProvider-D2Hvqdr9.js";
-import { u as Q, a as ne, b as te } from "./query-vendor-Db2mwxYI.js";
+import { u as Q, a as ie, b as te } from "./query-vendor-Db2mwxYI.js";
 import { C as Ta } from "./Combobox-BsuZ2Fmj.js";
 import { U as At, u as Sa } from "./useDirtyGuard-CS9NJSLR.js";
 import { i as Xe, a as et, s as he, p as ft, d as $a, b as Qt, R as Pa, c as ze, e as Ea, f as Ba, g as ks, P as Cs } from "./RichTextEditorV3-CsU1qQrh.js";
@@ -381,7 +381,7 @@ function Gs({
   ] });
 }
 const Wt = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
-function _e({ label: t, value: s }) {
+function Ve({ label: t, value: s }) {
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx("dt", { className: "text-[13px] text-text-tertiary", children: t }),
     /* @__PURE__ */ e.jsx("dd", { className: "mt-0.5 text-text-primary", children: s ?? "—" })
@@ -391,16 +391,16 @@ function Ys({ task: t, creatorName: s, lastModifierName: a }) {
   return /* @__PURE__ */ e.jsxs("aside", { className: "space-y-[var(--apya-space-4)] rounded-[var(--apya-radius-lg)] border border-subtle bg-surface-sunken p-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx("h3", { className: "text-[13px] font-semibold text-text-secondary", children: "Detaylar" }),
     /* @__PURE__ */ e.jsxs("dl", { className: "space-y-3 text-sm", children: [
-      /* @__PURE__ */ e.jsx(_e, { label: "Oluşturan", value: s }),
-      /* @__PURE__ */ e.jsx(_e, { label: "Oluşturulma zamanı", value: Wt(t.creationTime) }),
-      /* @__PURE__ */ e.jsx(_e, { label: "Güncelleyen", value: a }),
-      /* @__PURE__ */ e.jsx(_e, { label: "Son güncelleme zamanı", value: Wt(t.lastModificationTime) }),
-      /* @__PURE__ */ e.jsx(_e, { label: "Proje", value: t.projectName })
+      /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturan", value: s }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturulma zamanı", value: Wt(t.creationTime) }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Güncelleyen", value: a }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Son güncelleme zamanı", value: Wt(t.lastModificationTime) }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Proje", value: t.projectName })
     ] })
   ] });
 }
-const Us = "group relative flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus", _s = "border-brand-500 text-text-primary";
-function Vs({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: l }) {
+const Us = "group relative flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus", Vs = "border-brand-500 text-text-primary";
+function _s({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: l }) {
   const o = p.useRef(/* @__PURE__ */ new Map()), n = (x) => {
     var u;
     a(x.code), (u = o.current.get(x.code)) == null || u.focus();
@@ -424,7 +424,7 @@ function Vs({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: 
           tabIndex: h ? 0 : -1,
           onClick: () => a(x.code),
           onKeyDown: (m) => i(m, u),
-          className: `${Us} ${h ? _s : ""}`,
+          className: `${Us} ${h ? Vs : ""}`,
           children: [
             /* @__PURE__ */ e.jsx("i", { className: `fa ${x.icon}`, "aria-hidden": "true" }),
             x.title
@@ -559,7 +559,7 @@ function Lt(t) {
     retry: !1
   });
 }
-function oe(t) {
+function ne(t) {
   var s, a, r;
   return !!((r = (a = (s = window == null ? void 0 : window.abp) == null ? void 0 : s.auth) == null ? void 0 : a.isGranted) != null && r.call(a, t));
 }
@@ -712,7 +712,7 @@ function er(t) {
   return s ? Promise.resolve(s.getFeatureAssignments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
 function Ka(t) {
-  const s = ne(), a = ["task-features", t], r = Q({
+  const s = ie(), a = ["task-features", t], r = Q({
     queryKey: a,
     queryFn: () => er(t),
     enabled: !!t,
@@ -737,12 +737,12 @@ function Ka(t) {
 }
 function Je(t) {
   var r, l;
-  const s = (l = (r = window == null ? void 0 : window.abp) == null ? void 0 : r.currentUser) == null ? void 0 : l.id, a = !!(s && ((t == null ? void 0 : t.creatorId) === s || (t == null ? void 0 : t.assigneeId) === s)) || oe("Platform.Projects.ManageTeam");
+  const s = (l = (r = window == null ? void 0 : window.abp) == null ? void 0 : r.currentUser) == null ? void 0 : l.id, a = !!(s && ((t == null ? void 0 : t.creatorId) === s || (t == null ? void 0 : t.assigneeId) === s)) || ne("Platform.Projects.ManageTeam");
   return {
     canManage: a,
-    canEdit: a && oe("Platform.Tasks.Edit"),
-    canChangeStatus: a && oe("Platform.Tasks.ChangeStatus"),
-    canDelete: a && oe("Platform.Tasks.Delete")
+    canEdit: a && ne("Platform.Tasks.Edit"),
+    canChangeStatus: a && ne("Platform.Tasks.ChangeStatus"),
+    canDelete: a && ne("Platform.Tasks.Delete")
   };
 }
 const Ra = "rounded-2xl border border-subtle bg-surface-base shadow-xs", Pe = `${Ra} overflow-hidden`;
@@ -813,7 +813,7 @@ function Ya(t = "") {
   return s === "pdf" ? ke.pdf : ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"].includes(s) ? ke.image : ["doc", "docx", "odt", "rtf", "txt"].includes(s) ? ke.doc : ["xls", "xlsx", "csv", "ods"].includes(s) ? ke.sheet : ["json", "js", "ts", "cs", "xml", "yml", "yaml", "sql"].includes(s) ? ke.code : ["zip", "rar", "7z", "tar", "gz"].includes(s) ? ke.zip : ke.other;
 }
 function ar({ taskId: t, task: s, onOpenSubtask: a }) {
-  const [r, l] = p.useState(""), [o, n] = p.useState(!1), i = ne(), x = (s == null ? void 0 : s.subTasks) ?? [], u = x.filter((b) => b.status === 4).length, h = () => i.invalidateQueries({ queryKey: ["task-detail", t] }), m = async () => {
+  const [r, l] = p.useState(""), [o, n] = p.useState(!1), i = ie(), x = (s == null ? void 0 : s.subTasks) ?? [], u = x.filter((b) => b.status === 4).length, h = () => i.invalidateQueries({ queryKey: ["task-detail", t] }), m = async () => {
     const b = r.trim();
     if (b) {
       n(!0);
@@ -946,7 +946,7 @@ async function rr(t, s) {
   return n;
 }
 function ht(t, { enabled: s = !0 } = {}) {
-  const a = ne(), r = ["task-attachments", t], l = Q({
+  const a = ie(), r = ["task-attachments", t], l = Q({
     queryKey: r,
     queryFn: () => sr(t),
     enabled: !!t && s,
@@ -970,7 +970,7 @@ function ht(t, { enabled: s = !0 } = {}) {
 }
 function nr({ taskId: t, readOnly: s = !1 }) {
   var y, w;
-  const { attachments: a, upload: r, remove: l, isUploading: o } = ht(t), n = ne(), i = p.useRef(null), [x, u] = p.useState(!1), h = oe("Platform.Tasks.ShareExternally"), m = (w = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.currentUser) == null ? void 0 : w.id, d = (c) => !s || oe("Platform.Tasks.Edit") && !!m && c.creatorId === m, b = async (c, v) => {
+  const { attachments: a, upload: r, remove: l, isUploading: o } = ht(t), n = ie(), i = p.useRef(null), [x, u] = p.useState(!1), h = ne("Platform.Tasks.ShareExternally"), m = (w = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.currentUser) == null ? void 0 : w.id, d = (c) => !s || ne("Platform.Tasks.Edit") && !!m && c.creatorId === m, b = async (c, v) => {
     try {
       await window.apya.platform.tasks.taskShare.setAttachmentGuestVisibility(c, v), n.invalidateQueries({ queryKey: ["task-attachments", t] });
     } catch (D) {
@@ -1109,7 +1109,7 @@ function ir(t) {
   return s ? Promise.resolve(s.getChecklistItems(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
 function Rt(t) {
-  const s = ne(), a = ["task-checklist", t], r = Q({
+  const s = ie(), a = ["task-checklist", t], r = Q({
     queryKey: a,
     queryFn: () => ir(t),
     enabled: !!t,
@@ -1216,7 +1216,7 @@ function lr({ taskId: t, readOnly: s = !1 }) {
   ] });
 }
 function or({ taskId: t, task: s }) {
-  const [a, r] = p.useState(""), [l, o] = p.useState(null), [n, i] = p.useState(""), [x, u] = p.useState(!1), h = ne(), m = (s == null ? void 0 : s.comments) ?? [], d = async (f) => {
+  const [a, r] = p.useState(""), [l, o] = p.useState(null), [n, i] = p.useState(""), [x, u] = p.useState(!1), h = ie(), m = (s == null ? void 0 : s.comments) ?? [], d = async (f) => {
     var N, y, w;
     if (f == null || f.preventDefault(), !(!a.trim() || x)) {
       u(!0);
@@ -1314,7 +1314,7 @@ function gt() {
   return ((a = (s = (t = window == null ? void 0 : window.apya) == null ? void 0 : t.platform) == null ? void 0 : s.tasks) == null ? void 0 : a.taskShare) ?? null;
 }
 function cr(t) {
-  const s = ne(), a = ["task-share-links", t], r = Q({
+  const s = ie(), a = ["task-share-links", t], r = Q({
     queryKey: a,
     queryFn: () => {
       const i = gt();
@@ -1356,7 +1356,7 @@ function dr(t) {
 }
 function xr({ taskId: t }) {
   const { links: s, isPending: a, create: r, revoke: l, isCreating: o } = cr(t), [n, i] = p.useState(ta), [x, u] = p.useState(null);
-  if (!oe("Platform.Tasks.ShareExternally"))
+  if (!ne("Platform.Tasks.ShareExternally"))
     return /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Görevi ekip dışıyla paylaşma yetkiniz yok." });
   const m = (y) => (w) => {
     const c = w.target.type === "checkbox" ? w.target.checked : w.target.value;
@@ -1666,7 +1666,7 @@ function hr(t) {
 }
 function yr(t) {
   var l;
-  const s = oe("Platform.Projects.ViewBudget"), a = Q({
+  const s = ne("Platform.Projects.ViewBudget"), a = Q({
     queryKey: ["task-detail", "budget-lines", t],
     queryFn: () => hr(t),
     enabled: !!t && s,
@@ -1694,9 +1694,9 @@ function pt(t, s = {}) {
     n != null && n !== "" && r.append(o, n);
   }), `${a}Documents/Matching?${r.toString()}`;
 }
-const _a = () => oe("Platform.Documents"), gr = () => oe("Platform.Documents.ManageMeta");
+const Va = () => ne("Platform.Documents"), gr = () => ne("Platform.Documents.ManageMeta");
 function vr(t) {
-  const s = !!t && _a(), a = Q({
+  const s = !!t && Va(), a = Q({
     queryKey: ["task-detail", "expense-matches", t],
     queryFn: () => ut({ url: pt("Matches", { projectId: t }), type: "GET" }),
     enabled: s,
@@ -1712,7 +1712,7 @@ function jr(t, s) {
   const a = Q({
     queryKey: ["task-detail", "expense-candidates", t],
     queryFn: () => ut({ url: pt("Candidates", { expenseId: t }), type: "GET" }),
-    enabled: !!t && s && _a(),
+    enabled: !!t && s && Va(),
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
@@ -1720,7 +1720,7 @@ function jr(t, s) {
   return { candidates: a.data ?? [], isLoading: a.isLoading };
 }
 function Nr(t) {
-  const s = ne(), a = (o) => {
+  const s = ie(), a = (o) => {
     s.invalidateQueries({ queryKey: ["task-detail", "expense-matches", t] }), s.invalidateQueries({ queryKey: ["task-detail", "expense-candidates", o] });
   }, r = te({
     mutationFn: ({ documentFileId: o, expenseId: n, score: i }) => ut({
@@ -1825,7 +1825,7 @@ function Tr(t, s, a, r) {
   i && (i.setAttribute("data-apya-overlay", "abp-modal"), i.style.pointerEvents = "auto", Cr.forEach((N) => i.addEventListener(N, Dr, { passive: !0 }))), setTimeout(() => r == null ? void 0 : r(), 1e4);
 }
 function Sr({ taskId: t }) {
-  const s = ne(), [a, r] = p.useState(null), l = oe("Platform.Expenses.Create"), o = oe("Platform.Incomes.Create"), n = oe("Platform.Invoices.Create");
+  const s = ie(), [a, r] = p.useState(null), l = ne("Platform.Expenses.Create"), o = ne("Platform.Incomes.Create"), n = ne("Platform.Invoices.Create");
   if (!t || !l && !o && !n)
     return null;
   const i = () => s.invalidateQueries({ queryKey: ["task-detail", t] }), x = (u) => {
@@ -2357,7 +2357,7 @@ function Lr({ task: t = {}, onOpenSubtask: s }) {
   ] }) });
 }
 function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
-  const r = ne(), l = (s == null ? void 0 : s.subTasks) ?? [], [o, n] = p.useState(null), [i, x] = p.useState(null), u = async (h, m) => {
+  const r = ie(), l = (s == null ? void 0 : s.subTasks) ?? [], [o, n] = p.useState(null), [i, x] = p.useState(null), u = async (h, m) => {
     const d = l.find((b) => b.id === h);
     if (!(!d || d.status === m || !Je(d).canChangeStatus)) {
       x(h);
@@ -2472,7 +2472,7 @@ const Kr = [
   "Ekim",
   "Kasım",
   "Aralık"
-], Rr = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], ra = (t) => String(t).padStart(2, "0"), Va = (t, s, a) => `${t}-${ra(s + 1)}-${ra(a)}`;
+], Rr = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], ra = (t) => String(t).padStart(2, "0"), _a = (t, s, a) => `${t}-${ra(s + 1)}-${ra(a)}`;
 function Et(t) {
   if (!t) return null;
   const s = /^(\d{4}-\d{2}-\d{2})/.exec(String(t));
@@ -2482,7 +2482,7 @@ function qr(t, s) {
   const r = (new Date(t, s, 1).getDay() + 6) % 7, l = new Date(t, s + 1, 0).getDate(), o = [];
   for (let n = 0; n < 42; n++) {
     const i = n - r + 1;
-    o.push(i >= 1 && i <= l ? { key: Va(t, s, i), day: i, inMonth: !0 } : { key: `bos-${n}`, day: null, inMonth: !1 });
+    o.push(i >= 1 && i <= l ? { key: _a(t, s, i), day: i, inMonth: !0 } : { key: `bos-${n}`, day: null, inMonth: !1 });
   }
   return o;
 }
@@ -2508,7 +2508,7 @@ function Yr({ task: t = {}, onOpenSubtask: s }) {
   }), o = p.useMemo(() => qr(r.year, r.month), [r.year, r.month]), n = (u) => l(({ year: h, month: m }) => {
     const d = m + u;
     return { year: h + Math.floor(d / 12), month: (d % 12 + 12) % 12 };
-  }), i = /* @__PURE__ */ new Date(), x = Va(i.getFullYear(), i.getMonth(), i.getDate());
+  }), i = /* @__PURE__ */ new Date(), x = _a(i.getFullYear(), i.getMonth(), i.getDate());
   return a.size === 0 ? /* @__PURE__ */ e.jsx(
     ye,
     {
@@ -2599,8 +2599,8 @@ function Ur(t) {
   const s = We();
   return s ? Promise.resolve(s.getDocuments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function _r(t) {
-  const s = ne(), a = ["task-documents", t], r = Q({
+function Vr(t) {
+  const s = ie(), a = ["task-documents", t], r = Q({
     queryKey: a,
     queryFn: () => Ur(t),
     enabled: !!t,
@@ -2628,7 +2628,7 @@ function _r(t) {
     isSaving: n.isPending
   };
 }
-function Vr(t) {
+function _r(t) {
   return Q({
     queryKey: ["task-document", t],
     queryFn: () => Promise.resolve(We().getDocument(t)),
@@ -2640,7 +2640,7 @@ function Vr(t) {
   });
 }
 function Or({ taskId: t, readOnly: s = !1 }) {
-  const { documents: a, isLoading: r, createDocument: l, updateDocument: o, removeDocument: n, isSaving: i } = _r(t), [x, u] = p.useState(null), [h, m] = p.useState(""), [d, b] = p.useState(""), [f, N] = p.useState(!1), [y, w] = p.useState(!1), { data: c, isFetching: v } = Vr(x);
+  const { documents: a, isLoading: r, createDocument: l, updateDocument: o, removeDocument: n, isSaving: i } = Vr(t), [x, u] = p.useState(null), [h, m] = p.useState(""), [d, b] = p.useState(""), [f, N] = p.useState(!1), [y, w] = p.useState(!1), { data: c, isFetching: v } = _r(x);
   p.useEffect(() => {
     !c || c.id !== x || (m(c.title ?? ""), b(c.content ?? ""), N(!1));
   }, [c == null ? void 0 : c.id]);
@@ -2652,12 +2652,12 @@ function Or({ taskId: t, readOnly: s = !1 }) {
       E(B, "Belge oluşturulamadı.");
     }
   }, $ = async () => {
-    var O, q, L, G, U, _;
+    var O, q, L, G, U, V;
     const B = h.trim();
     if (!B)
       return (L = (q = (O = window == null ? void 0 : window.abp) == null ? void 0 : O.notify) == null ? void 0 : q.error) == null || L.call(q, "Belge başlığı boş olamaz."), !1;
     try {
-      return await o({ id: x, title: B, content: d }), N(!1), (_ = (U = (G = window == null ? void 0 : window.abp) == null ? void 0 : G.notify) == null ? void 0 : U.success) == null || _.call(U, "Belge kaydedildi."), !0;
+      return await o({ id: x, title: B, content: d }), N(!1), (V = (U = (G = window == null ? void 0 : window.abp) == null ? void 0 : G.notify) == null ? void 0 : U.success) == null || V.call(U, "Belge kaydedildi."), !0;
     } catch (Y) {
       return E(Y, "Belge kaydedilemedi."), !1;
     }
@@ -2810,7 +2810,7 @@ function Qr(t) {
   return s ? Promise.resolve(s.getLinkedForms(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
 function Hr(t) {
-  const s = ne(), a = ["task-forms", t], r = Q({
+  const s = ie(), a = ["task-forms", t], r = Q({
     queryKey: a,
     queryFn: () => Qr(t),
     enabled: !!t,
@@ -2866,7 +2866,7 @@ function Zr({ taskId: t, documentId: s }) {
   ] }, l.id)) }) : /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Bu görevde henüz yanıt yok." });
 }
 function Xr({ taskId: t, readOnly: s = !1 }) {
-  const { forms: a, isLoading: r, linkForm: l, unlinkForm: o, setGuestFillable: n, isLinking: i } = Hr(t), [x, u] = p.useState(!1), [h, m] = p.useState(null), { data: d, isLoading: b } = Wr(t, x), f = oe("Platform.Tasks.ShareExternally"), N = async (c) => {
+  const { forms: a, isLoading: r, linkForm: l, unlinkForm: o, setGuestFillable: n, isLinking: i } = Hr(t), [x, u] = p.useState(!1), [h, m] = p.useState(null), { data: d, isLoading: b } = Wr(t, x), f = ne("Platform.Tasks.ShareExternally"), N = async (c) => {
     try {
       await l(c), u(!1);
     } catch (v) {
@@ -2999,7 +2999,7 @@ function Nt(t) {
   const s = new Date(t);
   return Number.isNaN(s.getTime()) ? null : s;
 }
-const Ve = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(t) : "—";
+const _e = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(t) : "—";
 function tn({ task: t = {} }) {
   const s = p.useMemo(() => [{ ...t, __main: !0 }, ...t.subTasks || []].map((n, i) => ({
     id: n.id || `row-${i}`,
@@ -3025,16 +3025,16 @@ function tn({ task: t = {} }) {
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between mb-4", children: [
       /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[14px] font-bold text-text-primary", children: "Zaman çizelgesi" }),
       /* @__PURE__ */ e.jsxs("span", { className: "text-[11.5px] text-text-tertiary", children: [
-        Ve(new Date(a)),
+        _e(new Date(a)),
         " – ",
-        Ve(new Date(a + r))
+        _e(new Date(a + r))
       ] })
     ] }),
     /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-4 gap-0 pl-[170px] mb-2 lt-860:pl-[110px]", children: l.map((o, n) => /* @__PURE__ */ e.jsx(
       "span",
       {
         className: "pl-2 border-l border-subtle text-[10.5px] font-bold uppercase tracking-[.06em] text-text-tertiary",
-        children: Ve(o)
+        children: _e(o)
       },
       n
     )) }),
@@ -3054,7 +3054,7 @@ function tn({ task: t = {} }) {
           {
             className: `absolute top-[7px] bottom-[7px] flex items-center px-2.5 rounded-[7px] shadow-xs ${en[o.status] || "bg-primary"}`,
             style: { left: `${x}%`, width: `${u}%` },
-            title: `${Ve(o.start)} – ${Ve(o.end)}`,
+            title: `${_e(o.start)} – ${_e(o.end)}`,
             children: /* @__PURE__ */ e.jsxs("span", { className: "truncate text-[10.5px] font-bold text-white", children: [
               h,
               "g"
@@ -3099,7 +3099,7 @@ function na({ icon: t, iconTone: s, title: a, note: r, children: l }) {
   ] });
 }
 function an({ task: t = {}, readOnly: s = !1 }) {
-  const a = ne(), r = t.predecessorIds || [], l = () => {
+  const a = ie(), r = t.predecessorIds || [], l = () => {
     var c, v, D;
     return (D = (v = (c = window == null ? void 0 : window.apya) == null ? void 0 : c.platform) == null ? void 0 : v.tasks) == null ? void 0 : D.task;
   }, { data: o = [] } = Q({
@@ -3270,7 +3270,7 @@ function Le() {
   return ((a = (s = (t = window == null ? void 0 : window.apya) == null ? void 0 : t.platform) == null ? void 0 : s.tasks) == null ? void 0 : a.task) || null;
 }
 function sn(t) {
-  const s = ne(), a = ["task-timelogs", t], r = ["task-active-timelog"], l = Q({
+  const s = ie(), a = ["task-timelogs", t], r = ["task-active-timelog"], l = Q({
     queryKey: a,
     queryFn: () => {
       var u;
@@ -3521,13 +3521,25 @@ const tt = [
     surfaces: ["task", "project"]
   },
   {
+    // SABİT SEKME (2026-12-06, kullanıcı kararı): her görevde Genel → Alt
+    // Görevler → Dosyalar → Finans. Yalnız finans tarafında bir yetkisi olana
+    // görünür (`anyPermission`) — sekmenin gösterdiği gider/gelir/fatura ve
+    // bütçe kalemi bu izinlerle gelir; hiçbiri yoksa sekme boş kalırdı.
+    // Daha önce "＋" ile eklenmiş atama satırları zararsız: çekirdek sekme
+    // atamaya bakmaz.
     code: "finance",
     title: "Finans",
     icon: "fa-coins",
     category: "finans",
-    isCore: !1,
-    order: 13,
+    isCore: !0,
+    order: 3,
     permission: null,
+    anyPermission: [
+      "Platform.Expenses",
+      "Platform.Incomes",
+      "Platform.Invoices",
+      "Platform.Projects.ViewBudget"
+    ],
     implemented: !0,
     component: Ir,
     // Proje ve /Tasks yüzeylerinde Finans katalog modülü değil SABİT sekme
@@ -3740,11 +3752,11 @@ const tt = [
 ];
 function Oa(t = []) {
   const s = new Set(t);
-  return tt.filter((a) => !a.hidden).filter((a) => a.implemented && (a.isCore || s.has(a.code))).sort((a, r) => a.order - r.order);
+  return tt.filter((a) => !a.hidden).filter((a) => a.implemented && (a.isCore || s.has(a.code))).filter((a) => !a.anyPermission || a.anyPermission.some((r) => ne(r))).sort((a, r) => a.order - r.order);
 }
 function Qa(t = []) {
   const s = new Set(t);
-  return tt.filter((a) => !a.hidden).filter((a) => !a.isCore).filter((a) => !a.permission || oe(a.permission)).map((a) => ({ ...a, isAssigned: s.has(a.code) })).sort((a, r) => a.order - r.order);
+  return tt.filter((a) => !a.hidden).filter((a) => !a.isCore).filter((a) => !a.permission || ne(a.permission)).map((a) => ({ ...a, isAssigned: s.has(a.code) })).sort((a, r) => a.order - r.order);
 }
 let rt = null;
 const ct = /* @__PURE__ */ new Set(), wt = /* @__PURE__ */ new Set();
@@ -3801,34 +3813,34 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
   Me.useEffect(() => {
     K.code !== N && y(K.code);
   }, [K, N]);
-  const X = K == null ? void 0 : K.component, B = ne(), [O, q] = p.useState(
+  const X = K == null ? void 0 : K.component, B = ie(), [O, q] = p.useState(
     () => {
       var I;
       return ((I = window.localStorage) == null ? void 0 : I.getItem(oa)) === "1";
     }
-  ), [L, G] = p.useState(!1), [U, _] = p.useState(!1), Y = p.useCallback(() => {
+  ), [L, G] = p.useState(!1), [U, V] = p.useState(!1), Y = p.useCallback(() => {
     Kt(), a == null || a();
   }, [a]);
   Aa(s === "page" ? null : t, Y), Me.useEffect(() => {
     d.isDirty ? m.markDirty() : m.markClean();
   });
   const Z = p.useCallback(() => {
-    L || (_(!1), m.requestClose(Y));
+    L || (V(!1), m.requestClose(Y));
   }, [m, Y, L]), J = p.useCallback(() => {
     q((I) => {
       var R;
       const z = !I;
       return (R = window.localStorage) == null || R.setItem(oa, z ? "1" : "0"), z;
     });
-  }, []), S = oe("Platform.Tasks.Delete"), [M, V] = p.useState(!1), [ae, ie] = p.useState(!1), ce = p.useCallback(async () => {
+  }, []), S = ne("Platform.Tasks.Delete"), [M, _] = p.useState(!1), [ae, le] = p.useState(!1), ce = p.useCallback(async () => {
     var I, z, R;
-    ie(!0);
+    le(!0);
     try {
-      await Promise.resolve(window.apya.platform.tasks.task.delete(r)), (R = (z = (I = window == null ? void 0 : window.abp) == null ? void 0 : I.notify) == null ? void 0 : z.info) == null || R.call(z, "Başarıyla silindi."), V(!1), m.markClean(), Y();
+      await Promise.resolve(window.apya.platform.tasks.task.delete(r)), (R = (z = (I = window == null ? void 0 : window.abp) == null ? void 0 : I.notify) == null ? void 0 : z.info) == null || R.call(z, "Başarıyla silindi."), _(!1), m.markClean(), Y();
     } catch (xe) {
       E(xe, "Görev silinemedi.");
     } finally {
-      ie(!1);
+      le(!1);
     }
   }, [r, m, Y]), se = p.useCallback(async () => {
     var I, z, R;
@@ -3846,11 +3858,11 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
   }, [r, d, m, B]), H = p.useCallback(() => {
     se();
   }, [se]), de = p.useCallback(async () => {
-    if (_(!1), !d.validate()) {
+    if (V(!1), !d.validate()) {
       m.resolvePendingClose("stay"), y("general");
       return;
     }
-    await se() ? m.resolvePendingClose("saved") : _(!0);
+    await se() ? m.resolvePendingClose("saved") : V(!0);
   }, [m, d, se]), P = p.useCallback((I, z) => {
     m.requestClose(() => {
       n((R) => [...R, { id: r, title: (i == null ? void 0 : i.title) ?? "" }]), l(I), y("general"), m.markClean();
@@ -3905,7 +3917,7 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
     ),
     /* @__PURE__ */ e.jsxs("div", { className: "relative", ref: v, children: [
       /* @__PURE__ */ e.jsx(
-        Vs,
+        _s,
         {
           tabs: D,
           activeCode: K.code,
@@ -3963,9 +3975,9 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
         ]
       }
     )
-  ] }), F = s === "page" ? As : Fs;
+  ] }), A = s === "page" ? As : Fs;
   return /* @__PURE__ */ e.jsxs(
-    F,
+    A,
     {
       open: !0,
       fullscreen: O,
@@ -3979,7 +3991,7 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
           fullscreen: O,
           onToggleFullscreen: J,
           onClose: Z,
-          onDelete: () => V(!0)
+          onDelete: () => _(!0)
         }
       ),
       footer: /* @__PURE__ */ e.jsx(
@@ -4001,10 +4013,10 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
             isSaving: L,
             errorText: U ? ue("Common:Unsaved:SaveFailed", "Kaydedilemedi. Düzenlemeye dönebilir ya da değişiklikleri atabilirsiniz.") : void 0,
             onStay: () => {
-              _(!1), m.resolvePendingClose("stay");
+              V(!1), m.resolvePendingClose("stay");
             },
             onDiscard: () => {
-              _(!1), d.reset(), m.resolvePendingClose("discard");
+              V(!1), d.reset(), m.resolvePendingClose("discard");
             },
             onSave: de
           }
@@ -4014,7 +4026,7 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
           {
             taskTitle: (i == null ? void 0 : i.title) ?? "",
             busy: ae,
-            onCancel: () => V(!1),
+            onCancel: () => _(!1),
             onConfirm: ce
           }
         )
@@ -4187,15 +4199,15 @@ function fn({
   canChangeStatus: K = !0,
   canDelete: X = !0
 }) {
-  const [B, O] = p.useState(!1), [q, L] = p.useState(null), [G, U] = p.useState(!1), _ = p.useRef(null), Y = p.useId(), Z = ze(q), J = n ?? t.status, S = Ea(i), M = Ba(
+  const [B, O] = p.useState(!1), [q, L] = p.useState(null), [G, U] = p.useState(!1), V = p.useRef(null), Y = p.useId(), Z = ze(q), J = n ?? t.status, S = Ea(i), M = Ba(
     S,
     J,
     x === void 0 ? t.boardColumnId : x
-  ), V = { ...he(J), ...M ? { label: M.label } : {} }, ae = (P) => {
+  ), _ = { ...he(J), ...M ? { label: M.label } : {} }, ae = (P) => {
     o("status", P.status), o("boardColumnId", P.boardColumnId);
-  }, ie = t.code || "GRV-—", ce = () => {
+  }, le = t.code || "GRV-—", ce = () => {
     var P;
-    (P = navigator.clipboard) == null || P.writeText(ie), O(!0), setTimeout(() => O(!1), 1800);
+    (P = navigator.clipboard) == null || P.writeText(le), O(!0), setTimeout(() => O(!1), 1800);
   }, se = () => {
     var P, ee, C, g;
     (P = navigator.clipboard) == null || P.writeText(`${window.location.origin}/Tasks?task=${t.id || ""}`), (g = (C = (ee = window == null ? void 0 : window.abp) == null ? void 0 : ee.notify) == null ? void 0 : C.success) == null || g.call(C, "Görev bağlantısı panoya kopyalandı.");
@@ -4224,7 +4236,7 @@ function fn({
             className: "flex items-center gap-1.5 h-[26px] px-[9px] rounded-[7px] border border-primary bg-primary-subtle text-primary font-mono text-[11px] font-bold tracking-[.04em] cursor-pointer",
             children: [
               /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-hashtag text-[9px] opacity-70" }),
-              /* @__PURE__ */ e.jsx("span", { children: ie }),
+              /* @__PURE__ */ e.jsx("span", { children: le }),
               /* @__PURE__ */ e.jsx("i", { className: `${B ? "fa-solid fa-check" : "fa-regular fa-copy"} text-[9px] opacity-60` })
             ]
           }
@@ -4235,10 +4247,10 @@ function fn({
             {
               type: "button",
               disabled: !$,
-              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] border border-default text-[12px] font-semibold ${$ ? "cursor-pointer" : "cursor-default"} ${V.bg} ${V.fg}`,
+              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] border border-default text-[12px] font-semibold ${$ ? "cursor-pointer" : "cursor-default"} ${_.bg} ${_.fg}`,
               children: [
                 /* @__PURE__ */ e.jsx("span", { className: "h-[7px] w-[7px] rounded-full bg-current animate-pulse" }),
-                /* @__PURE__ */ e.jsx("span", { children: V.label }),
+                /* @__PURE__ */ e.jsx("span", { children: _.label }),
                 $ && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] opacity-60" })
               ]
             }
@@ -4366,7 +4378,7 @@ function fn({
       /* @__PURE__ */ e.jsx(
         "div",
         {
-          ref: _,
+          ref: V,
           role: "textbox",
           "aria-label": ue("Tasks:Detail:TitleLabel", "Görev başlığı"),
           "aria-readonly": !$ || void 0,
@@ -4447,13 +4459,13 @@ function bn({
   dueDateError: c
 }) {
   var C, g;
-  const v = p.useId(), D = p.useId(), [$, K] = p.useState(""), [X, B] = p.useState(""), [O, q] = p.useState(""), [L, G] = p.useState(!1), [U, _] = p.useState(null), Y = l ?? t.status, Z = Ea(o), J = Ba(
+  const v = p.useId(), D = p.useId(), [$, K] = p.useState(""), [X, B] = p.useState(""), [O, q] = p.useState(""), [L, G] = p.useState(!1), [U, V] = p.useState(null), Y = l ?? t.status, Z = Ea(o), J = Ba(
     Z,
     Y,
     n === void 0 ? t.boardColumnId : n
   ), S = { ...he(Y), ...J ? { label: J.label } : {} }, M = (j) => {
     r("status", j.status), r("boardColumnId", j.boardColumnId);
-  }, V = ft(i ?? t.priority), ae = x ?? t.assigneeId ?? null, ie = u ?? t.projectId ?? null, ce = ((C = s.find((j) => j.value === ae)) == null ? void 0 : C.label) || t.assigneeName || "Atanmamış", se = ((g = a.find((j) => j.value === ie)) == null ? void 0 : g.label) || t.projectName || "Projesiz", H = $a(h ?? t.dueDate), de = s.filter(
+  }, _ = ft(i ?? t.priority), ae = x ?? t.assigneeId ?? null, le = u ?? t.projectId ?? null, ce = ((C = s.find((j) => j.value === ae)) == null ? void 0 : C.label) || t.assigneeName || "Atanmamış", se = ((g = a.find((j) => j.value === le)) == null ? void 0 : g.label) || t.projectName || "Projesiz", H = $a(h ?? t.dueDate), de = s.filter(
     (j) => !$ || j.label.toLowerCase().includes($.toLowerCase())
   ), P = a.filter(
     (j) => !X || j.label.toLowerCase().includes(X.toLowerCase())
@@ -4461,7 +4473,7 @@ function bn({
     const j = O.trim();
     j && !d.includes(j) && r("tagNames", [...d, j]), q(""), G(!1);
   };
-  return /* @__PURE__ */ e.jsx("div", { ref: _, className: "px-6 lt-860:px-4 py-[18px] border-b border-subtle bg-surface-base", children: /* @__PURE__ */ e.jsx(
+  return /* @__PURE__ */ e.jsx("div", { ref: V, className: "px-6 lt-860:px-4 py-[18px] border-b border-subtle bg-surface-base", children: /* @__PURE__ */ e.jsx(
     "fieldset",
     {
       disabled: y,
@@ -4593,17 +4605,17 @@ function bn({
           /* @__PURE__ */ e.jsx(Se, { container: ze(U), children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${it} w-[196px]`, children: [
             /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Durumu değiştir" }),
             Z.map((j) => {
-              const F = (J == null ? void 0 : J.key) === j.key;
+              const A = (J == null ? void 0 : J.key) === j.key;
               return /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
                   onClick: () => M(j),
-                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${F ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
+                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${A ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
                   children: [
                     /* @__PURE__ */ e.jsx("span", { className: `h-2 w-2 rounded-full ${j.dot}` }),
                     /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: j.label }),
-                    F && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
+                    A && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
                   ]
                 }
               ) }, j.key);
@@ -4615,10 +4627,10 @@ function bn({
             "button",
             {
               type: "button",
-              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] text-[12.5px] font-bold cursor-pointer ${V.bg} ${V.fg}`,
+              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] text-[12.5px] font-bold cursor-pointer ${_.bg} ${_.fg}`,
               children: [
-                /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${V.icon} text-[11px]` }),
-                /* @__PURE__ */ e.jsx("span", { children: V.label }),
+                /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${_.icon} text-[11px]` }),
+                /* @__PURE__ */ e.jsx("span", { children: _.label }),
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] opacity-60" })
               ]
             }
@@ -4626,7 +4638,7 @@ function bn({
           /* @__PURE__ */ e.jsx(Se, { container: ze(U), children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${it} w-[184px]`, children: [
             /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Öncelik seç" }),
             ks.map((j) => {
-              const F = Cs[j], I = (i ?? t.priority) === j;
+              const A = Cs[j], I = (i ?? t.priority) === j;
               return /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
@@ -4634,8 +4646,8 @@ function bn({
                   onClick: () => r("priority", j),
                   className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${I ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
                   children: [
-                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${F.icon} text-[11px] w-[13px]` }),
-                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: F.label }),
+                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${A.icon} text-[11px] w-[13px]` }),
+                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: A.label }),
                     I && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
                   ]
                 }
@@ -4655,7 +4667,7 @@ function bn({
                   {
                     type: "button",
                     "aria-label": "Etiketi kaldır",
-                    onClick: () => r("tagNames", d.filter((F) => F !== j)),
+                    onClick: () => r("tagNames", d.filter((A) => A !== j)),
                     className: "flex items-center p-0 border-0 bg-transparent text-current opacity-55 hover:opacity-100 hover:text-negative cursor-pointer",
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-xmark text-[9px]" })
                   }
@@ -4726,7 +4738,7 @@ function bn({
                 {
                   type: "button",
                   onClick: () => r("projectId", null),
-                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${ie ? "text-text-primary hover:bg-surface-hover" : "bg-primary-subtle text-primary"}`,
+                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${le ? "text-text-primary hover:bg-surface-hover" : "bg-primary-subtle text-primary"}`,
                   children: [
                     /* @__PURE__ */ e.jsx("span", { className: "h-[9px] w-[9px] shrink-0 rounded-[3px] bg-neutral-400" }),
                     /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: "Projesiz" })
@@ -4738,11 +4750,11 @@ function bn({
                 {
                   type: "button",
                   onClick: () => r("projectId", j.value),
-                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${ie === j.value ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
+                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${le === j.value ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
                   children: [
                     /* @__PURE__ */ e.jsx("span", { className: "h-[9px] w-[9px] shrink-0 rounded-[3px] bg-primary" }),
                     /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate", children: j.label }),
-                    ie === j.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
+                    le === j.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
                   ]
                 }
               ) }, j.value))
@@ -5094,33 +5106,33 @@ function Nn({
      kalır: görevi görebilen herkes yorum yazabilir (ürün kararı, 2026-09-28). */
   readOnly: o = !1
 }) {
-  const n = t == null ? void 0 : t.id, i = ne(), [x, u] = p.useState(!0), [h, m] = p.useState(""), d = (r == null ? void 0 : r.items) ?? [], b = d.filter((g) => g.isDone).length, f = d.length ? Math.round(b / d.length * 100) : 0, N = async () => {
+  const n = t == null ? void 0 : t.id, i = ie(), [x, u] = p.useState(!0), [h, m] = p.useState(""), d = (r == null ? void 0 : r.items) ?? [], b = d.filter((g) => g.isDone).length, f = d.length ? Math.round(b / d.length * 100) : 0, N = async () => {
     const g = h.trim();
     if (!(!g || !n)) {
       m("");
       try {
         await r.addItem(g);
       } catch (j) {
-        m((F) => F || g), E(j, "Madde eklenemedi.");
+        m((A) => A || g), E(j, "Madde eklenemedi.");
       }
     }
-  }, [y, w] = p.useState(!0), [c, v] = p.useState(""), [D, $] = p.useState(!1), [K, X] = p.useState(!1), [B, O] = p.useState(null), [q, L] = p.useState(""), [G, U] = p.useState([]), [_, Y] = p.useState(!1), [Z, J] = p.useState(""), { data: S, isFetched: M } = Q({
+  }, [y, w] = p.useState(!0), [c, v] = p.useState(""), [D, $] = p.useState(!1), [K, X] = p.useState(!1), [B, O] = p.useState(null), [q, L] = p.useState(""), [G, U] = p.useState([]), [V, Y] = p.useState(!1), [Z, J] = p.useState(""), { data: S, isFetched: M } = Q({
     queryKey: ["task-users-lookup"],
     queryFn: () => {
-      var g, j, F, I;
-      return Promise.resolve((I = (F = (j = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.platform) == null ? void 0 : j.tasks) == null ? void 0 : F.task) == null ? void 0 : I.getUsersLookup()).then((z) => (z == null ? void 0 : z.items) ?? []);
+      var g, j, A, I;
+      return Promise.resolve((I = (A = (j = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.platform) == null ? void 0 : j.tasks) == null ? void 0 : A.task) == null ? void 0 : I.getUsersLookup()).then((z) => (z == null ? void 0 : z.items) ?? []);
     },
-    enabled: _,
+    enabled: V,
     staleTime: 6e4,
     meta: { persist: !1 }
-  }), V = Z.trim().toLocaleLowerCase("tr-TR"), ae = (S ?? []).filter((g) => !V || `${Oe(g)} ${g.userName ?? ""}`.toLocaleLowerCase("tr-TR").includes(V)), ie = (g) => {
+  }), _ = Z.trim().toLocaleLowerCase("tr-TR"), ae = (S ?? []).filter((g) => !_ || `${Oe(g)} ${g.userName ?? ""}`.toLocaleLowerCase("tr-TR").includes(_)), le = (g) => {
     const j = Oe(g);
-    v((F) => `${F && !/\s$/.test(F) ? `${F} ` : F}@${j} `), U((F) => F.some((I) => I.id === g.id) ? F : [...F, { id: g.id, label: j }]), Y(!1), J("");
+    v((A) => `${A && !/\s$/.test(A) ? `${A} ` : A}@${j} `), U((A) => A.some((I) => I.id === g.id) ? A : [...A, { id: g.id, label: j }]), Y(!1), J("");
   }, { data: ce = [] } = Q({
     queryKey: ["task-comments", n],
     queryFn: () => {
-      var g, j, F, I;
-      return Promise.resolve((I = (F = (j = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.platform) == null ? void 0 : j.tasks) == null ? void 0 : F.task) == null ? void 0 : I.getComments(n));
+      var g, j, A, I;
+      return Promise.resolve((I = (A = (j = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.platform) == null ? void 0 : j.tasks) == null ? void 0 : A.task) == null ? void 0 : I.getComments(n));
     },
     enabled: !!n,
     staleTime: 1e4,
@@ -5143,7 +5155,7 @@ function Nn({
     if (!(!g || !n || K)) {
       X(!0);
       try {
-        const j = G.filter((F) => g.includes(`@${F.label}`)).map((F) => F.id);
+        const j = G.filter((A) => g.includes(`@${A.label}`)).map((A) => A.id);
         await Promise.resolve(window.apya.platform.tasks.task.addComment(n, g, j)), await de(), v(""), U([]);
       } catch (j) {
         E(j, "Yorum gönderilemedi.");
@@ -5155,8 +5167,8 @@ function Nn({
     const j = q.trim();
     if (!(!j || !n))
       try {
-        let F = [];
-        j.includes("@") && (F = (await i.fetchQuery({
+        let A = [];
+        j.includes("@") && (A = (await i.fetchQuery({
           queryKey: ["task-users-lookup"],
           queryFn: () => {
             var z, R, xe, qe;
@@ -5166,9 +5178,9 @@ function Nn({
         }) ?? []).filter((z) => {
           const R = Oe(z);
           return R && j.includes(`@${R}`);
-        }).map((z) => z.id)), await Promise.resolve(window.apya.platform.tasks.task.replyToComment(g, j, F)), await de(), L(""), O(null);
-      } catch (F) {
-        E(F, "Yanıt gönderilemedi.");
+        }).map((z) => z.id)), await Promise.resolve(window.apya.platform.tasks.task.replyToComment(g, j, A)), await de(), L(""), O(null);
+      } catch (A) {
+        E(A, "Yanıt gönderilemedi.");
       }
   }, C = !!c.trim() && !K;
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4 min-w-0", children: [
@@ -5282,10 +5294,10 @@ function Nn({
                     title: "Kişi bahset",
                     "aria-label": "Kişi bahset",
                     "aria-haspopup": "dialog",
-                    "aria-expanded": _,
+                    "aria-expanded": V,
                     onMouseDown: (g) => g.preventDefault(),
                     onClick: () => Y((g) => !g),
-                    className: `flex items-center justify-center h-7 w-7 rounded-[7px] hover:bg-surface-hover hover:text-primary cursor-pointer ${_ ? "text-primary" : "text-text-tertiary"}`,
+                    className: `flex items-center justify-center h-7 w-7 rounded-[7px] hover:bg-surface-hover hover:text-primary cursor-pointer ${V ? "text-primary" : "text-text-tertiary"}`,
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-at text-[12px]" })
                   }
                 ),
@@ -5343,7 +5355,7 @@ function Nn({
               )
             ] })
           ] }),
-          _ && /* @__PURE__ */ e.jsxs(
+          V && /* @__PURE__ */ e.jsxs(
             "div",
             {
               role: "dialog",
@@ -5361,7 +5373,7 @@ function Nn({
                     value: Z,
                     onChange: (g) => J(g.target.value),
                     onKeyDown: (g) => {
-                      g.key === "Escape" && (g.preventDefault(), Y(!1)), g.key === "Enter" && ae[0] && (g.preventDefault(), ie(ae[0]));
+                      g.key === "Escape" && (g.preventDefault(), Y(!1)), g.key === "Enter" && ae[0] && (g.preventDefault(), le(ae[0]));
                     },
                     placeholder: "Kişi ara…",
                     "aria-label": "Kişi ara",
@@ -5373,7 +5385,7 @@ function Nn({
                     "button",
                     {
                       type: "button",
-                      onClick: () => ie(g),
+                      onClick: () => le(g),
                       className: "w-full rounded-[7px] px-2.5 py-1.5 text-left text-[12.5px] text-text-primary hover:bg-surface-hover cursor-pointer",
                       children: [
                         Oe(g),
@@ -5666,16 +5678,16 @@ function En({
     [l, o]
   ), $ = D.filter((S) => !d || S.label.toLowerCase().includes(d.toLowerCase())), K = D.length > 0 && h.length === D.length;
   if (!t) return null;
-  const X = (S) => m((M) => M.includes(S) ? M.filter((V) => V !== S) : [...M, S]), B = (S) => {
+  const X = (S) => m((M) => M.includes(S) ? M.filter((_) => _ !== S) : [...M, S]), B = (S) => {
     var M;
-    return ((M = l.find((V) => V.value === S)) == null ? void 0 : M.label) ?? "";
+    return ((M = l.find((_) => _.value === S)) == null ? void 0 : M.label) ?? "";
   }, O = async () => {
     const S = f.trim();
     if (!(!S || c)) {
       v(!0);
       try {
         const M = await (i == null ? void 0 : i(S));
-        M && m((V) => [...V, M]), N("");
+        M && m((_) => [..._, M]), N("");
       } catch (M) {
         E(M, "Proje oluşturulamadı.");
       } finally {
@@ -5691,7 +5703,7 @@ function En({
         v(!1);
       }
     }
-  }, L = x === "move", G = h.length, U = L ? G > 1 ? "Taşı ve kopyala" : "Taşı" : G > 1 ? `${G} projeye kopyala` : "Kopyala", _ = Object.values(y).filter(Boolean).length, Y = h.map(B).filter(Boolean), Z = Y.length ? `${Y.length > 2 ? `${Y.slice(0, 2).join(", ")} +${Y.length - 2}` : Y.join(", ")} · ${_} seçenek açık` : `Proje seçilmedi · ${_} seçenek açık`, J = (S) => `flex items-center gap-[7px] h-[30px] px-[15px] rounded-lg border-0 text-[12.5px] font-bold cursor-pointer ${S ? "bg-surface-base text-primary shadow-xs" : "bg-transparent text-text-tertiary"}`;
+  }, L = x === "move", G = h.length, U = L ? G > 1 ? "Taşı ve kopyala" : "Taşı" : G > 1 ? `${G} projeye kopyala` : "Kopyala", V = Object.values(y).filter(Boolean).length, Y = h.map(B).filter(Boolean), Z = Y.length ? `${Y.length > 2 ? `${Y.slice(0, 2).join(", ")} +${Y.length - 2}` : Y.join(", ")} · ${V} seçenek açık` : `Proje seçilmedi · ${V} seçenek açık`, J = (S) => `flex items-center gap-[7px] h-[30px] px-[15px] rounded-lg border-0 text-[12.5px] font-bold cursor-pointer ${S ? "bg-surface-base text-primary shadow-xs" : "bg-transparent text-text-tertiary"}`;
   return /* @__PURE__ */ e.jsx(Wa, { open: t, onClose: a, label: L ? "Başka projeye taşı" : "Başka projelere kopyala", children: /* @__PURE__ */ e.jsx(
     "div",
     {
@@ -5769,7 +5781,7 @@ function En({
                 ] }),
                 /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 max-h-[240px] overflow-y-auto custom-scrollbar", children: [
                   $.map((S) => {
-                    const M = h.includes(S.value), V = L && h[0] === S.value;
+                    const M = h.includes(S.value), _ = L && h[0] === S.value;
                     return /* @__PURE__ */ e.jsxs(
                       "button",
                       {
@@ -5780,7 +5792,7 @@ function En({
                           /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] rounded-[5px] border-[1.5px] text-white ${M ? "bg-primary border-primary" : "bg-transparent border-strong"}`, children: M && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" }) }),
                           /* @__PURE__ */ e.jsx("span", { className: "h-2.5 w-2.5 shrink-0 rounded-[3px] bg-primary" }),
                           /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 text-[12.5px] font-semibold text-text-primary truncate", children: S.label }),
-                          V && /* @__PURE__ */ e.jsx("span", { className: "flex shrink-0 items-center h-5 px-2 rounded-md bg-primary text-white text-[10px] font-extrabold", children: "TAŞINACAK" })
+                          _ && /* @__PURE__ */ e.jsx("span", { className: "flex shrink-0 items-center h-5 px-2 rounded-md bg-primary text-white text-[10px] font-extrabold", children: "TAŞINACAK" })
                         ]
                       },
                       S.value
@@ -5917,13 +5929,13 @@ function Ln({
   currentUserName: o = "Ben"
 }) {
   var de, P, ee;
-  const n = ne(), { data: i } = Lt(t), x = Rt(t), u = ht(t), [h, m] = p.useState("general"), [d, b] = p.useState(""), [f, N] = p.useState(""), [y, w] = p.useState(""), c = p.useRef(null), v = p.useRef(null);
+  const n = ie(), { data: i } = Lt(t), x = Rt(t), u = ht(t), [h, m] = p.useState("general"), [d, b] = p.useState(""), [f, N] = p.useState(""), [y, w] = p.useState(""), c = p.useRef(null), v = p.useRef(null);
   i && v.current !== i.id && (v.current = i.id, b(i.description ?? ""));
   const { data: D = [] } = Q({
     queryKey: ["task-comments", t],
     queryFn: () => {
-      var C, g, j, F;
-      return Promise.resolve((F = (j = (g = (C = window == null ? void 0 : window.apya) == null ? void 0 : C.platform) == null ? void 0 : g.tasks) == null ? void 0 : j.task) == null ? void 0 : F.getComments(t));
+      var C, g, j, A;
+      return Promise.resolve((A = (j = (g = (C = window == null ? void 0 : window.apya) == null ? void 0 : C.platform) == null ? void 0 : g.tasks) == null ? void 0 : j.task) == null ? void 0 : A.getComments(t));
     },
     enabled: !!t,
     staleTime: 1e4,
@@ -5935,7 +5947,7 @@ function Ln({
     };
     return window.addEventListener("keydown", C), () => window.removeEventListener("keydown", C);
   }, [a]), !i) return null;
-  const { canEdit: $, canChangeStatus: K, canDelete: X } = Je(i), B = (ee = (P = (de = window == null ? void 0 : window.apya) == null ? void 0 : de.platform) == null ? void 0 : P.tasks) == null ? void 0 : ee.task, O = he(i.status), q = ft(i.priority), L = x.items ?? [], G = L.filter((C) => C.isDone).length, U = L.length ? Math.round(G / L.length * 100) : 0, _ = u.attachments ?? [], Y = { checklist: L.length, comments: D.length, files: _.length }, Z = async () => {
+  const { canEdit: $, canChangeStatus: K, canDelete: X } = Je(i), B = (ee = (P = (de = window == null ? void 0 : window.apya) == null ? void 0 : de.platform) == null ? void 0 : P.tasks) == null ? void 0 : ee.task, O = he(i.status), q = ft(i.priority), L = x.items ?? [], G = L.filter((C) => C.isDone).length, U = L.length ? Math.round(G / L.length * 100) : 0, V = u.attachments ?? [], Y = { checklist: L.length, comments: D.length, files: V.length }, Z = async () => {
     await n.invalidateQueries({ queryKey: ["task-detail", t] });
   }, J = async (C) => {
     try {
@@ -5943,9 +5955,9 @@ function Ln({
     } catch (g) {
       E(g, "Alt görev güncellenemedi.");
     }
-  }, S = (C) => J(() => B.update(i.id, Bt(i, C))), M = () => J(() => B.updateStatus(i.id, i.status >= 4 ? 1 : i.status + 1)), V = () => J(() => B.setPriority(i.id, i.priority >= 4 ? 1 : i.priority + 1)), ae = () => {
+  }, S = (C) => J(() => B.update(i.id, Bt(i, C))), M = () => J(() => B.updateStatus(i.id, i.status >= 4 ? 1 : i.status + 1)), _ = () => J(() => B.setPriority(i.id, i.priority >= 4 ? 1 : i.priority + 1)), ae = () => {
     (i.description ?? "") !== d && S({ description: d || null });
-  }, ie = async () => {
+  }, le = async () => {
     const C = f.trim();
     if (C) {
       N("");
@@ -6054,7 +6066,7 @@ function Ln({
                 "button",
                 {
                   type: "button",
-                  onClick: V,
+                  onClick: _,
                   title: "Önceliği değiştir",
                   disabled: !$,
                   className: `flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] text-[11.5px] font-bold ${$ ? "cursor-pointer" : "cursor-default"} ${q.bg} ${q.fg}`,
@@ -6187,7 +6199,7 @@ function Ln({
                     value: f,
                     onChange: (C) => N(C.target.value),
                     onKeyDown: (C) => {
-                      C.key === "Enter" && ie();
+                      C.key === "Enter" && le();
                     },
                     placeholder: "Yeni madde yaz ve Enter'a bas…",
                     className: "h-9 mt-1 px-3 rounded-[10px] border border-dashed border-strong bg-transparent text-text-primary text-[12.5px] focus:border-solid focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
@@ -6246,7 +6258,7 @@ function Ln({
                   onChange: (C) => {
                     var j;
                     const g = (j = C.target.files) == null ? void 0 : j[0];
-                    C.target.value = "", g && u.upload(g).catch((F) => E(F, "Dosya yüklenemedi."));
+                    C.target.value = "", g && u.upload(g).catch((A) => E(A, "Dosya yüklenemedi."));
                   }
                 }
               ),
@@ -6266,7 +6278,7 @@ function Ln({
                   ]
                 }
               ),
-              _.map((C) => {
+              V.map((C) => {
                 const g = In(C.fileName);
                 return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[11px] px-3 py-[11px] rounded-xl border border-subtle bg-surface-base", children: [
                   /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[34px] w-[34px] rounded-[9px] ${g.bg} ${g.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${g.icon} text-[13px]` }) }),
@@ -6435,15 +6447,15 @@ const Yn = 780;
 function Un(t) {
   return t > 0 && t < Yn;
 }
-function _n() {
+function Vn() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t ? Promise.resolve(t.getProjectsLookup()) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Vn() {
+function _n() {
   const t = Q({
     queryKey: ["task-detail", "projects-lookup"],
-    queryFn: _n,
+    queryFn: Vn,
     staleTime: 3e5,
     retry: !1
   }), s = t.data ?? [], a = On(s), r = new Map(s.map((l) => [l.id, l.name]));
@@ -6497,9 +6509,9 @@ function wa() {
   return [t == null ? void 0 : t.name, t == null ? void 0 : t.surName].filter((r) => r && String(r).trim()).join(" ").trim() || (t == null ? void 0 : t.userName) || "Ben";
 }
 function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r }) {
-  const [l, o] = p.useState(t), { data: n, isPending: i, isError: x, error: u, refetch: h } = Lt(l), m = ne(), d = Sa(), b = La(n), f = Ma(), N = Vn(), y = Hn(
+  const [l, o] = p.useState(t), { data: n, isPending: i, isError: x, error: u, refetch: h } = Lt(l), m = ie(), d = Sa(), b = La(n), f = Ma(), N = _n(), y = Hn(
     n != null && n.projectId && b.values.projectId === n.projectId ? n.projectId : null
-  ), w = Ka(l), c = Rt(l), [v, D] = p.useState("general"), [$, K] = p.useState(!1), [X, B] = p.useState(!1), [O, q] = p.useState(!1), [L, G] = p.useState(null), [U, _] = p.useState(null), [Y, Z] = p.useState(!1), [J, S] = p.useState(!1), [M, V] = p.useState(() => {
+  ), w = Ka(l), c = Rt(l), [v, D] = p.useState("general"), [$, K] = p.useState(!1), [X, B] = p.useState(!1), [O, q] = p.useState(!1), [L, G] = p.useState(null), [U, V] = p.useState(null), [Y, Z] = p.useState(!1), [J, S] = p.useState(!1), [M, _] = p.useState(() => {
     try {
       return localStorage.getItem(Na) === "true";
     } catch {
@@ -6507,15 +6519,15 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     }
   });
   Aa(s === "page" ? null : l), qn(s === "page" ? n == null ? void 0 : n.title : null);
-  const [ae, ie] = Gn(), ce = Un(ie), [se, H] = p.useState(null);
+  const [ae, le] = Gn(), ce = Un(le), [se, H] = p.useState(null);
   n != null && n.id && n.id !== se && (H(n.id), Z(!!n.isFavorite), S(!!n.isWatched)), p.useEffect(() => {
     b.isDirty ? d.markDirty() : d.markClean();
   }), p.useEffect(() => {
-    const k = m.getQueryCache().subscribe((A) => {
-      var le;
-      A.type === "updated" && ((le = A.action) == null ? void 0 : le.type) === "invalidate" && !Is(A.query.queryKey) && W.markChanged();
-    }), T = m.getMutationCache().subscribe((A) => {
-      A.type === "added" && W.markChanged();
+    const k = m.getQueryCache().subscribe((F) => {
+      var oe;
+      F.type === "updated" && ((oe = F.action) == null ? void 0 : oe.type) === "invalidate" && !Is(F.query.queryKey) && W.markChanged();
+    }), T = m.getMutationCache().subscribe((F) => {
+      F.type === "added" && W.markChanged();
     });
     return () => {
       k(), T();
@@ -6528,7 +6540,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
   }, [d, de, $]), ee = (k) => {
     q(!1), d.requestClose(() => (r ?? o)(k));
   }, C = p.useCallback(() => {
-    V((k) => {
+    _((k) => {
       const T = !k;
       try {
         localStorage.setItem(Na, String(T));
@@ -6539,7 +6551,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
   }, []), g = p.useMemo(
     () => Oa(w.assignedCodes),
     [w.assignedCodes]
-  ), j = Rn(g), F = p.useMemo(
+  ), j = Rn(g), A = p.useMemo(
     () => Qa(w.assignedCodes),
     [w.assignedCodes]
   ), I = (k, T) => {
@@ -6549,20 +6561,20 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     }
     xs(k);
   }, z = p.useMemo(() => {
-    var k, T, A, le, me;
+    var k, T, F, oe, me;
     return {
       subtasks: ((k = n == null ? void 0 : n.subTasks) == null ? void 0 : k.length) ?? 0,
       files: ((T = n == null ? void 0 : n.attachments) == null ? void 0 : T.length) ?? 0,
-      dependencies: ((A = n == null ? void 0 : n.predecessorIds) == null ? void 0 : A.length) ?? 0,
-      comments: ((le = n == null ? void 0 : n.comments) == null ? void 0 : le.length) ?? 0,
+      dependencies: ((F = n == null ? void 0 : n.predecessorIds) == null ? void 0 : F.length) ?? 0,
+      comments: ((oe = n == null ? void 0 : n.comments) == null ? void 0 : oe.length) ?? 0,
       checklist: ((me = c.items) == null ? void 0 : me.length) ?? 0
     };
   }, [n, c.items]), R = tt.find((k) => k.code === v), xe = c.items ?? [], qe = xe.filter((k) => k.isDone).length, Ge = xe.length ? Math.round(qe / xe.length * 100) : 0, Gt = p.useRef(null), [Yt, es] = p.useState(0), Ut = () => b.validate() ? !0 : (pe.err(ue("Tasks:Detail:Validation:Summary", "Kaydedilemedi: işaretli alanları düzeltin.")), es((k) => k + 1), !1);
   p.useEffect(() => {
-    var T, A;
+    var T, F;
     if (!Yt) return;
     const k = (T = Gt.current) == null ? void 0 : T.querySelector('[aria-invalid="true"]');
-    k == null || k.focus(), (A = k == null ? void 0 : k.scrollIntoView) == null || A.call(k, { block: "nearest" });
+    k == null || k.focus(), (F = k == null ? void 0 : k.scrollIntoView) == null || F.call(k, { block: "nearest" });
   }, [Yt]);
   const at = p.useCallback(async () => {
     if (!Ut()) return !1;
@@ -6570,8 +6582,8 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     try {
       const k = b.values, T = await Promise.resolve(window.apya.platform.tasks.task.update(l, b.toUpdateDto()));
       await m.invalidateQueries({ queryKey: ["task-detail", l] });
-      const A = m.getQueryState(["task-detail", l]);
-      return b.commitSaved(k, (A == null ? void 0 : A.status) === "success" ? A.data : T), W.emitResult(), B(!0), setTimeout(() => B(!1), 2e3), pe.ok("Görev başarıyla güncellendi."), !0;
+      const F = m.getQueryState(["task-detail", l]);
+      return b.commitSaved(k, (F == null ? void 0 : F.status) === "success" ? F.data : T), W.emitResult(), B(!0), setTimeout(() => B(!1), 2e3), pe.ok("Görev başarıyla güncellendi."), !0;
     } catch (k) {
       return E(k, "Kaydedilemedi."), !1;
     } finally {
@@ -6599,16 +6611,16 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     return window.addEventListener("keydown", k), () => window.removeEventListener("keydown", k);
   }, [at, b.isDirty, $, L, d.pendingClose]);
   const Be = () => {
-    var k, T, A;
-    return (A = (T = (k = window == null ? void 0 : window.apya) == null ? void 0 : k.platform) == null ? void 0 : T.tasks) == null ? void 0 : A.task;
+    var k, T, F;
+    return (F = (T = (k = window == null ? void 0 : window.apya) == null ? void 0 : k.platform) == null ? void 0 : T.tasks) == null ? void 0 : F.task;
   }, rs = async () => {
     var T;
     const k = !Y;
     Z(k), W.markChanged();
     try {
       await Promise.resolve((T = Be()) == null ? void 0 : T.toggleFavorite(l));
-    } catch (A) {
-      Z(!k), E(A, "Favori güncellenemedi.");
+    } catch (F) {
+      Z(!k), E(F, "Favori güncellenemedi.");
     }
   }, ns = () => {
     if (!l) return;
@@ -6620,35 +6632,35 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     S(k), W.markChanged();
     try {
       await Promise.resolve((T = Be()) == null ? void 0 : T.toggleWatch(l)), pe.info(k ? "Görev takip ediliyor." : "Takip bırakıldı.");
-    } catch (A) {
-      S(!k), E(A, "Takip durumu güncellenemedi.");
+    } catch (F) {
+      S(!k), E(F, "Takip durumu güncellenemedi.");
     }
   }, ls = async () => {
     var k, T;
     W.markChanged();
     try {
-      const A = await Promise.resolve((k = Be()) == null ? void 0 : k.transfer(l, {
+      const F = await Promise.resolve((k = Be()) == null ? void 0 : k.transfer(l, {
         mode: 2,
         // Copy
         targetProjectIds: n != null && n.projectId ? [n.projectId] : [],
         include: { subtasks: !0, checklist: !0, comments: !1, files: !0, keepAssignee: !0, keepLinks: !0, shiftDates: !1 }
       }));
       await m.invalidateQueries({ queryKey: ["task-detail"] }), pe.ok("Görev çoğaltıldı.");
-      const le = (T = A == null ? void 0 : A.createdTaskIds) == null ? void 0 : T[0];
-      le && ee(le);
-    } catch (A) {
-      E(A, "Görev çoğaltılamadı.");
+      const oe = (T = F == null ? void 0 : F.createdTaskIds) == null ? void 0 : T[0];
+      oe && ee(oe);
+    } catch (F) {
+      E(F, "Görev çoğaltılamadı.");
     }
-  }, os = async (k, T, A, le) => {
+  }, os = async (k, T, F, oe) => {
     var me, fe;
     W.markChanged();
     try {
-      await Promise.resolve(le ? le() : (me = Be()) == null ? void 0 : me.updateStatus(l, k)), await m.invalidateQueries({ queryKey: ["task-detail", l] }), b.setField("status", k), b.setField(
+      await Promise.resolve(oe ? oe() : (me = Be()) == null ? void 0 : me.updateStatus(l, k)), await m.invalidateQueries({ queryKey: ["task-detail", l] }), b.setField("status", k), b.setField(
         "boardColumnId",
         ((fe = m.getQueryData(["task-detail", l])) == null ? void 0 : fe.boardColumnId) ?? null
       ), pe.info(T);
     } catch (je) {
-      E(je, A);
+      E(je, F);
     }
   }, cs = async () => {
     let k = null;
@@ -6658,7 +6670,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         input: "text",
         inputLabel: "İptal nedeni",
         inputAttributes: { maxlength: 256 },
-        inputValidator: (Q) => (Q || "").trim() ? void 0 : "İptal nedeni yazılmalı.",
+        inputValidator: (F) => (F || "").trim() ? void 0 : "İptal nedeni yazılmalı.",
         showCancelButton: !0,
         confirmButtonText: "İptal et",
         cancelButtonText: "Vazgeç"
@@ -6691,30 +6703,30 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     } catch (T) {
       E(T, "Özellik eklenemedi.");
     }
-  }, _t = async (k) => {
+  }, Vt = async (k) => {
     try {
       await w.removeFeature(k), D("general"), pe.info("Özellik görevden kaldırıldı.");
     } catch (T) {
       E(T, "Özellik kaldırılamadı.");
     }
   }, us = async (k) => {
-    var le, me, fe, je, Ie, st, Ue;
-    const T = ((je = (fe = (me = (le = window == null ? void 0 : window.apya) == null ? void 0 : le.platform) == null ? void 0 : me.application) == null ? void 0 : fe.projects) == null ? void 0 : je.project) ?? ((Ue = (st = (Ie = window == null ? void 0 : window.apya) == null ? void 0 : Ie.platform) == null ? void 0 : st.projects) == null ? void 0 : Ue.project);
+    var oe, me, fe, je, Ie, st, Ue;
+    const T = ((je = (fe = (me = (oe = window == null ? void 0 : window.apya) == null ? void 0 : oe.platform) == null ? void 0 : me.application) == null ? void 0 : fe.projects) == null ? void 0 : je.project) ?? ((Ue = (st = (Ie = window == null ? void 0 : window.apya) == null ? void 0 : Ie.platform) == null ? void 0 : st.projects) == null ? void 0 : Ue.project);
     if (!(T != null && T.create)) throw new Error("Proje servisi yüklenmedi.");
-    const A = await Promise.resolve(T.create({
+    const F = await Promise.resolve(T.create({
       name: k,
       code: Wn(k),
       currency: "TRY"
     }));
-    return await m.invalidateQueries({ queryKey: ["task-detail", "projects-lookup"] }), pe.ok(`“${k}” projesi oluşturuldu.`), (A == null ? void 0 : A.id) ?? A;
-  }, ps = async ({ mode: k, targetProjectIds: T, include: A }) => {
-    var le, me;
+    return await m.invalidateQueries({ queryKey: ["task-detail", "projects-lookup"] }), pe.ok(`“${k}” projesi oluşturuldu.`), (F == null ? void 0 : F.id) ?? F;
+  }, ps = async ({ mode: k, targetProjectIds: T, include: F }) => {
+    var oe, me;
     W.markChanged();
     try {
-      const fe = await Promise.resolve((le = Be()) == null ? void 0 : le.transfer(l, {
+      const fe = await Promise.resolve((oe = Be()) == null ? void 0 : oe.transfer(l, {
         mode: k === "move" ? 1 : 2,
         targetProjectIds: T,
-        include: A
+        include: F
       }));
       await m.invalidateQueries({ queryKey: ["task-detail", l] }), k === "move" && b.setField("projectId", T[0]);
       const je = T.map((st) => {
@@ -6755,8 +6767,8 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     ha,
     {
       code: v,
-      onRemoveFeature: _t,
-      pickerEntries: F,
+      onRemoveFeature: Vt,
+      pickerEntries: A,
       onPickFeature: I,
       canRemove: be && !(R != null && R.isCore),
       canAdd: be
@@ -6768,20 +6780,20 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       task: n,
       form: b,
       nameById: f.nameById,
-      onOpenSubtask: _,
+      onOpenSubtask: V,
       readOnly: !be
     }
   ) : /* @__PURE__ */ e.jsx(
     ha,
     {
       code: v,
-      onRemoveFeature: _t,
-      pickerEntries: F,
+      onRemoveFeature: Vt,
+      pickerEntries: A,
       onPickFeature: I,
       canRemove: be && !(R != null && R.isCore),
       canAdd: be
     }
-  ) }), Ye = x && ((u == null ? void 0 : u.status) === 404 || (u == null ? void 0 : u.status) === 403) ? u.status : null, Vt = i ? /* @__PURE__ */ e.jsxs("div", { className: "p-8 space-y-4", children: [
+  ) }), Ye = x && ((u == null ? void 0 : u.status) === 404 || (u == null ? void 0 : u.status) === 403) ? u.status : null, _t = i ? /* @__PURE__ */ e.jsxs("div", { className: "p-8 space-y-4", children: [
     /* @__PURE__ */ e.jsx(Ce, { className: "h-8 w-1/3" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-20 w-full" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-64 w-full" })
@@ -6841,9 +6853,9 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         bn,
         {
           task: n,
-          assigneeOptions: oe("Platform.Tasks.Assign") ? f.options : f.options.filter((k) => {
-            var T, A;
-            return k.value === ((A = (T = window == null ? void 0 : window.abp) == null ? void 0 : T.currentUser) == null ? void 0 : A.id) || k.value === (n == null ? void 0 : n.assigneeId);
+          assigneeOptions: ne("Platform.Tasks.Assign") ? f.options : f.options.filter((k) => {
+            var T, F;
+            return k.value === ((F = (T = window == null ? void 0 : window.abp) == null ? void 0 : T.currentUser) == null ? void 0 : F.id) || k.value === (n == null ? void 0 : n.assigneeId);
           }),
           projectOptions: N.options,
           onFieldChange: b.setField,
@@ -6876,7 +6888,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
             onDragEnd: j.handleDragEnd,
             onReorderTo: j.reorderTo,
             onReorderDrop: () => pe.info("Sekme sırası güncellendi."),
-            pickerEntries: F,
+            pickerEntries: A,
             onPickFeature: I,
             counts: z,
             canAdd: be
@@ -6894,7 +6906,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
               onDragEnd: j.handleDragEnd,
               onReorderTo: j.reorderTo,
               onReorderDrop: () => pe.info("Sekme sırası güncellendi."),
-              pickerEntries: F,
+              pickerEntries: A,
               onPickFeature: I,
               counts: z,
               isDirty: b.isDirty,
@@ -6936,9 +6948,9 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       {
         subtaskId: U,
         parentCode: n == null ? void 0 : n.code,
-        onClose: () => _(null),
+        onClose: () => V(null),
         onOpenFull: (k) => {
-          _(null), ee(k);
+          V(null), ee(k);
         },
         onDeleted: () => m.invalidateQueries({ queryKey: ["task-detail", l] }),
         currentUserName: wa()
@@ -6957,7 +6969,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     )
   ] });
   return s === "page" ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col w-full min-h-[calc(100vh-54px)] border-y border-subtle bg-surface-base", children: Vt }),
+    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col w-full min-h-[calc(100vh-54px)] border-y border-subtle bg-surface-base", children: _t }),
     Ot
   ] }) : /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     /* @__PURE__ */ e.jsx(It, { open: !0, onOpenChange: (k) => {
@@ -6969,8 +6981,8 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         fullscreen: M,
         className: M ? "p-0 rounded-xl border border-default shadow-xl short:h-[100svh]" : "w-[min(96vw,1180px)] max-w-none p-0 rounded-[18px] border border-default shadow-xl short:h-[100svh]",
         onInteractOutside: (k) => {
-          var T, A;
-          k.preventDefault(), !(L || U || d.pendingClose) && ((A = (T = k.target) == null ? void 0 : T.closest) != null && A.call(T, "[data-apya-overlay]") || P());
+          var T, F;
+          k.preventDefault(), !(L || U || d.pendingClose) && ((F = (T = k.target) == null ? void 0 : T.closest) != null && F.call(T, "[data-apya-overlay]") || P());
         },
         onEscapeKeyDown: (k) => {
           if (L || U) {
@@ -6983,7 +6995,7 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
           }
           k.preventDefault(), P();
         },
-        children: Vt
+        children: _t
       }
     ) }),
     Ot
