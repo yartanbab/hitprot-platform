@@ -78,6 +78,10 @@ export function TaskGeneralTabV3({
     /* Düzenleme yetkisi yoksa açıklama ve kontrol listesi salt okunur. Yorumlar açık
        kalır: görevi görebilen herkes yorum yazabilir (ürün kararı, 2026-09-28). */
     readOnly = false,
+    /* Açıklama | Yorumlar iki sütun düzeni (çağıran genişliğe göre karar verir). */
+    twoColumn = false,
+    /* Sol sütunun altına basılan ek içerik (kayıt bilgisi şeridi). */
+    details = null,
 }) {
     const taskId = task?.id;
     const queryClient = useQueryClient();
@@ -211,7 +215,15 @@ export function TaskGeneralTabV3({
     const canSend = Boolean(commentDraft.trim()) && !sending;
 
     return (
-        <div className="flex flex-col gap-4 min-w-0">
+        /* twoColumn (2026-12-06): solda Açıklama + kontrol listesi + kayıt bilgisi, sağda
+           Yorumlar — 15" ekranda yorumlar kaydırmadan görünsün. Her sütun kendi içinde
+           kayar. Dar alanda (twoColumn=false) eski tek akış: `contents` sarmalayıcıları
+           düzene katılmaz. */
+        <div className={twoColumn
+            ? 'grid h-full min-h-0 grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] gap-5'
+            : 'flex flex-col gap-4 min-w-0'}
+        >
+            <div className={twoColumn ? 'flex flex-col gap-4 min-w-0 min-h-0 overflow-y-auto custom-scrollbar pr-1' : 'contents'}>
 
             {/* ─── 1. Açıklama (WYSIWYG) ─── */}
             <section className="flex flex-col gap-[9px]">
@@ -232,7 +244,23 @@ export function TaskGeneralTabV3({
                 />
             </section>
 
-            {/* ─── 2. Kontrol listesi ─── */}
+            {/* ─── 2. Kontrol listesi ───
+                Madde yokken kart yerine tek satırlık giriş (≈180px kart boşa yer
+                kaplıyordu); salt okunurda hiç basılmaz. */}
+            {items.length === 0 ? (!readOnly && (
+                <label className="flex items-center gap-2.5 h-9 px-3 rounded-[10px] border border-dashed border-strong bg-surface-base focus-within:border-solid focus-within:border-focus focus-within:shadow-focus">
+                    <i className="fa-regular fa-square-check text-[13px] text-text-tertiary" aria-hidden="true" />
+                    <span className="shrink-0 text-[12.5px] font-bold text-text-secondary">Kontrol listesi</span>
+                    <input
+                        type="text"
+                        value={checklistDraft}
+                        onChange={(e) => setChecklistDraft(e.target.value)}
+                        onKeyDown={(e) => { if (e.key === 'Enter') addChecklistItem(); }}
+                        placeholder="Yeni madde yaz ve Enter'a bas…"
+                        className="flex-1 min-w-0 h-full border-0 bg-transparent text-text-primary text-[12.5px] focus:outline-none"
+                    />
+                </label>
+            )) : (
             <section className={CARD_CLS}>
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
@@ -297,8 +325,14 @@ export function TaskGeneralTabV3({
                     </div>
                 )}
             </section>
+            )}
 
-            {/* ─── 3. Yorumlar ─── */}
+            {details}
+            </div>
+
+            {/* ─── 3. Yorumlar ─── İki sütunda sağ sütunun tamamı: yazma kutusu üstte,
+                uzun liste kendi içinde kayar. */}
+            <div className={twoColumn ? 'min-w-0 min-h-0 overflow-y-auto custom-scrollbar' : 'contents'}>
             <section className={CARD_CLS}>
                 <div className="flex items-center justify-between gap-3">
                     <div className="flex items-center gap-2.5">
@@ -512,6 +546,7 @@ export function TaskGeneralTabV3({
                     </div>
                 )}
             </section>
+            </div>
         </div>
     );
 }

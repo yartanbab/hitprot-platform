@@ -34,10 +34,32 @@ const fmt = (iso) => (iso
     }).format(new Date(iso))
     : '—');
 
-export function TaskSidePanelV3({ task = {}, nameById }) {
+export function TaskSidePanelV3({ task = {}, nameById, compact = false }) {
     const resolve = (name, id) => name || (id && nameById?.get?.(id)) || null;
     const creator = resolve(task.creatorName, task.creatorId);
     const modifier = task.lastModificationTime ? resolve(task.lastModifierName, task.lastModifierId) : null;
+
+    /* compact (2026-12-06): Genel sekmesi iki sütunken sağ sütun yorumlara kaldı; kayıt
+       bilgisi sol sütunun altında tek bir şerit. Boş alanlar (tip, sprint) basılmaz. */
+    if (compact) {
+        const parts = [
+            ['Oluşturan', `${creator || 'Bilinmiyor'} · ${fmt(task.creationTime)}`],
+            modifier && ['Güncelleyen', `${modifier} · ${fmt(task.lastModificationTime)}`],
+            task.taskType && ['Görev tipi', task.taskType],
+            task.sprint && ['Sprint', task.sprint],
+            ['İzleyenler', (task.watcherNames || []).join(', ') || 'Kimse izlemiyor'],
+        ].filter(Boolean);
+        return (
+            <dl aria-label="Kayıt bilgisi" className="m-0 flex flex-wrap gap-x-5 gap-y-1.5 px-1 text-[12px]">
+                {parts.map(([label, value]) => (
+                    <div key={label} className="flex items-baseline gap-1.5 min-w-0">
+                        <dt className="text-text-tertiary">{label}</dt>
+                        <dd className="m-0 font-semibold text-text-secondary truncate" title={value}>{value}</dd>
+                    </div>
+                ))}
+            </dl>
+        );
+    }
 
     return (
         <aside className="flex flex-col gap-3.5 min-w-0">

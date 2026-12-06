@@ -1,54 +1,54 @@
 import { j as e, r as p, b as Me } from "./react-vendor-D7YDiBbi.js";
-import { t as ue, n as E, E as ys, e as gs, R as vs, m as Da, I as js, a as Ns } from "./index-DgpuJ91w.js";
-import { D as It, g as Ft, d as Tt, B as re, I as He, M as ws } from "./Dialog-BHF0cPzq.js";
-import { a as dt } from "./QueryProvider-D2Hvqdr9.js";
-import { u as Q, a as ie, b as te } from "./query-vendor-Db2mwxYI.js";
-import { C as Ta } from "./Combobox-BsuZ2Fmj.js";
-import { U as At, u as Sa } from "./useDirtyGuard-CS9NJSLR.js";
-import { i as Xe, a as et, s as he, p as ft, d as $a, b as Qt, R as Pa, c as ze, e as Ea, f as Ba, g as ks, P as Cs } from "./RichTextEditorV3-COPhqVyn.js";
+import { t as xe, n as F, E as bs, e as ys, R as gs, m as Da, I as vs, a as js } from "./index-DgpuJ91w.js";
+import { D as zt, g as Lt, d as Pt, B as re, I as We, M as Ns } from "./Dialog-BHF0cPzq.js";
+import { a as ut } from "./QueryProvider-D2Hvqdr9.js";
+import { u as H, a as ie, b as ae } from "./query-vendor-Db2mwxYI.js";
+import { C as Sa } from "./Combobox-BsuZ2Fmj.js";
+import { U as Kt, u as $a } from "./useDirtyGuard-CS9NJSLR.js";
+import { i as et, a as tt, s as ge, p as bt, d as Pa, b as Ht, R as Ea, c as Re, e as ws, f as ks, g as Cs, P as Ts } from "./RichTextEditorV3-COPhqVyn.js";
 import { r as Ds } from "./httpClient-BNoyY5yK.js";
 import { S as Ce } from "./Skeleton-0zr_K-5W.js";
-import { R as De, T as Te, P as Se, C as $e, A as Ts, a as zt, D as Ss, b as $s, c as Ps, d as Es, e as Bs } from "./ui-vendor-UYevF8mE.js";
-import { d as Ia } from "./draggableActivation-Ybw9Upbh.js";
-import { i as Is } from "./dataChanged-CDwwWMH8.js";
-function Fs({
+import { R as Ie, T as Fe, P as Ae, C as ze, A as Ss, a as Mt, D as $s, b as Ps, c as Es, d as Bs, e as Is } from "./ui-vendor-UYevF8mE.js";
+import { d as Ba } from "./draggableActivation-Ybw9Upbh.js";
+import { i as Fs } from "./dataChanged-CDwwWMH8.js";
+function As({
   open: t,
   onRequestClose: s,
   fullscreen: a,
   title: r,
-  header: l,
-  footer: o,
+  header: o,
+  footer: i,
   children: n
 }) {
   return /* @__PURE__ */ e.jsx(
-    It,
+    zt,
     {
       open: t,
-      onOpenChange: (i) => {
-        i || s();
+      onOpenChange: (l) => {
+        l || s();
       },
       children: /* @__PURE__ */ e.jsx(
-        Ft,
+        Lt,
         {
           title: r,
           fullscreen: a,
-          onInteractOutside: (i) => {
-            i.preventDefault(), s();
+          onInteractOutside: (l) => {
+            l.preventDefault(), s();
           },
-          onEscapeKeyDown: (i) => {
-            i.preventDefault(), s();
+          onEscapeKeyDown: (l) => {
+            l.preventDefault(), s();
           },
           children: /* @__PURE__ */ e.jsxs("div", { className: "grid h-full min-h-0 grid-rows-[auto_1fr_auto]", children: [
-            l,
+            o,
             /* @__PURE__ */ e.jsx("div", { className: "min-h-0 overflow-y-auto overscroll-contain px-[var(--apya-space-5)] py-[var(--apya-space-4)]", children: n }),
-            o
+            i
           ] })
         }
       )
     }
   );
 }
-function As({ title: t, header: s, footer: a, children: r }) {
+function zs({ title: t, header: s, footer: a, children: r }) {
   return /* @__PURE__ */ e.jsx(
     "div",
     {
@@ -62,7 +62,7 @@ function As({ title: t, header: s, footer: a, children: r }) {
     }
   );
 }
-function zs({ isPrivate: t }) {
+function Ls({ isPrivate: t }) {
   return t ? /* @__PURE__ */ e.jsxs(
     "span",
     {
@@ -75,44 +75,44 @@ function zs({ isPrivate: t }) {
     }
   ) : null;
 }
-const St = {
+const Et = {
   0: { text: "İptal", variant: "neutral" },
   1: { text: "Yapılacak", variant: "neutral" },
   2: { text: "Sürüyor", variant: "warning" },
   3: { text: "Testte", variant: "brand" },
   4: { text: "Tamamlandı", variant: "positive" }
-}, $t = {
+}, Bt = {
   1: { text: "Düşük", variant: "positive" },
   2: { text: "Orta", variant: "neutral" },
   3: { text: "Yüksek", variant: "warning" },
   4: { text: "Kritik", variant: "negative" }
 };
-function Ls({
+function Ks({
   task: t,
   canDelete: s,
   onClose: a,
   onDelete: r,
-  onToggleFullscreen: l,
-  fullscreen: o = !1
+  onToggleFullscreen: o,
+  fullscreen: i = !1
 }) {
-  const [n, i] = p.useState(!1), x = p.useRef(null);
+  const [n, l] = p.useState(!1), d = p.useRef(null);
   p.useEffect(() => {
     if (!n) return;
-    const b = (N) => {
-      x.current && !x.current.contains(N.target) && i(!1);
-    }, f = (N) => {
-      N.key === "Escape" && i(!1);
+    const h = (j) => {
+      d.current && !d.current.contains(j.target) && l(!1);
+    }, m = (j) => {
+      j.key === "Escape" && l(!1);
     };
-    return document.addEventListener("mousedown", b), document.addEventListener("keydown", f), () => {
-      document.removeEventListener("mousedown", b), document.removeEventListener("keydown", f);
+    return document.addEventListener("mousedown", h), document.addEventListener("keydown", m), () => {
+      document.removeEventListener("mousedown", h), document.removeEventListener("keydown", m);
     };
   }, [n]);
-  const u = St[t == null ? void 0 : t.status] ?? St[1], h = $t[t == null ? void 0 : t.priority] ?? $t[2], m = () => {
-    t != null && t.id && window.open(`/Tasks/Detail/${t.id}`, "_blank"), i(!1);
-  }, d = () => {
-    var f, N, y, w;
-    const b = `${window.location.origin}/Tasks/Detail/${t.id}`;
-    (f = navigator.clipboard) == null || f.writeText(b), (w = (y = (N = window == null ? void 0 : window.abp) == null ? void 0 : N.notify) == null ? void 0 : y.info) == null || w.call(y, "Bağlantı kopyalandı."), i(!1);
+  const u = Et[t == null ? void 0 : t.status] ?? Et[1], b = Bt[t == null ? void 0 : t.priority] ?? Bt[2], f = () => {
+    t != null && t.id && window.open(`/Tasks/Detail/${t.id}`, "_blank"), l(!1);
+  }, x = () => {
+    var m, j, y, N;
+    const h = `${window.location.origin}/Tasks/Detail/${t.id}`;
+    (m = navigator.clipboard) == null || m.writeText(h), (N = (y = (j = window == null ? void 0 : window.abp) == null ? void 0 : j.notify) == null ? void 0 : y.info) == null || N.call(y, "Bağlantı kopyalandı."), l(!1);
   };
   return /* @__PURE__ */ e.jsx("header", { className: "flex-none border-b border-subtle px-[var(--apya-space-5)] py-[var(--apya-space-4)]", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-start justify-between gap-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
@@ -122,9 +122,9 @@ function Ls({
       ] }),
       /* @__PURE__ */ e.jsx("h2", { className: "mt-1 truncate text-xl font-semibold text-text-primary", children: t == null ? void 0 : t.title }),
       /* @__PURE__ */ e.jsxs("div", { className: "mt-2 flex flex-wrap items-center gap-2", children: [
-        /* @__PURE__ */ e.jsx(Tt, { variant: u.variant, children: u.text }),
-        /* @__PURE__ */ e.jsx(Tt, { variant: h.variant, children: h.text }),
-        /* @__PURE__ */ e.jsx(zs, { isPrivate: t == null ? void 0 : t.isPrivate })
+        /* @__PURE__ */ e.jsx(Pt, { variant: u.variant, children: u.text }),
+        /* @__PURE__ */ e.jsx(Pt, { variant: b.variant, children: b.text }),
+        /* @__PURE__ */ e.jsx(Ls, { isPrivate: t == null ? void 0 : t.isPrivate })
       ] })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-none items-center gap-1", children: [
@@ -132,13 +132,13 @@ function Ls({
         "button",
         {
           type: "button",
-          "aria-label": o ? "Küçült" : "Tam ekrana büyüt",
-          onClick: l,
+          "aria-label": i ? "Küçült" : "Tam ekrana büyüt",
+          onClick: o,
           className: "mobile:hidden grid h-9 w-9 place-items-center rounded-[var(--apya-radius-md)] text-text-secondary hover:bg-surface-raised hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus",
-          children: /* @__PURE__ */ e.jsx("i", { className: o ? "fa fa-compress" : "fa fa-expand", "aria-hidden": "true" })
+          children: /* @__PURE__ */ e.jsx("i", { className: i ? "fa fa-compress" : "fa fa-expand", "aria-hidden": "true" })
         }
       ),
-      /* @__PURE__ */ e.jsxs("div", { className: "relative", ref: x, children: [
+      /* @__PURE__ */ e.jsxs("div", { className: "relative", ref: d, children: [
         /* @__PURE__ */ e.jsx(
           "button",
           {
@@ -146,7 +146,7 @@ function Ls({
             "aria-label": "Görev işlemleri",
             "aria-haspopup": "menu",
             "aria-expanded": n,
-            onClick: () => i((b) => !b),
+            onClick: () => l((h) => !h),
             className: "grid h-9 w-9 place-items-center rounded-[var(--apya-radius-md)] text-text-secondary hover:bg-surface-raised hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus",
             children: /* @__PURE__ */ e.jsx("i", { className: "fa fa-ellipsis", "aria-hidden": "true" })
           }
@@ -162,7 +162,7 @@ function Ls({
                 {
                   type: "button",
                   role: "menuitem",
-                  onClick: m,
+                  onClick: f,
                   className: "flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-text-primary hover:bg-surface-raised",
                   children: [
                     /* @__PURE__ */ e.jsx("i", { className: "fa fa-arrow-up-right-from-square w-4 text-text-tertiary", "aria-hidden": "true" }),
@@ -175,7 +175,7 @@ function Ls({
                 {
                   type: "button",
                   role: "menuitem",
-                  onClick: d,
+                  onClick: x,
                   className: "flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-text-primary hover:bg-surface-raised",
                   children: [
                     /* @__PURE__ */ e.jsx("i", { className: "fa fa-link w-4 text-text-tertiary", "aria-hidden": "true" }),
@@ -206,7 +206,7 @@ function Ls({
                     type: "button",
                     role: "menuitem",
                     onClick: () => {
-                      i(!1), r();
+                      l(!1), r();
                     },
                     className: "flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-text-negative hover:bg-surface-raised",
                     children: [
@@ -234,18 +234,18 @@ function Ls({
   ] }) });
 }
 const Ms = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : null;
-function Ks({ lastSavedAt: t, isDirty: s, isSaving: a, onCancel: r, onSave: l }) {
-  const o = Ms(t);
+function Rs({ lastSavedAt: t, isDirty: s, isSaving: a, onCancel: r, onSave: o }) {
+  const i = Ms(t);
   return /* @__PURE__ */ e.jsx("footer", { className: "flex-none border-t border-subtle px-[var(--apya-space-5)] py-[var(--apya-space-3)]", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-[var(--apya-space-4)]", children: [
-    /* @__PURE__ */ e.jsx("span", { className: "truncate text-[13px] text-text-tertiary", children: o ? `Son kayıt: ${o}` : " " }),
+    /* @__PURE__ */ e.jsx("span", { className: "truncate text-[13px] text-text-tertiary", children: i ? `Son kayıt: ${i}` : " " }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-none items-center gap-2", children: [
       /* @__PURE__ */ e.jsx(re, { variant: "secondary", onClick: r, disabled: a, children: "Vazgeç" }),
       /* @__PURE__ */ e.jsx(
         re,
         {
           variant: "primary",
-          onClick: () => l == null ? void 0 : l(),
-          disabled: !s || !l,
+          onClick: () => o == null ? void 0 : o(),
+          disabled: !s || !o,
           isLoading: a,
           loadingText: "Kaydediliyor…",
           children: "Kaydet"
@@ -254,7 +254,7 @@ function Ks({ lastSavedAt: t, isDirty: s, isSaving: a, onCancel: r, onSave: l })
     ] })
   ] }) });
 }
-const Ht = "block h-10 w-full rounded-md border border-default bg-surface-base px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus", Rs = "block w-full rounded-md border border-default bg-surface-base px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus";
+const Wt = "block h-10 w-full rounded-md border border-default bg-surface-base px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus", qs = "block w-full rounded-md border border-default bg-surface-base px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus";
 function Ne({ label: t, htmlFor: s, error: a, children: r }) {
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx("label", { htmlFor: s, className: "mb-1 block text-[13px] font-medium text-text-secondary", children: t }),
@@ -262,53 +262,53 @@ function Ne({ label: t, htmlFor: s, error: a, children: r }) {
     a && /* @__PURE__ */ e.jsx("p", { className: "mt-1 text-[13px] text-text-negative", children: a })
   ] });
 }
-function qs({ value: t, onChange: s }) {
-  const [a, r] = p.useState(""), l = () => {
-    const o = a.trim();
-    o && !t.includes(o) && s([...t, o]), r("");
+function Gs({ value: t, onChange: s }) {
+  const [a, r] = p.useState(""), o = () => {
+    const i = a.trim();
+    i && !t.includes(i) && s([...t, i]), r("");
   };
   return /* @__PURE__ */ e.jsxs("div", { children: [
-    /* @__PURE__ */ e.jsx("div", { className: "mb-1.5 flex flex-wrap gap-1.5", children: t.map((o) => /* @__PURE__ */ e.jsxs(Tt, { variant: "neutral", children: [
-      o,
+    /* @__PURE__ */ e.jsx("div", { className: "mb-1.5 flex flex-wrap gap-1.5", children: t.map((i) => /* @__PURE__ */ e.jsxs(Pt, { variant: "neutral", children: [
+      i,
       /* @__PURE__ */ e.jsx(
         "button",
         {
           type: "button",
-          "aria-label": `${o} etiketini kaldır`,
-          onClick: () => s(t.filter((n) => n !== o)),
+          "aria-label": `${i} etiketini kaldır`,
+          onClick: () => s(t.filter((n) => n !== i)),
           className: "ml-1",
           children: "×"
         }
       )
-    ] }, o)) }),
+    ] }, i)) }),
     /* @__PURE__ */ e.jsx(
-      He,
+      We,
       {
         value: a,
-        onChange: (o) => r(o.target.value),
-        onKeyDown: (o) => {
-          o.key === "Enter" || o.key === "," ? (o.preventDefault(), l()) : o.key === "Backspace" && !a && t.length && s(t.slice(0, -1));
+        onChange: (i) => r(i.target.value),
+        onKeyDown: (i) => {
+          i.key === "Enter" || i.key === "," ? (i.preventDefault(), o()) : i.key === "Backspace" && !a && t.length && s(t.slice(0, -1));
         },
-        onBlur: l,
+        onBlur: o,
         placeholder: "Etiket yazıp Enter'a basın"
       }
     )
   ] });
 }
-function Gs({
+function Ys({
   values: t,
   errors: s,
   onFieldChange: a,
   assigneeOptions: r = [],
-  isLoadingAssignees: l = !1
+  isLoadingAssignees: o = !1
 }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "space-y-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx(Ne, { label: "Başlık", htmlFor: "task-title", error: s.title, children: /* @__PURE__ */ e.jsx(
-      He,
+      We,
       {
         id: "task-title",
         value: t.title,
-        onChange: (o) => a("title", o.target.value),
+        onChange: (i) => a("title", i.target.value),
         invalid: !!s.title
       }
     ) }),
@@ -318,9 +318,9 @@ function Gs({
         {
           id: "task-status",
           value: t.status,
-          onChange: (o) => a("status", Number(o.target.value)),
-          className: Ht,
-          children: Object.entries(St).map(([o, n]) => /* @__PURE__ */ e.jsx("option", { value: o, children: n.text }, o))
+          onChange: (i) => a("status", Number(i.target.value)),
+          className: Wt,
+          children: Object.entries(Et).map(([i, n]) => /* @__PURE__ */ e.jsx("option", { value: i, children: n.text }, i))
         }
       ) }),
       /* @__PURE__ */ e.jsx(Ne, { label: "Öncelik", htmlFor: "task-priority", children: /* @__PURE__ */ e.jsx(
@@ -328,109 +328,109 @@ function Gs({
         {
           id: "task-priority",
           value: t.priority,
-          onChange: (o) => a("priority", Number(o.target.value)),
-          className: Ht,
-          children: Object.entries($t).map(([o, n]) => /* @__PURE__ */ e.jsx("option", { value: o, children: n.text }, o))
+          onChange: (i) => a("priority", Number(i.target.value)),
+          className: Wt,
+          children: Object.entries(Bt).map(([i, n]) => /* @__PURE__ */ e.jsx("option", { value: i, children: n.text }, i))
         }
       ) })
     ] }),
     /* @__PURE__ */ e.jsx(Ne, { label: "Atanan", htmlFor: "task-assignee", children: /* @__PURE__ */ e.jsx(
-      Ta,
+      Sa,
       {
         id: "task-assignee",
         options: r,
         value: t.assigneeId,
-        onChange: (o) => a("assigneeId", o),
-        placeholder: l ? "Yükleniyor…" : "Atanacak kişi seç",
-        disabled: l
+        onChange: (i) => a("assigneeId", i),
+        placeholder: o ? "Yükleniyor…" : "Atanacak kişi seç",
+        disabled: o
       }
     ) }),
     /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-2 gap-[var(--apya-space-4)]", children: [
       /* @__PURE__ */ e.jsx(Ne, { label: "Başlangıç Tarihi", htmlFor: "task-start", error: s.startDate, children: /* @__PURE__ */ e.jsx(
-        He,
+        We,
         {
           id: "task-start",
           type: "date",
           value: t.startDate,
-          onChange: (o) => a("startDate", o.target.value),
+          onChange: (i) => a("startDate", i.target.value),
           invalid: !!s.startDate
         }
       ) }),
       /* @__PURE__ */ e.jsx(Ne, { label: "Son Tarih", htmlFor: "task-due", error: s.dueDate, children: /* @__PURE__ */ e.jsx(
-        He,
+        We,
         {
           id: "task-due",
           type: "date",
           value: t.dueDate,
-          onChange: (o) => a("dueDate", o.target.value),
+          onChange: (i) => a("dueDate", i.target.value),
           invalid: !!s.dueDate
         }
       ) })
     ] }),
-    /* @__PURE__ */ e.jsx(Ne, { label: "Etiketler", htmlFor: "task-tags-input", children: /* @__PURE__ */ e.jsx(qs, { value: t.tagNames, onChange: (o) => a("tagNames", o) }) }),
+    /* @__PURE__ */ e.jsx(Ne, { label: "Etiketler", htmlFor: "task-tags-input", children: /* @__PURE__ */ e.jsx(Gs, { value: t.tagNames, onChange: (i) => a("tagNames", i) }) }),
     /* @__PURE__ */ e.jsx(Ne, { label: "Açıklama", htmlFor: "task-description", children: /* @__PURE__ */ e.jsx(
       "textarea",
       {
         id: "task-description",
         rows: 5,
         value: t.description,
-        onChange: (o) => a("description", o.target.value),
-        className: Rs
+        onChange: (i) => a("description", i.target.value),
+        className: qs
       }
     ) })
   ] });
 }
-const Wt = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
+const Jt = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
 function Ve({ label: t, value: s }) {
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx("dt", { className: "text-[13px] text-text-tertiary", children: t }),
     /* @__PURE__ */ e.jsx("dd", { className: "mt-0.5 text-text-primary", children: s ?? "—" })
   ] });
 }
-function Ys({ task: t, creatorName: s, lastModifierName: a }) {
+function _s({ task: t, creatorName: s, lastModifierName: a }) {
   return /* @__PURE__ */ e.jsxs("aside", { className: "space-y-[var(--apya-space-4)] rounded-[var(--apya-radius-lg)] border border-subtle bg-surface-sunken p-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx("h3", { className: "text-[13px] font-semibold text-text-secondary", children: "Detaylar" }),
     /* @__PURE__ */ e.jsxs("dl", { className: "space-y-3 text-sm", children: [
       /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturan", value: s }),
-      /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturulma zamanı", value: Wt(t.creationTime) }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturulma zamanı", value: Jt(t.creationTime) }),
       /* @__PURE__ */ e.jsx(Ve, { label: "Güncelleyen", value: a }),
-      /* @__PURE__ */ e.jsx(Ve, { label: "Son güncelleme zamanı", value: Wt(t.lastModificationTime) }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Son güncelleme zamanı", value: Jt(t.lastModificationTime) }),
       /* @__PURE__ */ e.jsx(Ve, { label: "Proje", value: t.projectName })
     ] })
   ] });
 }
 const Us = "group relative flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus", Vs = "border-brand-500 text-text-primary";
-function _s({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: l }) {
-  const o = p.useRef(/* @__PURE__ */ new Map()), n = (x) => {
+function Os({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: o }) {
+  const i = p.useRef(/* @__PURE__ */ new Map()), n = (d) => {
     var u;
-    a(x.code), (u = o.current.get(x.code)) == null || u.focus();
-  }, i = (x, u) => {
-    x.key === "ArrowRight" ? (x.preventDefault(), n(t[(u + 1) % t.length])) : x.key === "ArrowLeft" ? (x.preventDefault(), n(t[(u - 1 + t.length) % t.length])) : x.key === "Home" ? (x.preventDefault(), n(t[0])) : x.key === "End" && (x.preventDefault(), n(t[t.length - 1]));
+    a(d.code), (u = i.current.get(d.code)) == null || u.focus();
+  }, l = (d, u) => {
+    d.key === "ArrowRight" ? (d.preventDefault(), n(t[(u + 1) % t.length])) : d.key === "ArrowLeft" ? (d.preventDefault(), n(t[(u - 1 + t.length) % t.length])) : d.key === "Home" ? (d.preventDefault(), n(t[0])) : d.key === "End" && (d.preventDefault(), n(t[t.length - 1]));
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center border-b border-subtle", children: [
-    /* @__PURE__ */ e.jsx("div", { role: "tablist", "aria-label": "Görev özellikleri", className: "flex min-w-0 flex-1 overflow-x-auto", children: t.map((x, u) => {
-      const h = x.code === s;
+    /* @__PURE__ */ e.jsx("div", { role: "tablist", "aria-label": "Görev özellikleri", className: "flex min-w-0 flex-1 overflow-x-auto", children: t.map((d, u) => {
+      const b = d.code === s;
       return /* @__PURE__ */ e.jsxs(
         "button",
         {
-          ref: (m) => {
-            m ? o.current.set(x.code, m) : o.current.delete(x.code);
+          ref: (f) => {
+            f ? i.current.set(d.code, f) : i.current.delete(d.code);
           },
           type: "button",
           role: "tab",
-          id: `task-tab-${x.code}`,
-          "aria-selected": h,
+          id: `task-tab-${d.code}`,
+          "aria-selected": b,
           "aria-controls": "task-feature-tabpanel",
-          tabIndex: h ? 0 : -1,
-          onClick: () => a(x.code),
-          onKeyDown: (m) => i(m, u),
-          className: `${Us} ${h ? Vs : ""}`,
+          tabIndex: b ? 0 : -1,
+          onClick: () => a(d.code),
+          onKeyDown: (f) => l(f, u),
+          className: `${Us} ${b ? Vs : ""}`,
           children: [
-            /* @__PURE__ */ e.jsx("i", { className: `fa ${x.icon}`, "aria-hidden": "true" }),
-            x.title
+            /* @__PURE__ */ e.jsx("i", { className: `fa ${d.icon}`, "aria-hidden": "true" }),
+            d.title
           ]
         },
-        x.code
+        d.code
       );
     }) }),
     /* @__PURE__ */ e.jsx(
@@ -439,7 +439,7 @@ function _s({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: 
         type: "button",
         "aria-label": "Özellik ekle",
         "aria-haspopup": "dialog",
-        "aria-expanded": l,
+        "aria-expanded": o,
         onClick: r,
         className: "mx-1 grid h-8 w-8 flex-none place-items-center rounded-[var(--apya-radius-md)] text-text-secondary hover:bg-surface-raised hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus",
         children: /* @__PURE__ */ e.jsx("i", { className: "fa fa-plus", "aria-hidden": "true" })
@@ -447,21 +447,21 @@ function _s({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: 
     )
   ] });
 }
-const Os = {
+const Qs = {
   gorev: "Görev",
   iletisim: "İletişim",
   gecmis: "Geçmiş",
   finans: "Finans",
   ileri: "İleri Özellikler"
 };
-function Qs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
-  const [l, o] = p.useState(""), n = p.useMemo(() => {
-    const i = l.trim().toLocaleLowerCase("tr-TR"), x = i ? t.filter((h) => h.title.toLocaleLowerCase("tr-TR").includes(i)) : t, u = /* @__PURE__ */ new Map();
-    return x.forEach((h) => {
-      const m = u.get(h.category) ?? [];
-      m.push(h), u.set(h.category, m);
+function Hs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
+  const [o, i] = p.useState(""), n = p.useMemo(() => {
+    const l = o.trim().toLocaleLowerCase("tr-TR"), d = l ? t.filter((b) => b.title.toLocaleLowerCase("tr-TR").includes(l)) : t, u = /* @__PURE__ */ new Map();
+    return d.forEach((b) => {
+      const f = u.get(b.category) ?? [];
+      f.push(b), u.set(b.category, f);
     }), u;
-  }, [t, l]);
+  }, [t, o]);
   return /* @__PURE__ */ e.jsxs(
     "div",
     {
@@ -470,20 +470,20 @@ function Qs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
       className: "absolute right-0 top-full z-popover mt-1 w-72 rounded-[var(--apya-radius-lg)] border border-default bg-surface-elevated p-2 shadow-xl",
       children: [
         /* @__PURE__ */ e.jsx(
-          He,
+          We,
           {
             autoFocus: !0,
-            value: l,
-            onChange: (i) => o(i.target.value),
+            value: o,
+            onChange: (l) => i(l.target.value),
             placeholder: "Özellik ara…",
             "aria-label": "Özellik ara"
           }
         ),
         /* @__PURE__ */ e.jsxs("div", { className: "mt-2 max-h-80 overflow-y-auto", children: [
           n.size === 0 && /* @__PURE__ */ e.jsx("p", { className: "px-2 py-3 text-sm text-text-tertiary", children: "Sonuç bulunamadı." }),
-          [...n.entries()].map(([i, x]) => /* @__PURE__ */ e.jsxs("div", { className: "mb-2", children: [
-            /* @__PURE__ */ e.jsx("p", { className: "px-2 py-1 text-[11px] font-semibold uppercase text-text-tertiary", children: Os[i] ?? i }),
-            x.map((u) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-raised", children: [
+          [...n.entries()].map(([l, d]) => /* @__PURE__ */ e.jsxs("div", { className: "mb-2", children: [
+            /* @__PURE__ */ e.jsx("p", { className: "px-2 py-1 text-[11px] font-semibold uppercase text-text-tertiary", children: Qs[l] ?? l }),
+            d.map((u) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-raised", children: [
               /* @__PURE__ */ e.jsx("i", { className: `fa ${u.icon} w-4 text-text-tertiary`, "aria-hidden": "true" }),
               /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate text-sm text-text-primary", children: u.title }),
               !u.implemented && /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: "Yakında" }),
@@ -508,13 +508,13 @@ function Qs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
                 }
               )
             ] }, u.code))
-          ] }, i))
+          ] }, l))
         ] })
       ]
     }
   );
 }
-function Hs({ trail: t = [], current: s, onNavigate: a }) {
+function Ws({ trail: t = [], current: s, onNavigate: a }) {
   return t.length === 0 ? null : /* @__PURE__ */ e.jsxs("nav", { "aria-label": "Görev gezinme yolu", className: "flex items-center gap-1.5 text-sm text-text-secondary", children: [
     t.map((r) => /* @__PURE__ */ e.jsxs(Me.Fragment, { children: [
       /* @__PURE__ */ e.jsx(
@@ -531,21 +531,21 @@ function Hs({ trail: t = [], current: s, onNavigate: a }) {
     /* @__PURE__ */ e.jsx("span", { className: "font-medium text-text-primary", children: s.title })
   ] });
 }
-function Ws(t) {
-  var r, l, o;
-  const s = (o = (l = (r = window == null ? void 0 : window.apya) == null ? void 0 : r.platform) == null ? void 0 : l.tasks) == null ? void 0 : o.task;
+function Js(t) {
+  var r, o, i;
+  const s = (i = (o = (r = window == null ? void 0 : window.apya) == null ? void 0 : r.platform) == null ? void 0 : o.tasks) == null ? void 0 : i.task;
   if (!s) return Promise.reject(new Error("ABP görev servisi yüklenmedi."));
   const a = s.get(t);
   return Promise.resolve(a).catch((n) => {
-    var x;
-    const i = (x = a == null ? void 0 : a.jqXHR) == null ? void 0 : x.status;
-    throw n && typeof n == "object" && n.status == null && i && (n.status = i), n;
+    var d;
+    const l = (d = a == null ? void 0 : a.jqXHR) == null ? void 0 : d.status;
+    throw n && typeof n == "object" && n.status == null && l && (n.status = l), n;
   });
 }
-function Lt(t) {
-  return Q({
+function Rt(t) {
+  return H({
     queryKey: ["task-detail", t],
-    queryFn: () => Ws(t),
+    queryFn: () => Js(t),
     enabled: !!t,
     /* Detay düzenlenebilir canlı kayıt: kanban, liste ve proje konsolu aynı
        görevi React Query dışından değiştiriyor. Her açılışta (modal yeni
@@ -563,32 +563,32 @@ function ne(t) {
   var s, a, r;
   return !!((r = (a = (s = window == null ? void 0 : window.abp) == null ? void 0 : s.auth) == null ? void 0 : a.isGranted) != null && r.call(a, t));
 }
-const Js = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, Mt = "task";
-function Fa() {
+const Zs = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, qt = "task";
+function Ia() {
   if (typeof window > "u") return null;
-  const t = new URLSearchParams(window.location.search).get(Mt);
-  return t && Js.test(t) ? t : null;
+  const t = new URLSearchParams(window.location.search).get(qt);
+  return t && Zs.test(t) ? t : null;
 }
-function Kt() {
+function Gt() {
   if (typeof window > "u") return;
   const t = new URL(window.location.href);
-  t.searchParams.delete(Mt), window.history.replaceState(null, "", t.pathname + t.search + t.hash);
+  t.searchParams.delete(qt), window.history.replaceState(null, "", t.pathname + t.search + t.hash);
 }
-function Aa(t, s) {
+function Fa(t, s) {
   const a = p.useRef(s);
   a.current = s, p.useEffect(() => {
-    if (!t || Fa() === t) return;
+    if (!t || Ia() === t) return;
     const r = new URL(window.location.href);
-    r.searchParams.set(Mt, t), window.history.pushState({ apyaTask: t }, "", r.pathname + r.search + r.hash);
+    r.searchParams.set(qt, t), window.history.pushState({ apyaTask: t }, "", r.pathname + r.search + r.hash);
   }, [t]), p.useEffect(() => {
     const r = () => {
-      var l;
-      (l = a.current) == null || l.call(a);
+      var o;
+      (o = a.current) == null || o.call(a);
     };
     return window.addEventListener("popstate", r), () => window.removeEventListener("popstate", r);
   }, []);
 }
-const Zs = {
+const Xs = {
   title: "",
   description: "",
   startDate: "",
@@ -606,7 +606,7 @@ const Zs = {
   budgetLineId: null,
   plannedAmount: null
 };
-function Jt(t) {
+function Zt(t) {
   return t ? {
     title: t.title ?? "",
     description: t.description ?? "",
@@ -625,33 +625,33 @@ function Jt(t) {
     sprint: t.sprint ?? "",
     budgetLineId: t.budgetLineId ?? null,
     plannedAmount: t.plannedAmount ?? null
-  } : Zs;
+  } : Xs;
 }
-const za = (t, s) => JSON.stringify(t) === JSON.stringify(s);
-function Zt(t, s, a) {
+const Aa = (t, s) => JSON.stringify(t) === JSON.stringify(s);
+function Xt(t, s, a) {
   const r = {};
-  for (const l of Object.keys(a)) r[l] = za(t[l], s[l]) ? a[l] : t[l];
+  for (const o of Object.keys(a)) r[o] = Aa(t[o], s[o]) ? a[o] : t[o];
   return r;
 }
-function La(t) {
-  const [s, a] = p.useState(t == null ? void 0 : t.id), r = p.useMemo(() => Jt(t), [t]), [l, o] = p.useState(r), [n, i] = p.useState(r), [x, u] = p.useState({});
-  if ((t == null ? void 0 : t.id) !== s || r !== l && !za(r, l)) {
+function za(t) {
+  const [s, a] = p.useState(t == null ? void 0 : t.id), r = p.useMemo(() => Zt(t), [t]), [o, i] = p.useState(r), [n, l] = p.useState(r), [d, u] = p.useState({});
+  if ((t == null ? void 0 : t.id) !== s || r !== o && !Aa(r, o)) {
     const y = (t == null ? void 0 : t.id) !== void 0 && t.id === s;
-    a(t == null ? void 0 : t.id), o(r), i(y ? Zt(n, l, r) : r), y || u({});
+    a(t == null ? void 0 : t.id), i(r), l(y ? Xt(n, o, r) : r), y || u({});
   }
-  const h = p.useCallback((y, w) => {
-    i((c) => ({ ...c, [y]: w })), u((c) => {
+  const b = p.useCallback((y, N) => {
+    l((c) => ({ ...c, [y]: N })), u((c) => {
       if (!c[y] && !(y === "startDate" && c.dueDate)) return c;
-      const v = { ...c };
-      return delete v[y], y === "startDate" && delete v.dueDate, v;
+      const g = { ...c };
+      return delete g[y], y === "startDate" && delete g.dueDate, g;
     });
-  }, []), m = p.useMemo(
+  }, []), f = p.useMemo(
     () => JSON.stringify(n) !== JSON.stringify(r),
     [n, r]
-  ), d = p.useCallback(() => {
+  ), x = p.useCallback(() => {
     const y = {};
-    return n.title.trim() || (y.title = ue("Tasks:Detail:Validation:TitleRequired", "Başlık zorunlu.")), n.startDate || (y.startDate = ue("Tasks:Detail:Validation:StartDateRequired", "Başlangıç tarihi zorunlu.")), n.dueDate && n.startDate && n.dueDate < n.startDate && (y.dueDate = ue("Tasks:Detail:Validation:DueBeforeStart", "Son tarih başlangıç tarihinden önce olamaz.")), u(y), Object.keys(y).length === 0;
-  }, [n]), b = p.useCallback(() => ({
+    return n.title.trim() || (y.title = xe("Tasks:Detail:Validation:TitleRequired", "Başlık zorunlu.")), n.startDate || (y.startDate = xe("Tasks:Detail:Validation:StartDateRequired", "Başlangıç tarihi zorunlu.")), n.dueDate && n.startDate && n.dueDate < n.startDate && (y.dueDate = xe("Tasks:Detail:Validation:DueBeforeStart", "Son tarih başlangıç tarihinden önce olamaz.")), u(y), Object.keys(y).length === 0;
+  }, [n]), h = p.useCallback(() => ({
     title: n.title.trim(),
     description: n.description || null,
     startDate: n.startDate,
@@ -675,69 +675,69 @@ function La(t) {
        form state'inde taşındığı için koruma kendiliğinden oluşuyor. */
     budgetLineId: n.budgetLineId ?? null,
     plannedAmount: n.plannedAmount ?? null
-  }), [n, t]), f = p.useCallback(() => {
-    i(r), u({});
-  }, [r]), N = p.useCallback((y, w) => {
-    if (!w) return;
-    const c = Jt(w);
-    i((v) => Zt(v, y, c));
+  }), [n, t]), m = p.useCallback(() => {
+    l(r), u({});
+  }, [r]), j = p.useCallback((y, N) => {
+    if (!N) return;
+    const c = Zt(N);
+    l((g) => Xt(g, y, c));
   }, []);
-  return { values: n, setField: h, isDirty: m, errors: x, validate: d, toUpdateDto: b, reset: f, commitSaved: N };
+  return { values: n, setField: b, isDirty: f, errors: d, validate: x, toUpdateDto: h, reset: m, commitSaved: j };
 }
-function Xt(t) {
+function ea(t) {
   return [t.name, t.surname].filter(Boolean).join(" ") || t.userName;
 }
-function Xs() {
+function er() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t ? Promise.resolve(t.getUsersLookup()) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Ma() {
-  var l;
-  const t = Q({
+function La() {
+  var o;
+  const t = H({
     queryKey: ["task-detail", "users-lookup"],
-    queryFn: Xs,
+    queryFn: er,
     staleTime: 3e5,
     retry: !1
-  }), s = ((l = t.data) == null ? void 0 : l.items) ?? [], a = s.map((o) => ({ value: o.id, label: Xt(o) })), r = new Map(s.map((o) => [o.id, Xt(o)]));
+  }), s = ((o = t.data) == null ? void 0 : o.items) ?? [], a = s.map((i) => ({ value: i.id, label: ea(i) })), r = new Map(s.map((i) => [i.id, ea(i)]));
   return { options: a, nameById: r, isLoading: t.isLoading };
 }
-function Pt() {
+function It() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function er(t) {
-  const s = Pt();
+function tr(t) {
+  const s = It();
   return s ? Promise.resolve(s.getFeatureAssignments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
 function Ka(t) {
-  const s = ie(), a = ["task-features", t], r = Q({
+  const s = ie(), a = ["task-features", t], r = H({
     queryKey: a,
-    queryFn: () => er(t),
+    queryFn: () => tr(t),
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), l = () => s.invalidateQueries({ queryKey: a }), o = te({
-    mutationFn: (i) => Promise.resolve(Pt().addFeature(t, i)),
-    onSuccess: l
-  }), n = te({
-    mutationFn: (i) => Promise.resolve(Pt().removeFeature(t, i)),
-    onSuccess: l
+  }), o = () => s.invalidateQueries({ queryKey: a }), i = ae({
+    mutationFn: (l) => Promise.resolve(It().addFeature(t, l)),
+    onSuccess: o
+  }), n = ae({
+    mutationFn: (l) => Promise.resolve(It().removeFeature(t, l)),
+    onSuccess: o
   });
   return {
     assignedCodes: r.data ?? [],
     isLoading: r.isLoading,
-    addFeature: o.mutateAsync,
+    addFeature: i.mutateAsync,
     removeFeature: n.mutateAsync,
-    mutatingCode: o.variables ?? n.variables ?? null,
-    isMutating: o.isPending || n.isPending
+    mutatingCode: i.variables ?? n.variables ?? null,
+    isMutating: i.isPending || n.isPending
   };
 }
-function Je(t) {
-  var r, l;
-  const s = (l = (r = window == null ? void 0 : window.abp) == null ? void 0 : r.currentUser) == null ? void 0 : l.id, a = !!(s && ((t == null ? void 0 : t.creatorId) === s || (t == null ? void 0 : t.assigneeId) === s)) || ne("Platform.Projects.ManageTeam");
+function Ze(t) {
+  var r, o;
+  const s = (o = (r = window == null ? void 0 : window.abp) == null ? void 0 : r.currentUser) == null ? void 0 : o.id, a = !!(s && ((t == null ? void 0 : t.creatorId) === s || (t == null ? void 0 : t.assigneeId) === s)) || ne("Platform.Projects.ManageTeam");
   return {
     canManage: a,
     canEdit: a && ne("Platform.Tasks.Edit"),
@@ -745,8 +745,8 @@ function Je(t) {
     canDelete: a && ne("Platform.Tasks.Delete")
   };
 }
-const Ra = "rounded-2xl border border-subtle bg-surface-base shadow-xs", Pe = `${Ra} overflow-hidden`;
-function Ze({ title: t, badge: s, action: a }) {
+const Ma = "rounded-2xl border border-subtle bg-surface-base shadow-xs", Te = `${Ma} overflow-hidden`;
+function Xe({ title: t, badge: s, action: a }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 px-4 py-3.5 border-b border-subtle", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 min-w-0", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-bold text-text-primary truncate", children: t }),
@@ -755,46 +755,46 @@ function Ze({ title: t, badge: s, action: a }) {
     a
   ] });
 }
-function qa({ children: t, tone: s = "positive" }) {
+function Ra({ children: t, tone: s = "positive" }) {
   const a = s === "positive" ? "bg-success-subtle text-success" : "bg-neutral-subtle text-text-secondary";
   return /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center h-[22px] px-[9px] rounded-full font-mono text-[11px] font-bold ${a}`, children: t });
 }
-function Ee({ children: t, bg: s, fg: a }) {
+function De({ children: t, bg: s, fg: a }) {
   return /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center h-[22px] px-[9px] rounded-[7px] text-[10.5px] font-bold ${s} ${a}`, children: t });
 }
-function ye({ icon: t, title: s, description: a }) {
+function be({ icon: t, title: s, description: a }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col items-center gap-2 px-6 py-10 text-center", children: [
     /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${t} text-xl text-text-tertiary` }),
     /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-semibold text-text-primary", children: s }),
     a && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] leading-[1.55] text-text-tertiary max-w-[420px]", children: a })
   ] });
 }
-function bt({ name: t, size: s = 24 }) {
+function yt({ name: t, size: s = 24 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
     {
       className: "flex shrink-0 items-center justify-center rounded-full text-[color:var(--apya-avatar-fg)] font-bold",
-      style: { height: s, width: s, background: et(t), fontSize: s * 0.4 },
+      style: { height: s, width: s, background: tt(t), fontSize: s * 0.4 },
       title: t || void 0,
-      children: Xe(t)
+      children: et(t)
     }
   );
 }
-const Re = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(new Date(t)) : "—", xt = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
+const Ge = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(new Date(t)) : "—", mt = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(t)) : "";
-function Ga(t) {
+function qa(t) {
   return t ? t < 1024 ? `${t} B` : t < 1024 * 1024 ? `${Math.round(t / 1024)} KB` : `${(t / 1024 / 1024).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : "0 KB";
 }
-function yt(t) {
+function vt(t) {
   const s = Math.max(0, Math.floor(t || 0)), a = Math.floor(s / 3600), r = Math.floor(s % 3600 / 60);
   return !a && !r ? `${s}sn` : a ? r ? `${a}s ${r}dk` : `${a}s` : `${r}dk`;
 }
-function tr(t) {
+function ar(t) {
   const s = Math.max(0, Math.floor(t || 0)), a = (r) => String(r).padStart(2, "0");
   return `${a(Math.floor(s / 3600))}:${a(Math.floor(s / 60) % 60)}:${a(s % 60)}`;
 }
@@ -806,55 +806,55 @@ const ke = {
   code: { icon: "fa-file-code", bg: "bg-success-subtle", fg: "text-success" },
   zip: { icon: "fa-file-zipper", bg: "bg-warning-subtle", fg: "text-warning" },
   other: { icon: "fa-file", bg: "bg-neutral-subtle", fg: "text-text-secondary" }
-}, ea = (t = "") => Ya(t) === ke.image;
-function Ya(t = "") {
+}, ta = (t = "") => Ga(t) === ke.image;
+function Ga(t = "") {
   var a;
   const s = ((a = t.split(".").pop()) == null ? void 0 : a.toLowerCase()) ?? "";
   return s === "pdf" ? ke.pdf : ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"].includes(s) ? ke.image : ["doc", "docx", "odt", "rtf", "txt"].includes(s) ? ke.doc : ["xls", "xlsx", "csv", "ods"].includes(s) ? ke.sheet : ["json", "js", "ts", "cs", "xml", "yml", "yaml", "sql"].includes(s) ? ke.code : ["zip", "rar", "7z", "tar", "gz"].includes(s) ? ke.zip : ke.other;
 }
-function ar({ taskId: t, task: s, onOpenSubtask: a }) {
-  const [r, l] = p.useState(""), [o, n] = p.useState(!1), i = ie(), x = (s == null ? void 0 : s.subTasks) ?? [], u = x.filter((b) => b.status === 4).length, h = () => i.invalidateQueries({ queryKey: ["task-detail", t] }), m = async () => {
-    const b = r.trim();
-    if (b) {
+function sr({ taskId: t, task: s, onOpenSubtask: a }) {
+  const [r, o] = p.useState(""), [i, n] = p.useState(!1), l = ie(), d = (s == null ? void 0 : s.subTasks) ?? [], u = d.filter((h) => h.status === 4).length, b = () => l.invalidateQueries({ queryKey: ["task-detail", t] }), f = async () => {
+    const h = r.trim();
+    if (h) {
       n(!0);
       try {
         await Promise.resolve(window.apya.platform.tasks.task.create({
-          title: b,
+          title: h,
           startDate: (/* @__PURE__ */ new Date()).toISOString().slice(0, 10),
           parentTaskId: t,
           projectId: s == null ? void 0 : s.projectId
-        })), l(""), await h();
-      } catch (f) {
-        E(f, "Alt görev eklenemedi.");
+        })), o(""), await b();
+      } catch (m) {
+        F(m, "Alt görev eklenemedi.");
       } finally {
         n(!1);
       }
     }
-  }, d = async (b, f) => {
-    b.stopPropagation();
+  }, x = async (h, m) => {
+    h.stopPropagation();
     try {
-      await Promise.resolve(window.apya.platform.tasks.task.updateStatus(f.id, f.status === 4 ? 1 : 4)), await h();
-    } catch (N) {
-      E(N, "Alt görev durumu güncellenemedi.");
+      await Promise.resolve(window.apya.platform.tasks.task.updateStatus(m.id, m.status === 4 ? 1 : 4)), await b();
+    } catch (j) {
+      F(j, "Alt görev durumu güncellenemedi.");
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 flex-wrap", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3", children: [
         /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[14px] font-bold text-text-primary", children: "Alt görevler" }),
-        x.length > 0 && /* @__PURE__ */ e.jsxs(qa, { children: [
+        d.length > 0 && /* @__PURE__ */ e.jsxs(Ra, { children: [
           u,
           "/",
-          x.length
+          d.length
         ] })
       ] }),
       /* @__PURE__ */ e.jsxs(
         "button",
         {
           type: "button",
-          onClick: m,
-          disabled: o || !r.trim(),
-          className: `flex items-center gap-2 h-[34px] px-3.5 rounded-[10px] text-white text-[12.5px] font-bold shadow-sm ${o || !r.trim() ? "bg-border-strong cursor-not-allowed" : "bg-primary hover:bg-primary-hover cursor-pointer"}`,
+          onClick: f,
+          disabled: i || !r.trim(),
+          className: `flex items-center gap-2 h-[34px] px-3.5 rounded-[10px] text-white text-[12.5px] font-bold shadow-sm ${i || !r.trim() ? "bg-border-strong cursor-not-allowed" : "bg-primary hover:bg-primary-hover cursor-pointer"}`,
           children: [
             /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-plus text-[11px]" }),
             "Alt görev ekle"
@@ -862,17 +862,17 @@ function ar({ taskId: t, task: s, onOpenSubtask: a }) {
         }
       )
     ] }),
-    /* @__PURE__ */ e.jsxs("div", { className: Pe, children: [
-      x.map((b) => {
-        const f = he(b.status), N = b.status === 4, y = Je(b).canChangeStatus;
+    /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
+      d.map((h) => {
+        const m = ge(h.status), j = h.status === 4, y = Ze(h).canChangeStatus;
         return /* @__PURE__ */ e.jsxs(
           "div",
           {
             role: "button",
             tabIndex: 0,
-            onClick: () => a == null ? void 0 : a(b.id, b.title),
-            onKeyDown: (w) => {
-              w.key === "Enter" && (a == null || a(b.id, b.title));
+            onClick: () => a == null ? void 0 : a(h.id, h.title),
+            onKeyDown: (N) => {
+              N.key === "Enter" && (a == null || a(h.id, h.title));
             },
             className: "flex items-center gap-3.5 px-4 py-3.5 border-t border-subtle first:border-t-0 hover:bg-surface-raised cursor-pointer",
             children: [
@@ -880,22 +880,22 @@ function ar({ taskId: t, task: s, onOpenSubtask: a }) {
                 "button",
                 {
                   type: "button",
-                  "aria-label": N ? `${b.title} tamamlandı işaretini kaldır` : `${b.title} tamamlandı işaretle`,
-                  onClick: (w) => d(w, b),
+                  "aria-label": j ? `${h.title} tamamlandı işaretini kaldır` : `${h.title} tamamlandı işaretle`,
+                  onClick: (N) => x(N, h),
                   disabled: !y,
-                  className: `flex shrink-0 items-center justify-center h-[19px] w-[19px] p-0 rounded-md border-[1.5px] text-white ${y ? "cursor-pointer" : "cursor-default"} ${N ? "bg-success border-success" : "bg-transparent border-strong"}`,
-                  children: N && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
+                  className: `flex shrink-0 items-center justify-center h-[19px] w-[19px] p-0 rounded-md border-[1.5px] text-white ${y ? "cursor-pointer" : "cursor-default"} ${j ? "bg-success border-success" : "bg-transparent border-strong"}`,
+                  children: j && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
                 }
               ),
-              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[10.5px] font-bold text-text-tertiary", children: b.code }),
-              /* @__PURE__ */ e.jsx("span", { className: `flex-1 min-w-0 truncate text-[13px] font-semibold ${N ? "line-through text-text-tertiary" : "text-text-primary"}`, children: b.title }),
-              /* @__PURE__ */ e.jsx(Ee, { bg: f.bg, fg: f.fg, children: f.label }),
-              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: Re(b.dueDate) }),
-              /* @__PURE__ */ e.jsx(bt, { name: b.assigneeName }),
+              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[10.5px] font-bold text-text-tertiary", children: h.code }),
+              /* @__PURE__ */ e.jsx("span", { className: `flex-1 min-w-0 truncate text-[13px] font-semibold ${j ? "line-through text-text-tertiary" : "text-text-primary"}`, children: h.title }),
+              /* @__PURE__ */ e.jsx(De, { bg: m.bg, fg: m.fg, children: m.label }),
+              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: Ge(h.dueDate) }),
+              /* @__PURE__ */ e.jsx(yt, { name: h.assigneeName }),
               /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-right shrink-0 text-[10px] text-text-tertiary" })
             ]
           },
-          b.id
+          h.id
         );
       }),
       /* @__PURE__ */ e.jsx("div", { className: "px-4 py-3 border-t border-subtle first:border-t-0", children: /* @__PURE__ */ e.jsx(
@@ -903,34 +903,34 @@ function ar({ taskId: t, task: s, onOpenSubtask: a }) {
         {
           type: "text",
           value: r,
-          onChange: (b) => l(b.target.value),
-          onKeyDown: (b) => {
-            b.key === "Enter" && m();
+          onChange: (h) => o(h.target.value),
+          onKeyDown: (h) => {
+            h.key === "Enter" && f();
           },
-          disabled: o,
+          disabled: i,
           placeholder: "Yeni alt görev başlığı",
           className: "w-full h-9 px-3 rounded-[10px] border border-dashed border-strong bg-transparent text-text-primary text-[12.5px] focus:border-solid focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
         }
       ) })
     ] }),
-    x.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Henüz alt görev yok." })
+    d.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Henüz alt görev yok." })
   ] });
 }
-function Ua() {
+function Ya() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function sr(t) {
-  const s = Ua();
+function rr(t) {
+  const s = Ya();
   return s ? Promise.resolve(s.getAttachments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-async function rr(t, s) {
+async function nr(t, s) {
   const a = new FormData();
   a.append("file", s);
-  const r = {}, l = Ds();
-  l && (r.RequestVerificationToken = l);
-  const o = await fetch(`/api/tasks/attachments/upload/${t}`, {
+  const r = {}, o = Ds();
+  o && (r.RequestVerificationToken = o);
+  const i = await fetch(`/api/tasks/attachments/upload/${t}`, {
     method: "POST",
     credentials: "include",
     headers: r,
@@ -938,96 +938,96 @@ async function rr(t, s) {
   });
   let n = null;
   try {
-    n = await o.json();
+    n = await i.json();
   } catch {
   }
-  if (!o.ok || (n == null ? void 0 : n.success) === !1)
+  if (!i.ok || (n == null ? void 0 : n.success) === !1)
     throw new Error((n == null ? void 0 : n.error) || "Dosya yüklenemedi.");
   return n;
 }
-function ht(t, { enabled: s = !0 } = {}) {
-  const a = ie(), r = ["task-attachments", t], l = Q({
+function gt(t, { enabled: s = !0 } = {}) {
+  const a = ie(), r = ["task-attachments", t], o = H({
     queryKey: r,
-    queryFn: () => sr(t),
+    queryFn: () => rr(t),
     enabled: !!t && s,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), o = () => a.invalidateQueries({ queryKey: r }), n = te({
-    mutationFn: (x) => rr(t, x),
-    onSuccess: o
-  }), i = te({
-    mutationFn: (x) => Promise.resolve(Ua().deleteAttachment(x)),
-    onSuccess: o
+  }), i = () => a.invalidateQueries({ queryKey: r }), n = ae({
+    mutationFn: (d) => nr(t, d),
+    onSuccess: i
+  }), l = ae({
+    mutationFn: (d) => Promise.resolve(Ya().deleteAttachment(d)),
+    onSuccess: i
   });
   return {
-    attachments: l.data ?? [],
-    isLoading: l.isLoading,
+    attachments: o.data ?? [],
+    isLoading: o.isLoading,
     upload: n.mutateAsync,
-    remove: i.mutateAsync,
+    remove: l.mutateAsync,
     isUploading: n.isPending
   };
 }
-function nr({ taskId: t, readOnly: s = !1 }) {
-  var y, w;
-  const { attachments: a, upload: r, remove: l, isUploading: o } = ht(t), n = ie(), i = p.useRef(null), [x, u] = p.useState(!1), h = ne("Platform.Tasks.ShareExternally"), m = (w = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.currentUser) == null ? void 0 : w.id, d = (c) => !s || ne("Platform.Tasks.Edit") && !!m && c.creatorId === m, b = async (c, v) => {
+function ir({ taskId: t, readOnly: s = !1 }) {
+  var y, N;
+  const { attachments: a, upload: r, remove: o, isUploading: i } = gt(t), n = ie(), l = p.useRef(null), [d, u] = p.useState(!1), b = ne("Platform.Tasks.ShareExternally"), f = (N = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.currentUser) == null ? void 0 : N.id, x = (c) => !s || ne("Platform.Tasks.Edit") && !!f && c.creatorId === f, h = async (c, g) => {
     try {
-      await window.apya.platform.tasks.taskShare.setAttachmentGuestVisibility(c, v), n.invalidateQueries({ queryKey: ["task-attachments", t] });
-    } catch (D) {
-      E(D, "Görünürlük değiştirilemedi.");
+      await window.apya.platform.tasks.taskShare.setAttachmentGuestVisibility(c, g), n.invalidateQueries({ queryKey: ["task-attachments", t] });
+    } catch (T) {
+      F(T, "Görünürlük değiştirilemedi.");
     }
-  }, f = async (c) => {
-    var v, D, $;
+  }, m = async (c) => {
+    var g, T, $;
     if (c)
       try {
-        await r(c), ($ = (D = (v = window == null ? void 0 : window.abp) == null ? void 0 : v.notify) == null ? void 0 : D.success) == null || $.call(D, "Dosya yüklendi.");
-      } catch (K) {
-        E(K, "Dosya yüklenemedi.");
+        await r(c), ($ = (T = (g = window == null ? void 0 : window.abp) == null ? void 0 : g.notify) == null ? void 0 : T.success) == null || $.call(T, "Dosya yüklendi.");
+      } catch (M) {
+        F(M, "Dosya yüklenemedi.");
       } finally {
-        i.current && (i.current.value = "");
+        l.current && (l.current.value = "");
       }
-  }, N = async (c, v) => {
+  }, j = async (c, g) => {
     try {
-      await l(c);
-    } catch (D) {
-      E(D, `${v} silinemedi.`);
+      await o(c);
+    } catch (T) {
+      F(T, `${g} silinemedi.`);
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
     /* @__PURE__ */ e.jsx(
       "input",
       {
-        ref: i,
+        ref: l,
         type: "file",
         className: "hidden",
         onChange: (c) => {
-          var v;
-          return f((v = c.target.files) == null ? void 0 : v[0]);
+          var g;
+          return m((g = c.target.files) == null ? void 0 : g[0]);
         },
-        disabled: o
+        disabled: i
       }
     ),
     a.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Henüz dosya yüklenmemiş." }) : /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3", children: a.map((c) => {
-      const v = Ya(c.fileName);
+      const g = Ga(c.fileName);
       return /* @__PURE__ */ e.jsxs(
         "div",
         {
           className: "flex flex-col gap-2.5 p-3.5 rounded-[14px] border border-subtle bg-surface-base shadow-xs hover:border-focus hover:shadow-md",
           children: [
             /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
-              /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[38px] w-[38px] rounded-[10px] ${v.bg} ${v.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${v.icon} text-[15px]` }) }),
+              /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[38px] w-[38px] rounded-[10px] ${g.bg} ${g.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${g.icon} text-[15px]` }) }),
               /* @__PURE__ */ e.jsxs("div", { className: "min-w-0 flex-1", children: [
                 /* @__PURE__ */ e.jsx("div", { className: "truncate text-[12.5px] font-bold text-text-primary", title: c.fileName, children: c.fileName }),
-                /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: Ga(c.fileSize) })
+                /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: qa(c.fileSize) })
               ] })
             ] }),
-            h && !c.isGuestUpload && /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-1.5 text-[11px] text-text-tertiary cursor-pointer", children: [
+            b && !c.isGuestUpload && /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-1.5 text-[11px] text-text-tertiary cursor-pointer", children: [
               /* @__PURE__ */ e.jsx(
                 "input",
                 {
                   type: "checkbox",
                   checked: !!c.isVisibleToGuests,
-                  onChange: (D) => b(c.id, D.target.checked)
+                  onChange: (T) => h(c.id, T.target.checked)
                 }
               ),
               "Dış paylaşımda görünsün"
@@ -1050,13 +1050,13 @@ function nr({ taskId: t, readOnly: s = !1 }) {
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-download text-[11px]" })
                   }
                 ),
-                d(c) && /* @__PURE__ */ e.jsx(
+                x(c) && /* @__PURE__ */ e.jsx(
                   "button",
                   {
                     type: "button",
                     title: "Sil",
                     "aria-label": `${c.fileName} dosyasini sil`,
-                    onClick: () => N(c.id, c.fileName),
+                    onClick: () => j(c.id, c.fileName),
                     className: "flex items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary hover:bg-negative-subtle hover:text-negative cursor-pointer",
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
                   }
@@ -1075,76 +1075,76 @@ function nr({ taskId: t, readOnly: s = !1 }) {
         tabIndex: 0,
         onClick: () => {
           var c;
-          return (c = i.current) == null ? void 0 : c.click();
+          return (c = l.current) == null ? void 0 : c.click();
         },
         onKeyDown: (c) => {
-          var v;
-          c.key === "Enter" && ((v = i.current) == null || v.click());
+          var g;
+          c.key === "Enter" && ((g = l.current) == null || g.click());
         },
         onDragOver: (c) => {
-          c.preventDefault(), x || u(!0);
+          c.preventDefault(), d || u(!0);
         },
         onDragLeave: () => u(!1),
         onDrop: (c) => {
-          var v, D;
-          c.preventDefault(), u(!1), f((D = (v = c.dataTransfer) == null ? void 0 : v.files) == null ? void 0 : D[0]);
+          var g, T;
+          c.preventDefault(), u(!1), m((T = (g = c.dataTransfer) == null ? void 0 : g.files) == null ? void 0 : T[0]);
         },
-        className: `flex flex-col items-center justify-center gap-2.5 p-[34px] rounded-2xl border-2 border-dashed cursor-pointer transition-colors duration-fast ${x ? "border-focus bg-primary-subtle" : "border-strong bg-surface-base"}`,
+        className: `flex flex-col items-center justify-center gap-2.5 p-[34px] rounded-2xl border-2 border-dashed cursor-pointer transition-colors duration-fast ${d ? "border-focus bg-primary-subtle" : "border-strong bg-surface-base"}`,
         children: [
-          /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${o ? "fa-circle-notch fa-spin" : "fa-cloud-arrow-up"} text-[26px] ${x ? "text-primary" : "text-text-tertiary"}` }),
-          /* @__PURE__ */ e.jsx("span", { className: "text-[13.5px] font-bold text-text-primary", children: o ? "Yükleniyor…" : x ? "Bırakın, yükleyelim" : "Dosyaları buraya sürükleyin veya tıklayın" }),
+          /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${i ? "fa-circle-notch fa-spin" : "fa-cloud-arrow-up"} text-[26px] ${d ? "text-primary" : "text-text-tertiary"}` }),
+          /* @__PURE__ */ e.jsx("span", { className: "text-[13.5px] font-bold text-text-primary", children: i ? "Yükleniyor…" : d ? "Bırakın, yükleyelim" : "Dosyaları buraya sürükleyin veya tıklayın" }),
           /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "PNG, PDF, DOCX · max 25MB" })
         ]
       }
     )
   ] });
 }
-function ot() {
+function dt() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function ir(t) {
-  const s = ot();
+function lr(t) {
+  const s = dt();
   return s ? Promise.resolve(s.getChecklistItems(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Rt(t) {
-  const s = ie(), a = ["task-checklist", t], r = Q({
+function Yt(t) {
+  const s = ie(), a = ["task-checklist", t], r = H({
     queryKey: a,
-    queryFn: () => ir(t),
+    queryFn: () => lr(t),
     enabled: !!t,
     staleTime: 3e4,
     /* toggleChecklistItem ters çevirir; bayat gösterim yanlış yöne yazar (proje
        konsolu paneli aynı maddeyi React Query dışından değiştiriyor). */
     meta: { persist: !1 },
     retry: !1
-  }), l = () => s.invalidateQueries({ queryKey: a }), o = te({
-    mutationFn: (x) => Promise.resolve(ot().addChecklistItem(t, x)),
-    onSuccess: l
-  }), n = te({
-    mutationFn: (x) => Promise.resolve(ot().toggleChecklistItem(x)),
-    onSuccess: l
-  }), i = te({
-    mutationFn: (x) => Promise.resolve(ot().deleteChecklistItem(x)),
-    onSuccess: l
+  }), o = () => s.invalidateQueries({ queryKey: a }), i = ae({
+    mutationFn: (d) => Promise.resolve(dt().addChecklistItem(t, d)),
+    onSuccess: o
+  }), n = ae({
+    mutationFn: (d) => Promise.resolve(dt().toggleChecklistItem(d)),
+    onSuccess: o
+  }), l = ae({
+    mutationFn: (d) => Promise.resolve(dt().deleteChecklistItem(d)),
+    onSuccess: o
   });
   return {
     items: r.data ?? [],
     isLoading: r.isLoading,
-    addItem: o.mutateAsync,
+    addItem: i.mutateAsync,
     toggleItem: n.mutateAsync,
-    removeItem: i.mutateAsync
+    removeItem: l.mutateAsync
   };
 }
-function lr({ taskId: t, readOnly: s = !1 }) {
-  const { items: a, isLoading: r, addItem: l, toggleItem: o, removeItem: n } = Rt(t), [i, x] = p.useState(""), u = a.filter((d) => d.isDone).length, h = a.length ? Math.round(u / a.length * 100) : 0, m = async () => {
-    const d = i.trim();
-    if (!(!d || !t)) {
-      x("");
+function or({ taskId: t, readOnly: s = !1 }) {
+  const { items: a, isLoading: r, addItem: o, toggleItem: i, removeItem: n } = Yt(t), [l, d] = p.useState(""), u = a.filter((x) => x.isDone).length, b = a.length ? Math.round(u / a.length * 100) : 0, f = async () => {
+    const x = l.trim();
+    if (!(!x || !t)) {
+      d("");
       try {
-        await l(d);
-      } catch (b) {
-        x(d), E(b, "Madde eklenemedi.");
+        await o(x);
+      } catch (h) {
+        d(x), F(h, "Madde eklenemedi.");
       }
     }
   };
@@ -1160,52 +1160,52 @@ function lr({ taskId: t, readOnly: s = !1 }) {
       ] }),
       /* @__PURE__ */ e.jsxs("span", { className: "font-mono text-[11px] font-bold text-text-tertiary", children: [
         "%",
-        h
+        b
       ] })
     ] }),
     /* @__PURE__ */ e.jsx("div", { className: "h-1.5 mt-3.5 mb-2 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx(
       "div",
       {
         className: "h-full rounded-full bg-success transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)]",
-        style: { width: `${h}%` }
+        style: { width: `${b}%` }
       }
     ) }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1", children: [
       r && a.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 py-2 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }),
       !r && a.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 py-2 text-[12.5px] text-text-tertiary", children: s ? "Henüz madde yok." : "Henüz madde yok. Aşağıdan ilk maddeyi ekleyin." }),
-      a.map((d) => /* @__PURE__ */ e.jsxs("div", { className: "group flex items-center gap-[11px] px-2 py-[7px] rounded-[9px] hover:bg-surface-raised", children: [
+      a.map((x) => /* @__PURE__ */ e.jsxs("div", { className: "group flex items-center gap-[11px] px-2 py-[7px] rounded-[9px] hover:bg-surface-raised", children: [
         /* @__PURE__ */ e.jsx(
           "button",
           {
             type: "button",
             disabled: s,
-            "aria-label": d.isDone ? "Tamamlandı işaretini kaldır" : "Tamamlandı işaretle",
-            onClick: () => o(d.id).catch((b) => E(b, "Durum güncellenemedi.")),
-            className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] p-0 rounded-[5px] border-[1.5px] text-white ${s ? "cursor-default" : "cursor-pointer"} transition-colors duration-fast ${d.isDone ? "bg-success border-success" : "bg-transparent border-strong"}`,
-            children: d.isDone && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
+            "aria-label": x.isDone ? "Tamamlandı işaretini kaldır" : "Tamamlandı işaretle",
+            onClick: () => i(x.id).catch((h) => F(h, "Durum güncellenemedi.")),
+            className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] p-0 rounded-[5px] border-[1.5px] text-white ${s ? "cursor-default" : "cursor-pointer"} transition-colors duration-fast ${x.isDone ? "bg-success border-success" : "bg-transparent border-strong"}`,
+            children: x.isDone && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
           }
         ),
-        /* @__PURE__ */ e.jsx("span", { className: `flex-1 min-w-0 text-[13px] ${d.isDone ? "line-through text-text-tertiary font-medium" : "text-text-primary font-semibold"}`, children: d.text }),
+        /* @__PURE__ */ e.jsx("span", { className: `flex-1 min-w-0 text-[13px] ${x.isDone ? "line-through text-text-tertiary font-medium" : "text-text-primary font-semibold"}`, children: x.text }),
         !s && /* @__PURE__ */ e.jsx(
           "button",
           {
             type: "button",
             title: "Sil",
-            "aria-label": `${d.text} maddesini sil`,
-            onClick: () => n(d.id).catch((b) => E(b, "Madde silinemedi.")),
+            "aria-label": `${x.text} maddesini sil`,
+            onClick: () => n(x.id).catch((h) => F(h, "Madde silinemedi.")),
             className: "flex shrink-0 items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary opacity-0 group-hover:opacity-100 hover:bg-negative-subtle hover:text-negative cursor-pointer",
             children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
           }
         )
-      ] }, d.id)),
+      ] }, x.id)),
       !s && /* @__PURE__ */ e.jsx(
         "input",
         {
           type: "text",
-          value: i,
-          onChange: (d) => x(d.target.value),
-          onKeyDown: (d) => {
-            d.key === "Enter" && m();
+          value: l,
+          onChange: (x) => d(x.target.value),
+          onKeyDown: (x) => {
+            x.key === "Enter" && f();
           },
           placeholder: "Yeni madde yaz ve Enter'a bas…",
           "aria-label": "Yeni kontrol listesi maddesi",
@@ -1215,44 +1215,44 @@ function lr({ taskId: t, readOnly: s = !1 }) {
     ] })
   ] });
 }
-function or({ taskId: t, task: s }) {
-  const [a, r] = p.useState(""), [l, o] = p.useState(null), [n, i] = p.useState(""), [x, u] = p.useState(!1), h = ie(), m = (s == null ? void 0 : s.comments) ?? [], d = async (f) => {
-    var N, y, w;
-    if (f == null || f.preventDefault(), !(!a.trim() || x)) {
+function cr({ taskId: t, task: s }) {
+  const [a, r] = p.useState(""), [o, i] = p.useState(null), [n, l] = p.useState(""), [d, u] = p.useState(!1), b = ie(), f = (s == null ? void 0 : s.comments) ?? [], x = async (m) => {
+    var j, y, N;
+    if (m == null || m.preventDefault(), !(!a.trim() || d)) {
       u(!0);
       try {
         await Promise.resolve(
           window.apya.platform.tasks.task.addComment(t, a.trim())
-        ), r(""), h.invalidateQueries({ queryKey: ["task-detail", t] }), (w = (y = (N = window == null ? void 0 : window.abp) == null ? void 0 : N.notify) == null ? void 0 : y.success) == null || w.call(y, "Yorum eklendi.");
+        ), r(""), b.invalidateQueries({ queryKey: ["task-detail", t] }), (N = (y = (j = window == null ? void 0 : window.abp) == null ? void 0 : j.notify) == null ? void 0 : y.success) == null || N.call(y, "Yorum eklendi.");
       } catch (c) {
-        E(c, "Yorum eklenemedi.");
+        F(c, "Yorum eklenemedi.");
       } finally {
         u(!1);
       }
     }
-  }, b = async (f) => {
-    var N, y, w;
-    if (!(!n.trim() || x)) {
+  }, h = async (m) => {
+    var j, y, N;
+    if (!(!n.trim() || d)) {
       u(!0);
       try {
         await Promise.resolve(
-          window.apya.platform.tasks.task.replyToComment(f, n.trim())
-        ), i(""), o(null), h.invalidateQueries({ queryKey: ["task-detail", t] }), (w = (y = (N = window == null ? void 0 : window.abp) == null ? void 0 : N.notify) == null ? void 0 : y.success) == null || w.call(y, "Yanıt eklendi.");
+          window.apya.platform.tasks.task.replyToComment(m, n.trim())
+        ), l(""), i(null), b.invalidateQueries({ queryKey: ["task-detail", t] }), (N = (y = (j = window == null ? void 0 : window.abp) == null ? void 0 : j.notify) == null ? void 0 : y.success) == null || N.call(y, "Yanıt eklendi.");
       } catch (c) {
-        E(c, "Yanıt eklenemedi.");
+        F(c, "Yanıt eklenemedi.");
       } finally {
         u(!1);
       }
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "space-y-4", children: [
-    /* @__PURE__ */ e.jsxs("form", { onSubmit: d, className: "rounded-lg border border-default p-3 bg-surface-base", children: [
+    /* @__PURE__ */ e.jsxs("form", { onSubmit: x, className: "rounded-lg border border-default p-3 bg-surface-base", children: [
       /* @__PURE__ */ e.jsx(
         "textarea",
         {
           rows: 3,
           value: a,
-          onChange: (f) => r(f.target.value),
+          onChange: (m) => r(m.target.value),
           placeholder: "Bir yorum veya güncelleme yazın...",
           className: "w-full resize-none rounded-md border border-subtle bg-surface-elevated p-2 text-sm text-text-primary focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-border-focus"
         }
@@ -1262,74 +1262,74 @@ function or({ taskId: t, task: s }) {
         {
           type: "submit",
           variant: "primary",
-          disabled: !a.trim() || x,
-          isLoading: x,
+          disabled: !a.trim() || d,
+          isLoading: d,
           children: "Yorum Gönder"
         }
       ) })
     ] }),
-    m.length === 0 ? /* @__PURE__ */ e.jsx("div", { className: "py-8 text-center text-sm text-text-tertiary", children: "Henüz yorum yapılmamış. İlk yorumu siz yazın!" }) : /* @__PURE__ */ e.jsx("div", { className: "space-y-3", children: m.map((f) => /* @__PURE__ */ e.jsxs("div", { className: "rounded-lg border border-subtle p-3 bg-surface-elevated space-y-2", children: [
+    f.length === 0 ? /* @__PURE__ */ e.jsx("div", { className: "py-8 text-center text-sm text-text-tertiary", children: "Henüz yorum yapılmamış. İlk yorumu siz yazın!" }) : /* @__PURE__ */ e.jsx("div", { className: "space-y-3", children: f.map((m) => /* @__PURE__ */ e.jsxs("div", { className: "rounded-lg border border-subtle p-3 bg-surface-elevated space-y-2", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between text-xs text-text-secondary", children: [
-        /* @__PURE__ */ e.jsx("span", { className: "font-semibold text-text-primary", children: f.creatorUserName || f.creatorName || "Kullanıcı" }),
-        /* @__PURE__ */ e.jsx("span", { children: f.creationTime ? new Date(f.creationTime).toLocaleString("tr-TR") : "" })
+        /* @__PURE__ */ e.jsx("span", { className: "font-semibold text-text-primary", children: m.creatorUserName || m.creatorName || "Kullanıcı" }),
+        /* @__PURE__ */ e.jsx("span", { children: m.creationTime ? new Date(m.creationTime).toLocaleString("tr-TR") : "" })
       ] }),
-      /* @__PURE__ */ e.jsx("p", { className: "text-sm text-text-primary whitespace-pre-wrap", children: f.text }),
+      /* @__PURE__ */ e.jsx("p", { className: "text-sm text-text-primary whitespace-pre-wrap", children: m.text }),
       /* @__PURE__ */ e.jsx("div", { className: "flex justify-end", children: /* @__PURE__ */ e.jsx(
         re,
         {
           variant: "ghost",
           size: "sm",
-          onClick: () => o(l === f.id ? null : f.id),
+          onClick: () => i(o === m.id ? null : m.id),
           children: "Yanıtla"
         }
       ) }),
-      l === f.id && /* @__PURE__ */ e.jsxs("div", { className: "mt-2 pl-4 border-l-2 border-border-default space-y-2", children: [
+      o === m.id && /* @__PURE__ */ e.jsxs("div", { className: "mt-2 pl-4 border-l-2 border-border-default space-y-2", children: [
         /* @__PURE__ */ e.jsx(
           "textarea",
           {
             rows: 2,
             value: n,
-            onChange: (N) => i(N.target.value),
+            onChange: (j) => l(j.target.value),
             placeholder: "Yanıtınızı yazın...",
             className: "w-full resize-none rounded-md border border-subtle bg-surface-base p-2 text-xs text-text-primary focus-visible:outline-none"
           }
         ),
         /* @__PURE__ */ e.jsxs("div", { className: "flex justify-end gap-2", children: [
-          /* @__PURE__ */ e.jsx(re, { variant: "ghost", size: "sm", onClick: () => o(null), children: "İptal" }),
-          /* @__PURE__ */ e.jsx(re, { variant: "primary", size: "sm", disabled: !n.trim() || x, onClick: () => b(f.id), children: "Gönder" })
+          /* @__PURE__ */ e.jsx(re, { variant: "ghost", size: "sm", onClick: () => i(null), children: "İptal" }),
+          /* @__PURE__ */ e.jsx(re, { variant: "primary", size: "sm", disabled: !n.trim() || d, onClick: () => h(m.id), children: "Gönder" })
         ] })
       ] }),
-      f.replies && f.replies.length > 0 && /* @__PURE__ */ e.jsx("div", { className: "mt-3 pl-4 border-l-2 border-border-subtle space-y-2", children: f.replies.map((N) => /* @__PURE__ */ e.jsxs("div", { className: "rounded bg-surface-base p-2 space-y-1", children: [
+      m.replies && m.replies.length > 0 && /* @__PURE__ */ e.jsx("div", { className: "mt-3 pl-4 border-l-2 border-border-subtle space-y-2", children: m.replies.map((j) => /* @__PURE__ */ e.jsxs("div", { className: "rounded bg-surface-base p-2 space-y-1", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between text-xs text-text-tertiary", children: [
-          /* @__PURE__ */ e.jsx("span", { className: "font-medium text-text-secondary", children: N.creatorUserName || N.creatorName || "Kullanıcı" }),
-          /* @__PURE__ */ e.jsx("span", { children: N.creationTime ? new Date(N.creationTime).toLocaleString("tr-TR") : "" })
+          /* @__PURE__ */ e.jsx("span", { className: "font-medium text-text-secondary", children: j.creatorUserName || j.creatorName || "Kullanıcı" }),
+          /* @__PURE__ */ e.jsx("span", { children: j.creationTime ? new Date(j.creationTime).toLocaleString("tr-TR") : "" })
         ] }),
-        /* @__PURE__ */ e.jsx("p", { className: "text-xs text-text-primary", children: N.text })
-      ] }, N.id)) })
-    ] }, f.id)) })
+        /* @__PURE__ */ e.jsx("p", { className: "text-xs text-text-primary", children: j.text })
+      ] }, j.id)) })
+    ] }, m.id)) })
   ] });
 }
-function gt() {
+function jt() {
   var t, s, a;
   return ((a = (s = (t = window == null ? void 0 : window.apya) == null ? void 0 : t.platform) == null ? void 0 : s.tasks) == null ? void 0 : a.taskShare) ?? null;
 }
-function cr(t) {
-  const s = ie(), a = ["task-share-links", t], r = Q({
+function dr(t) {
+  const s = ie(), a = ["task-share-links", t], r = H({
     queryKey: a,
     queryFn: () => {
-      const i = gt();
-      return i ? Promise.resolve(i.getList(t)) : Promise.reject(new Error("Paylaşım servisi yüklenmedi."));
+      const l = jt();
+      return l ? Promise.resolve(l.getList(t)) : Promise.reject(new Error("Paylaşım servisi yüklenmedi."));
     },
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), l = () => s.invalidateQueries({ queryKey: a }), o = te({
-    mutationFn: (i) => Promise.resolve(gt().create({ ...i, taskId: t })),
-    onSuccess: l
-  }), n = te({
-    mutationFn: (i) => Promise.resolve(gt().revoke(i)),
-    onSuccess: l
+  }), o = () => s.invalidateQueries({ queryKey: a }), i = ae({
+    mutationFn: (l) => Promise.resolve(jt().create({ ...l, taskId: t })),
+    onSuccess: o
+  }), n = ae({
+    mutationFn: (l) => Promise.resolve(jt().revoke(l)),
+    onSuccess: o
   });
   return {
     links: r.data ?? [],
@@ -1338,12 +1338,12 @@ function cr(t) {
        paylaşılmadı" yazıyordu — paylaşımı olan görevde bile. */
     isPending: r.isPending,
     error: r.error,
-    create: o.mutateAsync,
+    create: i.mutateAsync,
     revoke: n.mutateAsync,
-    isCreating: o.isPending
+    isCreating: i.isPending
   };
 }
-const ta = {
+const aa = {
   recipientName: "",
   recipientEmail: "",
   lifetimeDays: 14,
@@ -1351,53 +1351,53 @@ const ta = {
   allowUpload: !0,
   allowDownload: !0
 };
-function dr(t) {
+function xr(t) {
   return t ? new Date(t).toLocaleDateString("tr-TR") : "—";
 }
-function xr({ taskId: t }) {
-  const { links: s, isPending: a, create: r, revoke: l, isCreating: o } = cr(t), [n, i] = p.useState(ta), [x, u] = p.useState(null);
+function ur({ taskId: t }) {
+  const { links: s, isPending: a, create: r, revoke: o, isCreating: i } = dr(t), [n, l] = p.useState(aa), [d, u] = p.useState(null);
   if (!ne("Platform.Tasks.ShareExternally"))
     return /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Görevi ekip dışıyla paylaşma yetkiniz yok." });
-  const m = (y) => (w) => {
-    const c = w.target.type === "checkbox" ? w.target.checked : w.target.value;
-    i((v) => ({ ...v, [y]: c }));
-  }, d = async (y) => {
+  const f = (y) => (N) => {
+    const c = N.target.type === "checkbox" ? N.target.checked : N.target.value;
+    l((g) => ({ ...g, [y]: c }));
+  }, x = async (y) => {
     if (y.preventDefault(), !!n.recipientName.trim())
       try {
-        const w = await r({
+        const N = await r({
           ...n,
           recipientName: n.recipientName.trim(),
           // QA-41: boş e-posta "yok" demektir; "" gönderilirse sunucu doğrulaması reddeder.
           recipientEmail: n.recipientEmail.trim() || null,
           lifetimeDays: Number(n.lifetimeDays) || 14
         });
-        u(w), i(ta);
-      } catch (w) {
-        E(w, "Paylaşım linki üretilemedi.");
+        u(N), l(aa);
+      } catch (N) {
+        F(N, "Paylaşım linki üretilemedi.");
       }
-  }, b = (y) => `${window.location.origin}${y}`, f = (y) => {
-    var w, c, v, D;
-    (w = navigator.clipboard) == null || w.writeText(b(y)), (D = (v = (c = window == null ? void 0 : window.abp) == null ? void 0 : c.notify) == null ? void 0 : v.info) == null || D.call(v, "Bağlantı kopyalandı.");
-  }, N = async (y) => {
+  }, h = (y) => `${window.location.origin}${y}`, m = (y) => {
+    var N, c, g, T;
+    (N = navigator.clipboard) == null || N.writeText(h(y)), (T = (g = (c = window == null ? void 0 : window.abp) == null ? void 0 : c.notify) == null ? void 0 : g.info) == null || T.call(g, "Bağlantı kopyalandı.");
+  }, j = async (y) => {
     try {
-      await l(y);
-    } catch (w) {
-      E(w, "Bağlantı iptal edilemedi.");
+      await o(y);
+    } catch (N) {
+      F(N, "Bağlantı iptal edilemedi.");
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
-    x && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2 rounded-[14px] border border-focus bg-primary-subtle p-3.5", children: [
+    d && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2 rounded-[14px] border border-focus bg-primary-subtle p-3.5", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "text-[12.5px] font-bold text-text-primary", children: [
         "Bağlantı hazır — ",
         /* @__PURE__ */ e.jsx("span", { className: "font-normal", children: "şimdi kopyalayın, bir daha gösterilmeyecek." })
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "flex flex-wrap items-center gap-2", children: [
-        /* @__PURE__ */ e.jsx("code", { className: "min-w-0 flex-1 truncate rounded-[8px] bg-surface-base px-2.5 py-2 font-mono text-[11.5px] text-text-secondary", children: b(x.url) }),
+        /* @__PURE__ */ e.jsx("code", { className: "min-w-0 flex-1 truncate rounded-[8px] bg-surface-base px-2.5 py-2 font-mono text-[11.5px] text-text-secondary", children: h(d.url) }),
         /* @__PURE__ */ e.jsx(
           "button",
           {
             type: "button",
-            onClick: () => f(x.url),
+            onClick: () => m(d.url),
             className: "rounded-[8px] bg-primary px-3 py-2 text-[12px] font-bold text-white cursor-pointer",
             children: "Kopyala"
           }
@@ -1413,7 +1413,7 @@ function xr({ taskId: t }) {
         )
       ] })
     ] }),
-    /* @__PURE__ */ e.jsxs("form", { onSubmit: d, className: "flex flex-col gap-2.5 rounded-[14px] border border-subtle bg-surface-base p-3.5", children: [
+    /* @__PURE__ */ e.jsxs("form", { onSubmit: x, className: "flex flex-col gap-2.5 rounded-[14px] border border-subtle bg-surface-base p-3.5", children: [
       /* @__PURE__ */ e.jsx("div", { className: "text-[12.5px] font-bold text-text-primary", children: "Yeni paylaşım bağlantısı" }),
       /* @__PURE__ */ e.jsxs("div", { className: "flex flex-wrap gap-2.5", children: [
         /* @__PURE__ */ e.jsx(
@@ -1422,7 +1422,7 @@ function xr({ taskId: t }) {
             type: "text",
             required: !0,
             value: n.recipientName,
-            onChange: m("recipientName"),
+            onChange: f("recipientName"),
             placeholder: "Kime? (ad soyad)",
             "aria-label": "Alıcının adı soyadı",
             className: "min-w-0 flex-[2_1_180px] rounded-[8px] border border-default bg-surface-raised px-2.5 py-2 text-[12.5px] text-text-primary"
@@ -1433,7 +1433,7 @@ function xr({ taskId: t }) {
           {
             type: "email",
             value: n.recipientEmail,
-            onChange: m("recipientEmail"),
+            onChange: f("recipientEmail"),
             placeholder: "E-posta (isteğe bağlı)",
             "aria-label": "Alıcının e-postası (isteğe bağlı)",
             className: "min-w-0 flex-[2_1_180px] rounded-[8px] border border-default bg-surface-raised px-2.5 py-2 text-[12.5px] text-text-primary"
@@ -1447,7 +1447,7 @@ function xr({ taskId: t }) {
               min: "1",
               max: "90",
               value: n.lifetimeDays,
-              onChange: m("lifetimeDays"),
+              onChange: f("lifetimeDays"),
               title: "Geçerlilik (gün)",
               "aria-label": "Geçerlilik süresi (gün)",
               className: "w-[72px] rounded-[8px] border border-default bg-surface-raised px-2.5 py-2 text-[12.5px] text-text-primary"
@@ -1458,15 +1458,15 @@ function xr({ taskId: t }) {
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "flex flex-wrap gap-x-4 gap-y-1.5 text-[12px] text-text-secondary", children: [
         /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-1.5 cursor-pointer", children: [
-          /* @__PURE__ */ e.jsx("input", { type: "checkbox", checked: n.allowComment, onChange: m("allowComment") }),
+          /* @__PURE__ */ e.jsx("input", { type: "checkbox", checked: n.allowComment, onChange: f("allowComment") }),
           "Yorum yazabilsin"
         ] }),
         /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-1.5 cursor-pointer", children: [
-          /* @__PURE__ */ e.jsx("input", { type: "checkbox", checked: n.allowUpload, onChange: m("allowUpload") }),
+          /* @__PURE__ */ e.jsx("input", { type: "checkbox", checked: n.allowUpload, onChange: f("allowUpload") }),
           "Dosya yükleyebilsin"
         ] }),
         /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-1.5 cursor-pointer", children: [
-          /* @__PURE__ */ e.jsx("input", { type: "checkbox", checked: n.allowDownload, onChange: m("allowDownload") }),
+          /* @__PURE__ */ e.jsx("input", { type: "checkbox", checked: n.allowDownload, onChange: f("allowDownload") }),
           "Dosya indirebilsin"
         ] })
       ] }),
@@ -1476,9 +1476,9 @@ function xr({ taskId: t }) {
           "button",
           {
             type: "submit",
-            disabled: o,
+            disabled: i,
             className: "shrink-0 rounded-[8px] bg-primary px-3.5 py-2 text-[12px] font-bold text-white cursor-pointer disabled:opacity-60",
-            children: o ? "Üretiliyor…" : "Bağlantı üret"
+            children: i ? "Üretiliyor…" : "Bağlantı üret"
           }
         )
       ] })
@@ -1497,7 +1497,7 @@ function xr({ taskId: t }) {
               ] }) : null
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "text-[11.5px] text-text-tertiary", children: [
-              y.isActive ? `${dr(y.expiresAt)} tarihine kadar geçerli` : y.revokedAt ? "İptal edildi" : "Süresi doldu",
+              y.isActive ? `${xr(y.expiresAt)} tarihine kadar geçerli` : y.revokedAt ? "İptal edildi" : "Süresi doldu",
               " · ",
               y.accessCount,
               " erişim",
@@ -1510,7 +1510,7 @@ function xr({ taskId: t }) {
             "button",
             {
               type: "button",
-              onClick: () => N(y.id),
+              onClick: () => j(y.id),
               className: "shrink-0 rounded-[8px] px-3 py-1.5 text-[12px] font-bold text-text-negative cursor-pointer hover:bg-negative-subtle",
               children: "İptal et"
             }
@@ -1521,7 +1521,7 @@ function xr({ taskId: t }) {
     )) })
   ] });
 }
-function ur({ task: t }) {
+function mr({ task: t }) {
   var a;
   const s = [];
   return t != null && t.creationTime && s.push({
@@ -1531,7 +1531,7 @@ function ur({ task: t }) {
     fg: "text-success",
     actor: t.creatorUserName || t.creatorName || "Sistem / Kullanıcı",
     event: "görevi oluşturdu",
-    time: xt(t.creationTime)
+    time: mt(t.creationTime)
   }), t != null && t.lastModificationTime && s.push({
     id: "modified",
     icon: "fa-pen",
@@ -1539,7 +1539,7 @@ function ur({ task: t }) {
     fg: "text-warning",
     actor: t.lastModifierUserName || t.lastModifierName || "Kullanıcı",
     event: "görevi güncelledi",
-    time: xt(t.lastModificationTime)
+    time: mt(t.lastModificationTime)
   }), (a = t == null ? void 0 : t.attachments) != null && a.length && s.push({
     id: "files",
     icon: "fa-paperclip",
@@ -1550,12 +1550,12 @@ function ur({ task: t }) {
     time: ""
   }), /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
     /* @__PURE__ */ e.jsx("h4", { className: "m-0 text-[14px] font-bold text-text-primary", children: "Aktivite Zaman Çizelgesi" }),
-    s.length === 0 ? /* @__PURE__ */ e.jsx("div", { className: "rounded-2xl border border-subtle bg-surface-base p-5 shadow-xs", children: /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Aktivite kaydı bulunamadı." }) }) : /* @__PURE__ */ e.jsx("div", { className: "rounded-2xl border border-subtle bg-surface-base p-5 shadow-xs", children: s.map((r, l) => {
-      const o = l === s.length - 1;
-      return /* @__PURE__ */ e.jsxs("div", { className: `flex items-start gap-3.5 ${o ? "" : "pb-[18px]"}`, children: [
+    s.length === 0 ? /* @__PURE__ */ e.jsx("div", { className: "rounded-2xl border border-subtle bg-surface-base p-5 shadow-xs", children: /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Aktivite kaydı bulunamadı." }) }) : /* @__PURE__ */ e.jsx("div", { className: "rounded-2xl border border-subtle bg-surface-base p-5 shadow-xs", children: s.map((r, o) => {
+      const i = o === s.length - 1;
+      return /* @__PURE__ */ e.jsxs("div", { className: `flex items-start gap-3.5 ${i ? "" : "pb-[18px]"}`, children: [
         /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col items-center shrink-0 self-stretch", children: [
           /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-7 w-7 rounded-full ${r.bg} ${r.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${r.icon} text-[11px]` }) }),
-          !o && /* @__PURE__ */ e.jsx("span", { className: "flex-1 w-0.5 mt-1.5 rounded-sm bg-subtle" })
+          !i && /* @__PURE__ */ e.jsx("span", { className: "flex-1 w-0.5 mt-1.5 rounded-sm bg-subtle" })
         ] }),
         /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0 pt-1", children: [
           /* @__PURE__ */ e.jsxs("div", { className: "text-[12.5px] leading-[1.55] text-text-secondary", children: [
@@ -1569,7 +1569,7 @@ function ur({ task: t }) {
     }) })
   ] });
 }
-const Ae = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
+const Be = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
@@ -1585,22 +1585,22 @@ function pr({ label: t, value: s, hint: a }) {
     ] })
   ] });
 }
-function mr(t, s) {
-  return Q({
+function fr(t, s) {
+  return H({
     queryKey: ["task-history", t, s ?? null],
     queryFn: () => {
-      var r, l, o;
-      const a = (o = (l = (r = window == null ? void 0 : window.apya) == null ? void 0 : r.platform) == null ? void 0 : l.tasks) == null ? void 0 : o.task;
+      var r, o, i;
+      const a = (i = (o = (r = window == null ? void 0 : window.apya) == null ? void 0 : r.platform) == null ? void 0 : o.tasks) == null ? void 0 : i.task;
       return a ? Promise.resolve(a.getHistory(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
     },
     enabled: !!t,
     meta: { persist: !1 }
   });
 }
-function fr({ entry: t }) {
+function hr({ entry: t }) {
   return /* @__PURE__ */ e.jsxs("li", { className: "flex flex-col gap-1 px-3.5 py-3", children: [
     /* @__PURE__ */ e.jsxs("span", { className: "text-[12px] text-text-tertiary", children: [
-      /* @__PURE__ */ e.jsx("span", { className: "font-mono", children: Ae(t.changeTime) }),
+      /* @__PURE__ */ e.jsx("span", { className: "font-mono", children: Be(t.changeTime) }),
       t.changedBy ? ` · ${t.changedBy}` : "",
       t.kind !== "Güncellendi" ? ` · ${t.kind}` : ""
     ] }),
@@ -1618,26 +1618,26 @@ function fr({ entry: t }) {
 }
 function br({ task: t = {}, nameById: s }) {
   const a = (n) => {
-    var i;
-    return n && ((i = s == null ? void 0 : s.get) == null ? void 0 : i.call(s, n)) || null;
-  }, r = mr(t.id, t.lastModificationTime), l = r.data ?? [], o = [
+    var l;
+    return n && ((l = s == null ? void 0 : s.get) == null ? void 0 : l.call(s, n)) || null;
+  }, r = fr(t.id, t.lastModificationTime), o = r.data ?? [], i = [
     { label: "Görev kodu", value: t.code || "—" },
     {
       label: "Oluşturulma",
-      value: Ae(t.creationTime),
+      value: Be(t.creationTime),
       hint: a(t.creatorId) ? `${a(t.creatorId)} tarafından` : null
     },
     {
       label: "Son güncelleme",
-      value: Ae(t.lastModificationTime) ?? "Henüz güncellenmedi",
+      value: Be(t.lastModificationTime) ?? "Henüz güncellenmedi",
       hint: a(t.lastModifierId) ? `${a(t.lastModifierId)} tarafından` : null
     },
-    { label: "Planlanan başlangıç", value: Ae(t.startDate) },
-    { label: "Termin", value: Ae(t.dueDate) }
+    { label: "Planlanan başlangıç", value: Be(t.startDate) },
+    { label: "Termin", value: Be(t.dueDate) }
   ];
-  return t.completedDate && o.push({ label: "Tamamlanma", value: Ae(t.completedDate) }), t.cancelledDate && o.push({
+  return t.completedDate && i.push({ label: "Tamamlanma", value: Be(t.completedDate) }), t.cancelledDate && i.push({
     label: "İptal",
-    value: Ae(t.cancelledDate),
+    value: Be(t.cancelledDate),
     hint: t.cancelReason || null
   }), /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "overflow-hidden rounded-2xl border border-subtle bg-surface-base shadow-xs", children: [
@@ -1645,7 +1645,7 @@ function br({ task: t = {}, nameById: s }) {
         /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-clock-rotate-left text-[13px] text-text-tertiary" }),
         /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[13.5px] font-bold text-text-primary", children: "Kayıt bilgileri" })
       ] }),
-      /* @__PURE__ */ e.jsx("div", { className: "divide-y divide-subtle", children: o.map((n) => /* @__PURE__ */ e.jsx(pr, { ...n }, n.label)) })
+      /* @__PURE__ */ e.jsx("div", { className: "divide-y divide-subtle", children: i.map((n) => /* @__PURE__ */ e.jsx(pr, { ...n }, n.label)) })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "overflow-hidden rounded-2xl border border-subtle bg-surface-base shadow-xs", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 px-3.5 py-3 border-b border-subtle bg-surface-raised", children: [
@@ -1654,154 +1654,154 @@ function br({ task: t = {}, nameById: s }) {
       ] }),
       r.isPending && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }),
       r.isError && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Geçmiş yüklenemedi." }),
-      r.isSuccess && !l.length && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Henüz kayıtlı değişiklik yok." }),
-      l.length > 0 && /* @__PURE__ */ e.jsx("ul", { className: "m-0 p-0 list-none divide-y divide-subtle", children: l.map((n, i) => /* @__PURE__ */ e.jsx(fr, { entry: n }, i)) })
+      r.isSuccess && !o.length && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Henüz kayıtlı değişiklik yok." }),
+      o.length > 0 && /* @__PURE__ */ e.jsx("ul", { className: "m-0 p-0 list-none divide-y divide-subtle", children: o.map((n, l) => /* @__PURE__ */ e.jsx(hr, { entry: n }, l)) })
     ] })
   ] });
 }
-function hr(t) {
-  var a, r, l;
-  const s = (l = (r = (a = window == null ? void 0 : window.apya) == null ? void 0 : a.platform) == null ? void 0 : r.projectBudgets) == null ? void 0 : l.projectBudget;
+function yr(t) {
+  var a, r, o;
+  const s = (o = (r = (a = window == null ? void 0 : window.apya) == null ? void 0 : a.platform) == null ? void 0 : r.projectBudgets) == null ? void 0 : o.projectBudget;
   return s != null && s.getRecordFormLookup ? Promise.resolve(s.getRecordFormLookup(t)) : Promise.reject(new Error("Bütçe servisi yüklenmedi."));
 }
-function yr(t) {
-  var l;
-  const s = ne("Platform.Projects.ViewBudget"), a = Q({
+function gr(t) {
+  var o;
+  const s = ne("Platform.Projects.ViewBudget"), a = H({
     queryKey: ["task-detail", "budget-lines", t],
-    queryFn: () => hr(t),
+    queryFn: () => yr(t),
     enabled: !!t && s,
     staleTime: 6e4,
     retry: !1
-  }), r = ((l = a.data) == null ? void 0 : l.lines) ?? [];
+  }), r = ((o = a.data) == null ? void 0 : o.lines) ?? [];
   return {
     lines: r,
-    options: r.map((o) => ({ value: o.id, label: o.code ? `${o.code} · ${o.name}` : o.name })),
+    options: r.map((i) => ({ value: i.id, label: i.code ? `${i.code} · ${i.name}` : i.name })),
     canViewBudget: s,
     isLoading: a.isLoading
   };
 }
-function ut(t) {
+function pt(t) {
   var a, r;
   const s = (r = (a = window == null ? void 0 : window.abp) == null ? void 0 : a.ajax) == null ? void 0 : r.call(a, t);
-  return s ? new Promise((l, o) => {
-    s.done(l).fail(o);
+  return s ? new Promise((o, i) => {
+    s.done(o).fail(i);
   }) : Promise.reject(new Error("ABP köprüsü yüklenmedi."));
 }
-function pt(t, s = {}) {
-  var l;
-  const a = ((l = window == null ? void 0 : window.abp) == null ? void 0 : l.appPath) ?? "/", r = new URLSearchParams({ handler: t });
-  return Object.entries(s).forEach(([o, n]) => {
-    n != null && n !== "" && r.append(o, n);
+function ft(t, s = {}) {
+  var o;
+  const a = ((o = window == null ? void 0 : window.abp) == null ? void 0 : o.appPath) ?? "/", r = new URLSearchParams({ handler: t });
+  return Object.entries(s).forEach(([i, n]) => {
+    n != null && n !== "" && r.append(i, n);
   }), `${a}Documents/Matching?${r.toString()}`;
 }
-const Va = () => ne("Platform.Documents"), gr = () => ne("Platform.Documents.ManageMeta");
-function vr(t) {
-  const s = !!t && Va(), a = Q({
+const _a = () => ne("Platform.Documents"), vr = () => ne("Platform.Documents.ManageMeta");
+function jr(t) {
+  const s = !!t && _a(), a = H({
     queryKey: ["task-detail", "expense-matches", t],
-    queryFn: () => ut({ url: pt("Matches", { projectId: t }), type: "GET" }),
+    queryFn: () => pt({ url: ft("Matches", { projectId: t }), type: "GET" }),
     enabled: s,
     staleTime: 6e4,
     meta: { persist: !1 },
     retry: !1
   }), r = /* @__PURE__ */ new Map();
-  return (a.data ?? []).forEach((l) => {
-    r.has(l.expenseId) || r.set(l.expenseId, []), r.get(l.expenseId).push(l);
+  return (a.data ?? []).forEach((o) => {
+    r.has(o.expenseId) || r.set(o.expenseId, []), r.get(o.expenseId).push(o);
   }), { byExpense: r, enabled: s, isLoading: a.isLoading };
 }
-function jr(t, s) {
-  const a = Q({
+function Nr(t, s) {
+  const a = H({
     queryKey: ["task-detail", "expense-candidates", t],
-    queryFn: () => ut({ url: pt("Candidates", { expenseId: t }), type: "GET" }),
-    enabled: !!t && s && Va(),
+    queryFn: () => pt({ url: ft("Candidates", { expenseId: t }), type: "GET" }),
+    enabled: !!t && s && _a(),
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
   });
   return { candidates: a.data ?? [], isLoading: a.isLoading };
 }
-function Nr(t) {
-  const s = ie(), a = (o) => {
-    s.invalidateQueries({ queryKey: ["task-detail", "expense-matches", t] }), s.invalidateQueries({ queryKey: ["task-detail", "expense-candidates", o] });
-  }, r = te({
-    mutationFn: ({ documentFileId: o, expenseId: n, score: i }) => ut({
-      url: pt("CreateMatch"),
+function wr(t) {
+  const s = ie(), a = (i) => {
+    s.invalidateQueries({ queryKey: ["task-detail", "expense-matches", t] }), s.invalidateQueries({ queryKey: ["task-detail", "expense-candidates", i] });
+  }, r = ae({
+    mutationFn: ({ documentFileId: i, expenseId: n, score: l }) => pt({
+      url: ft("CreateMatch"),
       type: "POST",
       contentType: "application/json",
-      data: JSON.stringify({ documentFileId: o, expenseId: n, score: i ?? 0 })
+      data: JSON.stringify({ documentFileId: i, expenseId: n, score: l ?? 0 })
     }),
-    onSuccess: (o, n) => a(n.expenseId)
-  }), l = te({
-    mutationFn: ({ matchId: o }) => ut({ url: pt("RemoveMatch", { matchId: o }), type: "POST" }),
-    onSuccess: (o, n) => a(n.expenseId)
+    onSuccess: (i, n) => a(n.expenseId)
+  }), o = ae({
+    mutationFn: ({ matchId: i }) => pt({ url: ft("RemoveMatch", { matchId: i }), type: "POST" }),
+    onSuccess: (i, n) => a(n.expenseId)
   });
-  return { link: r, unlink: l, isBusy: r.isPending || l.isPending };
+  return { link: r, unlink: o, isBusy: r.isPending || o.isPending };
 }
-function wr(t) {
+function kr(t) {
   return t == null ? "—" : new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }).format(t);
 }
-function kr({ expenseId: t, projectId: s, matches: a }) {
-  const { candidates: r, isLoading: l } = jr(t, !0), { link: o, unlink: n, isBusy: i } = Nr(s), x = gr(), u = new Set(a.map((m) => m.documentFileId)), h = r.filter((m) => !u.has(m.documentFileId));
+function Cr({ expenseId: t, projectId: s, matches: a }) {
+  const { candidates: r, isLoading: o } = Nr(t, !0), { link: i, unlink: n, isBusy: l } = wr(s), d = vr(), u = new Set(a.map((f) => f.documentFileId)), b = r.filter((f) => !u.has(f.documentFileId));
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3 px-4 pb-3.5 pt-1 bg-surface-raised", children: [
     a.length > 0 && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Bağlı evraklar" }),
-      a.map((m) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
+      a.map((f) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
         /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-paperclip text-[11px] text-text-tertiary" }),
-        /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12px] text-text-primary", children: m.documentFileName }),
-        m.annexNumber && /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary", children: [
+        /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12px] text-text-primary", children: f.documentFileName }),
+        f.annexNumber && /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary", children: [
           "EK-",
-          m.annexNumber
+          f.annexNumber
         ] }),
-        x && /* @__PURE__ */ e.jsx(
+        d && /* @__PURE__ */ e.jsx(
           re,
           {
             type: "button",
             variant: "ghost",
             size: "sm",
-            disabled: i,
+            disabled: l,
             onClick: () => n.mutate(
-              { matchId: m.id, expenseId: t },
-              { onError: (d) => E(d, "Evrak bağı kaldırılamadı.") }
+              { matchId: f.id, expenseId: t },
+              { onError: (x) => F(x, "Evrak bağı kaldırılamadı.") }
             ),
             children: "Kaldır"
           }
         )
-      ] }, m.id))
+      ] }, f.id))
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Aday evraklar" }),
-      l && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "Adaylar aranıyor…" }),
-      !l && h.length === 0 && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "Eşleşen aday yok. Evrak Belgeler modülünden yüklenip buradan bağlanır." }),
-      h.map((m) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
+      o && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "Adaylar aranıyor…" }),
+      !o && b.length === 0 && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "Eşleşen aday yok. Evrak Belgeler modülünden yüklenip buradan bağlanır." }),
+      b.map((f) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
         /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-file-lines text-[11px] text-text-tertiary" }),
-        /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12px] text-text-primary", children: m.displayName }),
+        /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12px] text-text-primary", children: f.displayName }),
         /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: [
-          wr(m.amount),
+          kr(f.amount),
           " · ",
-          Re(m.documentDate)
+          Ge(f.documentDate)
         ] }),
-        /* @__PURE__ */ e.jsxs("span", { className: `shrink-0 font-mono text-[11px] font-bold ${m.isStrong ? "text-success" : "text-text-tertiary"}`, children: [
+        /* @__PURE__ */ e.jsxs("span", { className: `shrink-0 font-mono text-[11px] font-bold ${f.isStrong ? "text-success" : "text-text-tertiary"}`, children: [
           "%",
-          m.score
+          f.score
         ] }),
-        x && /* @__PURE__ */ e.jsx(
+        d && /* @__PURE__ */ e.jsx(
           re,
           {
             type: "button",
             variant: "outline",
             size: "sm",
-            disabled: i,
-            onClick: () => o.mutate(
-              { documentFileId: m.documentFileId, expenseId: t, score: m.score },
-              { onError: (d) => E(d, "Evrak bağlanamadı.") }
+            disabled: l,
+            onClick: () => i.mutate(
+              { documentFileId: f.documentFileId, expenseId: t, score: f.score },
+              { onError: (x) => F(x, "Evrak bağlanamadı.") }
             ),
             children: "Bağla"
           }
         )
-      ] }, m.documentFileId))
+      ] }, f.documentFileId))
     ] })
   ] });
 }
-function ve(t, s) {
+function ye(t, s) {
   const a = s || "TRY";
   try {
     return new Intl.NumberFormat("tr-TR", { style: "currency", currency: a, minimumFractionDigits: 2 }).format(t || 0);
@@ -1809,30 +1809,30 @@ function ve(t, s) {
     return `${(t || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ${a}`.trim();
   }
 }
-const Cr = ["pointerdown", "focusin", "focusout", "wheel", "touchmove"], Dr = (t) => t.stopPropagation();
-function Tr(t, s, a, r) {
-  var x, u, h, m, d, b, f;
-  const l = (x = window == null ? void 0 : window.abp) == null ? void 0 : x.ModalManager;
-  if (!l) {
-    (m = (h = (u = window == null ? void 0 : window.abp) == null ? void 0 : u.notify) == null ? void 0 : h.error) == null || m.call(h, "Kayıt formu yüklenemedi."), r == null || r();
+const Tr = ["pointerdown", "focusin", "focusout", "wheel", "touchmove"], Dr = (t) => t.stopPropagation();
+function Sr(t, s, a, r) {
+  var d, u, b, f, x, h, m;
+  const o = (d = window == null ? void 0 : window.abp) == null ? void 0 : d.ModalManager;
+  if (!o) {
+    (f = (b = (u = window == null ? void 0 : window.abp) == null ? void 0 : u.notify) == null ? void 0 : b.error) == null || f.call(b, "Kayıt formu yüklenemedi."), r == null || r();
     return;
   }
-  const o = ((d = window == null ? void 0 : window.abp) == null ? void 0 : d.appPath) ?? "/";
-  (f = (b = document.activeElement) == null ? void 0 : b.blur) == null || f.call(b);
-  const n = new l({ viewUrl: `${o}${t}?TaskId=${s}` });
+  const i = ((x = window == null ? void 0 : window.abp) == null ? void 0 : x.appPath) ?? "/";
+  (m = (h = document.activeElement) == null ? void 0 : h.blur) == null || m.call(h);
+  const n = new o({ viewUrl: `${i}${t}?TaskId=${s}` });
   n.onResult(() => a == null ? void 0 : a()), n.onOpen(() => r == null ? void 0 : r()), n.open();
-  const i = document.getElementById(n.getModalId());
-  i && (i.setAttribute("data-apya-overlay", "abp-modal"), i.style.pointerEvents = "auto", Cr.forEach((N) => i.addEventListener(N, Dr, { passive: !0 }))), setTimeout(() => r == null ? void 0 : r(), 1e4);
+  const l = document.getElementById(n.getModalId());
+  l && (l.setAttribute("data-apya-overlay", "abp-modal"), l.style.pointerEvents = "auto", Tr.forEach((j) => l.addEventListener(j, Dr, { passive: !0 }))), setTimeout(() => r == null ? void 0 : r(), 1e4);
 }
-function Sr({ taskId: t }) {
-  const s = ie(), [a, r] = p.useState(null), l = ne("Platform.Expenses.Create"), o = ne("Platform.Incomes.Create"), n = ne("Platform.Invoices.Create");
-  if (!t || !l && !o && !n)
+function $r({ taskId: t }) {
+  const s = ie(), [a, r] = p.useState(null), o = ne("Platform.Expenses.Create"), i = ne("Platform.Incomes.Create"), n = ne("Platform.Invoices.Create");
+  if (!t || !o && !i && !n)
     return null;
-  const i = () => s.invalidateQueries({ queryKey: ["task-detail", t] }), x = (u) => {
-    a || (r(u), Tr(u, t, i, () => r((h) => h === u ? null : h)));
+  const l = () => s.invalidateQueries({ queryKey: ["task-detail", t] }), d = (u) => {
+    a || (r(u), Sr(u, t, l, () => r((b) => b === u ? null : b)));
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
-    l && /* @__PURE__ */ e.jsxs(
+    o && /* @__PURE__ */ e.jsxs(
       re,
       {
         type: "button",
@@ -1840,14 +1840,14 @@ function Sr({ taskId: t }) {
         size: "sm",
         isLoading: a === "Expenses/CreateModal",
         disabled: !!a,
-        onClick: () => x("Expenses/CreateModal"),
+        onClick: () => d("Expenses/CreateModal"),
         children: [
           /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-arrow-up text-[11px]" }),
           "Gider ekle"
         ]
       }
     ),
-    o && /* @__PURE__ */ e.jsxs(
+    i && /* @__PURE__ */ e.jsxs(
       re,
       {
         type: "button",
@@ -1855,7 +1855,7 @@ function Sr({ taskId: t }) {
         size: "sm",
         isLoading: a === "Incomes/CreateModal",
         disabled: !!a,
-        onClick: () => x("Incomes/CreateModal"),
+        onClick: () => d("Incomes/CreateModal"),
         children: [
           /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-arrow-down text-[11px]" }),
           "Gelir ekle"
@@ -1870,7 +1870,7 @@ function Sr({ taskId: t }) {
         size: "sm",
         isLoading: a === "Invoices/CreateModal",
         disabled: !!a,
-        onClick: () => x("Invoices/CreateModal"),
+        onClick: () => d("Invoices/CreateModal"),
         children: [
           /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-file-invoice text-[11px]" }),
           "Fatura ekle"
@@ -1879,18 +1879,18 @@ function Sr({ taskId: t }) {
     )
   ] });
 }
-const aa = {
+const sa = {
   0: { label: "Taslak", bg: "bg-neutral-subtle", fg: "text-text-secondary" },
   1: { label: "Gönderildi", bg: "bg-primary-subtle", fg: "text-primary" },
   2: { label: "Ödendi", bg: "bg-success-subtle", fg: "text-success" },
   3: { label: "İptal", bg: "bg-neutral-subtle", fg: "text-text-tertiary" },
   4: { label: "Gecikti", bg: "bg-negative-subtle", fg: "text-negative" }
 };
-function $r({ invoices: t, action: s }) {
-  return /* @__PURE__ */ e.jsxs("div", { className: Pe, children: [
-    /* @__PURE__ */ e.jsx(Ze, { title: "Faturalar", action: s }),
+function Pr({ invoices: t, action: s }) {
+  return /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
+    /* @__PURE__ */ e.jsx(Xe, { title: "Faturalar", action: s }),
     t.map((a) => {
-      const r = aa[a.status] ?? aa[0];
+      const r = sa[a.status] ?? sa[0];
       return /* @__PURE__ */ e.jsxs(
         "div",
         {
@@ -1903,15 +1903,15 @@ function $r({ invoices: t, action: s }) {
             ] }),
             /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: [
               "vade ",
-              Re(a.dueDate)
+              Ge(a.dueDate)
             ] }),
-            /* @__PURE__ */ e.jsx(Ee, { bg: r.bg, fg: r.fg, children: r.label }),
+            /* @__PURE__ */ e.jsx(De, { bg: r.bg, fg: r.fg, children: r.label }),
             /* @__PURE__ */ e.jsx(
               "span",
               {
                 className: "shrink-0 font-mono text-[12.5px] font-bold text-text-primary",
                 style: { fontVariantNumeric: "tabular-nums" },
-                children: ve(a.totalAmount, a.currency)
+                children: ye(a.totalAmount, a.currency)
               }
             )
           ]
@@ -1921,8 +1921,8 @@ function $r({ invoices: t, action: s }) {
     })
   ] });
 }
-function Pr({ line: t, projectId: s, matches: a, docsEnabled: r }) {
-  const [l, o] = p.useState(!1), n = t.kind === "income";
+function Er({ line: t, projectId: s, matches: a, docsEnabled: r }) {
+  const [o, i] = p.useState(!1), n = t.kind === "income";
   return /* @__PURE__ */ e.jsxs("div", { className: "border-t border-subtle first:border-t-0", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3.5 px-4 py-3 hover:bg-surface-raised", children: [
       /* @__PURE__ */ e.jsx("span", { className: "flex shrink-0 items-center justify-center h-7 w-7 rounded-lg bg-neutral-subtle text-text-secondary", children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${n ? "fa-arrow-down" : "fa-arrow-up"} text-[11px]` }) }),
@@ -1933,16 +1933,16 @@ function Pr({ line: t, projectId: s, matches: a, docsEnabled: r }) {
           type: "button",
           variant: "ghost",
           size: "sm",
-          "aria-expanded": l,
-          onClick: () => o((i) => !i),
+          "aria-expanded": o,
+          onClick: () => i((l) => !l),
           children: [
             /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-paperclip text-[11px]" }),
             a.length > 0 ? `Evrak ${a.length}` : "Evrak"
           ]
         }
       ),
-      /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: Re(t.date) }),
-      n ? /* @__PURE__ */ e.jsx(Ee, { bg: "bg-success-subtle", fg: "text-success", children: "Gelir" }) : /* @__PURE__ */ e.jsx(Ee, { bg: "bg-warning-subtle", fg: "text-warning", children: "Gider" }),
+      /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: Ge(t.date) }),
+      n ? /* @__PURE__ */ e.jsx(De, { bg: "bg-success-subtle", fg: "text-success", children: "Gelir" }) : /* @__PURE__ */ e.jsx(De, { bg: "bg-warning-subtle", fg: "text-warning", children: "Gider" }),
       /* @__PURE__ */ e.jsxs(
         "span",
         {
@@ -1950,31 +1950,31 @@ function Pr({ line: t, projectId: s, matches: a, docsEnabled: r }) {
           style: { fontVariantNumeric: "tabular-nums" },
           children: [
             n ? "+" : "−",
-            ve(t.amount, t.currency)
+            ye(t.amount, t.currency)
           ]
         }
       )
     ] }),
-    r && l && /* @__PURE__ */ e.jsx(kr, { expenseId: t.id, projectId: s, matches: a })
+    r && o && /* @__PURE__ */ e.jsx(Cr, { expenseId: t.id, projectId: s, matches: a })
   ] });
 }
-function vt({ label: t, value: s, tone: a, note: r }) {
+function Nt({ label: t, value: s, tone: a, note: r }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 p-4 rounded-[14px] border border-subtle bg-surface-base shadow-xs", children: [
     /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: t }),
     /* @__PURE__ */ e.jsx("span", { className: `font-mono text-[22px] font-bold tracking-[-.02em] ${a}`, style: { fontVariantNumeric: "tabular-nums" }, children: s }),
     r && /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] text-text-tertiary", children: r })
   ] });
 }
-function Er({ options: t, isLoading: s, lineId: a, planned: r, onField: l }) {
+function Br({ options: t, isLoading: s, lineId: a, planned: r, onField: o }) {
   return s ? null : t.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12px] text-text-tertiary", children: "Bu projede bütçe kalemi tanımlı değil — kalemler Finans & Bütçe ekranından açılır." }) : /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3", children: [
     /* @__PURE__ */ e.jsxs("label", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Bütçe kalemi" }),
       /* @__PURE__ */ e.jsx(
-        Ta,
+        Sa,
         {
           options: t,
           value: a ?? void 0,
-          onChange: (o) => l("budgetLineId", o ?? null),
+          onChange: (i) => o("budgetLineId", i ?? null),
           placeholder: "Kalem seç",
           size: "sm"
         }
@@ -1983,10 +1983,10 @@ function Er({ options: t, isLoading: s, lineId: a, planned: r, onField: l }) {
     /* @__PURE__ */ e.jsxs("label", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Görev bütçesi" }),
       /* @__PURE__ */ e.jsx(
-        ws,
+        Ns,
         {
           value: r,
-          onValueChange: (o) => l("plannedAmount", o),
+          onValueChange: (i) => o("plannedAmount", i),
           currency: "TRY",
           min: 0,
           size: "sm",
@@ -1996,48 +1996,48 @@ function Er({ options: t, isLoading: s, lineId: a, planned: r, onField: l }) {
     ] })
   ] });
 }
-function Br({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
-  const l = (s ? s.values.projectId : t == null ? void 0 : t.projectId) ?? null, { options: o, lines: n, canViewBudget: i, isLoading: x } = yr(l), u = !!s && !r && i && !!l, h = (s ? s.values.budgetLineId : t == null ? void 0 : t.budgetLineId) ?? null, m = (s ? s.values.plannedAmount : t == null ? void 0 : t.plannedAmount) ?? null;
-  if (!u && (!h || m == null))
+function Ir({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
+  const o = (s ? s.values.projectId : t == null ? void 0 : t.projectId) ?? null, { options: i, lines: n, canViewBudget: l, isLoading: d } = gr(o), u = !!s && !r && l && !!o, b = (s ? s.values.budgetLineId : t == null ? void 0 : t.budgetLineId) ?? null, f = (s ? s.values.plannedAmount : t == null ? void 0 : t.plannedAmount) ?? null;
+  if (!u && (!b || f == null))
     return null;
-  const d = n.find((D) => D.id === h), b = d ? d.remainingAmount : t == null ? void 0 : t.budgetLineRemaining, f = a, N = !!h && m != null, y = (m ?? 0) - f, w = m > 0 ? Math.round(f / m * 100) : 0, c = y < 0, v = () => {
+  const x = n.find((T) => T.id === b), h = x ? x.remainingAmount : t == null ? void 0 : t.budgetLineRemaining, m = a, j = !!b && f != null, y = (f ?? 0) - m, N = f > 0 ? Math.round(m / f * 100) : 0, c = y < 0, g = () => {
     s.setField("budgetLineId", null), s.setField("plannedAmount", null);
   };
   return (
     /* Kırpmayan kart ŞART: kalem seçicisinin listesi kartın içine absolute
        konumlanır, TAB_CARD'ın overflow-hidden'ı onu alt kenarda keserdi. */
-    /* @__PURE__ */ e.jsxs("div", { className: Ra, children: [
+    /* @__PURE__ */ e.jsxs("div", { className: Ma, children: [
       /* @__PURE__ */ e.jsx(
-        Ze,
+        Xe,
         {
           title: "Bütçe bağı",
-          action: u && h ? /* @__PURE__ */ e.jsx(re, { type: "button", variant: "ghost", size: "sm", onClick: v, children: "Bağı kaldır" }) : null
+          action: u && b ? /* @__PURE__ */ e.jsx(re, { type: "button", variant: "ghost", size: "sm", onClick: g, children: "Bağı kaldır" }) : null
         }
       ),
       /* @__PURE__ */ e.jsxs("div", { className: "px-4 pb-4 pt-1 flex flex-col gap-3", children: [
         u ? /* @__PURE__ */ e.jsx(
-          Er,
+          Br,
           {
-            options: o,
-            isLoading: x,
-            lineId: h,
-            planned: m,
+            options: i,
+            isLoading: d,
+            lineId: b,
+            planned: f,
             onField: s.setField
           }
         ) : /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-2", children: /* @__PURE__ */ e.jsx("span", { className: "inline-flex items-center rounded-full bg-accent-subtle px-2.5 py-0.5 text-[11px] font-semibold text-accent", children: t.budgetLineName || "Bütçe kalemi" }) }),
-        b != null && /* @__PURE__ */ e.jsxs("span", { className: "text-[11px] text-text-tertiary", children: [
+        h != null && /* @__PURE__ */ e.jsxs("span", { className: "text-[11px] text-text-tertiary", children: [
           "kalemde kalan ",
-          ve(b, "TRY")
+          ye(h, "TRY")
         ] }),
-        N && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+        j && /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
           /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-3", children: [
-            /* @__PURE__ */ e.jsx(jt, { label: "Görev bütçesi", value: ve(m, "TRY") }),
-            /* @__PURE__ */ e.jsx(jt, { label: "Gerçekleşen", value: ve(f, "TRY") }),
+            /* @__PURE__ */ e.jsx(wt, { label: "Görev bütçesi", value: ye(f, "TRY") }),
+            /* @__PURE__ */ e.jsx(wt, { label: "Gerçekleşen", value: ye(m, "TRY") }),
             /* @__PURE__ */ e.jsx(
-              jt,
+              wt,
               {
                 label: "Kalan",
-                value: ve(y, "TRY"),
+                value: ye(y, "TRY"),
                 tone: c ? "text-negative" : "text-success"
               }
             )
@@ -2046,13 +2046,13 @@ function Br({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
             /* @__PURE__ */ e.jsx("div", { className: "h-2 w-full overflow-hidden rounded-full bg-neutral-subtle", children: /* @__PURE__ */ e.jsx(
               "div",
               {
-                className: `h-full rounded-full ${c ? "bg-negative" : w >= 80 ? "bg-warning" : "bg-success"}`,
-                style: { width: `${Math.min(Math.max(w, 0), 100)}%` }
+                className: `h-full rounded-full ${c ? "bg-negative" : N >= 80 ? "bg-warning" : "bg-success"}`,
+                style: { width: `${Math.min(Math.max(N, 0), 100)}%` }
               }
             ) }),
             /* @__PURE__ */ e.jsxs("div", { className: "mt-1 text-[11.5px] text-text-tertiary", children: [
               "%",
-              w,
+              N,
               c && /* @__PURE__ */ e.jsx("span", { className: "ml-1 text-negative", children: "· görev bütçesi aşıldı" })
             ] })
           ] })
@@ -2061,7 +2061,7 @@ function Br({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
     ] })
   );
 }
-function jt({ label: t, value: s, tone: a }) {
+function wt({ label: t, value: s, tone: a }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1", children: [
     /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: t }),
     /* @__PURE__ */ e.jsx(
@@ -2074,15 +2074,15 @@ function jt({ label: t, value: s, tone: a }) {
     )
   ] });
 }
-function Ir({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
-  const l = (t == null ? void 0 : t.expenses) || [], o = (t == null ? void 0 : t.incomes) || [], n = (t == null ? void 0 : t.invoices) || [], i = (a ? a.values.projectId : t == null ? void 0 : t.projectId) ?? null, { byExpense: x, enabled: u } = vr(i), h = l.filter((y) => (y.currency || "TRY") === "TRY").reduce((y, w) => y + (w.amount || 0), 0), m = /* @__PURE__ */ e.jsx(Br, { task: t, form: a, spentByCurrency: h, readOnly: r }), d = /* @__PURE__ */ e.jsx(Sr, { taskId: s ?? (t == null ? void 0 : t.id) });
-  if (l.length === 0 && o.length === 0 && n.length === 0)
+function Fr({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
+  const o = (t == null ? void 0 : t.expenses) || [], i = (t == null ? void 0 : t.incomes) || [], n = (t == null ? void 0 : t.invoices) || [], l = (a ? a.values.projectId : t == null ? void 0 : t.projectId) ?? null, { byExpense: d, enabled: u } = jr(l), b = o.filter((y) => (y.currency || "TRY") === "TRY").reduce((y, N) => y + (N.amount || 0), 0), f = /* @__PURE__ */ e.jsx(Ir, { task: t, form: a, spentByCurrency: b, readOnly: r }), x = /* @__PURE__ */ e.jsx($r, { taskId: s ?? (t == null ? void 0 : t.id) });
+  if (o.length === 0 && i.length === 0 && n.length === 0)
     return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4", children: [
-      m,
-      /* @__PURE__ */ e.jsxs("div", { className: Pe, children: [
-        /* @__PURE__ */ e.jsx(Ze, { title: "Görev Finansı", action: d }),
+      f,
+      /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
+        /* @__PURE__ */ e.jsx(Xe, { title: "Görev Finansı", action: x }),
         /* @__PURE__ */ e.jsx(
-          ye,
+          be,
           {
             icon: "fa-coins",
             title: "Kayıt yok",
@@ -2091,37 +2091,37 @@ function Ir({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
         )
       ] })
     ] });
-  const f = Array.from(new Set([...l, ...o].map((y) => y.currency || "TRY"))).map((y) => {
-    const w = o.filter((v) => (v.currency || "TRY") === y).reduce((v, D) => v + (D.amount || 0), 0), c = l.filter((v) => (v.currency || "TRY") === y).reduce((v, D) => v + (D.amount || 0), 0);
-    return { cur: y, inc: w, exp: c, net: w - c };
-  }), N = [
-    ...o.map((y) => ({ ...y, kind: "income" })),
-    ...l.map((y) => ({ ...y, kind: "expense" }))
-  ].sort((y, w) => new Date(w.date || 0) - new Date(y.date || 0));
+  const m = Array.from(new Set([...o, ...i].map((y) => y.currency || "TRY"))).map((y) => {
+    const N = i.filter((g) => (g.currency || "TRY") === y).reduce((g, T) => g + (T.amount || 0), 0), c = o.filter((g) => (g.currency || "TRY") === y).reduce((g, T) => g + (T.amount || 0), 0);
+    return { cur: y, inc: N, exp: c, net: N - c };
+  }), j = [
+    ...i.map((y) => ({ ...y, kind: "income" })),
+    ...o.map((y) => ({ ...y, kind: "expense" }))
+  ].sort((y, N) => new Date(N.date || 0) - new Date(y.date || 0));
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4", children: [
-    m,
-    f.map(({ cur: y, inc: w, exp: c, net: v }) => /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3", children: [
-      /* @__PURE__ */ e.jsx(vt, { label: `Toplam Gelir (${y})`, value: ve(w, y), tone: "text-success", note: "göreve etiketli gelirler" }),
-      /* @__PURE__ */ e.jsx(vt, { label: `Toplam Gider (${y})`, value: ve(c, y), tone: "text-warning", note: "göreve etiketli giderler" }),
+    f,
+    m.map(({ cur: y, inc: N, exp: c, net: g }) => /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3", children: [
+      /* @__PURE__ */ e.jsx(Nt, { label: `Toplam Gelir (${y})`, value: ye(N, y), tone: "text-success", note: "göreve etiketli gelirler" }),
+      /* @__PURE__ */ e.jsx(Nt, { label: `Toplam Gider (${y})`, value: ye(c, y), tone: "text-warning", note: "göreve etiketli giderler" }),
       /* @__PURE__ */ e.jsx(
-        vt,
+        Nt,
         {
           label: `Net Bakiye (${y})`,
-          value: ve(v, y),
-          tone: v >= 0 ? "text-success" : "text-negative",
-          note: v >= 0 ? "gelir gideri karşılıyor" : "gider gelirden fazla"
+          value: ye(g, y),
+          tone: g >= 0 ? "text-success" : "text-negative",
+          note: g >= 0 ? "gelir gideri karşılıyor" : "gider gelirden fazla"
         }
       )
     ] }, y)),
-    n.length > 0 && /* @__PURE__ */ e.jsx($r, { invoices: n, action: N.length === 0 ? d : null }),
-    N.length > 0 && /* @__PURE__ */ e.jsxs("div", { className: Pe, children: [
-      /* @__PURE__ */ e.jsx(Ze, { title: "Finans kalemleri", action: d }),
-      N.map((y) => /* @__PURE__ */ e.jsx(
-        Pr,
+    n.length > 0 && /* @__PURE__ */ e.jsx(Pr, { invoices: n, action: j.length === 0 ? x : null }),
+    j.length > 0 && /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
+      /* @__PURE__ */ e.jsx(Xe, { title: "Finans kalemleri", action: x }),
+      j.map((y) => /* @__PURE__ */ e.jsx(
+        Er,
         {
           line: y,
-          projectId: i,
-          matches: y.kind === "expense" ? x.get(y.id) ?? [] : [],
+          projectId: l,
+          matches: y.kind === "expense" ? d.get(y.id) ?? [] : [],
           docsEnabled: u && y.kind === "expense"
         },
         `${y.kind}-${y.id}`
@@ -2130,27 +2130,27 @@ function Ir({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
     /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[11px] text-text-tertiary", children: "Buradan eklenen kayıt göreve ve projesine etiketlenir; düzenleme/silme Finans modülünden yapılır. Evraklar Belgeler modülünde yaşar, buradan gidere bağlanır." })
   ] });
 }
-function Fr({ taskId: t }) {
-  const { attachments: s, isLoading: a, upload: r, remove: l, isUploading: o } = ht(t), n = p.useRef(null), [i, x] = p.useState(!1), u = s.filter((d) => ea(d.fileName)), h = async (d) => {
-    var b, f, N, y, w, c;
-    if (d) {
-      if (!ea(d.name)) {
-        (N = (f = (b = window == null ? void 0 : window.abp) == null ? void 0 : b.notify) == null ? void 0 : f.error) == null || N.call(f, "Galeriye yalnız görsel dosya yüklenebilir.");
+function Ar({ taskId: t }) {
+  const { attachments: s, isLoading: a, upload: r, remove: o, isUploading: i } = gt(t), n = p.useRef(null), [l, d] = p.useState(!1), u = s.filter((x) => ta(x.fileName)), b = async (x) => {
+    var h, m, j, y, N, c;
+    if (x) {
+      if (!ta(x.name)) {
+        (j = (m = (h = window == null ? void 0 : window.abp) == null ? void 0 : h.notify) == null ? void 0 : m.error) == null || j.call(m, "Galeriye yalnız görsel dosya yüklenebilir.");
         return;
       }
       try {
-        await r(d), (c = (w = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.notify) == null ? void 0 : w.success) == null || c.call(w, "Görsel yüklendi.");
-      } catch (v) {
-        E(v, "Görsel yüklenemedi.");
+        await r(x), (c = (N = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.notify) == null ? void 0 : N.success) == null || c.call(N, "Görsel yüklendi.");
+      } catch (g) {
+        F(g, "Görsel yüklenemedi.");
       } finally {
         n.current && (n.current.value = "");
       }
     }
-  }, m = async (d, b) => {
+  }, f = async (x, h) => {
     try {
-      await l(d);
-    } catch (f) {
-      E(f, `${b} silinemedi.`);
+      await o(x);
+    } catch (m) {
+      F(m, `${h} silinemedi.`);
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
@@ -2161,16 +2161,16 @@ function Fr({ taskId: t }) {
         type: "file",
         accept: "image/*",
         className: "hidden",
-        onChange: (d) => {
-          var b;
-          return h((b = d.target.files) == null ? void 0 : b[0]);
+        onChange: (x) => {
+          var h;
+          return b((h = x.target.files) == null ? void 0 : h[0]);
         },
-        disabled: o
+        disabled: i
       }
     ),
     a && u.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }),
     !a && u.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Bu görevde henüz görsel yok. Yüklediğiniz görseller Dosyalar sekmesinde de görünür." }),
-    u.length > 0 && /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3", children: u.map((d) => /* @__PURE__ */ e.jsxs(
+    u.length > 0 && /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fill,minmax(180px,1fr))] gap-3", children: u.map((x) => /* @__PURE__ */ e.jsxs(
       "figure",
       {
         className: "group relative m-0 flex flex-col overflow-hidden rounded-[14px] border border-subtle bg-surface-base shadow-xs hover:border-focus hover:shadow-md",
@@ -2178,16 +2178,16 @@ function Fr({ taskId: t }) {
           /* @__PURE__ */ e.jsx(
             "a",
             {
-              href: d.downloadUrl,
+              href: x.downloadUrl,
               target: "_blank",
               rel: "noreferrer",
-              title: `${d.fileName} — tam boyutta aç`,
+              title: `${x.fileName} — tam boyutta aç`,
               className: "block aspect-[4/3] overflow-hidden bg-neutral-subtle",
               children: /* @__PURE__ */ e.jsx(
                 "img",
                 {
-                  src: d.downloadUrl,
-                  alt: d.fileName,
+                  src: x.downloadUrl,
+                  alt: x.fileName,
                   loading: "lazy",
                   className: "h-full w-full object-cover transition-transform duration-300 ease-[cubic-bezier(.16,1,.3,1)] group-hover:scale-[1.04]"
                 }
@@ -2196,16 +2196,16 @@ function Fr({ taskId: t }) {
           ),
           /* @__PURE__ */ e.jsxs("figcaption", { className: "flex items-center justify-between gap-2 p-2.5", children: [
             /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
-              /* @__PURE__ */ e.jsx("div", { className: "truncate text-[12px] font-bold text-text-primary", title: d.fileName, children: d.fileName }),
-              /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: Ga(d.fileSize) })
+              /* @__PURE__ */ e.jsx("div", { className: "truncate text-[12px] font-bold text-text-primary", title: x.fileName, children: x.fileName }),
+              /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: qa(x.fileSize) })
             ] }),
             /* @__PURE__ */ e.jsx(
               "button",
               {
                 type: "button",
                 title: "Sil",
-                "aria-label": `${d.fileName} gorselini sil`,
-                onClick: () => m(d.id, d.fileName),
+                "aria-label": `${x.fileName} gorselini sil`,
+                onClick: () => f(x.id, x.fileName),
                 className: "flex shrink-0 items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary hover:bg-negative-subtle hover:text-negative cursor-pointer",
                 children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
               }
@@ -2213,7 +2213,7 @@ function Fr({ taskId: t }) {
           ] })
         ]
       },
-      d.id
+      x.id
     )) }),
     /* @__PURE__ */ e.jsxs(
       "div",
@@ -2221,39 +2221,39 @@ function Fr({ taskId: t }) {
         role: "button",
         tabIndex: 0,
         onClick: () => {
-          var d;
-          return (d = n.current) == null ? void 0 : d.click();
+          var x;
+          return (x = n.current) == null ? void 0 : x.click();
         },
-        onKeyDown: (d) => {
-          var b;
-          d.key === "Enter" && ((b = n.current) == null || b.click());
+        onKeyDown: (x) => {
+          var h;
+          x.key === "Enter" && ((h = n.current) == null || h.click());
         },
-        onDragOver: (d) => {
-          d.preventDefault(), i || x(!0);
+        onDragOver: (x) => {
+          x.preventDefault(), l || d(!0);
         },
-        onDragLeave: () => x(!1),
-        onDrop: (d) => {
-          var b, f;
-          d.preventDefault(), x(!1), h((f = (b = d.dataTransfer) == null ? void 0 : b.files) == null ? void 0 : f[0]);
+        onDragLeave: () => d(!1),
+        onDrop: (x) => {
+          var h, m;
+          x.preventDefault(), d(!1), b((m = (h = x.dataTransfer) == null ? void 0 : h.files) == null ? void 0 : m[0]);
         },
-        className: `flex flex-col items-center justify-center gap-2.5 p-[34px] rounded-2xl border-2 border-dashed cursor-pointer transition-colors duration-fast ${i ? "border-focus bg-primary-subtle" : "border-strong bg-surface-base"}`,
+        className: `flex flex-col items-center justify-center gap-2.5 p-[34px] rounded-2xl border-2 border-dashed cursor-pointer transition-colors duration-fast ${l ? "border-focus bg-primary-subtle" : "border-strong bg-surface-base"}`,
         children: [
-          /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${o ? "fa-circle-notch fa-spin" : "fa-images"} text-[26px] ${i ? "text-primary" : "text-text-tertiary"}` }),
-          /* @__PURE__ */ e.jsx("span", { className: "text-[13.5px] font-bold text-text-primary", children: o ? "Yükleniyor…" : i ? "Bırakın, yükleyelim" : "Görselleri buraya sürükleyin veya tıklayın" }),
+          /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${i ? "fa-circle-notch fa-spin" : "fa-images"} text-[26px] ${l ? "text-primary" : "text-text-tertiary"}` }),
+          /* @__PURE__ */ e.jsx("span", { className: "text-[13.5px] font-bold text-text-primary", children: i ? "Yükleniyor…" : l ? "Bırakın, yükleyelim" : "Görselleri buraya sürükleyin veya tıklayın" }),
           /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "PNG, JPG, GIF, WEBP, SVG · max 25MB" })
         ]
       }
     )
   ] });
 }
-const Ar = [
+const zr = [
   { key: "title", label: "Başlık", align: "left" },
   { key: "status", label: "Durum", align: "left" },
   { key: "priority", label: "Öncelik", align: "left" },
   { key: "assignee", label: "Atanan", align: "left" },
   { key: "dueDate", label: "Termin", align: "right" }
 ];
-function sa(t, s) {
+function ra(t, s) {
   switch (s) {
     case "title":
       return (t.title || "").toLocaleLowerCase("tr");
@@ -2269,53 +2269,53 @@ function sa(t, s) {
       return null;
   }
 }
-function zr(t, s, a, r) {
-  const l = sa(t, a), o = sa(s, a), n = l === null || l === "", i = o === null || o === "";
-  return n && i ? 0 : n ? 1 : i ? -1 : l === o ? 0 : (l < o ? -1 : 1) * (r === "asc" ? 1 : -1);
+function Lr(t, s, a, r) {
+  const o = ra(t, a), i = ra(s, a), n = o === null || o === "", l = i === null || i === "";
+  return n && l ? 0 : n ? 1 : l ? -1 : o === i ? 0 : (o < i ? -1 : 1) * (r === "asc" ? 1 : -1);
 }
-function Lr({ task: t = {}, onOpenSubtask: s }) {
-  const [a, r] = p.useState({ key: "dueDate", dir: "asc" }), l = (t == null ? void 0 : t.subTasks) ?? [], o = p.useMemo(
-    () => [...l].sort((i, x) => zr(i, x, a.key, a.dir)),
-    [l, a.key, a.dir]
-  ), n = (i) => r((x) => x.key === i ? { key: i, dir: x.dir === "asc" ? "desc" : "asc" } : { key: i, dir: "asc" });
-  return l.length === 0 ? /* @__PURE__ */ e.jsx(
-    ye,
+function Kr({ task: t = {}, onOpenSubtask: s }) {
+  const [a, r] = p.useState({ key: "dueDate", dir: "asc" }), o = (t == null ? void 0 : t.subTasks) ?? [], i = p.useMemo(
+    () => [...o].sort((l, d) => Lr(l, d, a.key, a.dir)),
+    [o, a.key, a.dir]
+  ), n = (l) => r((d) => d.key === l ? { key: l, dir: d.dir === "asc" ? "desc" : "asc" } : { key: l, dir: "asc" });
+  return o.length === 0 ? /* @__PURE__ */ e.jsx(
+    be,
     {
       icon: "fa-table",
       title: "Alt görev yok",
       description: "Alt Görevler sekmesinden ekledikleriniz burada tablo olarak listelenir."
     }
-  ) : /* @__PURE__ */ e.jsx("div", { className: `${Pe} overflow-x-auto`, children: /* @__PURE__ */ e.jsxs("table", { className: "w-full border-collapse text-[12.5px]", children: [
-    /* @__PURE__ */ e.jsx("thead", { children: /* @__PURE__ */ e.jsx("tr", { className: "bg-surface-raised", children: Ar.map((i) => {
-      const x = a.key === i.key;
+  ) : /* @__PURE__ */ e.jsx("div", { className: `${Te} overflow-x-auto`, children: /* @__PURE__ */ e.jsxs("table", { className: "w-full border-collapse text-[12.5px]", children: [
+    /* @__PURE__ */ e.jsx("thead", { children: /* @__PURE__ */ e.jsx("tr", { className: "bg-surface-raised", children: zr.map((l) => {
+      const d = a.key === l.key;
       return /* @__PURE__ */ e.jsx(
         "th",
         {
           scope: "col",
-          "aria-sort": x ? a.dir === "asc" ? "ascending" : "descending" : "none",
-          className: `px-3.5 py-2.5 border-b border-subtle font-bold text-text-secondary whitespace-nowrap ${i.align === "right" ? "text-right" : "text-left"}`,
+          "aria-sort": d ? a.dir === "asc" ? "ascending" : "descending" : "none",
+          className: `px-3.5 py-2.5 border-b border-subtle font-bold text-text-secondary whitespace-nowrap ${l.align === "right" ? "text-right" : "text-left"}`,
           children: /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
-              onClick: () => n(i.key),
-              className: `inline-flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer font-bold ${x ? "text-text-primary" : "text-text-secondary hover:text-text-primary"}`,
+              onClick: () => n(l.key),
+              className: `inline-flex items-center gap-1.5 bg-transparent border-0 p-0 cursor-pointer font-bold ${d ? "text-text-primary" : "text-text-secondary hover:text-text-primary"}`,
               children: [
-                i.label,
-                /* @__PURE__ */ e.jsx("i", { className: `fa-solid text-[9px] ${x ? a.dir === "asc" ? "fa-arrow-up-short-wide" : "fa-arrow-down-wide-short" : "fa-sort opacity-40"}` })
+                l.label,
+                /* @__PURE__ */ e.jsx("i", { className: `fa-solid text-[9px] ${d ? a.dir === "asc" ? "fa-arrow-up-short-wide" : "fa-arrow-down-wide-short" : "fa-sort opacity-40"}` })
               ]
             }
           )
         },
-        i.key
+        l.key
       );
     }) }) }),
-    /* @__PURE__ */ e.jsx("tbody", { children: o.map((i) => {
-      const x = he(i.status), u = ft(i.priority), h = $a(i.dueDate, void 0, i.status);
+    /* @__PURE__ */ e.jsx("tbody", { children: i.map((l) => {
+      const d = ge(l.status), u = bt(l.priority), b = Pa(l.dueDate, void 0, l.status);
       return /* @__PURE__ */ e.jsxs(
         "tr",
         {
-          onClick: () => s == null ? void 0 : s(i.id),
+          onClick: () => s == null ? void 0 : s(l.id),
           className: "border-b border-subtle last:border-b-0 cursor-pointer hover:bg-surface-raised",
           children: [
             /* @__PURE__ */ e.jsxs("td", { className: "px-3.5 py-2.5 max-w-[320px]", children: [
@@ -2323,55 +2323,55 @@ function Lr({ task: t = {}, onOpenSubtask: s }) {
                 "button",
                 {
                   type: "button",
-                  onClick: (m) => {
-                    m.stopPropagation(), s == null || s(i.id);
+                  onClick: (f) => {
+                    f.stopPropagation(), s == null || s(l.id);
                   },
-                  title: i.title,
-                  className: `block w-full truncate bg-transparent border-0 p-0 text-left font-semibold cursor-pointer ${i.status === 4 ? "line-through text-text-tertiary" : "text-text-primary"}`,
-                  children: i.title
+                  title: l.title,
+                  className: `block w-full truncate bg-transparent border-0 p-0 text-left font-semibold cursor-pointer ${l.status === 4 ? "line-through text-text-tertiary" : "text-text-primary"}`,
+                  children: l.title
                 }
               ),
-              i.code && /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: i.code })
+              l.code && /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: l.code })
             ] }),
-            /* @__PURE__ */ e.jsx("td", { className: "px-3.5 py-2.5", children: /* @__PURE__ */ e.jsx("span", { className: "flex", children: /* @__PURE__ */ e.jsxs(Ee, { bg: x.bg, fg: x.fg, children: [
-              /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${x.icon} text-[9px] mr-1` }),
-              x.label
+            /* @__PURE__ */ e.jsx("td", { className: "px-3.5 py-2.5", children: /* @__PURE__ */ e.jsx("span", { className: "flex", children: /* @__PURE__ */ e.jsxs(De, { bg: d.bg, fg: d.fg, children: [
+              /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${d.icon} text-[9px] mr-1` }),
+              d.label
             ] }) }) }),
-            /* @__PURE__ */ e.jsx("td", { className: "px-3.5 py-2.5", children: /* @__PURE__ */ e.jsx("span", { className: "flex", children: /* @__PURE__ */ e.jsxs(Ee, { bg: u.bg, fg: u.fg, children: [
+            /* @__PURE__ */ e.jsx("td", { className: "px-3.5 py-2.5", children: /* @__PURE__ */ e.jsx("span", { className: "flex", children: /* @__PURE__ */ e.jsxs(De, { bg: u.bg, fg: u.fg, children: [
               /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${u.icon} text-[9px] mr-1` }),
               u.label
             ] }) }) }),
-            /* @__PURE__ */ e.jsx("td", { className: "px-3.5 py-2.5", children: i.assigneeName ? /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-2 min-w-0", children: [
-              /* @__PURE__ */ e.jsx(bt, { name: i.assigneeName, size: 22 }),
-              /* @__PURE__ */ e.jsx("span", { className: "truncate text-text-secondary", children: i.assigneeName })
+            /* @__PURE__ */ e.jsx("td", { className: "px-3.5 py-2.5", children: l.assigneeName ? /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-2 min-w-0", children: [
+              /* @__PURE__ */ e.jsx(yt, { name: l.assigneeName, size: 22 }),
+              /* @__PURE__ */ e.jsx("span", { className: "truncate text-text-secondary", children: l.assigneeName })
             ] }) : /* @__PURE__ */ e.jsx("span", { className: "text-text-tertiary", children: "Atanmadı" }) }),
-            /* @__PURE__ */ e.jsxs("td", { className: `px-3.5 py-2.5 text-right whitespace-nowrap ${h.tone}`, children: [
-              i.dueDate ? Re(i.dueDate) : "—",
-              h.hint && /* @__PURE__ */ e.jsx("div", { className: "text-[11px]", children: h.hint })
+            /* @__PURE__ */ e.jsxs("td", { className: `px-3.5 py-2.5 text-right whitespace-nowrap ${b.tone}`, children: [
+              l.dueDate ? Ge(l.dueDate) : "—",
+              b.hint && /* @__PURE__ */ e.jsx("div", { className: "text-[11px]", children: b.hint })
             ] })
           ]
         },
-        i.id
+        l.id
       );
     }) })
   ] }) });
 }
 function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
-  const r = ie(), l = (s == null ? void 0 : s.subTasks) ?? [], [o, n] = p.useState(null), [i, x] = p.useState(null), u = async (h, m) => {
-    const d = l.find((b) => b.id === h);
-    if (!(!d || d.status === m || !Je(d).canChangeStatus)) {
-      x(h);
+  const r = ie(), o = (s == null ? void 0 : s.subTasks) ?? [], [i, n] = p.useState(null), [l, d] = p.useState(null), u = async (b, f) => {
+    const x = o.find((h) => h.id === b);
+    if (!(!x || x.status === f || !Ze(x).canChangeStatus)) {
+      d(b);
       try {
-        await Promise.resolve(window.apya.platform.tasks.task.updateStatus(h, m)), await r.invalidateQueries({ queryKey: ["task-detail", t] });
-      } catch (b) {
-        E(b, "Alt görev durumu güncellenemedi.");
+        await Promise.resolve(window.apya.platform.tasks.task.updateStatus(b, f)), await r.invalidateQueries({ queryKey: ["task-detail", t] });
+      } catch (h) {
+        F(h, "Alt görev durumu güncellenemedi.");
       } finally {
-        x(null);
+        d(null);
       }
     }
   };
-  return l.length === 0 ? /* @__PURE__ */ e.jsx(
-    ye,
+  return o.length === 0 ? /* @__PURE__ */ e.jsx(
+    be,
     {
       icon: "fa-table-columns",
       title: "Alt görev yok",
@@ -2383,83 +2383,83 @@ function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
     // üretilmiyor) → sınıf HTML'de durur ama CSS'i yoktur ve ızgara sessizce
     // tek sütuna düşer. auto-fit zaten istediğimizi yapıyor: dört durum
     // sütunu geniş alanda yan yana, dar alanda alt alta sarar.
-    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 items-start", children: Qt.map((h) => {
-      const m = he(h), d = l.filter((f) => f.status === h), b = o === h;
+    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 items-start", children: Ht.map((b) => {
+      const f = ge(b), x = o.filter((m) => m.status === b), h = i === b;
       return /* @__PURE__ */ e.jsxs(
         "section",
         {
-          "aria-label": `${m.label} sütunu`,
-          onDragOver: (f) => {
-            f.preventDefault(), o !== h && n(h);
+          "aria-label": `${f.label} sütunu`,
+          onDragOver: (m) => {
+            m.preventDefault(), i !== b && n(b);
           },
-          onDragLeave: () => n((f) => f === h ? null : f),
-          onDrop: (f) => {
+          onDragLeave: () => n((m) => m === b ? null : m),
+          onDrop: (m) => {
             var y;
-            f.preventDefault(), n(null);
-            const N = (y = f.dataTransfer) == null ? void 0 : y.getData("text/plain");
-            N && u(N, h);
+            m.preventDefault(), n(null);
+            const j = (y = m.dataTransfer) == null ? void 0 : y.getData("text/plain");
+            j && u(j, b);
           },
-          className: `flex flex-col gap-2 p-2.5 rounded-2xl border bg-surface-raised min-h-[120px] transition-colors duration-fast ${b ? "border-focus bg-primary-subtle" : "border-subtle"}`,
+          className: `flex flex-col gap-2 p-2.5 rounded-2xl border bg-surface-raised min-h-[120px] transition-colors duration-fast ${h ? "border-focus bg-primary-subtle" : "border-subtle"}`,
           children: [
             /* @__PURE__ */ e.jsxs("header", { className: "flex items-center gap-2 px-1", children: [
-              /* @__PURE__ */ e.jsx("span", { className: `h-2 w-2 rounded-full ${m.dot}` }),
-              /* @__PURE__ */ e.jsx("h3", { className: "m-0 flex-1 text-[12px] font-bold text-text-primary", children: m.label }),
-              /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[11px] font-bold text-text-tertiary", children: d.length })
+              /* @__PURE__ */ e.jsx("span", { className: `h-2 w-2 rounded-full ${f.dot}` }),
+              /* @__PURE__ */ e.jsx("h3", { className: "m-0 flex-1 text-[12px] font-bold text-text-primary", children: f.label }),
+              /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[11px] font-bold text-text-tertiary", children: x.length })
             ] }),
-            d.map((f) => {
-              const N = ft(f.priority), y = Je(f).canChangeStatus;
+            x.map((m) => {
+              const j = bt(m.priority), y = Ze(m).canChangeStatus;
               return /* @__PURE__ */ e.jsxs(
                 "article",
                 {
                   draggable: y,
-                  onDragStart: (w) => {
+                  onDragStart: (N) => {
                     var c;
-                    return (c = w.dataTransfer) == null ? void 0 : c.setData("text/plain", f.id);
+                    return (c = N.dataTransfer) == null ? void 0 : c.setData("text/plain", m.id);
                   },
                   role: "button",
                   tabIndex: 0,
-                  onClick: () => a == null ? void 0 : a(f.id),
-                  onKeyDown: (w) => {
-                    w.key === "Enter" && (a == null || a(f.id));
+                  onClick: () => a == null ? void 0 : a(m.id),
+                  onKeyDown: (N) => {
+                    N.key === "Enter" && (a == null || a(m.id));
                   },
-                  className: `flex flex-col gap-2 p-2.5 rounded-[12px] border border-subtle bg-surface-base shadow-xs cursor-pointer hover:border-focus hover:shadow-md ${i === f.id ? "opacity-60" : ""}`,
+                  className: `flex flex-col gap-2 p-2.5 rounded-[12px] border border-subtle bg-surface-base shadow-xs cursor-pointer hover:border-focus hover:shadow-md ${l === m.id ? "opacity-60" : ""}`,
                   children: [
-                    /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary line-clamp-2", children: f.title }),
+                    /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary line-clamp-2", children: m.title }),
                     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2", children: [
-                      /* @__PURE__ */ e.jsxs("span", { className: `text-[10.5px] font-bold ${N.fg}`, children: [
-                        /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${N.icon} text-[9px] mr-1` }),
-                        N.label
+                      /* @__PURE__ */ e.jsxs("span", { className: `text-[10.5px] font-bold ${j.fg}`, children: [
+                        /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${j.icon} text-[9px] mr-1` }),
+                        j.label
                       ] }),
-                      f.dueDate && /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10.5px] text-text-tertiary", children: Re(f.dueDate) })
+                      m.dueDate && /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10.5px] text-text-tertiary", children: Ge(m.dueDate) })
                     ] }),
                     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2 pt-2 border-t border-subtle", children: [
-                      f.assigneeName ? /* @__PURE__ */ e.jsx(bt, { name: f.assigneeName, size: 20 }) : /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] text-text-tertiary", children: "Atanmadı" }),
+                      m.assigneeName ? /* @__PURE__ */ e.jsx(yt, { name: m.assigneeName, size: 20 }) : /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] text-text-tertiary", children: "Atanmadı" }),
                       /* @__PURE__ */ e.jsx(
                         "select",
                         {
-                          "aria-label": `${f.title} durumunu değiştir`,
-                          value: f.status,
-                          onClick: (w) => w.stopPropagation(),
-                          onChange: (w) => u(f.id, Number(w.target.value)),
+                          "aria-label": `${m.title} durumunu değiştir`,
+                          value: m.status,
+                          onClick: (N) => N.stopPropagation(),
+                          onChange: (N) => u(m.id, Number(N.target.value)),
                           disabled: !y,
                           className: `h-[24px] px-1.5 rounded-[6px] border border-subtle bg-surface-base text-[10.5px] text-text-secondary ${y ? "cursor-pointer" : "cursor-default"}`,
-                          children: Qt.map((w) => /* @__PURE__ */ e.jsx("option", { value: w, children: he(w).label }, w))
+                          children: Ht.map((N) => /* @__PURE__ */ e.jsx("option", { value: N, children: ge(N).label }, N))
                         }
                       )
                     ] })
                   ]
                 },
-                f.id
+                m.id
               );
             })
           ]
         },
-        h
+        b
       );
     }) })
   );
 }
-const Kr = [
+const Rr = [
   "Ocak",
   "Şubat",
   "Mart",
@@ -2472,45 +2472,45 @@ const Kr = [
   "Ekim",
   "Kasım",
   "Aralık"
-], Rr = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], ra = (t) => String(t).padStart(2, "0"), _a = (t, s, a) => `${t}-${ra(s + 1)}-${ra(a)}`;
-function Et(t) {
+], qr = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], na = (t) => String(t).padStart(2, "0"), Ua = (t, s, a) => `${t}-${na(s + 1)}-${na(a)}`;
+function Ft(t) {
   if (!t) return null;
   const s = /^(\d{4}-\d{2}-\d{2})/.exec(String(t));
   return s ? s[1] : null;
 }
-function qr(t, s) {
-  const r = (new Date(t, s, 1).getDay() + 6) % 7, l = new Date(t, s + 1, 0).getDate(), o = [];
+function Gr(t, s) {
+  const r = (new Date(t, s, 1).getDay() + 6) % 7, o = new Date(t, s + 1, 0).getDate(), i = [];
   for (let n = 0; n < 42; n++) {
-    const i = n - r + 1;
-    o.push(i >= 1 && i <= l ? { key: _a(t, s, i), day: i, inMonth: !0 } : { key: `bos-${n}`, day: null, inMonth: !1 });
+    const l = n - r + 1;
+    i.push(l >= 1 && l <= o ? { key: Ua(t, s, l), day: l, inMonth: !0 } : { key: `bos-${n}`, day: null, inMonth: !1 });
   }
-  return o;
+  return i;
 }
-function Gr(t) {
-  const s = /* @__PURE__ */ new Map(), a = (r, l) => {
-    const o = Et(r);
-    o && (s.has(o) || s.set(o, []), s.get(o).push(l));
+function Yr(t) {
+  const s = /* @__PURE__ */ new Map(), a = (r, o) => {
+    const i = Ft(r);
+    i && (s.has(i) || s.set(i, []), s.get(i).push(o));
   };
   a(t == null ? void 0 : t.startDate, { id: t == null ? void 0 : t.id, title: t == null ? void 0 : t.title, kind: "start", isSelf: !0, status: t == null ? void 0 : t.status }), a(t == null ? void 0 : t.dueDate, { id: t == null ? void 0 : t.id, title: t == null ? void 0 : t.title, kind: "due", isSelf: !0, status: t == null ? void 0 : t.status });
   for (const r of (t == null ? void 0 : t.subTasks) ?? [])
     a(r.startDate, { id: r.id, title: r.title, kind: "start", isSelf: !1, status: r.status }), a(r.dueDate, { id: r.id, title: r.title, kind: "due", isSelf: !1, status: r.status });
   return s;
 }
-function Yr({ task: t = {}, onOpenSubtask: s }) {
-  const a = p.useMemo(() => Gr(t), [t]), [r, l] = p.useState(() => {
-    const u = Et(t == null ? void 0 : t.startDate) ?? Et(t == null ? void 0 : t.dueDate);
+function _r({ task: t = {}, onOpenSubtask: s }) {
+  const a = p.useMemo(() => Yr(t), [t]), [r, o] = p.useState(() => {
+    const u = Ft(t == null ? void 0 : t.startDate) ?? Ft(t == null ? void 0 : t.dueDate);
     if (u) {
-      const [m, d] = u.split("-").map(Number);
-      return { year: m, month: d - 1 };
+      const [f, x] = u.split("-").map(Number);
+      return { year: f, month: x - 1 };
     }
-    const h = /* @__PURE__ */ new Date();
-    return { year: h.getFullYear(), month: h.getMonth() };
-  }), o = p.useMemo(() => qr(r.year, r.month), [r.year, r.month]), n = (u) => l(({ year: h, month: m }) => {
-    const d = m + u;
-    return { year: h + Math.floor(d / 12), month: (d % 12 + 12) % 12 };
-  }), i = /* @__PURE__ */ new Date(), x = _a(i.getFullYear(), i.getMonth(), i.getDate());
+    const b = /* @__PURE__ */ new Date();
+    return { year: b.getFullYear(), month: b.getMonth() };
+  }), i = p.useMemo(() => Gr(r.year, r.month), [r.year, r.month]), n = (u) => o(({ year: b, month: f }) => {
+    const x = f + u;
+    return { year: b + Math.floor(x / 12), month: (x % 12 + 12) % 12 };
+  }), l = /* @__PURE__ */ new Date(), d = Ua(l.getFullYear(), l.getMonth(), l.getDate());
   return a.size === 0 ? /* @__PURE__ */ e.jsx(
-    ye,
+    be,
     {
       icon: "fa-calendar",
       title: "Takvimde gösterilecek tarih yok",
@@ -2519,7 +2519,7 @@ function Yr({ task: t = {}, onOpenSubtask: s }) {
   ) : /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col rounded-2xl border border-subtle bg-surface-base shadow-xs overflow-hidden", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 px-3.5 py-3 border-b border-subtle bg-surface-raised", children: [
       /* @__PURE__ */ e.jsxs("h2", { className: "m-0 text-[13.5px] font-bold text-text-primary", children: [
-        Kr[r.month],
+        Rr[r.month],
         " ",
         r.year
       ] }),
@@ -2538,7 +2538,7 @@ function Yr({ task: t = {}, onOpenSubtask: s }) {
           "button",
           {
             type: "button",
-            onClick: () => l({ year: i.getFullYear(), month: i.getMonth() }),
+            onClick: () => o({ year: l.getFullYear(), month: l.getMonth() }),
             className: "h-7 px-2.5 rounded-lg border border-subtle bg-surface-base text-[11.5px] font-semibold text-text-secondary hover:text-text-primary cursor-pointer",
             children: "Bugün"
           }
@@ -2555,32 +2555,32 @@ function Yr({ task: t = {}, onOpenSubtask: s }) {
         )
       ] })
     ] }),
-    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7 border-b border-subtle bg-surface-raised", children: Rr.map((u) => /* @__PURE__ */ e.jsx("span", { className: "px-2 py-1.5 text-center text-[11px] font-bold text-text-tertiary", children: u }, u)) }),
-    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7", children: o.map((u) => {
-      const h = u.inMonth ? a.get(u.key) ?? [] : [], m = u.key === x;
+    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7 border-b border-subtle bg-surface-raised", children: qr.map((u) => /* @__PURE__ */ e.jsx("span", { className: "px-2 py-1.5 text-center text-[11px] font-bold text-text-tertiary", children: u }, u)) }),
+    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7", children: i.map((u) => {
+      const b = u.inMonth ? a.get(u.key) ?? [] : [], f = u.key === d;
       return /* @__PURE__ */ e.jsxs(
         "div",
         {
           className: `flex flex-col gap-1 min-h-[76px] p-1.5 border-r border-b border-subtle last-of-type:border-r-0 ${u.inMonth ? "" : "bg-surface-sunken"}`,
           children: [
-            u.inMonth && /* @__PURE__ */ e.jsx("span", { className: `self-end font-mono text-[11px] font-bold ${m ? "flex items-center justify-center h-[18px] w-[18px] rounded-full bg-primary text-white" : "text-text-tertiary"}`, children: u.day }),
-            h.map((d, b) => {
-              const f = he(d.status);
+            u.inMonth && /* @__PURE__ */ e.jsx("span", { className: `self-end font-mono text-[11px] font-bold ${f ? "flex items-center justify-center h-[18px] w-[18px] rounded-full bg-primary text-white" : "text-text-tertiary"}`, children: u.day }),
+            b.map((x, h) => {
+              const m = ge(x.status);
               return /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  title: `${d.title} — ${d.kind === "due" ? "termin" : "başlangıç"}`,
+                  title: `${x.title} — ${x.kind === "due" ? "termin" : "başlangıç"}`,
                   onClick: () => {
-                    d.isSelf || s == null || s(d.id);
+                    x.isSelf || s == null || s(x.id);
                   },
-                  className: `flex items-center gap-1 w-full px-1.5 py-[3px] rounded-[6px] text-left text-[10.5px] font-semibold ${f.bg} ${f.fg} ${d.isSelf ? "cursor-default" : "cursor-pointer hover:brightness-95"}`,
+                  className: `flex items-center gap-1 w-full px-1.5 py-[3px] rounded-[6px] text-left text-[10.5px] font-semibold ${m.bg} ${m.fg} ${x.isSelf ? "cursor-default" : "cursor-pointer hover:brightness-95"}`,
                   children: [
-                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${d.kind === "due" ? "fa-flag-checkered" : "fa-play"} text-[8px] shrink-0` }),
-                    /* @__PURE__ */ e.jsx("span", { className: "truncate", children: d.title })
+                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${x.kind === "due" ? "fa-flag-checkered" : "fa-play"} text-[8px] shrink-0` }),
+                    /* @__PURE__ */ e.jsx("span", { className: "truncate", children: x.title })
                   ]
                 },
-                `${d.id}-${d.kind}-${b}`
+                `${x.id}-${x.kind}-${h}`
               );
             })
           ]
@@ -2590,48 +2590,48 @@ function Yr({ task: t = {}, onOpenSubtask: s }) {
     }) })
   ] });
 }
-function We() {
+function Je() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
 function Ur(t) {
-  const s = We();
+  const s = Je();
   return s ? Promise.resolve(s.getDocuments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
 function Vr(t) {
-  const s = ie(), a = ["task-documents", t], r = Q({
+  const s = ie(), a = ["task-documents", t], r = H({
     queryKey: a,
     queryFn: () => Ur(t),
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), l = () => s.invalidateQueries({ queryKey: a }), o = te({
-    mutationFn: (x) => Promise.resolve(We().createDocument(t, x)),
-    onSuccess: l
-  }), n = te({
-    mutationFn: ({ id: x, title: u, content: h }) => Promise.resolve(We().updateDocument(x, { title: u, content: h })),
-    onSuccess: (x) => {
-      l(), x != null && x.id && s.setQueryData(["task-document", x.id], x);
+  }), o = () => s.invalidateQueries({ queryKey: a }), i = ae({
+    mutationFn: (d) => Promise.resolve(Je().createDocument(t, d)),
+    onSuccess: o
+  }), n = ae({
+    mutationFn: ({ id: d, title: u, content: b }) => Promise.resolve(Je().updateDocument(d, { title: u, content: b })),
+    onSuccess: (d) => {
+      o(), d != null && d.id && s.setQueryData(["task-document", d.id], d);
     }
-  }), i = te({
-    mutationFn: (x) => Promise.resolve(We().deleteDocument(x)),
-    onSuccess: l
+  }), l = ae({
+    mutationFn: (d) => Promise.resolve(Je().deleteDocument(d)),
+    onSuccess: o
   });
   return {
     documents: r.data ?? [],
     isLoading: r.isLoading,
-    createDocument: o.mutateAsync,
+    createDocument: i.mutateAsync,
     updateDocument: n.mutateAsync,
-    removeDocument: i.mutateAsync,
+    removeDocument: l.mutateAsync,
     isSaving: n.isPending
   };
 }
-function _r(t) {
-  return Q({
+function Or(t) {
+  return H({
     queryKey: ["task-document", t],
-    queryFn: () => Promise.resolve(We().getDocument(t)),
+    queryFn: () => Promise.resolve(Je().getDocument(t)),
     enabled: !!t,
     /* Kayıt tam değiştirir (updateDocument {id,title,content}); bayat gövdeden
        kaydetmek başka ekranda yapılan değişikliği ezer. */
@@ -2639,48 +2639,48 @@ function _r(t) {
     retry: !1
   });
 }
-function Or({ taskId: t, readOnly: s = !1 }) {
-  const { documents: a, isLoading: r, createDocument: l, updateDocument: o, removeDocument: n, isSaving: i } = Vr(t), [x, u] = p.useState(null), [h, m] = p.useState(""), [d, b] = p.useState(""), [f, N] = p.useState(!1), [y, w] = p.useState(!1), { data: c, isFetching: v } = _r(x);
+function Qr({ taskId: t, readOnly: s = !1 }) {
+  const { documents: a, isLoading: r, createDocument: o, updateDocument: i, removeDocument: n, isSaving: l } = Vr(t), [d, u] = p.useState(null), [b, f] = p.useState(""), [x, h] = p.useState(""), [m, j] = p.useState(!1), [y, N] = p.useState(!1), { data: c, isFetching: g } = Or(d);
   p.useEffect(() => {
-    !c || c.id !== x || (m(c.title ?? ""), b(c.content ?? ""), N(!1));
+    !c || c.id !== d || (f(c.title ?? ""), h(c.content ?? ""), j(!1));
   }, [c == null ? void 0 : c.id]);
-  const D = async () => {
+  const T = async () => {
     try {
-      const B = await l("Yeni belge");
-      B != null && B.id && u(B.id);
-    } catch (B) {
-      E(B, "Belge oluşturulamadı.");
+      const I = await o("Yeni belge");
+      I != null && I.id && u(I.id);
+    } catch (I) {
+      F(I, "Belge oluşturulamadı.");
     }
   }, $ = async () => {
-    var O, q, L, G, U, V;
-    const B = h.trim();
-    if (!B)
-      return (L = (q = (O = window == null ? void 0 : window.abp) == null ? void 0 : O.notify) == null ? void 0 : q.error) == null || L.call(q, "Belge başlığı boş olamaz."), !1;
+    var O, R, z, q, U, _;
+    const I = b.trim();
+    if (!I)
+      return (z = (R = (O = window == null ? void 0 : window.abp) == null ? void 0 : O.notify) == null ? void 0 : R.error) == null || z.call(R, "Belge başlığı boş olamaz."), !1;
     try {
-      return await o({ id: x, title: B, content: d }), N(!1), (V = (U = (G = window == null ? void 0 : window.abp) == null ? void 0 : G.notify) == null ? void 0 : U.success) == null || V.call(U, "Belge kaydedildi."), !0;
-    } catch (Y) {
-      return E(Y, "Belge kaydedilemedi."), !1;
+      return await i({ id: d, title: I, content: x }), j(!1), (_ = (U = (q = window == null ? void 0 : window.abp) == null ? void 0 : q.notify) == null ? void 0 : U.success) == null || _.call(U, "Belge kaydedildi."), !0;
+    } catch (G) {
+      return F(G, "Belge kaydedilemedi."), !1;
     }
-  }, K = async (B, O) => {
+  }, M = async (I, O) => {
     try {
-      await n(B), x === B && u(null);
-    } catch (q) {
-      E(q, `“${O}” silinemedi.`);
+      await n(I), d === I && u(null);
+    } catch (R) {
+      F(R, `“${O}” silinemedi.`);
     }
-  }, X = () => {
-    if (f) {
-      w(!0);
+  }, se = () => {
+    if (m) {
+      N(!0);
       return;
     }
     u(null);
   };
-  return x ? /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
+  return d ? /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
       /* @__PURE__ */ e.jsx(
         "button",
         {
           type: "button",
-          onClick: X,
+          onClick: se,
           "aria-label": "Belge listesine dön",
           className: "flex items-center justify-center h-8 w-8 rounded-[9px] border border-subtle bg-surface-base text-text-tertiary hover:text-text-primary cursor-pointer",
           children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-arrow-left text-[12px]" })
@@ -2690,11 +2690,11 @@ function Or({ taskId: t, readOnly: s = !1 }) {
         "input",
         {
           type: "text",
-          value: h,
+          value: b,
           readOnly: s,
           "aria-label": "Belge başlığı",
-          onChange: (B) => {
-            m(B.target.value), N(!0);
+          onChange: (I) => {
+            f(I.target.value), j(!0);
           },
           className: "flex-1 min-w-0 h-9 px-3 rounded-[10px] border border-subtle bg-surface-base text-[13.5px] font-bold text-text-primary focus:border-focus focus:shadow-focus focus:outline-none"
         }
@@ -2704,39 +2704,39 @@ function Or({ taskId: t, readOnly: s = !1 }) {
         {
           type: "button",
           onClick: $,
-          disabled: i || !f,
-          className: `flex items-center gap-2 h-9 px-3.5 rounded-[10px] text-white text-[12.5px] font-bold ${i || !f ? "bg-border-strong cursor-not-allowed" : "bg-primary hover:bg-primary-hover cursor-pointer"}`,
+          disabled: l || !m,
+          className: `flex items-center gap-2 h-9 px-3.5 rounded-[10px] text-white text-[12.5px] font-bold ${l || !m ? "bg-border-strong cursor-not-allowed" : "bg-primary hover:bg-primary-hover cursor-pointer"}`,
           children: [
-            /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${i ? "fa-circle-notch fa-spin" : "fa-floppy-disk"} text-[11px]` }),
-            i ? "Kaydediliyor…" : f ? "Kaydet" : "Kaydedildi"
+            /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${l ? "fa-circle-notch fa-spin" : "fa-floppy-disk"} text-[11px]` }),
+            l ? "Kaydediliyor…" : m ? "Kaydet" : "Kaydedildi"
           ]
         }
       )
     ] }),
-    v && !c ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Belge yükleniyor…" }) : /* @__PURE__ */ e.jsx(
-      Pa,
+    g && !c ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Belge yükleniyor…" }) : /* @__PURE__ */ e.jsx(
+      Ea,
       {
-        value: d,
+        value: x,
         ariaLabel: "Belge içeriği",
         placeholder: "Belgeyi buraya yazın…",
         readOnly: s,
-        onChange: (B) => {
-          b(B), N(!0);
+        onChange: (I) => {
+          h(I), j(!0);
         }
       }
     ),
     /* @__PURE__ */ e.jsx(
-      At,
+      Kt,
       {
         open: y,
-        isSaving: i,
-        onStay: () => w(!1),
+        isSaving: l,
+        onStay: () => N(!1),
         onDiscard: () => {
-          w(!1), N(!1), u(null);
+          N(!1), j(!1), u(null);
         },
         onSave: async () => {
-          const B = await $();
-          w(!1), B && u(null);
+          const I = await $();
+          N(!1), I && u(null);
         }
       }
     )
@@ -2747,7 +2747,7 @@ function Or({ taskId: t, readOnly: s = !1 }) {
         "button",
         {
           type: "button",
-          onClick: D,
+          onClick: T,
           className: "flex items-center gap-2 h-[34px] px-3.5 rounded-[10px] bg-primary text-white text-[12.5px] font-bold cursor-pointer hover:bg-primary-hover",
           children: [
             /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-plus text-[11px]" }),
@@ -2758,14 +2758,14 @@ function Or({ taskId: t, readOnly: s = !1 }) {
     ] }),
     r && a.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }),
     !r && a.length === 0 && /* @__PURE__ */ e.jsx(
-      ye,
+      be,
       {
         icon: "fa-file-lines",
         title: "Henüz belge yok",
         description: "Toplantı notu, teknik şartname ya da teslim tutanağı gibi metinleri buraya yazabilirsiniz."
       }
     ),
-    a.length > 0 && /* @__PURE__ */ e.jsx("div", { className: "flex flex-col rounded-2xl border border-subtle bg-surface-base shadow-xs overflow-hidden", children: a.map((B) => /* @__PURE__ */ e.jsxs(
+    a.length > 0 && /* @__PURE__ */ e.jsx("div", { className: "flex flex-col rounded-2xl border border-subtle bg-surface-base shadow-xs overflow-hidden", children: a.map((I) => /* @__PURE__ */ e.jsxs(
       "div",
       {
         className: "group flex items-center gap-3 px-3.5 py-3 border-b border-subtle last:border-b-0 hover:bg-surface-raised",
@@ -2775,11 +2775,11 @@ function Or({ taskId: t, readOnly: s = !1 }) {
             "button",
             {
               type: "button",
-              onClick: () => u(B.id),
+              onClick: () => u(I.id),
               className: "flex-1 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer",
               children: [
-                /* @__PURE__ */ e.jsx("span", { className: "block truncate text-[13px] font-bold text-text-primary", children: B.title }),
-                /* @__PURE__ */ e.jsx("span", { className: "block text-[11.5px] text-text-tertiary", children: B.contentLength > 0 ? `${B.editorName} · ${xt(B.lastModificationTime ?? B.creationTime)}` : "Boş belge — açıp yazmaya başlayın" })
+                /* @__PURE__ */ e.jsx("span", { className: "block truncate text-[13px] font-bold text-text-primary", children: I.title }),
+                /* @__PURE__ */ e.jsx("span", { className: "block text-[11.5px] text-text-tertiary", children: I.contentLength > 0 ? `${I.editorName} · ${mt(I.lastModificationTime ?? I.creationTime)}` : "Boş belge — açıp yazmaya başlayın" })
               ]
             }
           ),
@@ -2788,102 +2788,102 @@ function Or({ taskId: t, readOnly: s = !1 }) {
             {
               type: "button",
               title: "Sil",
-              "aria-label": `${B.title} belgesini sil`,
-              onClick: () => K(B.id, B.title),
+              "aria-label": `${I.title} belgesini sil`,
+              onClick: () => M(I.id, I.title),
               className: "flex shrink-0 items-center justify-center h-[28px] w-[28px] rounded-[8px] text-text-tertiary opacity-0 group-hover:opacity-100 hover:bg-negative-subtle hover:text-negative cursor-pointer",
               children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[12px]" })
             }
           )
         ]
       },
-      B.id
+      I.id
     )) })
   ] });
 }
-function Ke() {
+function qe() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function Qr(t) {
-  const s = Ke();
+function Hr(t) {
+  const s = qe();
   return s ? Promise.resolve(s.getLinkedForms(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Hr(t) {
-  const s = ie(), a = ["task-forms", t], r = Q({
+function Wr(t) {
+  const s = ie(), a = ["task-forms", t], r = H({
     queryKey: a,
-    queryFn: () => Qr(t),
+    queryFn: () => Hr(t),
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), l = () => s.invalidateQueries({ queryKey: a }), o = te({
-    mutationFn: (x) => Promise.resolve(Ke().linkForm(t, x)),
-    onSuccess: l
-  }), n = te({
-    mutationFn: (x) => Promise.resolve(Ke().unlinkForm(x)),
-    onSuccess: l
-  }), i = te({
-    mutationFn: ({ linkId: x, value: u }) => Promise.resolve(Ke().setFormGuestFillable(x, u)),
-    onSuccess: l
+  }), o = () => s.invalidateQueries({ queryKey: a }), i = ae({
+    mutationFn: (d) => Promise.resolve(qe().linkForm(t, d)),
+    onSuccess: o
+  }), n = ae({
+    mutationFn: (d) => Promise.resolve(qe().unlinkForm(d)),
+    onSuccess: o
+  }), l = ae({
+    mutationFn: ({ linkId: d, value: u }) => Promise.resolve(qe().setFormGuestFillable(d, u)),
+    onSuccess: o
   });
   return {
     forms: r.data ?? [],
     isLoading: r.isLoading,
-    linkForm: o.mutateAsync,
+    linkForm: i.mutateAsync,
     unlinkForm: n.mutateAsync,
-    setGuestFillable: i.mutateAsync,
-    isLinking: o.isPending
+    setGuestFillable: l.mutateAsync,
+    isLinking: i.isPending
   };
 }
-function Wr(t, s) {
-  return Q({
-    queryKey: ["task-form-options", t],
-    queryFn: () => Promise.resolve(Ke().getFormOptions(t)),
-    enabled: !!t && !!s,
-    meta: { persist: !1 },
-    retry: !1
-  });
-}
 function Jr(t, s) {
-  return Q({
-    queryKey: ["task-form-responses", t, s],
-    queryFn: () => Promise.resolve(Ke().getFormResponses(t, s)),
+  return H({
+    queryKey: ["task-form-options", t],
+    queryFn: () => Promise.resolve(qe().getFormOptions(t)),
     enabled: !!t && !!s,
     meta: { persist: !1 },
     retry: !1
   });
 }
-function Zr({ taskId: t, documentId: s }) {
-  const { data: a, isLoading: r } = Jr(t, s);
-  return r ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Yanıtlar yükleniyor…" }) : a != null && a.length ? /* @__PURE__ */ e.jsx("ul", { className: "m-0 list-none p-0", children: a.map((l) => /* @__PURE__ */ e.jsxs("li", { className: "flex items-center justify-between gap-3 px-3.5 py-2 border-t border-subtle", children: [
-    /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-2 min-w-0", children: [
-      /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${l.isGuestSubmission ? "fa-user-clock" : "fa-user"} text-[10px] text-text-tertiary` }),
-      /* @__PURE__ */ e.jsx("span", { className: "truncate text-[12.5px] text-text-primary", children: l.respondentName }),
-      l.isGuestSubmission && /* @__PURE__ */ e.jsx("span", { className: "shrink-0 text-[10.5px] text-text-tertiary", children: "· dış" })
-    ] }),
-    /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary", children: xt(l.creationTime) })
-  ] }, l.id)) }) : /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Bu görevde henüz yanıt yok." });
+function Zr(t, s) {
+  return H({
+    queryKey: ["task-form-responses", t, s],
+    queryFn: () => Promise.resolve(qe().getFormResponses(t, s)),
+    enabled: !!t && !!s,
+    meta: { persist: !1 },
+    retry: !1
+  });
 }
-function Xr({ taskId: t, readOnly: s = !1 }) {
-  const { forms: a, isLoading: r, linkForm: l, unlinkForm: o, setGuestFillable: n, isLinking: i } = Hr(t), [x, u] = p.useState(!1), [h, m] = p.useState(null), { data: d, isLoading: b } = Wr(t, x), f = ne("Platform.Tasks.ShareExternally"), N = async (c) => {
+function Xr({ taskId: t, documentId: s }) {
+  const { data: a, isLoading: r } = Zr(t, s);
+  return r ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Yanıtlar yükleniyor…" }) : a != null && a.length ? /* @__PURE__ */ e.jsx("ul", { className: "m-0 list-none p-0", children: a.map((o) => /* @__PURE__ */ e.jsxs("li", { className: "flex items-center justify-between gap-3 px-3.5 py-2 border-t border-subtle", children: [
+    /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-2 min-w-0", children: [
+      /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${o.isGuestSubmission ? "fa-user-clock" : "fa-user"} text-[10px] text-text-tertiary` }),
+      /* @__PURE__ */ e.jsx("span", { className: "truncate text-[12.5px] text-text-primary", children: o.respondentName }),
+      o.isGuestSubmission && /* @__PURE__ */ e.jsx("span", { className: "shrink-0 text-[10.5px] text-text-tertiary", children: "· dış" })
+    ] }),
+    /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary", children: mt(o.creationTime) })
+  ] }, o.id)) }) : /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Bu görevde henüz yanıt yok." });
+}
+function en({ taskId: t, readOnly: s = !1 }) {
+  const { forms: a, isLoading: r, linkForm: o, unlinkForm: i, setGuestFillable: n, isLinking: l } = Wr(t), [d, u] = p.useState(!1), [b, f] = p.useState(null), { data: x, isLoading: h } = Jr(t, d), m = ne("Platform.Tasks.ShareExternally"), j = async (c) => {
     try {
-      await l(c), u(!1);
-    } catch (v) {
-      E(v, "Form bağlanamadı.");
+      await o(c), u(!1);
+    } catch (g) {
+      F(g, "Form bağlanamadı.");
     }
   }, y = async (c) => {
     if (window.confirm(`“${c.title}” bağlantısı kaldırılsın mı? Form ve toplanmış yanıtlar silinmez.`))
       try {
-        await o(c.id);
-      } catch (v) {
-        E(v, "Bağlantı kaldırılamadı.");
+        await i(c.id);
+      } catch (g) {
+        F(g, "Bağlantı kaldırılamadı.");
       }
-  }, w = async (c, v) => {
+  }, N = async (c, g) => {
     try {
-      await n({ linkId: c.id, value: v });
-    } catch (D) {
-      E(D, "Ayar değiştirilemedi.");
+      await n({ linkId: c.id, value: g });
+    } catch (T) {
+      F(T, "Ayar değiştirilemedi.");
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
@@ -2896,21 +2896,21 @@ function Xr({ taskId: t, readOnly: s = !1 }) {
           onClick: () => u((c) => !c),
           className: "flex items-center gap-2 h-[34px] px-3.5 rounded-[10px] bg-primary text-white text-[12.5px] font-bold cursor-pointer hover:bg-primary-hover",
           children: [
-            /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${x ? "fa-xmark" : "fa-plus"} text-[11px]` }),
-            x ? "Kapat" : "Form bağla"
+            /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${d ? "fa-xmark" : "fa-plus"} text-[11px]` }),
+            d ? "Kapat" : "Form bağla"
           ]
         }
       )
     ] }),
-    x && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col rounded-2xl border border-subtle bg-surface-raised overflow-hidden", children: [
-      b && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Formlar yükleniyor…" }),
-      !b && !(d != null && d.length) && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Bağlanabilecek form yok. Önce Form Yönetimi'nden bir form oluşturun." }),
-      d == null ? void 0 : d.map((c) => /* @__PURE__ */ e.jsxs(
+    d && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col rounded-2xl border border-subtle bg-surface-raised overflow-hidden", children: [
+      h && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Formlar yükleniyor…" }),
+      !h && !(x != null && x.length) && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Bağlanabilecek form yok. Önce Form Yönetimi'nden bir form oluşturun." }),
+      x == null ? void 0 : x.map((c) => /* @__PURE__ */ e.jsxs(
         "button",
         {
           type: "button",
-          disabled: c.isLinked || i,
-          onClick: () => N(c.documentId),
+          disabled: c.isLinked || l,
+          onClick: () => j(c.documentId),
           className: `flex items-center justify-between gap-3 px-3.5 py-2.5 border-b border-subtle last:border-b-0 text-left ${c.isLinked ? "cursor-not-allowed opacity-55" : "cursor-pointer hover:bg-surface-hover"}`,
           children: [
             /* @__PURE__ */ e.jsx("span", { className: "truncate text-[12.5px] font-semibold text-text-primary", children: c.title }),
@@ -2921,8 +2921,8 @@ function Xr({ taskId: t, readOnly: s = !1 }) {
       ))
     ] }),
     r && a.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }),
-    !r && a.length === 0 && !x && /* @__PURE__ */ e.jsx(
-      ye,
+    !r && a.length === 0 && !d && /* @__PURE__ */ e.jsx(
+      be,
       {
         icon: "fa-clipboard-list",
         title: "Göreve bağlı form yok",
@@ -2936,7 +2936,7 @@ function Xr({ taskId: t, readOnly: s = !1 }) {
           "button",
           {
             type: "button",
-            onClick: () => m((v) => v === c.documentId ? null : c.documentId),
+            onClick: () => f((g) => g === c.documentId ? null : c.documentId),
             className: "flex-1 min-w-0 bg-transparent border-0 p-0 text-left cursor-pointer",
             children: [
               /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-2", children: [
@@ -2947,7 +2947,7 @@ function Xr({ taskId: t, readOnly: s = !1 }) {
             ]
           }
         ),
-        c.responseCount > 0 && /* @__PURE__ */ e.jsx(qa, { children: c.responseCount }),
+        c.responseCount > 0 && /* @__PURE__ */ e.jsx(Ra, { children: c.responseCount }),
         c.isPublished && c.slug && /* @__PURE__ */ e.jsx(
           "a",
           {
@@ -2972,50 +2972,50 @@ function Xr({ taskId: t, readOnly: s = !1 }) {
           }
         )
       ] }),
-      f && !s && c.isPublished && /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-2 px-3.5 pb-3 text-[11.5px] text-text-secondary cursor-pointer", children: [
+      m && !s && c.isPublished && /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-2 px-3.5 pb-3 text-[11.5px] text-text-secondary cursor-pointer", children: [
         /* @__PURE__ */ e.jsx(
           "input",
           {
             type: "checkbox",
             checked: !!c.isGuestFillable,
-            onChange: (v) => w(c, v.target.checked)
+            onChange: (g) => N(c, g.target.checked)
           }
         ),
         "Süreli paylaşım linkiyle ekip dışından da doldurulabilsin"
       ] }),
-      h === c.documentId && /* @__PURE__ */ e.jsx(Zr, { taskId: t, documentId: c.documentId })
+      b === c.documentId && /* @__PURE__ */ e.jsx(Xr, { taskId: t, documentId: c.documentId })
     ] }, c.id))
   ] });
 }
-const en = {
+const tn = {
   0: "bg-neutral-400",
   1: "bg-text-tertiary",
   2: "bg-warning",
   3: "bg-primary",
   4: "bg-success"
 };
-function Nt(t) {
+function kt(t) {
   if (!t) return null;
   const s = new Date(t);
   return Number.isNaN(s.getTime()) ? null : s;
 }
-const _e = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(t) : "—";
-function tn({ task: t = {} }) {
-  const s = p.useMemo(() => [{ ...t, __main: !0 }, ...t.subTasks || []].map((n, i) => ({
-    id: n.id || `row-${i}`,
+const Oe = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(t) : "—";
+function an({ task: t = {} }) {
+  const s = p.useMemo(() => [{ ...t, __main: !0 }, ...t.subTasks || []].map((n, l) => ({
+    id: n.id || `row-${l}`,
     name: n.title || "Başlıksız görev",
     isMain: !!n.__main,
-    start: Nt(n.startDate),
-    end: Nt(n.dueDate) || Nt(n.completedDate),
+    start: kt(n.startDate),
+    end: kt(n.dueDate) || kt(n.completedDate),
     status: n.status ?? 1
   })), [t]), { min: a, span: r } = p.useMemo(() => {
-    const o = s.flatMap((x) => [x.start, x.end]).filter(Boolean).map((x) => x.getTime());
-    if (o.length === 0) return { min: null, span: 0 };
-    const n = Math.min(...o), i = Math.max(...o);
-    return { min: n, span: Math.max(1, i - n) };
-  }, [s]), l = p.useMemo(() => a === null ? [] : [0, 1, 2, 3].map((o) => new Date(a + r * o / 4)), [a, r]);
-  return a === null ? /* @__PURE__ */ e.jsx("div", { className: Pe, children: /* @__PURE__ */ e.jsx(
-    ye,
+    const i = s.flatMap((d) => [d.start, d.end]).filter(Boolean).map((d) => d.getTime());
+    if (i.length === 0) return { min: null, span: 0 };
+    const n = Math.min(...i), l = Math.max(...i);
+    return { min: n, span: Math.max(1, l - n) };
+  }, [s]), o = p.useMemo(() => a === null ? [] : [0, 1, 2, 3].map((i) => new Date(a + r * i / 4)), [a, r]);
+  return a === null ? /* @__PURE__ */ e.jsx("div", { className: Te, children: /* @__PURE__ */ e.jsx(
+    be,
     {
       icon: "fa-bars-staggered",
       title: "Zaman çizelgesi çizilemiyor",
@@ -3025,47 +3025,47 @@ function tn({ task: t = {} }) {
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between mb-4", children: [
       /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[14px] font-bold text-text-primary", children: "Zaman çizelgesi" }),
       /* @__PURE__ */ e.jsxs("span", { className: "text-[11.5px] text-text-tertiary", children: [
-        _e(new Date(a)),
+        Oe(new Date(a)),
         " – ",
-        _e(new Date(a + r))
+        Oe(new Date(a + r))
       ] })
     ] }),
-    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-4 gap-0 pl-[170px] mb-2 lt-860:pl-[110px]", children: l.map((o, n) => /* @__PURE__ */ e.jsx(
+    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-4 gap-0 pl-[170px] mb-2 lt-860:pl-[110px]", children: o.map((i, n) => /* @__PURE__ */ e.jsx(
       "span",
       {
         className: "pl-2 border-l border-subtle text-[10.5px] font-bold uppercase tracking-[.06em] text-text-tertiary",
-        children: _e(o)
+        children: Oe(i)
       },
       n
     )) }),
-    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-1.5", children: s.map((o) => {
-      const n = o.start ? o.start.getTime() : a, i = o.end ? Math.max(o.end.getTime(), n) : n, x = (n - a) / r * 100, u = Math.max(2, (i - n) / r * 100), h = Math.max(1, Math.round((i - n) / 864e5));
+    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-1.5", children: s.map((i) => {
+      const n = i.start ? i.start.getTime() : a, l = i.end ? Math.max(i.end.getTime(), n) : n, d = (n - a) / r * 100, u = Math.max(2, (l - n) / r * 100), b = Math.max(1, Math.round((l - n) / 864e5));
       return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-0 h-9", children: [
         /* @__PURE__ */ e.jsx(
           "span",
           {
-            className: `w-[170px] lt-860:w-[110px] shrink-0 pr-3 truncate text-[12.5px] ${o.isMain ? "font-bold text-text-primary" : "font-semibold text-text-secondary"}`,
-            title: o.name,
-            children: o.name
+            className: `w-[170px] lt-860:w-[110px] shrink-0 pr-3 truncate text-[12.5px] ${i.isMain ? "font-bold text-text-primary" : "font-semibold text-text-secondary"}`,
+            title: i.name,
+            children: i.name
           }
         ),
         /* @__PURE__ */ e.jsx("div", { className: "relative flex-1 h-full rounded-lg bg-neutral-subtle", children: /* @__PURE__ */ e.jsx(
           "div",
           {
-            className: `absolute top-[7px] bottom-[7px] flex items-center px-2.5 rounded-[7px] shadow-xs ${en[o.status] || "bg-primary"}`,
-            style: { left: `${x}%`, width: `${u}%` },
-            title: `${_e(o.start)} – ${_e(o.end)}`,
+            className: `absolute top-[7px] bottom-[7px] flex items-center px-2.5 rounded-[7px] shadow-xs ${tn[i.status] || "bg-primary"}`,
+            style: { left: `${d}%`, width: `${u}%` },
+            title: `${Oe(i.start)} – ${Oe(i.end)}`,
             children: /* @__PURE__ */ e.jsxs("span", { className: "truncate text-[10.5px] font-bold text-white", children: [
-              h,
+              b,
               "g"
             ] })
           }
         ) })
-      ] }, o.id);
+      ] }, i.id);
     }) })
   ] });
 }
-function Bt(t, s = {}) {
+function At(t, s = {}) {
   return {
     title: t.title,
     description: t.description ?? null,
@@ -3088,48 +3088,48 @@ function Bt(t, s = {}) {
     ...s
   };
 }
-function na({ icon: t, iconTone: s, title: a, note: r, children: l }) {
-  return /* @__PURE__ */ e.jsxs("div", { className: Pe, children: [
+function ia({ icon: t, iconTone: s, title: a, note: r, children: o }) {
+  return /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 px-4 py-3.5 border-b border-subtle", children: [
       /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${t} text-[12px] ${s}` }),
       /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-bold text-text-primary", children: a }),
       /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] text-text-tertiary", children: r })
     ] }),
-    l
+    o
   ] });
 }
-function an({ task: t = {}, readOnly: s = !1 }) {
-  const a = ie(), r = t.predecessorIds || [], l = () => {
-    var c, v, D;
-    return (D = (v = (c = window == null ? void 0 : window.apya) == null ? void 0 : c.platform) == null ? void 0 : v.tasks) == null ? void 0 : D.task;
-  }, { data: o = [] } = Q({
+function sn({ task: t = {}, readOnly: s = !1 }) {
+  const a = ie(), r = t.predecessorIds || [], o = () => {
+    var c, g, T;
+    return (T = (g = (c = window == null ? void 0 : window.apya) == null ? void 0 : c.platform) == null ? void 0 : g.tasks) == null ? void 0 : T.task;
+  }, { data: i = [] } = H({
     queryKey: ["task-dependency-candidates", t.projectId ?? null],
     queryFn: async () => {
-      var v;
-      const c = await Promise.resolve((v = l()) == null ? void 0 : v.getList({ projectId: t.projectId || void 0, maxResultCount: 1e3 }));
+      var g;
+      const c = await Promise.resolve((g = o()) == null ? void 0 : g.getList({ projectId: t.projectId || void 0, maxResultCount: 1e3 }));
       return (c == null ? void 0 : c.items) ?? [];
     },
     enabled: !!t.id,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), { data: n = [], isLoading: i } = Q({
+  }), { data: n = [], isLoading: l } = H({
     queryKey: ["task-dependency-edges", t.projectId ?? null],
     queryFn: async () => {
       var c;
-      return await Promise.resolve((c = l()) == null ? void 0 : c.getProjectDependencies(t.projectId || void 0)) ?? [];
+      return await Promise.resolve((c = o()) == null ? void 0 : c.getProjectDependencies(t.projectId || void 0)) ?? [];
     },
     enabled: !!t.id,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), x = p.useMemo(() => new Map(o.map((c) => [c.id, c])), [o]), u = n.filter((c) => c.predecessorTaskId === t.id).map((c) => c.taskId), h = o.filter((c) => c.id !== t.id && !r.includes(c.id) && !u.includes(c.id)), [m, d] = p.useState(""), { data: b = [], isLoading: f } = Q({
+  }), d = p.useMemo(() => new Map(i.map((c) => [c.id, c])), [i]), u = n.filter((c) => c.predecessorTaskId === t.id).map((c) => c.taskId), b = i.filter((c) => c.id !== t.id && !r.includes(c.id) && !u.includes(c.id)), [f, x] = p.useState(""), { data: h = [], isLoading: m } = H({
     queryKey: ["task-predecessors", t.id, r],
     queryFn: async () => {
-      const c = l();
+      const c = o();
       return c ? Promise.all(
         r.map(
-          (v) => Promise.resolve(c.get(v)).catch(() => ({ id: v, title: "(erişilemeyen görev)", status: null, code: "—" }))
+          (g) => Promise.resolve(c.get(g)).catch(() => ({ id: g, title: "(erişilemeyen görev)", status: null, code: "—" }))
         )
       ) : [];
     },
@@ -3137,40 +3137,40 @@ function an({ task: t = {}, readOnly: s = !1 }) {
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
-  }), N = async (c) => {
-    var v, D, $;
+  }), j = async (c) => {
+    var g, T, $;
     try {
-      await Promise.resolve(l().update(t.id, Bt(t, {
-        predecessorIds: r.filter((K) => K !== c)
-      }))), await a.invalidateQueries({ queryKey: ["task-detail", t.id] }), await a.invalidateQueries({ queryKey: ["task-dependency-edges"] }), ($ = (D = (v = window == null ? void 0 : window.abp) == null ? void 0 : v.notify) == null ? void 0 : D.info) == null || $.call(D, "Bağlantı kaldırıldı.");
-    } catch (K) {
-      E(K, "Bağlantı kaldırılamadı.");
+      await Promise.resolve(o().update(t.id, At(t, {
+        predecessorIds: r.filter((M) => M !== c)
+      }))), await a.invalidateQueries({ queryKey: ["task-detail", t.id] }), await a.invalidateQueries({ queryKey: ["task-dependency-edges"] }), ($ = (T = (g = window == null ? void 0 : window.abp) == null ? void 0 : g.notify) == null ? void 0 : T.info) == null || $.call(T, "Bağlantı kaldırıldı.");
+    } catch (M) {
+      F(M, "Bağlantı kaldırılamadı.");
     }
   }, y = async () => {
-    var c, v, D;
-    if (m)
+    var c, g, T;
+    if (f)
       try {
-        await Promise.resolve(l().update(t.id, Bt(t, {
-          predecessorIds: [...r, m]
-        }))), d(""), await a.invalidateQueries({ queryKey: ["task-detail", t.id] }), await a.invalidateQueries({ queryKey: ["task-dependency-edges"] }), (D = (v = (c = window == null ? void 0 : window.abp) == null ? void 0 : c.notify) == null ? void 0 : v.success) == null || D.call(v, "Öncül eklendi.");
+        await Promise.resolve(o().update(t.id, At(t, {
+          predecessorIds: [...r, f]
+        }))), x(""), await a.invalidateQueries({ queryKey: ["task-detail", t.id] }), await a.invalidateQueries({ queryKey: ["task-dependency-edges"] }), (T = (g = (c = window == null ? void 0 : window.abp) == null ? void 0 : c.notify) == null ? void 0 : g.success) == null || T.call(g, "Öncül eklendi.");
       } catch ($) {
-        E($, "Öncül eklenemedi.");
+        F($, "Öncül eklenemedi.");
       }
-  }, w = (c) => {
-    var v, D, $;
-    return ($ = (D = (v = window == null ? void 0 : window.apya) == null ? void 0 : v.taskDetail) == null ? void 0 : D.open) == null ? void 0 : $.call(D, c);
+  }, N = (c) => {
+    var g, T, $;
+    return ($ = (T = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.taskDetail) == null ? void 0 : T.open) == null ? void 0 : $.call(T, c);
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4", children: [
     /* @__PURE__ */ e.jsxs(
-      na,
+      ia,
       {
         icon: "fa-arrow-left-long",
         iconTone: "text-warning",
         title: "Öncül görevler",
         note: "bu görev başlamadan tamamlanmalı",
         children: [
-          r.length === 0 ? /* @__PURE__ */ e.jsx(ye, { icon: "fa-link", title: "Öncül bağımlılık yok", description: "Bu görevin tanımlı bir öncül bağımlılığı yok." }) : f ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-4 py-5 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }) : b.map((c) => {
-            const v = c.status == null ? null : he(c.status);
+          r.length === 0 ? /* @__PURE__ */ e.jsx(be, { icon: "fa-link", title: "Öncül bağımlılık yok", description: "Bu görevin tanımlı bir öncül bağımlılığı yok." }) : m ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-4 py-5 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }) : h.map((c) => {
+            const g = c.status == null ? null : ge(c.status);
             return /* @__PURE__ */ e.jsxs(
               "div",
               {
@@ -3181,19 +3181,19 @@ function an({ task: t = {}, readOnly: s = !1 }) {
                     "button",
                     {
                       type: "button",
-                      onClick: () => w(c.id),
+                      onClick: () => N(c.id),
                       className: "flex-1 min-w-0 truncate text-left text-[12.5px] font-semibold text-text-primary hover:text-primary cursor-pointer",
                       children: c.title || "Başlıksız görev"
                     }
                   ),
-                  v && /* @__PURE__ */ e.jsx(Ee, { bg: v.bg, fg: v.fg, children: v.label }),
+                  g && /* @__PURE__ */ e.jsx(De, { bg: g.bg, fg: g.fg, children: g.label }),
                   !s && /* @__PURE__ */ e.jsx(
                     "button",
                     {
                       type: "button",
                       title: "Bağlantıyı kaldır",
                       "aria-label": `${c.title} bağlantısını kaldır`,
-                      onClick: () => N(c.id),
+                      onClick: () => j(c.id),
                       className: "flex shrink-0 items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary hover:bg-negative-subtle hover:text-negative cursor-pointer",
                       children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-link-slash text-[10px]" })
                     }
@@ -3208,12 +3208,12 @@ function an({ task: t = {}, readOnly: s = !1 }) {
               "select",
               {
                 "aria-label": "Öncül görev seç",
-                value: m,
-                onChange: (c) => d(c.target.value),
+                value: f,
+                onChange: (c) => x(c.target.value),
                 className: "flex-1 min-w-0 h-8 px-2.5 rounded-[9px] border border-default bg-surface-base text-text-primary text-[12.5px]",
                 children: [
-                  /* @__PURE__ */ e.jsx("option", { value: "", children: h.length ? "Öncül görev seçin…" : "Eklenebilecek görev yok" }),
-                  h.map((c) => /* @__PURE__ */ e.jsx("option", { value: c.id, children: (c.code ? c.code + " · " : "") + (c.title || "Başlıksız görev") }, c.id))
+                  /* @__PURE__ */ e.jsx("option", { value: "", children: b.length ? "Öncül görev seçin…" : "Eklenebilecek görev yok" }),
+                  b.map((c) => /* @__PURE__ */ e.jsx("option", { value: c.id, children: (c.code ? c.code + " · " : "") + (c.title || "Başlıksız görev") }, c.id))
                 ]
               }
             ),
@@ -3222,7 +3222,7 @@ function an({ task: t = {}, readOnly: s = !1 }) {
               {
                 type: "button",
                 onClick: y,
-                disabled: !m,
+                disabled: !f,
                 className: "shrink-0 h-8 px-3.5 rounded-[9px] bg-primary text-white text-[12px] font-bold cursor-pointer hover:bg-primary-hover disabled:opacity-50 disabled:cursor-not-allowed",
                 children: "Öncül ekle"
               }
@@ -3232,30 +3232,30 @@ function an({ task: t = {}, readOnly: s = !1 }) {
       }
     ),
     /* @__PURE__ */ e.jsx(
-      na,
+      ia,
       {
         icon: "fa-arrow-right-long",
         iconTone: "text-primary",
         title: "Ardıl görevler",
         note: "bu görev bitince başlar",
-        children: i ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-4 py-5 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }) : u.length === 0 ? /* @__PURE__ */ e.jsx(ye, { icon: "fa-diagram-project", title: "Ardıl görev yok", description: "Bu görevi öncül olarak gösteren bir görev yok." }) : u.map((c) => {
-          const v = x.get(c), D = v && v.status != null ? he(v.status) : null;
+        children: l ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-4 py-5 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }) : u.length === 0 ? /* @__PURE__ */ e.jsx(be, { icon: "fa-diagram-project", title: "Ardıl görev yok", description: "Bu görevi öncül olarak gösteren bir görev yok." }) : u.map((c) => {
+          const g = d.get(c), T = g && g.status != null ? ge(g.status) : null;
           return /* @__PURE__ */ e.jsxs(
             "div",
             {
               className: "flex items-center gap-3.5 px-4 py-3 border-t border-subtle first:border-t-0 hover:bg-surface-raised",
               children: [
-                /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[10.5px] font-bold text-text-tertiary", children: (v == null ? void 0 : v.code) || "—" }),
+                /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[10.5px] font-bold text-text-tertiary", children: (g == null ? void 0 : g.code) || "—" }),
                 /* @__PURE__ */ e.jsx(
                   "button",
                   {
                     type: "button",
-                    onClick: () => w(c),
+                    onClick: () => N(c),
                     className: "flex-1 min-w-0 truncate text-left text-[12.5px] font-semibold text-text-primary hover:text-primary cursor-pointer",
-                    children: (v == null ? void 0 : v.title) || "(erişilemeyen görev)"
+                    children: (g == null ? void 0 : g.title) || "(erişilemeyen görev)"
                   }
                 ),
-                D && /* @__PURE__ */ e.jsx(Ee, { bg: D.bg, fg: D.fg, children: D.label })
+                T && /* @__PURE__ */ e.jsx(De, { bg: T.bg, fg: T.fg, children: T.label })
               ]
             },
             c
@@ -3265,73 +3265,73 @@ function an({ task: t = {}, readOnly: s = !1 }) {
     )
   ] });
 }
-function Le() {
+function Ke() {
   var t, s, a;
   return ((a = (s = (t = window == null ? void 0 : window.apya) == null ? void 0 : t.platform) == null ? void 0 : s.tasks) == null ? void 0 : a.task) || null;
 }
-function sn(t) {
-  const s = ie(), a = ["task-timelogs", t], r = ["task-active-timelog"], l = Q({
+function rn(t) {
+  const s = ie(), a = ["task-timelogs", t], r = ["task-active-timelog"], o = H({
     queryKey: a,
     queryFn: () => {
       var u;
-      return Promise.resolve((u = Le()) == null ? void 0 : u.getTimeLogs(t));
+      return Promise.resolve((u = Ke()) == null ? void 0 : u.getTimeLogs(t));
     },
-    enabled: !!t && !!Le(),
+    enabled: !!t && !!Ke(),
     staleTime: 15e3,
     meta: { persist: !1 },
     retry: !1
-  }), o = Q({
+  }), i = H({
     queryKey: r,
     /* Kayıt yokken uç 204 döner, proxy undefined çözer; TanStack v5 undefined'ı
        hata sayıp önceki çalışan kaydı ekranda bırakır (sayaç durmazdı). */
     queryFn: () => {
       var u;
-      return Promise.resolve((u = Le()) == null ? void 0 : u.getActiveTimeLog()).then((h) => h ?? null);
+      return Promise.resolve((u = Ke()) == null ? void 0 : u.getActiveTimeLog()).then((b) => b ?? null);
     },
-    enabled: !!Le(),
+    enabled: !!Ke(),
     staleTime: 5e3,
     /* Canlı sayaç kanbandan da başlatılıp durduruluyor; açılışlar arasında taşınmaz. */
     meta: { persist: !1 },
     retry: !1
   }), n = () => {
     s.invalidateQueries({ queryKey: a }), s.invalidateQueries({ queryKey: r });
-  }, i = te({
+  }, l = ae({
     mutationFn: () => {
       var u;
-      return Promise.resolve((u = Le()) == null ? void 0 : u.startTimeTracking(t));
+      return Promise.resolve((u = Ke()) == null ? void 0 : u.startTimeTracking(t));
     },
     onSuccess: n
-  }), x = te({
+  }), d = ae({
     mutationFn: () => {
       var u;
-      return Promise.resolve((u = Le()) == null ? void 0 : u.stopTimeTracking(t));
+      return Promise.resolve((u = Ke()) == null ? void 0 : u.stopTimeTracking(t));
     },
     onSuccess: n
   });
   return {
-    logs: l.data ?? [],
-    isLoading: l.isLoading,
-    activeLog: o.data ?? null,
-    start: i.mutateAsync,
-    stop: x.mutateAsync,
-    isMutating: i.isPending || x.isPending
+    logs: o.data ?? [],
+    isLoading: o.isLoading,
+    activeLog: i.data ?? null,
+    start: l.mutateAsync,
+    stop: d.mutateAsync,
+    isMutating: l.isPending || d.isPending
   };
 }
-function ia(t) {
+function la(t) {
   return t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
 }
-function rn({ taskId: t, task: s = {} }) {
-  const a = sn(t), r = a.activeLog && a.activeLog.taskId === t ? a.activeLog : null, [l, o] = p.useState(() => Date.now());
+function nn({ taskId: t, task: s = {} }) {
+  const a = rn(t), r = a.activeLog && a.activeLog.taskId === t ? a.activeLog : null, [o, i] = p.useState(() => Date.now());
   p.useEffect(() => {
     if (!r) return;
-    const f = setInterval(() => o(Date.now()), 1e3);
-    return () => clearInterval(f);
+    const m = setInterval(() => i(Date.now()), 1e3);
+    return () => clearInterval(m);
   }, [r]);
-  const n = r ? Math.max(0, Math.floor((l - new Date(r.startTime).getTime()) / 1e3)) : 0, x = a.logs.reduce((f, N) => f + (N.secondsSpent || 0), 0) + n, u = (s == null ? void 0 : s.estimatedHours) ?? null, h = u ? u * 3600 : 0, m = h ? Math.min(100, Math.round(x / h * 100)) : 0, d = h ? Math.max(0, h - x) : 0, b = async () => {
+  const n = r ? Math.max(0, Math.floor((o - new Date(r.startTime).getTime()) / 1e3)) : 0, d = a.logs.reduce((m, j) => m + (j.secondsSpent || 0), 0) + n, u = (s == null ? void 0 : s.estimatedHours) ?? null, b = u ? u * 3600 : 0, f = b ? Math.min(100, Math.round(d / b * 100)) : 0, x = b ? Math.max(0, b - d) : 0, h = async () => {
     try {
       r ? await a.stop() : await a.start();
-    } catch (f) {
-      E(f, "Zaman takibi güncellenemedi.");
+    } catch (m) {
+      F(m, "Zaman takibi güncellenemedi.");
     }
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4", children: [
@@ -3341,7 +3341,7 @@ function rn({ taskId: t, task: s = {} }) {
           "button",
           {
             type: "button",
-            onClick: b,
+            onClick: h,
             disabled: a.isMutating,
             "aria-label": r ? "Sayacı durdur" : "Süre başlat",
             className: `flex shrink-0 items-center justify-center h-[58px] w-[58px] rounded-full text-white shadow-md cursor-pointer disabled:opacity-60 ${r ? "bg-negative" : "bg-success"}`,
@@ -3354,62 +3354,62 @@ function rn({ taskId: t, task: s = {} }) {
             {
               className: "font-mono text-[32px] font-bold tracking-[-.03em] text-text-primary",
               style: { fontVariantNumeric: "tabular-nums" },
-              children: tr(x)
+              children: ar(d)
             }
           ),
           /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-medium text-text-tertiary", children: r ? "Kayıt sürüyor" : "Sayaç duraklatıldı" })
         ] })
       ] }),
-      h > 0 && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2.5 min-w-[230px] flex-1 max-w-[340px]", children: [
+      b > 0 && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2.5 min-w-[230px] flex-1 max-w-[340px]", children: [
         /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline justify-between", children: [
           /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] font-bold text-text-secondary", children: "Tahmin kullanımı" }),
           /* @__PURE__ */ e.jsxs("span", { className: "font-mono text-[12.5px] font-bold text-text-primary", children: [
-            yt(x),
+            vt(d),
             " / ",
             u,
             "s"
           ] })
         ] }),
-        /* @__PURE__ */ e.jsx("div", { className: "h-2 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx("div", { className: "h-full rounded-full bg-warning", style: { width: `${m}%` } }) }),
+        /* @__PURE__ */ e.jsx("div", { className: "h-2 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx("div", { className: "h-full rounded-full bg-warning", style: { width: `${f}%` } }) }),
         /* @__PURE__ */ e.jsxs("span", { className: "text-[11px] text-text-tertiary", children: [
           "Kalan tahmini süre: ",
-          yt(d)
+          vt(x)
         ] })
       ] })
     ] }),
-    /* @__PURE__ */ e.jsxs("div", { className: Pe, children: [
-      /* @__PURE__ */ e.jsx(Ze, { title: "Zaman kayıtları" }),
+    /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
+      /* @__PURE__ */ e.jsx(Xe, { title: "Zaman kayıtları" }),
       a.isLoading ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-4 py-5 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }) : a.logs.length === 0 ? /* @__PURE__ */ e.jsx(
-        ye,
+        be,
         {
           icon: "fa-stopwatch",
           title: "Henüz zaman kaydı yok",
           description: "Soldaki yeşil düğmeyle sayacı çalıştırın; durdurduğunuzda kayıt buraya düşer."
         }
-      ) : a.logs.map((f) => {
-        const N = !f.endTime;
+      ) : a.logs.map((m) => {
+        const j = !m.endTime;
         return /* @__PURE__ */ e.jsxs(
           "div",
           {
             className: "flex items-center gap-3.5 px-4 py-3 border-t border-subtle first:border-t-0 hover:bg-surface-raised",
             children: [
-              /* @__PURE__ */ e.jsx(bt, { name: f.userName, size: 26 }),
-              /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12.5px] text-text-primary", children: f.note || f.userName || "Kullanıcı" }),
+              /* @__PURE__ */ e.jsx(yt, { name: m.userName, size: 26 }),
+              /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12.5px] text-text-primary", children: m.note || m.userName || "Kullanıcı" }),
               /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: [
-                ia(f.startTime),
+                la(m.startTime),
                 " → ",
-                N ? "sürüyor" : ia(f.endTime)
+                j ? "sürüyor" : la(m.endTime)
               ] }),
-              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[12.5px] font-bold text-text-primary", children: N ? "Aktif" : yt(f.secondsSpent || 0) })
+              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[12.5px] font-bold text-text-primary", children: j ? "Aktif" : vt(m.secondsSpent || 0) })
             ]
           },
-          f.id
+          m.id
         );
       })
     ] })
   ] });
 }
-const tt = [
+const at = [
   {
     code: "general",
     title: "Genel",
@@ -3431,7 +3431,7 @@ const tt = [
     order: 1,
     permission: null,
     implemented: !0,
-    component: ar,
+    component: sr,
     surfaces: ["task"]
   },
   {
@@ -3443,7 +3443,7 @@ const tt = [
     order: 2,
     permission: null,
     implemented: !0,
-    component: nr,
+    component: ir,
     surfaces: ["task"]
   },
   {
@@ -3457,7 +3457,7 @@ const tt = [
     order: 6,
     permission: null,
     implemented: !0,
-    component: Lr,
+    component: Kr,
     surfaces: ["task"]
   },
   {
@@ -3481,7 +3481,7 @@ const tt = [
     order: 8,
     permission: null,
     implemented: !0,
-    component: Yr,
+    component: _r,
     surfaces: ["task", "project", "tasks"]
   },
   {
@@ -3493,7 +3493,7 @@ const tt = [
     order: 10,
     permission: null,
     implemented: !0,
-    component: lr,
+    component: or,
     surfaces: ["task", "project"]
   },
   {
@@ -3505,7 +3505,7 @@ const tt = [
     order: 11,
     permission: null,
     implemented: !0,
-    component: tn,
+    component: an,
     surfaces: ["task", "project", "tasks"]
   },
   {
@@ -3517,7 +3517,7 @@ const tt = [
     order: 12,
     permission: null,
     implemented: !0,
-    component: an,
+    component: sn,
     surfaces: ["task", "project"]
   },
   {
@@ -3541,7 +3541,7 @@ const tt = [
       "Platform.Projects.ViewBudget"
     ],
     implemented: !0,
-    component: Ir,
+    component: Fr,
     // Proje ve /Tasks yüzeylerinde Finans katalog modülü değil SABİT sekme
     // (bütçe kapılı) — o yüzden yalnız 'task'.
     surfaces: ["task"]
@@ -3567,7 +3567,7 @@ const tt = [
     order: 15,
     permission: null,
     implemented: !0,
-    component: ur,
+    component: mr,
     hidden: !0
     // GİZLİ (2026-09-03) — bkz. dosya sonundaki not
   },
@@ -3580,7 +3580,7 @@ const tt = [
     order: 20,
     permission: null,
     implemented: !0,
-    component: or,
+    component: cr,
     hidden: !0
     // GİZLİ (2026-09-03) — bkz. dosya sonundaki not
   },
@@ -3596,7 +3596,7 @@ const tt = [
     order: 25,
     permission: "Platform.Tasks.ShareExternally",
     implemented: !0,
-    component: xr,
+    component: ur,
     surfaces: ["task"]
   },
   {
@@ -3636,7 +3636,7 @@ const tt = [
     order: 23,
     permission: null,
     implemented: !0,
-    component: rn,
+    component: nn,
     surfaces: ["task"]
   },
   {
@@ -3720,7 +3720,7 @@ const tt = [
     order: 9,
     permission: null,
     implemented: !0,
-    component: Or,
+    component: Qr,
     surfaces: ["task", "project"]
   },
   {
@@ -3734,7 +3734,7 @@ const tt = [
     order: 9.5,
     permission: null,
     implemented: !0,
-    component: Xr,
+    component: en,
     surfaces: ["task", "project"]
   },
   {
@@ -3746,195 +3746,195 @@ const tt = [
     order: 34,
     permission: null,
     implemented: !0,
-    component: Fr,
+    component: Ar,
     surfaces: ["task", "project", "tasks"]
   }
 ];
+function Va(t = []) {
+  const s = new Set(t);
+  return at.filter((a) => !a.hidden).filter((a) => a.implemented && (a.isCore || s.has(a.code))).filter((a) => !a.anyPermission || a.anyPermission.some((r) => ne(r))).sort((a, r) => a.order - r.order);
+}
 function Oa(t = []) {
   const s = new Set(t);
-  return tt.filter((a) => !a.hidden).filter((a) => a.implemented && (a.isCore || s.has(a.code))).filter((a) => !a.anyPermission || a.anyPermission.some((r) => ne(r))).sort((a, r) => a.order - r.order);
+  return at.filter((a) => !a.hidden).filter((a) => !a.isCore).filter((a) => !a.permission || ne(a.permission)).map((a) => ({ ...a, isAssigned: s.has(a.code) })).sort((a, r) => a.order - r.order);
 }
-function Qa(t = []) {
-  const s = new Set(t);
-  return tt.filter((a) => !a.hidden).filter((a) => !a.isCore).filter((a) => !a.permission || ne(a.permission)).map((a) => ({ ...a, isAssigned: s.has(a.code) })).sort((a, r) => a.order - r.order);
+let it = null;
+const xt = /* @__PURE__ */ new Set(), Ct = /* @__PURE__ */ new Set();
+let lt = !1;
+function oa() {
+  xt.forEach((t) => t());
 }
-let rt = null;
-const ct = /* @__PURE__ */ new Set(), wt = /* @__PURE__ */ new Set();
-let nt = !1;
-function la() {
-  ct.forEach((t) => t());
-}
-function nn(t) {
+function ln(t) {
   return typeof t == "string" && t ? t : t && typeof t == "object" && typeof t.id == "string" && t.id ? t.id : null;
 }
 const W = {
   open(t) {
-    const s = nn(t);
-    s && (rt = s, la());
+    const s = ln(t);
+    s && (it = s, oa());
   },
   close() {
-    rt = null, la();
+    it = null, oa();
   },
   subscribe(t) {
-    return ct.add(t), () => ct.delete(t);
+    return xt.add(t), () => xt.delete(t);
   },
   getSnapshot() {
-    return rt;
+    return it;
   },
   /** abp.ModalManager.onResult sözleşmesi — kanban/datatable tazelemesi için. */
   onResult(t) {
-    typeof t == "function" && wt.add(t);
+    typeof t == "function" && Ct.add(t);
   },
   emitResult() {
-    nt = !1, wt.forEach((t) => t());
+    lt = !1, Ct.forEach((t) => t());
   },
   /** Adada bir yazma oldu ya da başladı — kapanışta liste/kanban tazelensin. */
   markChanged() {
-    nt = !0;
+    lt = !0;
   },
   /** Yalnız yazma olduysa sonuç yayınlar: salt bakıp kapatmak sayfayı yeniden yüklemez.
       'this' kullanılmaz; metot referansla da geçirilebilir. */
   emitResultIfChanged() {
-    nt && W.emitResult();
+    lt && W.emitResult();
   },
   /** Yalnız testler için. */
   reset() {
-    rt = null, nt = !1, ct.clear(), wt.clear();
+    it = null, lt = !1, xt.clear(), Ct.clear();
   }
-}, oa = "apya.taskDetail.fullscreen";
-function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
-  const [r, l] = p.useState(t), [o, n] = p.useState([]), { data: i, isPending: x, isError: u, refetch: h } = Lt(r), m = Sa(), d = La(i), b = Ma(), f = Ka(r), [N, y] = p.useState("general"), [w, c] = p.useState(!1), v = Me.useRef(null), D = p.useMemo(
-    () => Oa(f.assignedCodes),
-    [f.assignedCodes]
+}, ca = "apya.taskDetail.fullscreen";
+function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
+  const [r, o] = p.useState(t), [i, n] = p.useState([]), { data: l, isPending: d, isError: u, refetch: b } = Rt(r), f = $a(), x = za(l), h = La(), m = Ka(r), [j, y] = p.useState("general"), [N, c] = p.useState(!1), g = Me.useRef(null), T = p.useMemo(
+    () => Va(m.assignedCodes),
+    [m.assignedCodes]
   ), $ = p.useMemo(
-    () => Qa(f.assignedCodes),
-    [f.assignedCodes]
-  ), K = D.find((I) => I.code === N) ?? D[0];
+    () => Oa(m.assignedCodes),
+    [m.assignedCodes]
+  ), M = T.find((k) => k.code === j) ?? T[0];
   Me.useEffect(() => {
-    K.code !== N && y(K.code);
-  }, [K, N]);
-  const X = K == null ? void 0 : K.component, B = ie(), [O, q] = p.useState(
+    M.code !== j && y(M.code);
+  }, [M, j]);
+  const se = M == null ? void 0 : M.component, I = ie(), [O, R] = p.useState(
     () => {
-      var I;
-      return ((I = window.localStorage) == null ? void 0 : I.getItem(oa)) === "1";
+      var k;
+      return ((k = window.localStorage) == null ? void 0 : k.getItem(ca)) === "1";
     }
-  ), [L, G] = p.useState(!1), [U, V] = p.useState(!1), Y = p.useCallback(() => {
-    Kt(), a == null || a();
+  ), [z, q] = p.useState(!1), [U, _] = p.useState(!1), G = p.useCallback(() => {
+    Gt(), a == null || a();
   }, [a]);
-  Aa(s === "page" ? null : t, Y), Me.useEffect(() => {
-    d.isDirty ? m.markDirty() : m.markClean();
+  Fa(s === "page" ? null : t, G), Me.useEffect(() => {
+    x.isDirty ? f.markDirty() : f.markClean();
   });
-  const Z = p.useCallback(() => {
-    L || (V(!1), m.requestClose(Y));
-  }, [m, Y, L]), J = p.useCallback(() => {
-    q((I) => {
-      var R;
-      const z = !I;
-      return (R = window.localStorage) == null || R.setItem(oa, z ? "1" : "0"), z;
+  const Q = p.useCallback(() => {
+    z || (_(!1), f.requestClose(G));
+  }, [f, G, z]), Z = p.useCallback(() => {
+    R((k) => {
+      var K;
+      const E = !k;
+      return (K = window.localStorage) == null || K.setItem(ca, E ? "1" : "0"), E;
     });
-  }, []), S = ne("Platform.Tasks.Delete"), [M, _] = p.useState(!1), [ae, le] = p.useState(!1), ce = p.useCallback(async () => {
-    var I, z, R;
-    le(!0);
+  }, []), P = ne("Platform.Tasks.Delete"), [L, J] = p.useState(!1), [me, de] = p.useState(!1), te = p.useCallback(async () => {
+    var k, E, K;
+    de(!0);
     try {
-      await Promise.resolve(window.apya.platform.tasks.task.delete(r)), (R = (z = (I = window == null ? void 0 : window.abp) == null ? void 0 : I.notify) == null ? void 0 : z.info) == null || R.call(z, "Başarıyla silindi."), _(!1), m.markClean(), Y();
-    } catch (xe) {
-      E(xe, "Görev silinemedi.");
+      await Promise.resolve(window.apya.platform.tasks.task.delete(r)), (K = (E = (k = window == null ? void 0 : window.abp) == null ? void 0 : k.notify) == null ? void 0 : E.info) == null || K.call(E, "Başarıyla silindi."), J(!1), f.markClean(), G();
+    } catch (ee) {
+      F(ee, "Görev silinemedi.");
     } finally {
-      le(!1);
+      de(!1);
     }
-  }, [r, m, Y]), se = p.useCallback(async () => {
-    var I, z, R;
-    if (!d.validate()) return !1;
-    G(!0);
+  }, [r, f, G]), oe = p.useCallback(async () => {
+    var k, E, K;
+    if (!x.validate()) return !1;
+    q(!0);
     try {
       return await Promise.resolve(
-        window.apya.platform.tasks.task.update(r, d.toUpdateDto())
-      ), await B.invalidateQueries({ queryKey: ["task-detail", r] }), W.emitResult(), (R = (z = (I = window == null ? void 0 : window.abp) == null ? void 0 : I.notify) == null ? void 0 : z.success) == null || R.call(z, "Kaydedildi."), !0;
-    } catch (xe) {
-      return E(xe, "Kaydedilemedi."), !1;
+        window.apya.platform.tasks.task.update(r, x.toUpdateDto())
+      ), await I.invalidateQueries({ queryKey: ["task-detail", r] }), W.emitResult(), (K = (E = (k = window == null ? void 0 : window.abp) == null ? void 0 : k.notify) == null ? void 0 : E.success) == null || K.call(E, "Kaydedildi."), !0;
+    } catch (ee) {
+      return F(ee, "Kaydedilemedi."), !1;
     } finally {
-      G(!1);
+      q(!1);
     }
-  }, [r, d, m, B]), H = p.useCallback(() => {
-    se();
-  }, [se]), de = p.useCallback(async () => {
-    if (V(!1), !d.validate()) {
-      m.resolvePendingClose("stay"), y("general");
+  }, [r, x, f, I]), D = p.useCallback(() => {
+    oe();
+  }, [oe]), X = p.useCallback(async () => {
+    if (_(!1), !x.validate()) {
+      f.resolvePendingClose("stay"), y("general");
       return;
     }
-    await se() ? m.resolvePendingClose("saved") : V(!0);
-  }, [m, d, se]), P = p.useCallback((I, z) => {
-    m.requestClose(() => {
-      n((R) => [...R, { id: r, title: (i == null ? void 0 : i.title) ?? "" }]), l(I), y("general"), m.markClean();
+    await oe() ? f.resolvePendingClose("saved") : _(!0);
+  }, [f, x, oe]), B = p.useCallback((k, E) => {
+    f.requestClose(() => {
+      n((K) => [...K, { id: r, title: (l == null ? void 0 : l.title) ?? "" }]), o(k), y("general"), f.markClean();
     });
-  }, [m, r, i]), ee = p.useCallback((I) => {
-    m.requestClose(() => {
-      n((z) => {
-        const R = z.findIndex((xe) => xe.id === I);
-        return R === -1 ? z : z.slice(0, R);
-      }), l(I), y("general"), m.markClean();
+  }, [f, r, l]), ce = p.useCallback((k) => {
+    f.requestClose(() => {
+      n((E) => {
+        const K = E.findIndex((ee) => ee.id === k);
+        return K === -1 ? E : E.slice(0, K);
+      }), o(k), y("general"), f.markClean();
     });
-  }, [m]), C = p.useCallback(async (I) => {
+  }, [f]), C = p.useCallback(async (k) => {
     try {
-      await f.addFeature(I), y(I), c(!1);
-    } catch (z) {
-      E(z, "Özellik eklenemedi.");
+      await m.addFeature(k), y(k), c(!1);
+    } catch (E) {
+      F(E, "Özellik eklenemedi.");
     }
-  }, [f]), g = p.useCallback(async (I) => {
+  }, [m]), Y = p.useCallback(async (k) => {
     try {
-      await f.removeFeature(I), y((z) => z === I ? "general" : z);
-    } catch (z) {
-      E(z, "Özellik kaldırılamadı.");
+      await m.removeFeature(k), y((E) => E === k ? "general" : E);
+    } catch (E) {
+      F(E, "Özellik kaldırılamadı.");
     }
-  }, [f]);
+  }, [m]);
   Me.useEffect(() => {
-    if (!w) return;
-    const I = (R) => {
-      v.current && !v.current.contains(R.target) && c(!1);
-    }, z = (R) => {
-      R.key === "Escape" && c(!1);
+    if (!N) return;
+    const k = (K) => {
+      g.current && !g.current.contains(K.target) && c(!1);
+    }, E = (K) => {
+      K.key === "Escape" && c(!1);
     };
-    return document.addEventListener("mousedown", I), document.addEventListener("keydown", z), () => {
-      document.removeEventListener("mousedown", I), document.removeEventListener("keydown", z);
+    return document.addEventListener("mousedown", k), document.addEventListener("keydown", E), () => {
+      document.removeEventListener("mousedown", k), document.removeEventListener("keydown", E);
     };
-  }, [w]);
-  const j = x ? /* @__PURE__ */ e.jsxs("div", { "aria-label": "Görev yükleniyor", "aria-busy": "true", className: "space-y-3", children: [
+  }, [N]);
+  const V = d ? /* @__PURE__ */ e.jsxs("div", { "aria-label": "Görev yükleniyor", "aria-busy": "true", className: "space-y-3", children: [
     /* @__PURE__ */ e.jsx(Ce, { className: "h-6 w-1/3" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-24 w-full" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-24 w-full" })
-  ] }) : u && !i ? /* @__PURE__ */ e.jsxs("div", { className: "grid place-items-center gap-3 py-[var(--apya-space-12)] text-center", children: [
+  ] }) : u && !l ? /* @__PURE__ */ e.jsxs("div", { className: "grid place-items-center gap-3 py-[var(--apya-space-12)] text-center", children: [
     /* @__PURE__ */ e.jsx("i", { className: "fa fa-triangle-exclamation text-2xl text-text-tertiary", "aria-hidden": "true" }),
     /* @__PURE__ */ e.jsx("p", { className: "text-text-secondary", children: "Görev yüklenemedi. Erişim yetkiniz olmayabilir." }),
-    /* @__PURE__ */ e.jsx(re, { variant: "ghost", onClick: () => h(), children: "Tekrar dene" })
+    /* @__PURE__ */ e.jsx(re, { variant: "ghost", onClick: () => b(), children: "Tekrar dene" })
   ] }) : /* @__PURE__ */ e.jsxs("div", { className: "flex min-h-0 flex-col gap-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx(
-      Hs,
+      Ws,
       {
-        trail: o,
-        current: { id: r, title: (i == null ? void 0 : i.title) ?? "" },
-        onNavigate: ee
+        trail: i,
+        current: { id: r, title: (l == null ? void 0 : l.title) ?? "" },
+        onNavigate: ce
       }
     ),
-    /* @__PURE__ */ e.jsxs("div", { className: "relative", ref: v, children: [
+    /* @__PURE__ */ e.jsxs("div", { className: "relative", ref: g, children: [
       /* @__PURE__ */ e.jsx(
-        _s,
+        Os,
         {
-          tabs: D,
-          activeCode: K.code,
-          onSelect: (I) => {
-            y(I), c(!1);
+          tabs: T,
+          activeCode: M.code,
+          onSelect: (k) => {
+            y(k), c(!1);
           },
-          onOpenPicker: () => c((I) => !I),
-          pickerOpen: w
+          onOpenPicker: () => c((k) => !k),
+          pickerOpen: N
         }
       ),
-      w && /* @__PURE__ */ e.jsx(
-        Qs,
+      N && /* @__PURE__ */ e.jsx(
+        Hs,
         {
           entries: $,
-          busyCode: f.isMutating ? f.mutatingCode : null,
+          busyCode: m.isMutating ? m.mutatingCode : null,
           onAdd: C,
-          onRemove: g
+          onRemove: Y
         }
       )
     ] }),
@@ -3943,101 +3943,101 @@ function Ha({ taskId: t, presentation: s = "modal", onClose: a }) {
       {
         role: "tabpanel",
         id: "task-feature-tabpanel",
-        "aria-labelledby": `task-tab-${K.code}`,
+        "aria-labelledby": `task-tab-${M.code}`,
         className: "grid gap-[var(--apya-space-5)] tablet:grid-cols-[2fr_1fr]",
         children: [
-          K.code === "general" ? /* @__PURE__ */ e.jsx(
-            Gs,
+          M.code === "general" ? /* @__PURE__ */ e.jsx(
+            Ys,
             {
-              values: d.values,
-              errors: d.errors,
-              onFieldChange: d.setField,
-              assigneeOptions: b.options,
-              isLoadingAssignees: b.isLoading
+              values: x.values,
+              errors: x.errors,
+              onFieldChange: x.setField,
+              assigneeOptions: h.options,
+              isLoadingAssignees: h.isLoading
             }
-          ) : /* @__PURE__ */ e.jsx(p.Suspense, { fallback: /* @__PURE__ */ e.jsx(Ce, { className: "h-24 w-full" }), children: X && /* @__PURE__ */ e.jsx(
-            X,
+          ) : /* @__PURE__ */ e.jsx(p.Suspense, { fallback: /* @__PURE__ */ e.jsx(Ce, { className: "h-24 w-full" }), children: se && /* @__PURE__ */ e.jsx(
+            se,
             {
               taskId: r,
-              task: i,
-              form: d,
-              onOpenSubtask: P
+              task: l,
+              form: x,
+              onOpenSubtask: B
             }
           ) }),
           /* @__PURE__ */ e.jsx(
-            Ys,
+            _s,
             {
-              task: i,
-              creatorName: b.nameById.get(i.creatorId),
-              lastModifierName: b.nameById.get(i.lastModifierId)
+              task: l,
+              creatorName: h.nameById.get(l.creatorId),
+              lastModifierName: h.nameById.get(l.lastModifierId)
             }
           )
         ]
       }
     )
-  ] }), A = s === "page" ? As : Fs;
+  ] }), v = s === "page" ? zs : As;
   return /* @__PURE__ */ e.jsxs(
-    A,
+    v,
     {
       open: !0,
       fullscreen: O,
-      onRequestClose: Z,
-      title: i ? `Görev Detayı: ${i.title}` : "Görev Detayı",
+      onRequestClose: Q,
+      title: l ? `Görev Detayı: ${l.title}` : "Görev Detayı",
       header: /* @__PURE__ */ e.jsx(
-        Ls,
+        Ks,
         {
-          task: i ?? { title: "Yükleniyor…" },
-          canDelete: S,
+          task: l ?? { title: "Yükleniyor…" },
+          canDelete: P,
           fullscreen: O,
-          onToggleFullscreen: J,
-          onClose: Z,
-          onDelete: () => _(!0)
+          onToggleFullscreen: Z,
+          onClose: Q,
+          onDelete: () => J(!0)
         }
       ),
       footer: /* @__PURE__ */ e.jsx(
-        Ks,
+        Rs,
         {
-          lastSavedAt: i == null ? void 0 : i.lastModificationTime,
-          isDirty: m.isDirty,
-          isSaving: L,
-          onCancel: Z,
-          onSave: H
+          lastSavedAt: l == null ? void 0 : l.lastModificationTime,
+          isDirty: f.isDirty,
+          isSaving: z,
+          onCancel: Q,
+          onSave: D
         }
       ),
       children: [
-        j,
+        V,
         /* @__PURE__ */ e.jsx(
-          At,
+          Kt,
           {
-            open: m.pendingClose,
-            isSaving: L,
-            errorText: U ? ue("Common:Unsaved:SaveFailed", "Kaydedilemedi. Düzenlemeye dönebilir ya da değişiklikleri atabilirsiniz.") : void 0,
+            open: f.pendingClose,
+            isSaving: z,
+            errorText: U ? xe("Common:Unsaved:SaveFailed", "Kaydedilemedi. Düzenlemeye dönebilir ya da değişiklikleri atabilirsiniz.") : void 0,
             onStay: () => {
-              V(!1), m.resolvePendingClose("stay");
+              _(!1), f.resolvePendingClose("stay");
             },
             onDiscard: () => {
-              V(!1), d.reset(), m.resolvePendingClose("discard");
+              _(!1), x.reset(), f.resolvePendingClose("discard");
             },
-            onSave: de
+            onSave: X
           }
         ),
-        M && /* @__PURE__ */ e.jsx(
-          ln,
+        L && /* @__PURE__ */ e.jsx(
+          on,
           {
-            taskTitle: (i == null ? void 0 : i.title) ?? "",
-            busy: ae,
-            onCancel: () => _(!1),
-            onConfirm: ce
+            taskTitle: (l == null ? void 0 : l.title) ?? "",
+            busy: me,
+            onCancel: () => J(!1),
+            onConfirm: te
           }
         )
       ]
     }
   );
 }
-function ln({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
-  const [l, o] = p.useState(""), n = l.trim() === "SİL";
+function on({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
+  const [o, i] = p.useState(""), n = o.trim() === "SİL";
   return /* @__PURE__ */ e.jsxs(
-    on,
+    cn,
     {
       label: "Görev silinecek",
       title: "Görev silinecek",
@@ -4067,8 +4067,8 @@ function ln({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
           "input",
           {
             id: "delete-confirm",
-            value: l,
-            onChange: (i) => o(i.target.value),
+            value: o,
+            onChange: (l) => i(l.target.value),
             placeholder: "SİL",
             autoComplete: "off",
             className: "mt-[var(--apya-space-4)] w-full rounded-md border border-default bg-surface-base px-3 py-2 text-sm text-text-primary focus-visible:border-border-focus focus-visible:outline-none focus-visible:shadow-focus"
@@ -4078,7 +4078,7 @@ function ln({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
     }
   );
 }
-function on({ label: t, title: s, description: a, children: r, actions: l }) {
+function cn({ label: t, title: s, description: a, children: r, actions: o }) {
   return /* @__PURE__ */ e.jsx(
     "div",
     {
@@ -4090,23 +4090,23 @@ function on({ label: t, title: s, description: a, children: r, actions: l }) {
         /* @__PURE__ */ e.jsx("h3", { className: "text-base font-semibold text-text-primary", children: s }),
         /* @__PURE__ */ e.jsx("p", { className: "mt-2 text-sm text-text-secondary", children: a }),
         r,
-        /* @__PURE__ */ e.jsx("div", { className: "mt-[var(--apya-space-5)] flex justify-end gap-2", children: l })
+        /* @__PURE__ */ e.jsx("div", { className: "mt-[var(--apya-space-5)] flex justify-end gap-2", children: o })
       ] })
     }
   );
 }
-const cn = [
+const dn = [
   { value: !1, icon: "fa-globe", title: "Herkese açık", desc: "Görevi, erişimi olan tüm ekip üyeleri görebilir." },
   { value: !0, icon: "fa-lock", title: "Özel görev", desc: "Görev gizli işaretlenir; yalnızca yetkili kullanıcılar erişir." }
 ];
-function dn({ isPrivate: t = !1, onChange: s = () => {
+function xn({ isPrivate: t = !1, onChange: s = () => {
 }, disabled: a = !1 }) {
-  const r = !!t, [l, o] = p.useState(null);
-  return /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-    /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
+  const r = !!t, [o, i] = p.useState(null);
+  return /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
+    /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
       "button",
       {
-        ref: o,
+        ref: i,
         type: "button",
         disabled: a,
         className: `flex items-center gap-2 px-3 py-1.5 rounded-[var(--apya-radius-full)] bg-surface-base border border-subtle text-[13px] font-medium text-text-secondary transition-all shadow-sm ${a ? "cursor-default" : "cursor-pointer hover:bg-surface-hover hover:border-default"}`,
@@ -4117,8 +4117,8 @@ function dn({ isPrivate: t = !1, onChange: s = () => {
         ]
       }
     ) }),
-    /* @__PURE__ */ e.jsx(Se, { container: ze(l), children: /* @__PURE__ */ e.jsxs(
-      $e,
+    /* @__PURE__ */ e.jsx(Ae, { container: Re(o), children: /* @__PURE__ */ e.jsxs(
+      ze,
       {
         sideOffset: 8,
         align: "end",
@@ -4128,20 +4128,20 @@ function dn({ isPrivate: t = !1, onChange: s = () => {
             /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-shield-halved text-primary text-base" }),
             /* @__PURE__ */ e.jsx("h3", { className: "text-[14px] font-bold text-text-primary", children: "Görünürlük" })
           ] }),
-          /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-2", children: cn.map((n) => {
-            const i = r === n.value;
+          /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-2", children: dn.map((n) => {
+            const l = r === n.value;
             return /* @__PURE__ */ e.jsxs(
               "button",
               {
                 type: "button",
                 onClick: () => s(n.value),
-                className: `flex items-start gap-3 p-3 rounded-xl border text-left transition-colors ${i ? "border-primary bg-primary-subtle/40" : "border-subtle hover:bg-surface-hover"}`,
+                className: `flex items-start gap-3 p-3 rounded-xl border text-left transition-colors ${l ? "border-primary bg-primary-subtle/40" : "border-subtle hover:bg-surface-hover"}`,
                 children: [
-                  /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${n.icon} text-base mt-0.5 ${i ? "text-primary" : "text-text-tertiary"}` }),
+                  /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${n.icon} text-base mt-0.5 ${l ? "text-primary" : "text-text-tertiary"}` }),
                   /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
                     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2", children: [
                       /* @__PURE__ */ e.jsx("h4", { className: "text-[13px] font-semibold text-text-primary", children: n.title }),
-                      i && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-xs text-primary" })
+                      l && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-xs text-primary" })
                     ] }),
                     /* @__PURE__ */ e.jsx("p", { className: "text-[12px] text-text-tertiary mt-0.5", children: n.desc })
                   ] })
@@ -4151,131 +4151,131 @@ function dn({ isPrivate: t = !1, onChange: s = () => {
             );
           }) }),
           /* @__PURE__ */ e.jsx("p", { className: "text-[11px] text-text-tertiary mt-3", children: "Değişiklik “Kaydet” ile uygulanır." }),
-          /* @__PURE__ */ e.jsx(Ts, { className: "fill-surface-base stroke-subtle" })
+          /* @__PURE__ */ e.jsx(Ss, { className: "fill-surface-base stroke-subtle" })
         ]
       }
     ) })
   ] });
 }
-const ca = "z-popover rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto", xn = "flex items-center gap-[11px] w-full px-[9px] py-2 rounded-[9px] text-[12.5px] font-medium text-left cursor-pointer hover:bg-surface-hover", un = [
+const da = "z-popover rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto", un = "flex items-center gap-[11px] w-full px-[9px] py-2 rounded-[9px] text-[12.5px] font-medium text-left cursor-pointer hover:bg-surface-hover", mn = [
   { what: "Kaydet", key: "Ctrl S" },
   { what: "Yorum gönder", key: "Ctrl ↵" },
   { what: "Kapat / iptal", key: "Esc" }
 ];
 function pn({ children: t }) {
-  return /* @__PURE__ */ e.jsx(zt, { asChild: !0, children: t });
+  return /* @__PURE__ */ e.jsx(Mt, { asChild: !0, children: t });
 }
-function mn({ children: t }) {
+function fn({ children: t }) {
   return /* @__PURE__ */ e.jsx("kbd", { className: "inline-flex items-center h-[19px] px-1.5 rounded-[5px] border border-default border-b-2 bg-neutral-subtle font-mono text-[10px] font-semibold text-text-secondary", children: t });
 }
-function fn({
+function hn({
   task: t = {},
   presentation: s = "modal",
   onClose: a,
   isFullscreen: r,
-  onToggleFullscreen: l,
-  onFieldChange: o = () => {
+  onToggleFullscreen: o,
+  onFieldChange: i = () => {
   },
   statusValue: n,
   /* Projenin kanban kolonları (useBoardColumns): özel kolon da bir durum seçeneğidir. */
-  boardColumns: i,
-  boardColumnValue: x,
+  boardColumns: l,
+  boardColumnValue: d,
   titleValue: u,
   /* Doğrulama hatası (useTaskForm.errors.title): başlığın altında gösterilir. */
-  titleError: h,
-  isPrivateValue: m,
-  isFavorite: d,
-  onToggleFavorite: b,
-  isWatched: f,
-  onToggleWatch: N,
+  titleError: b,
+  isPrivateValue: f,
+  isFavorite: x,
+  onToggleFavorite: h,
+  isWatched: m,
+  onToggleWatch: j,
   onDuplicate: y,
-  onCancelTask: w,
+  onCancelTask: N,
   onDelete: c,
-  onOpenTransfer: v,
-  onExportPdf: D,
+  onOpenTransfer: g,
+  onExportPdf: T,
   /* Yetki (root hesaplar; sunucudaki EnsureCanMutateTaskAsync ile aynı kural). Eskiden
      menü ve alanlar herkese açıktı, yetkisiz kullanıcı tıklayınca 403 alıyordu. */
   canEdit: $ = !0,
-  canChangeStatus: K = !0,
-  canDelete: X = !0
+  canChangeStatus: M = !0,
+  canDelete: se = !0
 }) {
-  const [B, O] = p.useState(!1), [q, L] = p.useState(null), [G, U] = p.useState(!1), V = p.useRef(null), Y = p.useId(), Z = ze(q), J = n ?? t.status, S = Ea(i), M = Ba(
-    S,
-    J,
-    x === void 0 ? t.boardColumnId : x
-  ), _ = { ...he(J), ...M ? { label: M.label } : {} }, ae = (P) => {
-    o("status", P.status), o("boardColumnId", P.boardColumnId);
-  }, le = t.code || "GRV-—", ce = () => {
-    var P;
-    (P = navigator.clipboard) == null || P.writeText(le), O(!0), setTimeout(() => O(!1), 1800);
-  }, se = () => {
-    var P, ee, C, g;
-    (P = navigator.clipboard) == null || P.writeText(`${window.location.origin}/Tasks?task=${t.id || ""}`), (g = (C = (ee = window == null ? void 0 : window.abp) == null ? void 0 : ee.notify) == null ? void 0 : C.success) == null || g.call(C, "Görev bağlantısı panoya kopyalandı.");
-  }, H = (P) => () => {
-    U(!1), P == null || P();
-  }, de = [
-    { label: "Bağlantıyı kopyala", icon: "fa-link", onClick: H(se) },
-    { label: "Çoğalt", icon: "fa-copy", allowed: $, onClick: H(y) },
-    { label: "Başka projeye kopyala", icon: "fa-clone", allowed: $, onClick: H(() => v == null ? void 0 : v("copy")) },
-    { label: "Taşı (başka proje)", icon: "fa-right-left", separator: !0, allowed: $, onClick: H(() => v == null ? void 0 : v("move")) },
-    { label: f ? "Takibi bırak" : "Takip et", icon: "fa-eye", onClick: H(N) },
-    { label: "Görevi iptal et", icon: "fa-ban", separator: !0, allowed: K && t.status !== 0, onClick: H(w) },
-    { label: "Yazdır", icon: "fa-print", kbd: "Ctrl P", onClick: H(() => window.print()) },
-    { label: "PDF olarak dışa aktar", icon: "fa-file-pdf", onClick: H(D) },
-    { label: "Sil", icon: "fa-trash-can", separator: !0, danger: !0, allowed: X, onClick: H(c) }
-  ].filter((P) => P.allowed !== !1);
-  return /* @__PURE__ */ e.jsxs("header", { ref: L, className: "shrink-0 px-6 lt-860:px-4 pt-[18px] pb-4 border-b border-subtle bg-surface-base", children: [
+  const [I, O] = p.useState(!1), [R, z] = p.useState(null), [q, U] = p.useState(!1), _ = p.useRef(null), G = p.useId(), Q = Re(R), Z = n ?? t.status, P = ws(l), L = ks(
+    P,
+    Z,
+    d === void 0 ? t.boardColumnId : d
+  ), J = { ...ge(Z), ...L ? { label: L.label } : {} }, me = (B) => {
+    i("status", B.status), i("boardColumnId", B.boardColumnId);
+  }, de = t.code || "GRV-—", te = () => {
+    var B;
+    (B = navigator.clipboard) == null || B.writeText(de), O(!0), setTimeout(() => O(!1), 1800);
+  }, oe = () => {
+    var B, ce, C, Y;
+    (B = navigator.clipboard) == null || B.writeText(`${window.location.origin}/Tasks?task=${t.id || ""}`), (Y = (C = (ce = window == null ? void 0 : window.abp) == null ? void 0 : ce.notify) == null ? void 0 : C.success) == null || Y.call(C, "Görev bağlantısı panoya kopyalandı.");
+  }, D = (B) => () => {
+    U(!1), B == null || B();
+  }, X = [
+    { label: "Bağlantıyı kopyala", icon: "fa-link", onClick: D(oe) },
+    { label: "Çoğalt", icon: "fa-copy", allowed: $, onClick: D(y) },
+    { label: "Başka projeye kopyala", icon: "fa-clone", allowed: $, onClick: D(() => g == null ? void 0 : g("copy")) },
+    { label: "Taşı (başka proje)", icon: "fa-right-left", separator: !0, allowed: $, onClick: D(() => g == null ? void 0 : g("move")) },
+    { label: m ? "Takibi bırak" : "Takip et", icon: "fa-eye", onClick: D(j) },
+    { label: "Görevi iptal et", icon: "fa-ban", separator: !0, allowed: M && t.status !== 0, onClick: D(N) },
+    { label: "Yazdır", icon: "fa-print", kbd: "Ctrl P", onClick: D(() => window.print()) },
+    { label: "PDF olarak dışa aktar", icon: "fa-file-pdf", onClick: D(T) },
+    { label: "Sil", icon: "fa-trash-can", separator: !0, danger: !0, allowed: se, onClick: D(c) }
+  ].filter((B) => B.allowed !== !1);
+  return /* @__PURE__ */ e.jsxs("header", { ref: z, className: "shrink-0 px-6 lt-860:px-4 pt-3 pb-2.5 border-b border-subtle bg-surface-base", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-start justify-between gap-4", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 flex-wrap min-w-0 flex-1", children: [
         /* @__PURE__ */ e.jsxs(
           "button",
           {
             type: "button",
-            onClick: ce,
+            onClick: te,
             title: "Kodu kopyala",
             className: "flex items-center gap-1.5 h-[26px] px-[9px] rounded-[7px] border border-primary bg-primary-subtle text-primary font-mono text-[11px] font-bold tracking-[.04em] cursor-pointer",
             children: [
               /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-hashtag text-[9px] opacity-70" }),
-              /* @__PURE__ */ e.jsx("span", { children: le }),
-              /* @__PURE__ */ e.jsx("i", { className: `${B ? "fa-solid fa-check" : "fa-regular fa-copy"} text-[9px] opacity-60` })
+              /* @__PURE__ */ e.jsx("span", { children: de }),
+              /* @__PURE__ */ e.jsx("i", { className: `${I ? "fa-solid fa-check" : "fa-regular fa-copy"} text-[9px] opacity-60` })
             ]
           }
         ),
-        /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-          /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
+        /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
+          /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
               disabled: !$,
-              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] border border-default text-[12px] font-semibold ${$ ? "cursor-pointer" : "cursor-default"} ${_.bg} ${_.fg}`,
+              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] border border-default text-[12px] font-semibold ${$ ? "cursor-pointer" : "cursor-default"} ${J.bg} ${J.fg}`,
               children: [
                 /* @__PURE__ */ e.jsx("span", { className: "h-[7px] w-[7px] rounded-full bg-current animate-pulse" }),
-                /* @__PURE__ */ e.jsx("span", { children: _.label }),
+                /* @__PURE__ */ e.jsx("span", { children: J.label }),
                 $ && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] opacity-60" })
               ]
             }
           ) }),
-          /* @__PURE__ */ e.jsx(Se, { container: Z, children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${ca} w-[196px]`, children: [
+          /* @__PURE__ */ e.jsx(Ae, { container: Q, children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${da} w-[196px]`, children: [
             /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Durumu değiştir" }),
-            S.map((P) => {
-              const ee = (M == null ? void 0 : M.key) === P.key;
+            P.map((B) => {
+              const ce = (L == null ? void 0 : L.key) === B.key;
               return /* @__PURE__ */ e.jsx(pn, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: () => ae(P),
-                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${ee ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
+                  onClick: () => me(B),
+                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${ce ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
                   children: [
-                    /* @__PURE__ */ e.jsx("span", { className: `h-2 w-2 rounded-full ${P.dot}` }),
-                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: P.label }),
-                    ee && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
+                    /* @__PURE__ */ e.jsx("span", { className: `h-2 w-2 rounded-full ${B.dot}` }),
+                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: B.label }),
+                    ce && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
                   ]
                 }
-              ) }, P.key);
+              ) }, B.key);
             })
           ] }) })
         ] }),
-        f && /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-1.5 h-[26px] px-2.5 rounded-[7px] border border-subtle bg-neutral-subtle text-text-secondary text-[11.5px] font-semibold", children: [
+        m && /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-1.5 h-[26px] px-2.5 rounded-[7px] border border-subtle bg-neutral-subtle text-text-secondary text-[11.5px] font-semibold", children: [
           /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-eye text-[10px]" }),
           "Takip ediliyor"
         ] }),
@@ -4293,10 +4293,10 @@ function fn({
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-1.5 shrink-0", children: [
         /* @__PURE__ */ e.jsx("div", { className: "lt-860:hidden", children: /* @__PURE__ */ e.jsx(
-          dn,
+          xn,
           {
-            isPrivate: m ?? !!t.isPrivate,
-            onChange: (P) => o("isPrivate", P),
+            isPrivate: f ?? !!t.isPrivate,
+            onChange: (B) => i("isPrivate", B),
             disabled: !$
           }
         ) }),
@@ -4305,58 +4305,58 @@ function fn({
           "button",
           {
             type: "button",
-            onClick: l,
+            onClick: o,
             title: r ? "Küçült" : "Tam ekran",
             className: `mobile:hidden flex items-center justify-center h-8 w-8 rounded-[9px] cursor-pointer ${r ? "bg-primary-subtle text-primary" : "text-text-tertiary hover:bg-surface-hover hover:text-text-primary"}`,
             children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${r ? "fa-compress" : "fa-expand"} text-[12px]` })
           }
         ),
-        /* @__PURE__ */ e.jsxs(De, { modal: !0, open: G, onOpenChange: U, children: [
-          /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsx(
+        /* @__PURE__ */ e.jsxs(Ie, { modal: !0, open: q, onOpenChange: U, children: [
+          /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: /* @__PURE__ */ e.jsx(
             "button",
             {
               type: "button",
               title: "Diğer seçenekler",
-              className: `flex items-center justify-center h-8 w-8 rounded-[9px] cursor-pointer ${G ? "bg-surface-hover text-text-primary" : "text-text-tertiary hover:bg-surface-hover hover:text-text-primary"}`,
+              className: `flex items-center justify-center h-8 w-8 rounded-[9px] cursor-pointer ${q ? "bg-surface-hover text-text-primary" : "text-text-tertiary hover:bg-surface-hover hover:text-text-primary"}`,
               children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-ellipsis text-sm" })
             }
           ) }),
-          /* @__PURE__ */ e.jsx(Se, { container: Z, children: /* @__PURE__ */ e.jsxs(
-            $e,
+          /* @__PURE__ */ e.jsx(Ae, { container: Q, children: /* @__PURE__ */ e.jsxs(
+            ze,
             {
               sideOffset: 6,
               align: "end",
-              collisionBoundary: Z ?? [],
+              collisionBoundary: Q ?? [],
               collisionPadding: 12,
-              className: `${ca} w-[244px]`,
+              className: `${da} w-[244px]`,
               children: [
-                de.map((P) => /* @__PURE__ */ e.jsxs(
+                X.map((B) => /* @__PURE__ */ e.jsxs(
                   "button",
                   {
                     type: "button",
-                    onClick: P.onClick,
+                    onClick: B.onClick,
                     className: [
-                      xn,
-                      P.danger ? "text-negative" : "text-text-secondary",
-                      P.separator ? "border-t border-subtle mt-[5px]" : ""
+                      un,
+                      B.danger ? "text-negative" : "text-text-secondary",
+                      B.separator ? "border-t border-subtle mt-[5px]" : ""
                     ].join(" "),
                     children: [
-                      /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${P.icon} text-[11px] w-[14px] opacity-75` }),
-                      /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: P.label }),
-                      P.kbd && /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: P.kbd })
+                      /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${B.icon} text-[11px] w-[14px] opacity-75` }),
+                      /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: B.label }),
+                      B.kbd && /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: B.kbd })
                     ]
                   },
-                  P.label
+                  B.label
                 )),
                 /* @__PURE__ */ e.jsxs("div", { className: "mt-1.5 pt-[9px] px-[9px] pb-[7px] border-t border-subtle", children: [
                   /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 mb-[7px]", children: [
                     /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-keyboard text-[11px] text-text-tertiary" }),
                     /* @__PURE__ */ e.jsx("span", { className: "text-[10px] font-extrabold uppercase tracking-[.09em] text-text-tertiary", children: "Kısayollar" })
                   ] }),
-                  un.map((P) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2.5 py-1", children: [
-                    /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] text-text-secondary", children: P.what }),
-                    /* @__PURE__ */ e.jsx(mn, { children: P.key })
-                  ] }, P.what))
+                  mn.map((B) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2.5 py-1", children: [
+                    /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] text-text-secondary", children: B.what }),
+                    /* @__PURE__ */ e.jsx(fn, { children: B.key })
+                  ] }, B.what))
                 ] })
               ]
             }
@@ -4374,22 +4374,22 @@ function fn({
         )
       ] })
     ] }),
-    /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 min-w-0 mt-[9px]", children: [
+    /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 min-w-0 mt-1", children: [
       /* @__PURE__ */ e.jsx(
         "div",
         {
-          ref: V,
+          ref: _,
           role: "textbox",
-          "aria-label": ue("Tasks:Detail:TitleLabel", "Görev başlığı"),
+          "aria-label": xe("Tasks:Detail:TitleLabel", "Görev başlığı"),
           "aria-readonly": !$ || void 0,
-          "aria-invalid": !!h || void 0,
-          "aria-describedby": h ? Y : void 0,
+          "aria-invalid": !!b || void 0,
+          "aria-describedby": b ? G : void 0,
           contentEditable: $,
           suppressContentEditableWarning: !0,
           spellCheck: !1,
-          onInput: $ ? (P) => o("title", P.currentTarget.textContent.trim()) : void 0,
-          onBlur: $ ? (P) => o("title", P.currentTarget.textContent.trim()) : void 0,
-          className: `flex-1 min-w-0 text-[24px] lt-560:text-[20px] font-extrabold tracking-[-.025em] leading-[1.2] text-text-primary px-2 -ml-2 py-[3px] rounded-[9px] border ${h ? "border-negative" : "border-transparent"} ${$ ? `cursor-text hover:bg-neutral-subtle focus:bg-neutral-subtle focus:shadow-focus focus:outline-none ${h ? "" : "hover:border-subtle focus:border-focus"}` : ""}`,
+          onInput: $ ? (B) => i("title", B.currentTarget.textContent.trim()) : void 0,
+          onBlur: $ ? (B) => i("title", B.currentTarget.textContent.trim()) : void 0,
+          className: `flex-1 min-w-0 text-[22px] lt-560:text-[20px] font-extrabold tracking-[-.025em] leading-[1.2] text-text-primary px-2 -ml-2 py-[3px] rounded-[9px] border ${b ? "border-negative" : "border-transparent"} ${$ ? `cursor-text hover:bg-neutral-subtle focus:bg-neutral-subtle focus:shadow-focus focus:outline-none ${b ? "" : "hover:border-subtle focus:border-focus"}` : ""}`,
           children: u ?? t.title ?? "Başlıksız görev"
         }
       ),
@@ -4397,37 +4397,37 @@ function fn({
         "button",
         {
           type: "button",
-          onClick: b,
-          title: d ? "Favorilerden çıkar" : "Favorilere ekle",
-          className: `flex items-center justify-center h-8 w-8 shrink-0 rounded-[9px] cursor-pointer ${d ? "bg-warning-subtle text-warning" : "text-text-tertiary hover:bg-surface-hover"}`,
-          children: /* @__PURE__ */ e.jsx("i", { className: `fa-${d ? "solid" : "regular"} fa-star text-[15px]` })
+          onClick: h,
+          title: x ? "Favorilerden çıkar" : "Favorilere ekle",
+          className: `flex items-center justify-center h-8 w-8 shrink-0 rounded-[9px] cursor-pointer ${x ? "bg-warning-subtle text-warning" : "text-text-tertiary hover:bg-surface-hover"}`,
+          children: /* @__PURE__ */ e.jsx("i", { className: `fa-${x ? "solid" : "regular"} fa-star text-[15px]` })
         }
       )
     ] }),
-    h && /* @__PURE__ */ e.jsx("p", { id: Y, role: "alert", className: "mt-1 mb-0 text-[12px] font-semibold text-negative", children: h })
+    b && /* @__PURE__ */ e.jsx("p", { id: G, role: "alert", className: "mt-1 mb-0 text-[12px] font-semibold text-negative", children: b })
   ] });
 }
-const it = "z-popover rounded-[14px] border border-default bg-surface-elevated p-2 shadow-float animate-fade-in-fast", da = "w-full h-[34px] pl-[31px] pr-3 rounded-[9px] border border-default bg-neutral-subtle text-text-primary text-[12.5px] focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none";
-function we({ children: t }) {
-  return /* @__PURE__ */ e.jsx(zt, { asChild: !0, children: t });
+const Tt = "z-popover rounded-[14px] border border-default bg-surface-elevated p-2 shadow-float animate-fade-in-fast", xa = "w-full h-[34px] pl-[31px] pr-3 rounded-[9px] border border-default bg-neutral-subtle text-text-primary text-[12.5px] focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none";
+function Pe({ children: t }) {
+  return /* @__PURE__ */ e.jsx(Mt, { asChild: !0, children: t });
 }
-function ge({ label: t, children: s }) {
-  return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[7px] min-w-0", children: [
-    /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.08em] text-text-tertiary select-none", children: t }),
+function we({ label: t, children: s }) {
+  return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1 min-w-0", children: [
+    /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.08em] text-text-tertiary select-none truncate", title: t, children: t }),
     s
   ] });
 }
-function xa({ name: t, size: s = 26 }) {
+function ua({ name: t, size: s = 26 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
     {
       className: "flex shrink-0 items-center justify-center rounded-full text-[color:var(--apya-avatar-fg)] font-bold",
-      style: { height: s, width: s, background: et(t), fontSize: s * 0.38 },
-      children: Xe(t)
+      style: { height: s, width: s, background: tt(t), fontSize: s * 0.38 },
+      children: et(t)
     }
   );
 }
-function ua(t) {
+function ma(t) {
   if (t == null) return "—";
   const s = Math.max(0, Math.round(Number(t) * 60)), a = Math.floor(s / 60), r = s % 60;
   return a ? r ? `${a}s ${r}dk` : `${a}s` : `${r}dk`;
@@ -4438,61 +4438,52 @@ function bn({
   projectOptions: a = [],
   onFieldChange: r = () => {
   },
-  statusValue: l,
-  /* Projenin kanban kolonları (useBoardColumns): özel kolon da bir durum seçeneğidir. */
-  boardColumns: o,
-  boardColumnValue: n,
+  statusValue: o,
   priorityValue: i,
-  assigneeValue: x,
-  projectValue: u,
-  dueDateValue: h,
-  startDateValue: m,
-  tagsValue: d = [],
-  progressPercent: b = 0,
-  progressNote: f = "",
-  onOpenTransfer: N,
+  assigneeValue: n,
+  projectValue: l,
+  dueDateValue: d,
+  startDateValue: u,
+  tagsValue: b = [],
+  progressPercent: f = 0,
+  progressNote: x = "",
+  onOpenTransfer: h,
   /* Düzenleme yetkisi yoksa ızgara salt okunur: tüm alanlar forma, oradan UpdateAsync'e
      gider; yetkisiz kullanıcı değiştirip Kaydet'te 403 alıyordu. */
-  readOnly: y = !1,
+  readOnly: m = !1,
   /* Doğrulama hataları (useTaskForm.errors): ilgili hücrenin altında gösterilir. */
-  startDateError: w,
-  dueDateError: c
+  startDateError: j,
+  dueDateError: y
 }) {
-  var C, g;
-  const v = p.useId(), D = p.useId(), [$, K] = p.useState(""), [X, B] = p.useState(""), [O, q] = p.useState(""), [L, G] = p.useState(!1), [U, V] = p.useState(null), Y = l ?? t.status, Z = Ea(o), J = Ba(
-    Z,
-    Y,
-    n === void 0 ? t.boardColumnId : n
-  ), S = { ...he(Y), ...J ? { label: J.label } : {} }, M = (j) => {
-    r("status", j.status), r("boardColumnId", j.boardColumnId);
-  }, _ = ft(i ?? t.priority), ae = x ?? t.assigneeId ?? null, le = u ?? t.projectId ?? null, ce = ((C = s.find((j) => j.value === ae)) == null ? void 0 : C.label) || t.assigneeName || "Atanmamış", se = ((g = a.find((j) => j.value === le)) == null ? void 0 : g.label) || t.projectName || "Projesiz", H = $a(h ?? t.dueDate, void 0, Y), de = s.filter(
-    (j) => !$ || j.label.toLowerCase().includes($.toLowerCase())
-  ), P = a.filter(
-    (j) => !X || j.label.toLowerCase().includes(X.toLowerCase())
-  ), ee = () => {
-    const j = O.trim();
-    j && !d.includes(j) && r("tagNames", [...d, j]), q(""), G(!1);
+  var te, oe;
+  const N = p.useId(), c = p.useId(), [g, T] = p.useState(""), [$, M] = p.useState(""), [se, I] = p.useState(""), [O, R] = p.useState(!1), [z, q] = p.useState(null), U = o ?? t.status, _ = bt(i ?? t.priority), G = n ?? t.assigneeId ?? null, Q = l ?? t.projectId ?? null, Z = ((te = s.find((D) => D.value === G)) == null ? void 0 : te.label) || t.assigneeName || "Atanmamış", P = ((oe = a.find((D) => D.value === Q)) == null ? void 0 : oe.label) || t.projectName || "Projesiz", L = Pa(d ?? t.dueDate, void 0, U), J = s.filter(
+    (D) => !g || D.label.toLowerCase().includes(g.toLowerCase())
+  ), me = a.filter(
+    (D) => !$ || D.label.toLowerCase().includes($.toLowerCase())
+  ), de = () => {
+    const D = se.trim();
+    D && !b.includes(D) && r("tagNames", [...b, D]), I(""), R(!1);
   };
-  return /* @__PURE__ */ e.jsx("div", { ref: V, className: "px-6 lt-860:px-4 py-[18px] border-b border-subtle bg-surface-base", children: /* @__PURE__ */ e.jsx(
+  return /* @__PURE__ */ e.jsx("div", { ref: q, className: "shrink-0 px-6 lt-860:px-4 py-3 border-b border-subtle bg-surface-base", children: /* @__PURE__ */ e.jsx(
     "fieldset",
     {
-      disabled: y,
+      disabled: m,
       className: "m-0 p-0 border-0 min-w-0 [&:disabled_label]:pointer-events-none [&_:disabled]:pointer-events-none [&:disabled_.fa-chevron-down]:hidden",
-      children: /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-4 lt-860:grid-cols-2 lt-560:grid-cols-1 gap-y-5 gap-x-6", children: [
-        /* @__PURE__ */ e.jsx(ge, { label: "Sorumlu", children: /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-          /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
+      children: /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[minmax(0,1.1fr)_minmax(142px,1.1fr)_minmax(142px,1.1fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,.9fr)_minmax(0,1.5fr)_minmax(0,1fr)] lt-1240:grid-cols-4 lt-860:grid-cols-2 lt-560:grid-cols-1 gap-y-3 gap-x-4", children: [
+        /* @__PURE__ */ e.jsx(we, { label: "Sorumlu", children: /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
+          /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
               className: "flex items-center gap-[9px] max-w-full px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer",
               children: [
-                /* @__PURE__ */ e.jsx(xa, { name: ae ? ce : null }),
-                /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-semibold text-text-primary truncate", children: ce }),
+                /* @__PURE__ */ e.jsx(ua, { name: G ? Z : null }),
+                /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-semibold text-text-primary truncate", children: Z }),
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] text-text-tertiary" })
               ]
             }
           ) }),
-          /* @__PURE__ */ e.jsx(Se, { container: ze(U), children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${it} w-[264px]`, children: [
+          /* @__PURE__ */ e.jsx(Ae, { container: Re(z), children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${Tt} w-[264px]`, children: [
             /* @__PURE__ */ e.jsxs("div", { className: "relative mb-[7px]", children: [
               /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-magnifying-glass absolute left-[11px] top-1/2 -translate-y-1/2 text-[11px] text-text-tertiary" }),
               /* @__PURE__ */ e.jsx(
@@ -4500,20 +4491,20 @@ function bn({
                 {
                   autoFocus: !0,
                   type: "text",
-                  value: $,
-                  onChange: (j) => K(j.target.value),
+                  value: g,
+                  onChange: (D) => T(D.target.value),
                   placeholder: "Kişi ara…",
-                  className: da
+                  className: xa
                 }
               )
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-0.5 max-h-[230px] overflow-y-auto custom-scrollbar", children: [
-              /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+              /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
                   onClick: () => r("assigneeId", null),
-                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] text-left cursor-pointer ${ae ? "text-text-primary hover:bg-surface-hover" : "bg-primary-subtle text-primary font-semibold"}`,
+                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] text-left cursor-pointer ${G ? "text-text-primary hover:bg-surface-hover" : "bg-primary-subtle text-primary font-semibold"}`,
                   children: [
                     /* @__PURE__ */ e.jsx("span", { className: "flex h-6 w-6 items-center justify-center rounded-full bg-neutral-subtle text-text-tertiary", children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-user-slash text-[9px]" }) }),
                     /* @__PURE__ */ e.jsx("span", { children: "Atanmamış" })
@@ -4521,109 +4512,76 @@ function bn({
                 }
               ) }),
               s.length === 0 && /* @__PURE__ */ e.jsx("div", { className: "px-2 py-1.5 text-[12px] text-text-tertiary", children: "Kullanıcı listesi yükleniyor…" }),
-              de.map((j) => /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+              J.map((D) => /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: () => r("assigneeId", j.value),
-                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-left cursor-pointer ${ae === j.value ? "bg-primary-subtle" : "hover:bg-surface-hover"}`,
+                  onClick: () => r("assigneeId", D.value),
+                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-left cursor-pointer ${G === D.value ? "bg-primary-subtle" : "hover:bg-surface-hover"}`,
                   children: [
-                    /* @__PURE__ */ e.jsx(xa, { name: j.label, size: 24 }),
-                    /* @__PURE__ */ e.jsx("span", { className: "flex-1 text-[12.5px] font-semibold text-text-primary truncate", children: j.label }),
-                    ae === j.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
+                    /* @__PURE__ */ e.jsx(ua, { name: D.label, size: 24 }),
+                    /* @__PURE__ */ e.jsx("span", { className: "flex-1 text-[12.5px] font-semibold text-text-primary truncate", children: D.label }),
+                    G === D.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
                   ]
                 }
-              ) }, j.value))
+              ) }, D.value))
             ] })
           ] }) })
         ] }) }),
-        /* @__PURE__ */ e.jsxs(ge, { label: "Son tarih", children: [
+        /* @__PURE__ */ e.jsxs(we, { label: "Son tarih", children: [
           /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer", children: [
-            /* @__PURE__ */ e.jsx("i", { className: `fa-regular fa-calendar text-[13px] ${H.tone}` }),
+            /* @__PURE__ */ e.jsx("i", { className: `fa-regular fa-calendar text-[13px] ${L.tone}` }),
             /* @__PURE__ */ e.jsx(
               "input",
               {
                 type: "date",
-                value: (h ?? t.dueDate ?? "").slice(0, 10),
-                onChange: (j) => r("dueDate", j.target.value),
+                value: (d ?? t.dueDate ?? "").slice(0, 10),
+                onChange: (D) => r("dueDate", D.target.value),
                 "aria-label": "Son tarih",
-                "aria-invalid": !!c || void 0,
-                "aria-describedby": c ? v : void 0,
+                "aria-invalid": !!y || void 0,
+                "aria-describedby": y ? N : void 0,
                 className: "bg-transparent border-0 p-0 text-text-primary text-[13px] font-semibold cursor-pointer focus:outline-none"
               }
             )
           ] }),
-          c ? /* @__PURE__ */ e.jsx("span", { id: v, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: c }) : H.hint && /* @__PURE__ */ e.jsx("span", { className: `-mt-0.5 text-[10.5px] font-semibold ${H.tone}`, children: H.hint })
+          y ? /* @__PURE__ */ e.jsx("span", { id: N, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: y }) : L.hint && /* @__PURE__ */ e.jsx("span", { className: `-mt-0.5 text-[10.5px] font-semibold ${L.tone}`, children: L.hint })
         ] }),
-        /* @__PURE__ */ e.jsxs(ge, { label: "Başlangıç", children: [
+        /* @__PURE__ */ e.jsxs(we, { label: "Başlangıç", children: [
           /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer", children: [
             /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-calendar text-[13px] text-text-tertiary" }),
             /* @__PURE__ */ e.jsx(
               "input",
               {
                 type: "date",
-                value: (m ?? t.startDate ?? "").slice(0, 10),
-                onChange: (j) => r("startDate", j.target.value),
+                value: (u ?? t.startDate ?? "").slice(0, 10),
+                onChange: (D) => r("startDate", D.target.value),
                 "aria-label": "Başlangıç",
-                "aria-invalid": !!w || void 0,
-                "aria-describedby": w ? D : void 0,
+                "aria-invalid": !!j || void 0,
+                "aria-describedby": j ? c : void 0,
                 className: "bg-transparent border-0 p-0 text-text-primary text-[13px] font-semibold cursor-pointer focus:outline-none"
               }
             )
           ] }),
-          w && /* @__PURE__ */ e.jsx("span", { id: D, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: w })
+          j && /* @__PURE__ */ e.jsx("span", { id: c, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: j })
         ] }),
-        /* @__PURE__ */ e.jsx(ge, { label: "İlerleme", children: /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 pt-[5px]", children: [
+        /* @__PURE__ */ e.jsx(we, { label: "İlerleme", children: /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 pt-[5px]", children: [
           /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline justify-between", children: [
             /* @__PURE__ */ e.jsxs("span", { className: "font-mono text-[15px] font-extrabold tracking-[-.02em] text-text-primary", children: [
               "%",
-              b
+              f
             ] }),
-            /* @__PURE__ */ e.jsx("span", { className: "text-[11px] font-medium text-text-tertiary", children: f })
+            /* @__PURE__ */ e.jsx("span", { className: "text-[11px] font-medium text-text-tertiary truncate", children: x })
           ] }),
           /* @__PURE__ */ e.jsx("div", { className: "h-1.5 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx(
             "div",
             {
               className: "h-full rounded-full bg-primary transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)]",
-              style: { width: `${b}%` }
+              style: { width: `${f}%` }
             }
           ) })
         ] }) }),
-        /* @__PURE__ */ e.jsx(ge, { label: "Durum", children: /* @__PURE__ */ e.jsx("div", { className: "flex items-center h-8", children: /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-          /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
-            "button",
-            {
-              type: "button",
-              className: `flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] text-[12.5px] font-bold cursor-pointer ${S.bg} ${S.fg}`,
-              children: [
-                /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${S.icon} text-[11px]` }),
-                /* @__PURE__ */ e.jsx("span", { children: S.label }),
-                /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] opacity-60" })
-              ]
-            }
-          ) }),
-          /* @__PURE__ */ e.jsx(Se, { container: ze(U), children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${it} w-[196px]`, children: [
-            /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Durumu değiştir" }),
-            Z.map((j) => {
-              const A = (J == null ? void 0 : J.key) === j.key;
-              return /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => M(j),
-                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${A ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
-                  children: [
-                    /* @__PURE__ */ e.jsx("span", { className: `h-2 w-2 rounded-full ${j.dot}` }),
-                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: j.label }),
-                    A && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
-                  ]
-                }
-              ) }, j.key);
-            })
-          ] }) })
-        ] }) }) }),
-        /* @__PURE__ */ e.jsx(ge, { label: "Öncelik", children: /* @__PURE__ */ e.jsx("div", { className: "flex items-center h-8", children: /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-          /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
+        /* @__PURE__ */ e.jsx(we, { label: "Öncelik", children: /* @__PURE__ */ e.jsx("div", { className: "flex items-center h-8", children: /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
+          /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
@@ -4635,57 +4593,57 @@ function bn({
               ]
             }
           ) }),
-          /* @__PURE__ */ e.jsx(Se, { container: ze(U), children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${it} w-[184px]`, children: [
+          /* @__PURE__ */ e.jsx(Ae, { container: Re(z), children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${Tt} w-[184px]`, children: [
             /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Öncelik seç" }),
-            ks.map((j) => {
-              const A = Cs[j], I = (i ?? t.priority) === j;
-              return /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+            Cs.map((D) => {
+              const X = Ts[D], B = (i ?? t.priority) === D;
+              return /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: () => r("priority", j),
-                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${I ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
+                  onClick: () => r("priority", D),
+                  className: `flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${B ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
                   children: [
-                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${A.icon} text-[11px] w-[13px]` }),
-                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: A.label }),
-                    I && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
+                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${X.icon} text-[11px] w-[13px]` }),
+                    /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: X.label }),
+                    B && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px]" })
                   ]
                 }
-              ) }, j);
+              ) }, D);
             })
           ] }) })
         ] }) }) }),
-        /* @__PURE__ */ e.jsx(ge, { label: "Etiketler", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-1.5 flex-wrap min-h-8", children: [
-          d.map((j) => /* @__PURE__ */ e.jsxs(
+        /* @__PURE__ */ e.jsx(we, { label: "Etiketler", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-1.5 flex-wrap min-h-8", children: [
+          b.map((D) => /* @__PURE__ */ e.jsxs(
             "span",
             {
               className: "inline-flex items-center gap-1.5 h-6 px-2 rounded-[7px] border border-primary bg-primary-subtle text-primary text-[11.5px] font-bold",
               children: [
-                /* @__PURE__ */ e.jsx("span", { children: j }),
-                !y && /* @__PURE__ */ e.jsx(
+                /* @__PURE__ */ e.jsx("span", { children: D }),
+                !m && /* @__PURE__ */ e.jsx(
                   "button",
                   {
                     type: "button",
                     "aria-label": "Etiketi kaldır",
-                    onClick: () => r("tagNames", d.filter((A) => A !== j)),
+                    onClick: () => r("tagNames", b.filter((X) => X !== D)),
                     className: "flex items-center p-0 border-0 bg-transparent text-current opacity-55 hover:opacity-100 hover:text-negative cursor-pointer",
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-xmark text-[9px]" })
                   }
                 )
               ]
             },
-            j
+            D
           )),
-          y ? d.length === 0 && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "—" }) : L ? /* @__PURE__ */ e.jsx(
+          m ? b.length === 0 && /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "—" }) : O ? /* @__PURE__ */ e.jsx(
             "input",
             {
               autoFocus: !0,
               type: "text",
-              value: O,
-              onChange: (j) => q(j.target.value),
-              onBlur: ee,
-              onKeyDown: (j) => {
-                j.key === "Enter" && ee(), j.key === "Escape" && (q(""), G(!1));
+              value: se,
+              onChange: (D) => I(D.target.value),
+              onBlur: de,
+              onKeyDown: (D) => {
+                D.key === "Enter" && de(), D.key === "Escape" && (I(""), R(!1));
               },
               placeholder: "Etiket…",
               className: "h-6 w-24 px-2 rounded-[7px] border border-focus bg-surface-base text-text-primary text-[11.5px] shadow-focus focus:outline-none"
@@ -4695,7 +4653,7 @@ function bn({
             {
               type: "button",
               "aria-label": "Yeni etiket ekle",
-              onClick: () => G(!0),
+              onClick: () => R(!0),
               className: "flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] border border-dashed border-strong bg-transparent text-text-tertiary text-[11.5px] font-semibold hover:border-focus hover:text-primary hover:bg-primary-subtle cursor-pointer",
               children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-plus text-[9px]" }),
@@ -4704,20 +4662,20 @@ function bn({
             }
           )
         ] }) }),
-        /* @__PURE__ */ e.jsx(ge, { label: "Proje", children: /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-          /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
+        /* @__PURE__ */ e.jsx(we, { label: "Proje", children: /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
+          /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
               className: "flex items-center gap-[9px] max-w-full px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer",
               children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-folder-open text-[13px] text-text-tertiary" }),
-                /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-semibold text-text-primary truncate", children: se }),
+                /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-semibold text-text-primary truncate", children: P }),
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] text-text-tertiary" })
               ]
             }
           ) }),
-          /* @__PURE__ */ e.jsx(Se, { container: ze(U), children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", className: `${it} w-[250px]`, children: [
+          /* @__PURE__ */ e.jsx(Ae, { container: Re(z), children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${Tt} w-[250px]`, children: [
             /* @__PURE__ */ e.jsxs("div", { className: "relative mb-[7px]", children: [
               /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-magnifying-glass absolute left-[11px] top-1/2 -translate-y-1/2 text-[11px] text-text-tertiary" }),
               /* @__PURE__ */ e.jsx(
@@ -4725,46 +4683,46 @@ function bn({
                 {
                   autoFocus: !0,
                   type: "text",
-                  value: X,
-                  onChange: (j) => B(j.target.value),
+                  value: $,
+                  onChange: (D) => M(D.target.value),
                   placeholder: "Proje ara…",
-                  className: da
+                  className: xa
                 }
               )
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-0.5 max-h-[210px] overflow-y-auto custom-scrollbar", children: [
-              /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+              /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
                   onClick: () => r("projectId", null),
-                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${le ? "text-text-primary hover:bg-surface-hover" : "bg-primary-subtle text-primary"}`,
+                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${Q ? "text-text-primary hover:bg-surface-hover" : "bg-primary-subtle text-primary"}`,
                   children: [
                     /* @__PURE__ */ e.jsx("span", { className: "h-[9px] w-[9px] shrink-0 rounded-[3px] bg-neutral-400" }),
                     /* @__PURE__ */ e.jsx("span", { className: "flex-1", children: "Projesiz" })
                   ]
                 }
               ) }),
-              P.map((j) => /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+              me.map((D) => /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: () => r("projectId", j.value),
-                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${le === j.value ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
+                  onClick: () => r("projectId", D.value),
+                  className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${Q === D.value ? "bg-primary-subtle text-primary" : "text-text-primary hover:bg-surface-hover"}`,
                   children: [
                     /* @__PURE__ */ e.jsx("span", { className: "h-[9px] w-[9px] shrink-0 rounded-[3px] bg-primary" }),
-                    /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate", children: j.label }),
-                    le === j.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
+                    /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate", children: D.label }),
+                    Q === D.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
                   ]
                 }
-              ) }, j.value))
+              ) }, D.value))
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-0.5 mt-[7px] pt-[7px] border-t border-subtle", children: [
-              /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+              /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: () => N == null ? void 0 : N("move"),
+                  onClick: () => h == null ? void 0 : h("move"),
                   className: "flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left text-text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer",
                   children: [
                     /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-right-left text-[11px] w-[14px] opacity-70" }),
@@ -4772,11 +4730,11 @@ function bn({
                   ]
                 }
               ) }),
-              /* @__PURE__ */ e.jsx(we, { children: /* @__PURE__ */ e.jsxs(
+              /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: () => N == null ? void 0 : N("copy"),
+                  onClick: () => h == null ? void 0 : h("copy"),
                   className: "flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left text-text-secondary hover:bg-surface-hover hover:text-primary cursor-pointer",
                   children: [
                     /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-clone text-[11px] w-[14px] opacity-70" }),
@@ -4787,26 +4745,26 @@ function bn({
             ] })
           ] }) })
         ] }) }),
-        /* @__PURE__ */ e.jsx(ge, { label: "Harcanan / tahmin", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[9px] h-8", children: [
+        /* @__PURE__ */ e.jsx(we, { label: "Harcanan / tahmin", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[9px] h-8", children: [
           /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-clock text-[13px] text-text-tertiary" }),
-          /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[13px] font-bold text-text-primary", children: ua(t.spentHours ?? 0) }),
+          /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[13px] font-bold text-text-primary", children: ma(t.spentHours ?? 0) }),
           /* @__PURE__ */ e.jsxs("span", { className: "text-[12px] text-text-tertiary", children: [
             "/ ",
-            t.estimatedHours != null ? ua(t.estimatedHours) : "—"
+            t.estimatedHours != null ? ma(t.estimatedHours) : "—"
           ] })
         ] }) })
       ] })
     }
   ) });
 }
-const hn = "z-popover w-[225px] rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto";
-function qt({ entries: t = [], onPick: s, children: a }) {
-  const [r, l] = p.useState(null), o = ze(r);
-  return /* @__PURE__ */ e.jsx("span", { ref: l, className: "contents", children: /* @__PURE__ */ e.jsxs(De, { modal: !0, children: [
-    /* @__PURE__ */ e.jsx(Te, { asChild: !0, children: a }),
-    /* @__PURE__ */ e.jsx(Se, { container: o, children: /* @__PURE__ */ e.jsxs($e, { sideOffset: 6, align: "start", collisionPadding: 12, className: hn, children: [
+const yn = "z-popover w-[225px] rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto";
+function _t({ entries: t = [], onPick: s, children: a }) {
+  const [r, o] = p.useState(null), i = Re(r);
+  return /* @__PURE__ */ e.jsx("span", { ref: o, className: "contents", children: /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
+    /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: a }),
+    /* @__PURE__ */ e.jsx(Ae, { container: i, children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", collisionPadding: 12, className: yn, children: [
       /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Özellik ekle" }),
-      t.map((n) => /* @__PURE__ */ e.jsx(zt, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
+      t.map((n) => /* @__PURE__ */ e.jsx(Mt, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
         "button",
         {
           type: "button",
@@ -4827,109 +4785,109 @@ function qt({ entries: t = [], onPick: s, children: a }) {
     ] }) })
   ] }) });
 }
-function yn({
+function gn({
   activeTab: t,
   onTabChange: s,
   orderedTabs: a = [],
   draggingCode: r,
-  onDragStart: l,
-  onDragEnd: o,
+  onDragStart: o,
+  onDragEnd: i,
   onReorderTo: n,
-  onReorderDrop: i,
-  pickerEntries: x = [],
+  onReorderDrop: l,
+  pickerEntries: d = [],
   onPickFeature: u,
-  counts: h = {},
-  isDirty: m = !1,
-  canAdd: d = !0
+  counts: b = {},
+  isDirty: f = !1,
+  canAdd: x = !0
 }) {
-  const [b, f] = p.useState(!1);
+  const [h, m] = p.useState(!1);
   return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 px-6 border-b border-subtle bg-surface-base", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-1 py-2.5 flex-1 min-w-0 overflow-x-auto custom-scrollbar", children: [
-      a.map((N) => {
-        const y = t === N.code, w = h[N.code] || 0;
+      a.map((j) => {
+        const y = t === j.code, N = b[j.code] || 0;
         return /* @__PURE__ */ e.jsxs(
           "button",
           {
             type: "button",
             draggable: !0,
             title: "Sürükleyerek sırayı değiştirin",
-            ...Ia(() => s(N.code)),
+            ...Ba(() => s(j.code)),
             onDragStart: (c) => {
-              l(N.code);
+              o(j.code);
               try {
-                c.dataTransfer.effectAllowed = "move", c.dataTransfer.setData("text/plain", N.code);
+                c.dataTransfer.effectAllowed = "move", c.dataTransfer.setData("text/plain", j.code);
               } catch {
               }
             },
             onDragOver: (c) => {
-              c.preventDefault(), n(N.code);
+              c.preventDefault(), n(j.code);
             },
             onDrop: (c) => {
-              c.preventDefault(), i == null || i();
+              c.preventDefault(), l == null || l();
             },
-            onDragEnd: o,
+            onDragEnd: i,
             className: [
               "flex shrink-0 items-center gap-2 h-[34px] px-[13px] rounded-[10px]",
               "text-[12.5px] whitespace-nowrap cursor-grab active:cursor-grabbing",
               "transition-opacity duration-fast",
               y ? "bg-primary-subtle text-primary font-bold" : "text-text-secondary font-medium hover:bg-surface-hover",
-              r === N.code ? "opacity-35" : "opacity-100"
+              r === j.code ? "opacity-35" : "opacity-100"
             ].join(" "),
             children: [
-              /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${N.icon} text-[11px] opacity-85` }),
-              /* @__PURE__ */ e.jsx("span", { children: N.title }),
-              w > 0 && /* @__PURE__ */ e.jsx("span", { className: [
+              /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${j.icon} text-[11px] opacity-85` }),
+              /* @__PURE__ */ e.jsx("span", { children: j.title }),
+              N > 0 && /* @__PURE__ */ e.jsx("span", { className: [
                 "flex items-center justify-center h-[17px] min-w-[17px] px-[5px]",
                 "rounded-full text-[10px] font-extrabold",
                 y ? "bg-primary text-white" : "bg-neutral-subtle text-text-tertiary"
-              ].join(" "), children: w })
+              ].join(" "), children: N })
             ]
           },
-          N.code
+          j.code
         );
       }),
-      d && /* @__PURE__ */ e.jsx(qt, { entries: x, onPick: u, children: /* @__PURE__ */ e.jsxs(
+      x && /* @__PURE__ */ e.jsx(_t, { entries: d, onPick: u, children: /* @__PURE__ */ e.jsxs(
         "button",
         {
           type: "button",
           title: "Özellik ekle",
-          onClick: () => f(!1),
-          onMouseEnter: () => f(!0),
-          onMouseLeave: () => f(!1),
+          onClick: () => m(!1),
+          onMouseEnter: () => m(!0),
+          onMouseLeave: () => m(!1),
           className: [
             "flex shrink-0 items-center gap-[7px] h-[34px] ml-1 rounded-[10px]",
             "border border-dashed border-primary bg-primary-subtle text-primary",
             "text-[12.5px] font-bold whitespace-nowrap cursor-pointer",
             "hover:border-solid",
             "transition-[padding] duration-[160ms] ease-[cubic-bezier(.16,1,.3,1)]",
-            b ? "px-[13px]" : "px-[11px]"
+            h ? "px-[13px]" : "px-[11px]"
           ].join(" "),
           children: [
             /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-plus text-[11px]" }),
-            b && /* @__PURE__ */ e.jsx("span", { className: "animate-fade-in-fast", children: "Özellik ekle" })
+            h && /* @__PURE__ */ e.jsx("span", { className: "animate-fade-in-fast", children: "Özellik ekle" })
           ]
         }
       ) })
     ] }),
-    m && /* @__PURE__ */ e.jsxs("span", { className: "flex shrink-0 items-center gap-[7px] h-[26px] px-2.5 rounded-full bg-warning-subtle text-warning text-[11px] font-bold", children: [
+    f && /* @__PURE__ */ e.jsxs("span", { className: "flex shrink-0 items-center gap-[7px] h-[26px] px-2.5 rounded-full bg-warning-subtle text-warning text-[11px] font-bold", children: [
       /* @__PURE__ */ e.jsx("span", { className: "h-[7px] w-[7px] rounded-full bg-warning animate-pulse" }),
       "Taslak"
     ] })
   ] });
 }
-function gn({
+function vn({
   activeTab: t,
   onTabChange: s,
   orderedTabs: a = [],
   draggingCode: r,
-  onDragStart: l,
-  onDragEnd: o,
+  onDragStart: o,
+  onDragEnd: i,
   onReorderTo: n,
-  onReorderDrop: i,
-  pickerEntries: x = [],
+  onReorderDrop: l,
+  pickerEntries: d = [],
   onPickFeature: u,
-  counts: h = {},
-  canAdd: m = !0
+  counts: b = {},
+  canAdd: f = !0
 }) {
   return /* @__PURE__ */ e.jsxs(
     "nav",
@@ -4938,50 +4896,50 @@ function gn({
       className: "flex lt-860:hidden flex-col gap-[3px] w-[238px] shrink-0 py-4 px-3 border-r border-subtle bg-surface-base overflow-y-auto custom-scrollbar",
       children: [
         /* @__PURE__ */ e.jsx("span", { className: "px-2.5 pt-1 pb-2 text-[10px] font-extrabold uppercase tracking-[.1em] text-text-tertiary", children: "Özellikler" }),
-        a.map((d) => {
-          const b = t === d.code, f = h[d.code] || 0;
+        a.map((x) => {
+          const h = t === x.code, m = b[x.code] || 0;
           return /* @__PURE__ */ e.jsxs(
             "button",
             {
               type: "button",
               draggable: !0,
               title: "Sürükleyerek sırayı değiştirin",
-              ...Ia(() => s(d.code)),
-              onDragStart: (N) => {
-                l(d.code);
+              ...Ba(() => s(x.code)),
+              onDragStart: (j) => {
+                o(x.code);
                 try {
-                  N.dataTransfer.effectAllowed = "move", N.dataTransfer.setData("text/plain", d.code);
+                  j.dataTransfer.effectAllowed = "move", j.dataTransfer.setData("text/plain", x.code);
                 } catch {
                 }
               },
-              onDragOver: (N) => {
-                N.preventDefault(), n(d.code);
+              onDragOver: (j) => {
+                j.preventDefault(), n(x.code);
               },
-              onDrop: (N) => {
-                N.preventDefault(), i == null || i();
+              onDrop: (j) => {
+                j.preventDefault(), l == null || l();
               },
-              onDragEnd: o,
+              onDragEnd: i,
               className: [
                 "flex shrink-0 items-center gap-[11px] h-9 px-[11px] rounded-[9px]",
                 "text-[12.5px] text-left cursor-grab active:cursor-grabbing",
                 "transition-opacity duration-fast",
-                b ? "bg-primary-subtle text-primary font-bold" : "text-text-secondary font-medium hover:bg-surface-hover",
-                r === d.code ? "opacity-35" : "opacity-100"
+                h ? "bg-primary-subtle text-primary font-bold" : "text-text-secondary font-medium hover:bg-surface-hover",
+                r === x.code ? "opacity-35" : "opacity-100"
               ].join(" "),
               children: [
-                /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${d.icon} text-[12px] w-[15px] opacity-85` }),
-                /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate", children: d.title }),
-                f > 0 && /* @__PURE__ */ e.jsx("span", { className: [
+                /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${x.icon} text-[12px] w-[15px] opacity-85` }),
+                /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate", children: x.title }),
+                m > 0 && /* @__PURE__ */ e.jsx("span", { className: [
                   "flex items-center justify-center h-[17px] min-w-[17px] px-[5px]",
                   "rounded-full text-[10px] font-extrabold",
-                  b ? "bg-primary text-white" : "bg-neutral-subtle text-text-tertiary"
-                ].join(" "), children: f })
+                  h ? "bg-primary text-white" : "bg-neutral-subtle text-text-tertiary"
+                ].join(" "), children: m })
               ]
             },
-            d.code
+            x.code
           );
         }),
-        m && /* @__PURE__ */ e.jsx(qt, { entries: x, onPick: u, children: /* @__PURE__ */ e.jsxs(
+        f && /* @__PURE__ */ e.jsx(_t, { entries: d, onPick: u, children: /* @__PURE__ */ e.jsxs(
           "button",
           {
             type: "button",
@@ -4996,7 +4954,7 @@ function gn({
     }
   );
 }
-function Fe({ label: t, value: s, avatarName: a }) {
+function Ee({ label: t, value: s, avatarName: a }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 py-[9px] border-t border-subtle", children: [
     /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] text-text-tertiary shrink-0", children: t }),
     /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] min-w-0", children: [
@@ -5004,49 +4962,62 @@ function Fe({ label: t, value: s, avatarName: a }) {
         "span",
         {
           className: "flex shrink-0 items-center justify-center h-[21px] w-[21px] rounded-full text-[color:var(--apya-avatar-fg)] text-[8.5px] font-bold",
-          style: { background: et(a) },
-          children: Xe(a)
+          style: { background: tt(a) },
+          children: et(a)
         }
       ),
       /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary truncate", title: typeof s == "string" ? s : void 0, children: s || "—" })
     ] })
   ] });
 }
-const pa = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
+const ot = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(t)) : "—";
-function vn({ task: t = {}, nameById: s }) {
-  const a = (o, n) => {
-    var i;
-    return o || n && ((i = s == null ? void 0 : s.get) == null ? void 0 : i.call(s, n)) || null;
-  }, r = a(t.creatorName, t.creatorId), l = t.lastModificationTime ? a(t.lastModifierName, t.lastModifierId) : null;
+function pa({ task: t = {}, nameById: s, compact: a = !1 }) {
+  const r = (n, l) => {
+    var d;
+    return n || l && ((d = s == null ? void 0 : s.get) == null ? void 0 : d.call(s, l)) || null;
+  }, o = r(t.creatorName, t.creatorId), i = t.lastModificationTime ? r(t.lastModifierName, t.lastModifierId) : null;
+  if (a) {
+    const n = [
+      ["Oluşturan", `${o || "Bilinmiyor"} · ${ot(t.creationTime)}`],
+      i && ["Güncelleyen", `${i} · ${ot(t.lastModificationTime)}`],
+      t.taskType && ["Görev tipi", t.taskType],
+      t.sprint && ["Sprint", t.sprint],
+      ["İzleyenler", (t.watcherNames || []).join(", ") || "Kimse izlemiyor"]
+    ].filter(Boolean);
+    return /* @__PURE__ */ e.jsx("dl", { "aria-label": "Kayıt bilgisi", className: "m-0 flex flex-wrap gap-x-5 gap-y-1.5 px-1 text-[12px]", children: n.map(([l, d]) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-1.5 min-w-0", children: [
+      /* @__PURE__ */ e.jsx("dt", { className: "text-text-tertiary", children: l }),
+      /* @__PURE__ */ e.jsx("dd", { className: "m-0 font-semibold text-text-secondary truncate", title: d, children: d })
+    ] }, l)) });
+  }
   return /* @__PURE__ */ e.jsx("aside", { className: "flex flex-col gap-3.5 min-w-0", children: /* @__PURE__ */ e.jsxs("div", { className: "rounded-2xl border border-subtle bg-surface-base p-[18px] shadow-xs", children: [
     /* @__PURE__ */ e.jsx("h3", { className: "mt-0 mb-1.5 text-[13.5px] font-bold text-text-primary", children: "Detaylar" }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "Oluşturan", value: r || "Bilinmiyor", avatarName: r }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "Oluşturma tarihi", value: pa(t.creationTime) }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "Güncelleyen", value: l || "—", avatarName: l }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "Son güncelleme", value: pa(t.lastModificationTime) }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "Görev tipi", value: t.taskType }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "Sprint", value: t.sprint }),
-    /* @__PURE__ */ e.jsx(Fe, { label: "İzleyenler", value: (t.watcherNames || []).join(", ") || "Kimse izlemiyor" })
+    /* @__PURE__ */ e.jsx(Ee, { label: "Oluşturan", value: o || "Bilinmiyor", avatarName: o }),
+    /* @__PURE__ */ e.jsx(Ee, { label: "Oluşturma tarihi", value: ot(t.creationTime) }),
+    /* @__PURE__ */ e.jsx(Ee, { label: "Güncelleyen", value: i || "—", avatarName: i }),
+    /* @__PURE__ */ e.jsx(Ee, { label: "Son güncelleme", value: ot(t.lastModificationTime) }),
+    /* @__PURE__ */ e.jsx(Ee, { label: "Görev tipi", value: t.taskType }),
+    /* @__PURE__ */ e.jsx(Ee, { label: "Sprint", value: t.sprint }),
+    /* @__PURE__ */ e.jsx(Ee, { label: "İzleyenler", value: (t.watcherNames || []).join(", ") || "Kimse izlemiyor" })
   ] }) });
 }
-const ma = "flex flex-col rounded-2xl border border-subtle bg-surface-base p-[18px] shadow-xs";
-function kt({ name: t, size: s = 32 }) {
+const fa = "flex flex-col rounded-2xl border border-subtle bg-surface-base p-[18px] shadow-xs";
+function Dt({ name: t, size: s = 32 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
     {
       className: "flex shrink-0 items-center justify-center rounded-full text-[color:var(--apya-avatar-fg)] font-bold",
-      style: { height: s, width: s, background: et(t), fontSize: s * 0.34 },
-      children: Xe(t)
+      style: { height: s, width: s, background: tt(t), fontSize: s * 0.34 },
+      children: et(t)
     }
   );
 }
-function fa({ open: t, onClick: s, label: a }) {
+function ha({ open: t, onClick: s, label: a }) {
   return /* @__PURE__ */ e.jsx(
     "button",
     {
@@ -5060,14 +5031,14 @@ function fa({ open: t, onClick: s, label: a }) {
     }
   );
 }
-const Oe = (t) => [t == null ? void 0 : t.name, t == null ? void 0 : t.surname].filter(Boolean).join(" ") || (t == null ? void 0 : t.userName) || "", mt = "📎 ";
+const Qe = (t) => [t == null ? void 0 : t.name, t == null ? void 0 : t.surname].filter(Boolean).join(" ") || (t == null ? void 0 : t.userName) || "", ht = "📎 ";
 function jn({ text: t, attachments: s }) {
   const a = String(t ?? "").split(`
 `);
-  return /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[13px] leading-[1.65] text-text-secondary whitespace-pre-wrap", children: a.map((r, l) => {
-    const o = r.startsWith(mt) ? r.slice(mt.length).trim() : null, n = o ? s.find((i) => i.fileName === o) : null;
+  return /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[13px] leading-[1.65] text-text-secondary whitespace-pre-wrap", children: a.map((r, o) => {
+    const i = r.startsWith(ht) ? r.slice(ht.length).trim() : null, n = i ? s.find((l) => l.fileName === i) : null;
     return /* @__PURE__ */ e.jsxs(Me.Fragment, { children: [
-      l > 0 && `
+      o > 0 && `
 `,
       n ? (
         /* Bağlantı belirteci (text-text-link): koyu temada text-primary 4,3:1 kalıyordu (AA 4,5). */
@@ -5080,12 +5051,12 @@ function jn({ text: t, attachments: s }) {
             className: "inline-flex items-center gap-1 font-semibold text-text-link hover:underline",
             children: [
               /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-paperclip text-[11px]", "aria-hidden": "true" }),
-              o
+              i
             ]
           }
         )
       ) : r
-    ] }, l);
+    ] }, o);
   }) });
 }
 const ba = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
@@ -5101,393 +5072,428 @@ function Nn({
   },
   descriptionValue: a,
   checklist: r,
-  currentUserName: l = "Ben",
+  currentUserName: o = "Ben",
   /* Düzenleme yetkisi yoksa açıklama ve kontrol listesi salt okunur. Yorumlar açık
      kalır: görevi görebilen herkes yorum yazabilir (ürün kararı, 2026-09-28). */
-  readOnly: o = !1
+  readOnly: i = !1,
+  /* Açıklama | Yorumlar iki sütun düzeni (çağıran genişliğe göre karar verir). */
+  twoColumn: n = !1,
+  /* Sol sütunun altına basılan ek içerik (kayıt bilgisi şeridi). */
+  details: l = null
 }) {
-  const n = t == null ? void 0 : t.id, i = ie(), [x, u] = p.useState(!0), [h, m] = p.useState(""), d = (r == null ? void 0 : r.items) ?? [], b = d.filter((g) => g.isDone).length, f = d.length ? Math.round(b / d.length * 100) : 0, N = async () => {
-    const g = h.trim();
-    if (!(!g || !n)) {
-      m("");
+  const d = t == null ? void 0 : t.id, u = ie(), [b, f] = p.useState(!0), [x, h] = p.useState(""), m = (r == null ? void 0 : r.items) ?? [], j = m.filter((v) => v.isDone).length, y = m.length ? Math.round(j / m.length * 100) : 0, N = async () => {
+    const v = x.trim();
+    if (!(!v || !d)) {
+      h("");
       try {
-        await r.addItem(g);
-      } catch (j) {
-        m((A) => A || g), E(j, "Madde eklenemedi.");
+        await r.addItem(v);
+      } catch (k) {
+        h((E) => E || v), F(k, "Madde eklenemedi.");
       }
     }
-  }, [y, w] = p.useState(!0), [c, v] = p.useState(""), [D, $] = p.useState(!1), [K, X] = p.useState(!1), [B, O] = p.useState(null), [q, L] = p.useState(""), [G, U] = p.useState([]), [V, Y] = p.useState(!1), [Z, J] = p.useState(""), { data: S, isFetched: M } = Q({
+  }, [c, g] = p.useState(!0), [T, $] = p.useState(""), [M, se] = p.useState(!1), [I, O] = p.useState(!1), [R, z] = p.useState(null), [q, U] = p.useState(""), [_, G] = p.useState([]), [Q, Z] = p.useState(!1), [P, L] = p.useState(""), { data: J, isFetched: me } = H({
     queryKey: ["task-users-lookup"],
     queryFn: () => {
-      var g, j, A, I;
-      return Promise.resolve((I = (A = (j = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.platform) == null ? void 0 : j.tasks) == null ? void 0 : A.task) == null ? void 0 : I.getUsersLookup()).then((z) => (z == null ? void 0 : z.items) ?? []);
+      var v, k, E, K;
+      return Promise.resolve((K = (E = (k = (v = window == null ? void 0 : window.apya) == null ? void 0 : v.platform) == null ? void 0 : k.tasks) == null ? void 0 : E.task) == null ? void 0 : K.getUsersLookup()).then((ee) => (ee == null ? void 0 : ee.items) ?? []);
     },
-    enabled: V,
+    enabled: Q,
     staleTime: 6e4,
     meta: { persist: !1 }
-  }), _ = Z.trim().toLocaleLowerCase("tr-TR"), ae = (S ?? []).filter((g) => !_ || `${Oe(g)} ${g.userName ?? ""}`.toLocaleLowerCase("tr-TR").includes(_)), le = (g) => {
-    const j = Oe(g);
-    v((A) => `${A && !/\s$/.test(A) ? `${A} ` : A}@${j} `), U((A) => A.some((I) => I.id === g.id) ? A : [...A, { id: g.id, label: j }]), Y(!1), J("");
-  }, { data: ce = [] } = Q({
-    queryKey: ["task-comments", n],
+  }), de = P.trim().toLocaleLowerCase("tr-TR"), te = (J ?? []).filter((v) => !de || `${Qe(v)} ${v.userName ?? ""}`.toLocaleLowerCase("tr-TR").includes(de)), oe = (v) => {
+    const k = Qe(v);
+    $((E) => `${E && !/\s$/.test(E) ? `${E} ` : E}@${k} `), G((E) => E.some((K) => K.id === v.id) ? E : [...E, { id: v.id, label: k }]), Z(!1), L("");
+  }, { data: D = [] } = H({
+    queryKey: ["task-comments", d],
     queryFn: () => {
-      var g, j, A, I;
-      return Promise.resolve((I = (A = (j = (g = window == null ? void 0 : window.apya) == null ? void 0 : g.platform) == null ? void 0 : j.tasks) == null ? void 0 : A.task) == null ? void 0 : I.getComments(n));
+      var v, k, E, K;
+      return Promise.resolve((K = (E = (k = (v = window == null ? void 0 : window.apya) == null ? void 0 : v.platform) == null ? void 0 : k.tasks) == null ? void 0 : E.task) == null ? void 0 : K.getComments(d));
     },
-    enabled: !!n,
+    enabled: !!d,
     staleTime: 1e4,
     meta: { persist: !1 }
-  }), se = ht(n, {
-    enabled: ce.some((g) => String(g.text ?? "").includes(mt))
-  }), H = async (g) => {
-    if (g)
+  }), X = gt(d, {
+    enabled: D.some((v) => String(v.text ?? "").includes(ht))
+  }), B = async (v) => {
+    if (v)
       try {
-        await se.upload(g), v((j) => (j && !j.endsWith(`
-`) ? j + `
-` : j) + mt + g.name);
-      } catch (j) {
-        E(j, "Dosya eklenemedi.");
+        await X.upload(v), $((k) => (k && !k.endsWith(`
+`) ? k + `
+` : k) + ht + v.name);
+      } catch (k) {
+        F(k, "Dosya eklenemedi.");
       }
-  }, de = async () => {
-    await i.invalidateQueries({ queryKey: ["task-comments", n] }), await i.invalidateQueries({ queryKey: ["task-detail", n] });
-  }, P = async () => {
-    const g = c.trim();
-    if (!(!g || !n || K)) {
-      X(!0);
+  }, ce = async () => {
+    await u.invalidateQueries({ queryKey: ["task-comments", d] }), await u.invalidateQueries({ queryKey: ["task-detail", d] });
+  }, C = async () => {
+    const v = T.trim();
+    if (!(!v || !d || I)) {
+      O(!0);
       try {
-        const j = G.filter((A) => g.includes(`@${A.label}`)).map((A) => A.id);
-        await Promise.resolve(window.apya.platform.tasks.task.addComment(n, g, j)), await de(), v(""), U([]);
-      } catch (j) {
-        E(j, "Yorum gönderilemedi.");
+        const k = _.filter((E) => v.includes(`@${E.label}`)).map((E) => E.id);
+        await Promise.resolve(window.apya.platform.tasks.task.addComment(d, v, k)), await ce(), $(""), G([]);
+      } catch (k) {
+        F(k, "Yorum gönderilemedi.");
       } finally {
-        X(!1);
+        O(!1);
       }
     }
-  }, ee = async (g) => {
-    const j = q.trim();
-    if (!(!j || !n))
+  }, Y = async (v) => {
+    const k = q.trim();
+    if (!(!k || !d))
       try {
-        let A = [];
-        j.includes("@") && (A = (await i.fetchQuery({
+        let E = [];
+        k.includes("@") && (E = (await u.fetchQuery({
           queryKey: ["task-users-lookup"],
           queryFn: () => {
-            var z, R, xe, qe;
-            return Promise.resolve((qe = (xe = (R = (z = window == null ? void 0 : window.apya) == null ? void 0 : z.platform) == null ? void 0 : R.tasks) == null ? void 0 : xe.task) == null ? void 0 : qe.getUsersLookup()).then((Ge) => (Ge == null ? void 0 : Ge.items) ?? []);
+            var ee, ve, st, Ye;
+            return Promise.resolve((Ye = (st = (ve = (ee = window == null ? void 0 : window.apya) == null ? void 0 : ee.platform) == null ? void 0 : ve.tasks) == null ? void 0 : st.task) == null ? void 0 : Ye.getUsersLookup()).then((Le) => (Le == null ? void 0 : Le.items) ?? []);
           },
           staleTime: 6e4
-        }) ?? []).filter((z) => {
-          const R = Oe(z);
-          return R && j.includes(`@${R}`);
-        }).map((z) => z.id)), await Promise.resolve(window.apya.platform.tasks.task.replyToComment(g, j, A)), await de(), L(""), O(null);
-      } catch (A) {
-        E(A, "Yanıt gönderilemedi.");
+        }) ?? []).filter((ee) => {
+          const ve = Qe(ee);
+          return ve && k.includes(`@${ve}`);
+        }).map((ee) => ee.id)), await Promise.resolve(window.apya.platform.tasks.task.replyToComment(v, k, E)), await ce(), U(""), z(null);
+      } catch (E) {
+        F(E, "Yanıt gönderilemedi.");
       }
-  }, C = !!c.trim() && !K;
-  return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4 min-w-0", children: [
-    /* @__PURE__ */ e.jsxs("section", { className: "flex flex-col gap-[9px]", children: [
-      /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between", children: [
-        /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Açıklama" }),
-        /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: "Zengin metin · WYSIWYG" })
-      ] }),
-      /* @__PURE__ */ e.jsx(
-        Pa,
-        {
-          value: a ?? t.description ?? "",
-          onChange: (g) => s("description", g),
-          readOnly: o
-        },
-        n
-      )
-    ] }),
-    /* @__PURE__ */ e.jsxs("section", { className: ma, children: [
-      /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3", children: [
-        /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
-          /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Kontrol listesi" }),
-          /* @__PURE__ */ e.jsxs("span", { className: "flex items-center h-5 px-2 rounded-full bg-neutral-subtle text-text-secondary font-mono text-[11px] font-bold", children: [
-            b,
-            "/",
-            d.length
-          ] })
-        ] }),
-        /* @__PURE__ */ e.jsx(fa, { label: "Kontrol listesi", open: x, onClick: () => u((g) => !g) })
-      ] }),
-      x && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1 mt-3.5", children: [
-        /* @__PURE__ */ e.jsx("div", { className: "h-1.5 mb-2 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx(
-          "div",
-          {
-            className: "h-full rounded-full bg-success transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)]",
-            style: { width: `${f}%` }
-          }
-        ) }),
-        d.map((g) => /* @__PURE__ */ e.jsxs("div", { className: "group flex items-center gap-[11px] px-2 py-[7px] rounded-[9px] hover:bg-surface-raised", children: [
-          /* @__PURE__ */ e.jsx(
-            "button",
-            {
-              type: "button",
-              disabled: o,
-              "aria-label": g.isDone ? "Tamamlandı işaretini kaldır" : "Tamamlandı işaretle",
-              onClick: () => r.toggleItem(g.id).catch((j) => E(j, "Durum güncellenemedi.")),
-              className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] p-0 rounded-[5px] border-[1.5px] text-white ${o ? "cursor-default" : "cursor-pointer"} transition-colors duration-fast ${g.isDone ? "bg-success border-success" : "bg-transparent border-strong"}`,
-              children: g.isDone && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
-            }
-          ),
-          /* @__PURE__ */ e.jsx("span", { className: `flex-1 min-w-0 text-[13px] ${g.isDone ? "line-through text-text-tertiary font-medium" : "text-text-primary font-semibold"}`, children: g.text }),
-          !o && /* @__PURE__ */ e.jsx(
-            "button",
-            {
-              type: "button",
-              title: "Sil",
-              onClick: () => r.removeItem(g.id).catch((j) => E(j, "Madde silinemedi.")),
-              className: "flex shrink-0 items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary opacity-0 group-hover:opacity-100 hover:bg-negative-subtle hover:text-negative cursor-pointer",
-              children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
-            }
-          )
-        ] }, g.id)),
-        !o && /* @__PURE__ */ e.jsx(
-          "input",
-          {
-            type: "text",
-            value: h,
-            onChange: (g) => m(g.target.value),
-            onKeyDown: (g) => {
-              g.key === "Enter" && N();
-            },
-            placeholder: "Yeni madde yaz ve Enter'a bas…",
-            className: "h-9 mt-1.5 px-3 rounded-[10px] border border-dashed border-strong bg-transparent text-text-primary text-[12.5px] focus:border-solid focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
-          }
-        )
-      ] })
-    ] }),
-    /* @__PURE__ */ e.jsxs("section", { className: ma, children: [
-      /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3", children: [
-        /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
-          /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Yorumlar & güncellemeler" }),
-          /* @__PURE__ */ e.jsx("span", { className: "flex items-center justify-center h-5 min-w-[20px] px-[7px] rounded-full bg-primary-subtle text-primary text-[11px] font-extrabold", children: ce.length })
-        ] }),
-        /* @__PURE__ */ e.jsx(fa, { label: "Yorumlar", open: y, onClick: () => w((g) => !g) })
-      ] }),
-      y && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[18px] mt-4", children: [
-        /* @__PURE__ */ e.jsxs("div", { className: "relative flex gap-[11px] items-start", children: [
-          /* @__PURE__ */ e.jsx(kt, { name: l }),
-          /* @__PURE__ */ e.jsxs("div", { className: `flex-1 min-w-0 flex flex-col rounded-[13px] border overflow-hidden transition-[border-color,box-shadow] duration-fast ${D ? "border-focus bg-surface-base shadow-focus" : "border-default bg-surface-raised"}`, children: [
-            /* @__PURE__ */ e.jsx(
-              "textarea",
-              {
-                rows: 2,
-                value: c,
-                onChange: (g) => v(g.target.value),
-                onFocus: () => $(!0),
-                onBlur: () => $(!1),
-                onKeyDown: (g) => {
-                  g.key === "Enter" && (g.ctrlKey || g.metaKey) && (g.preventDefault(), P());
-                },
-                placeholder: "Bir yorum yazın… (Ctrl+Enter ile gönder)",
-                className: "w-full p-3 border-0 bg-transparent text-text-primary text-[13px] leading-[1.6] resize-none focus:outline-none"
-              }
-            ),
-            /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between px-2.5 py-[7px] border-t border-subtle bg-surface-base", children: [
-              /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-0.5", children: [
-                /* @__PURE__ */ e.jsx(
-                  "button",
-                  {
-                    type: "button",
-                    title: "Kişi bahset",
-                    "aria-label": "Kişi bahset",
-                    "aria-haspopup": "dialog",
-                    "aria-expanded": V,
-                    onMouseDown: (g) => g.preventDefault(),
-                    onClick: () => Y((g) => !g),
-                    className: `flex items-center justify-center h-7 w-7 rounded-[7px] hover:bg-surface-hover hover:text-primary cursor-pointer ${V ? "text-primary" : "text-text-tertiary"}`,
-                    children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-at text-[12px]" })
-                  }
-                ),
-                /* @__PURE__ */ e.jsxs(
-                  "label",
-                  {
-                    title: "Dosya ekle",
-                    onMouseDown: (g) => g.preventDefault(),
-                    className: `flex items-center justify-center h-7 w-7 rounded-[7px] hover:bg-surface-hover hover:text-primary cursor-pointer ${se.isUploading ? "text-primary" : "text-text-tertiary"}`,
-                    children: [
-                      /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${se.isUploading ? "fa-circle-notch fa-spin" : "fa-paperclip"} text-[12px]` }),
-                      /* @__PURE__ */ e.jsx(
-                        "input",
-                        {
-                          type: "file",
-                          "aria-label": "Dosya ekle",
-                          className: "sr-only",
-                          disabled: se.isUploading || !n,
-                          onChange: (g) => {
-                            var j;
-                            H((j = g.target.files) == null ? void 0 : j[0]), g.target.value = "";
-                          }
-                        }
-                      )
-                    ]
-                  }
-                ),
-                [
-                  { icon: "fa-regular fa-face-smile", title: "👍 ekle", add: " 👍 " }
-                ].map((g) => /* @__PURE__ */ e.jsx(
-                  "button",
-                  {
-                    type: "button",
-                    title: g.title,
-                    onMouseDown: (j) => j.preventDefault(),
-                    onClick: () => v((j) => j + g.add),
-                    className: "flex items-center justify-center h-7 w-7 rounded-[7px] text-text-tertiary hover:bg-surface-hover hover:text-primary cursor-pointer",
-                    children: /* @__PURE__ */ e.jsx("i", { className: `${g.icon} text-[12px]` })
-                  },
-                  g.title
-                ))
+  }, V = !!T.trim() && !I;
+  return (
+    /* twoColumn (2026-12-06): solda Açıklama + kontrol listesi + kayıt bilgisi, sağda
+       Yorumlar — 15" ekranda yorumlar kaydırmadan görünsün. Her sütun kendi içinde
+       kayar. Dar alanda (twoColumn=false) eski tek akış: `contents` sarmalayıcıları
+       düzene katılmaz. */
+    /* @__PURE__ */ e.jsxs(
+      "div",
+      {
+        className: n ? "grid h-full min-h-0 grid-cols-[minmax(0,1.5fr)_minmax(300px,1fr)] gap-5" : "flex flex-col gap-4 min-w-0",
+        children: [
+          /* @__PURE__ */ e.jsxs("div", { className: n ? "flex flex-col gap-4 min-w-0 min-h-0 overflow-y-auto custom-scrollbar pr-1" : "contents", children: [
+            /* @__PURE__ */ e.jsxs("section", { className: "flex flex-col gap-[9px]", children: [
+              /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between", children: [
+                /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Açıklama" }),
+                /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: "Zengin metin · WYSIWYG" })
               ] }),
-              /* @__PURE__ */ e.jsxs(
-                "button",
+              /* @__PURE__ */ e.jsx(
+                Ea,
                 {
-                  type: "button",
-                  onClick: P,
-                  disabled: !C,
-                  className: `flex items-center gap-[7px] h-[30px] px-3.5 rounded-[9px] text-[12px] font-bold shadow-xs ${C ? "bg-primary text-white cursor-pointer hover:bg-primary-hover" : "bg-border-default text-text-tertiary cursor-not-allowed"}`,
-                  children: [
-                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${K ? "fa-circle-notch fa-spin" : "fa-paper-plane"} text-[10px]` }),
-                    "Gönder"
-                  ]
-                }
-              )
-            ] })
-          ] }),
-          V && /* @__PURE__ */ e.jsxs(
-            "div",
-            {
-              role: "dialog",
-              "aria-label": "Bahsedilecek kişi",
-              onBlur: (g) => {
-                g.currentTarget.contains(g.relatedTarget) || Y(!1);
-              },
-              className: "absolute left-[43px] top-full z-20 mt-1 w-64 min-w-[200px] max-w-[calc(100%-43px)] rounded-[11px] border border-default bg-surface-base p-1.5 shadow-lg",
-              children: [
-                /* @__PURE__ */ e.jsx(
-                  "input",
-                  {
-                    autoFocus: !0,
-                    type: "text",
-                    value: Z,
-                    onChange: (g) => J(g.target.value),
-                    onKeyDown: (g) => {
-                      g.key === "Escape" && (g.preventDefault(), Y(!1)), g.key === "Enter" && ae[0] && (g.preventDefault(), le(ae[0]));
-                    },
-                    placeholder: "Kişi ara…",
-                    "aria-label": "Kişi ara",
-                    className: "mb-1 h-8 w-full rounded-[8px] border border-default bg-surface-raised px-2.5 text-[12px] text-text-primary focus:border-focus focus:outline-none"
-                  }
-                ),
-                /* @__PURE__ */ e.jsxs("ul", { className: "m-0 max-h-56 list-none overflow-y-auto p-0", children: [
-                  ae.map((g) => /* @__PURE__ */ e.jsx("li", { children: /* @__PURE__ */ e.jsxs(
-                    "button",
-                    {
-                      type: "button",
-                      onClick: () => le(g),
-                      className: "w-full rounded-[7px] px-2.5 py-1.5 text-left text-[12.5px] text-text-primary hover:bg-surface-hover cursor-pointer",
-                      children: [
-                        Oe(g),
-                        g.userName && Oe(g) !== g.userName && /* @__PURE__ */ e.jsxs("span", { className: "ml-1 text-[11px] text-text-tertiary", children: [
-                          "(",
-                          g.userName,
-                          ")"
-                        ] })
-                      ]
-                    }
-                  ) }, g.id)),
-                  !ae.length && /* @__PURE__ */ e.jsx("li", { className: "px-2.5 py-2 text-[12px] text-text-tertiary", children: M ? "Eşleşen kişi yok" : "Yükleniyor…" })
-                ] })
-              ]
-            }
-          )
-        ] }),
-        /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-1", children: ce.map((g) => /* @__PURE__ */ e.jsxs("div", { className: "flex gap-[11px] items-start py-3 border-t border-subtle", children: [
-          /* @__PURE__ */ e.jsx(kt, { name: g.authorName }),
-          /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0 flex flex-col gap-1.5", children: [
-            /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2.5 flex-wrap", children: [
-              /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-bold text-text-primary", children: g.authorName }),
-              /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10.5px] text-text-tertiary", children: ba(g.creationTime) })
-            ] }),
-            /* @__PURE__ */ e.jsx(jn, { text: g.text, attachments: se.attachments }),
-            /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-1.5 mt-[3px]", children: /* @__PURE__ */ e.jsxs(
-              "button",
-              {
-                type: "button",
-                onClick: () => {
-                  O((j) => j === g.id ? null : g.id), L("");
+                  value: a ?? t.description ?? "",
+                  onChange: (v) => s("description", v),
+                  readOnly: i
                 },
-                className: "flex items-center gap-1.5 h-[26px] px-[9px] rounded-full text-text-tertiary text-[11px] font-semibold hover:bg-surface-hover hover:text-primary cursor-pointer",
-                children: [
-                  /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-reply text-[10px]" }),
-                  "Yanıtla"
-                ]
-              }
-            ) }),
-            B === g.id && /* @__PURE__ */ e.jsxs("div", { className: "flex gap-2 mt-2 animate-fade-in-fast", children: [
+                d
+              )
+            ] }),
+            m.length === 0 ? !i && /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-2.5 h-9 px-3 rounded-[10px] border border-dashed border-strong bg-surface-base focus-within:border-solid focus-within:border-focus focus-within:shadow-focus", children: [
+              /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-square-check text-[13px] text-text-tertiary", "aria-hidden": "true" }),
+              /* @__PURE__ */ e.jsx("span", { className: "shrink-0 text-[12.5px] font-bold text-text-secondary", children: "Kontrol listesi" }),
               /* @__PURE__ */ e.jsx(
                 "input",
                 {
-                  autoFocus: !0,
                   type: "text",
-                  value: q,
-                  onChange: (j) => L(j.target.value),
-                  onKeyDown: (j) => {
-                    j.key === "Enter" && ee(g.id);
+                  value: x,
+                  onChange: (v) => h(v.target.value),
+                  onKeyDown: (v) => {
+                    v.key === "Enter" && N();
                   },
-                  placeholder: `@${g.authorName} kullanıcısına yanıt ver…`,
-                  className: "flex-1 h-8 px-3 rounded-[9px] border border-focus bg-surface-base text-text-primary text-[12px] shadow-focus focus:outline-none"
-                }
-              ),
-              /* @__PURE__ */ e.jsx(
-                "button",
-                {
-                  type: "button",
-                  onClick: () => ee(g.id),
-                  className: "h-8 px-3.5 rounded-[9px] bg-primary text-white text-[12px] font-bold cursor-pointer hover:bg-primary-hover",
-                  children: "Yanıtla"
+                  placeholder: "Yeni madde yaz ve Enter'a bas…",
+                  className: "flex-1 min-w-0 h-full border-0 bg-transparent text-text-primary text-[12.5px] focus:outline-none"
                 }
               )
-            ] }),
-            (g.replies ?? []).map((j) => /* @__PURE__ */ e.jsxs("div", { className: "flex gap-[9px] mt-2.5 pl-3 border-l-2 border-default", children: [
-              /* @__PURE__ */ e.jsx(kt, { name: j.authorName, size: 24 }),
-              /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
-                /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2", children: [
-                  /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: j.authorName }),
-                  /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: ba(j.creationTime) })
+            ] }) : /* @__PURE__ */ e.jsxs("section", { className: fa, children: [
+              /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3", children: [
+                /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
+                  /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Kontrol listesi" }),
+                  /* @__PURE__ */ e.jsxs("span", { className: "flex items-center h-5 px-2 rounded-full bg-neutral-subtle text-text-secondary font-mono text-[11px] font-bold", children: [
+                    j,
+                    "/",
+                    m.length
+                  ] })
                 ] }),
-                /* @__PURE__ */ e.jsx("p", { className: "mt-[3px] mb-0 text-[12.5px] leading-[1.6] text-text-secondary whitespace-pre-wrap", children: j.text })
+                /* @__PURE__ */ e.jsx(ha, { label: "Kontrol listesi", open: b, onClick: () => f((v) => !v) })
+              ] }),
+              b && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1 mt-3.5", children: [
+                /* @__PURE__ */ e.jsx("div", { className: "h-1.5 mb-2 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx(
+                  "div",
+                  {
+                    className: "h-full rounded-full bg-success transition-[width] duration-300 ease-[cubic-bezier(.16,1,.3,1)]",
+                    style: { width: `${y}%` }
+                  }
+                ) }),
+                m.map((v) => /* @__PURE__ */ e.jsxs("div", { className: "group flex items-center gap-[11px] px-2 py-[7px] rounded-[9px] hover:bg-surface-raised", children: [
+                  /* @__PURE__ */ e.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      disabled: i,
+                      "aria-label": v.isDone ? "Tamamlandı işaretini kaldır" : "Tamamlandı işaretle",
+                      onClick: () => r.toggleItem(v.id).catch((k) => F(k, "Durum güncellenemedi.")),
+                      className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] p-0 rounded-[5px] border-[1.5px] text-white ${i ? "cursor-default" : "cursor-pointer"} transition-colors duration-fast ${v.isDone ? "bg-success border-success" : "bg-transparent border-strong"}`,
+                      children: v.isDone && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
+                    }
+                  ),
+                  /* @__PURE__ */ e.jsx("span", { className: `flex-1 min-w-0 text-[13px] ${v.isDone ? "line-through text-text-tertiary font-medium" : "text-text-primary font-semibold"}`, children: v.text }),
+                  !i && /* @__PURE__ */ e.jsx(
+                    "button",
+                    {
+                      type: "button",
+                      title: "Sil",
+                      onClick: () => r.removeItem(v.id).catch((k) => F(k, "Madde silinemedi.")),
+                      className: "flex shrink-0 items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary opacity-0 group-hover:opacity-100 hover:bg-negative-subtle hover:text-negative cursor-pointer",
+                      children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
+                    }
+                  )
+                ] }, v.id)),
+                !i && /* @__PURE__ */ e.jsx(
+                  "input",
+                  {
+                    type: "text",
+                    value: x,
+                    onChange: (v) => h(v.target.value),
+                    onKeyDown: (v) => {
+                      v.key === "Enter" && N();
+                    },
+                    placeholder: "Yeni madde yaz ve Enter'a bas…",
+                    className: "h-9 mt-1.5 px-3 rounded-[10px] border border-dashed border-strong bg-transparent text-text-primary text-[12.5px] focus:border-solid focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
+                  }
+                )
               ] })
-            ] }, j.id))
-          ] })
-        ] }, g.id)) })
-      ] })
-    ] })
-  ] });
+            ] }),
+            l
+          ] }),
+          /* @__PURE__ */ e.jsx("div", { className: n ? "min-w-0 min-h-0 overflow-y-auto custom-scrollbar" : "contents", children: /* @__PURE__ */ e.jsxs("section", { className: fa, children: [
+            /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3", children: [
+              /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
+                /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Yorumlar & güncellemeler" }),
+                /* @__PURE__ */ e.jsx("span", { className: "flex items-center justify-center h-5 min-w-[20px] px-[7px] rounded-full bg-primary-subtle text-primary text-[11px] font-extrabold", children: D.length })
+              ] }),
+              /* @__PURE__ */ e.jsx(ha, { label: "Yorumlar", open: c, onClick: () => g((v) => !v) })
+            ] }),
+            c && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[18px] mt-4", children: [
+              /* @__PURE__ */ e.jsxs("div", { className: "relative flex gap-[11px] items-start", children: [
+                /* @__PURE__ */ e.jsx(Dt, { name: o }),
+                /* @__PURE__ */ e.jsxs("div", { className: `flex-1 min-w-0 flex flex-col rounded-[13px] border overflow-hidden transition-[border-color,box-shadow] duration-fast ${M ? "border-focus bg-surface-base shadow-focus" : "border-default bg-surface-raised"}`, children: [
+                  /* @__PURE__ */ e.jsx(
+                    "textarea",
+                    {
+                      rows: 2,
+                      value: T,
+                      onChange: (v) => $(v.target.value),
+                      onFocus: () => se(!0),
+                      onBlur: () => se(!1),
+                      onKeyDown: (v) => {
+                        v.key === "Enter" && (v.ctrlKey || v.metaKey) && (v.preventDefault(), C());
+                      },
+                      placeholder: "Bir yorum yazın… (Ctrl+Enter ile gönder)",
+                      className: "w-full p-3 border-0 bg-transparent text-text-primary text-[13px] leading-[1.6] resize-none focus:outline-none"
+                    }
+                  ),
+                  /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between px-2.5 py-[7px] border-t border-subtle bg-surface-base", children: [
+                    /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-0.5", children: [
+                      /* @__PURE__ */ e.jsx(
+                        "button",
+                        {
+                          type: "button",
+                          title: "Kişi bahset",
+                          "aria-label": "Kişi bahset",
+                          "aria-haspopup": "dialog",
+                          "aria-expanded": Q,
+                          onMouseDown: (v) => v.preventDefault(),
+                          onClick: () => Z((v) => !v),
+                          className: `flex items-center justify-center h-7 w-7 rounded-[7px] hover:bg-surface-hover hover:text-primary cursor-pointer ${Q ? "text-primary" : "text-text-tertiary"}`,
+                          children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-at text-[12px]" })
+                        }
+                      ),
+                      /* @__PURE__ */ e.jsxs(
+                        "label",
+                        {
+                          title: "Dosya ekle",
+                          onMouseDown: (v) => v.preventDefault(),
+                          className: `flex items-center justify-center h-7 w-7 rounded-[7px] hover:bg-surface-hover hover:text-primary cursor-pointer ${X.isUploading ? "text-primary" : "text-text-tertiary"}`,
+                          children: [
+                            /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${X.isUploading ? "fa-circle-notch fa-spin" : "fa-paperclip"} text-[12px]` }),
+                            /* @__PURE__ */ e.jsx(
+                              "input",
+                              {
+                                type: "file",
+                                "aria-label": "Dosya ekle",
+                                className: "sr-only",
+                                disabled: X.isUploading || !d,
+                                onChange: (v) => {
+                                  var k;
+                                  B((k = v.target.files) == null ? void 0 : k[0]), v.target.value = "";
+                                }
+                              }
+                            )
+                          ]
+                        }
+                      ),
+                      [
+                        { icon: "fa-regular fa-face-smile", title: "👍 ekle", add: " 👍 " }
+                      ].map((v) => /* @__PURE__ */ e.jsx(
+                        "button",
+                        {
+                          type: "button",
+                          title: v.title,
+                          onMouseDown: (k) => k.preventDefault(),
+                          onClick: () => $((k) => k + v.add),
+                          className: "flex items-center justify-center h-7 w-7 rounded-[7px] text-text-tertiary hover:bg-surface-hover hover:text-primary cursor-pointer",
+                          children: /* @__PURE__ */ e.jsx("i", { className: `${v.icon} text-[12px]` })
+                        },
+                        v.title
+                      ))
+                    ] }),
+                    /* @__PURE__ */ e.jsxs(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: C,
+                        disabled: !V,
+                        className: `flex items-center gap-[7px] h-[30px] px-3.5 rounded-[9px] text-[12px] font-bold shadow-xs ${V ? "bg-primary text-white cursor-pointer hover:bg-primary-hover" : "bg-border-default text-text-tertiary cursor-not-allowed"}`,
+                        children: [
+                          /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${I ? "fa-circle-notch fa-spin" : "fa-paper-plane"} text-[10px]` }),
+                          "Gönder"
+                        ]
+                      }
+                    )
+                  ] })
+                ] }),
+                Q && /* @__PURE__ */ e.jsxs(
+                  "div",
+                  {
+                    role: "dialog",
+                    "aria-label": "Bahsedilecek kişi",
+                    onBlur: (v) => {
+                      v.currentTarget.contains(v.relatedTarget) || Z(!1);
+                    },
+                    className: "absolute left-[43px] top-full z-20 mt-1 w-64 min-w-[200px] max-w-[calc(100%-43px)] rounded-[11px] border border-default bg-surface-base p-1.5 shadow-lg",
+                    children: [
+                      /* @__PURE__ */ e.jsx(
+                        "input",
+                        {
+                          autoFocus: !0,
+                          type: "text",
+                          value: P,
+                          onChange: (v) => L(v.target.value),
+                          onKeyDown: (v) => {
+                            v.key === "Escape" && (v.preventDefault(), Z(!1)), v.key === "Enter" && te[0] && (v.preventDefault(), oe(te[0]));
+                          },
+                          placeholder: "Kişi ara…",
+                          "aria-label": "Kişi ara",
+                          className: "mb-1 h-8 w-full rounded-[8px] border border-default bg-surface-raised px-2.5 text-[12px] text-text-primary focus:border-focus focus:outline-none"
+                        }
+                      ),
+                      /* @__PURE__ */ e.jsxs("ul", { className: "m-0 max-h-56 list-none overflow-y-auto p-0", children: [
+                        te.map((v) => /* @__PURE__ */ e.jsx("li", { children: /* @__PURE__ */ e.jsxs(
+                          "button",
+                          {
+                            type: "button",
+                            onClick: () => oe(v),
+                            className: "w-full rounded-[7px] px-2.5 py-1.5 text-left text-[12.5px] text-text-primary hover:bg-surface-hover cursor-pointer",
+                            children: [
+                              Qe(v),
+                              v.userName && Qe(v) !== v.userName && /* @__PURE__ */ e.jsxs("span", { className: "ml-1 text-[11px] text-text-tertiary", children: [
+                                "(",
+                                v.userName,
+                                ")"
+                              ] })
+                            ]
+                          }
+                        ) }, v.id)),
+                        !te.length && /* @__PURE__ */ e.jsx("li", { className: "px-2.5 py-2 text-[12px] text-text-tertiary", children: me ? "Eşleşen kişi yok" : "Yükleniyor…" })
+                      ] })
+                    ]
+                  }
+                )
+              ] }),
+              /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-1", children: D.map((v) => /* @__PURE__ */ e.jsxs("div", { className: "flex gap-[11px] items-start py-3 border-t border-subtle", children: [
+                /* @__PURE__ */ e.jsx(Dt, { name: v.authorName }),
+                /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0 flex flex-col gap-1.5", children: [
+                  /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2.5 flex-wrap", children: [
+                    /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-bold text-text-primary", children: v.authorName }),
+                    /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10.5px] text-text-tertiary", children: ba(v.creationTime) })
+                  ] }),
+                  /* @__PURE__ */ e.jsx(jn, { text: v.text, attachments: X.attachments }),
+                  /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-1.5 mt-[3px]", children: /* @__PURE__ */ e.jsxs(
+                    "button",
+                    {
+                      type: "button",
+                      onClick: () => {
+                        z((k) => k === v.id ? null : v.id), U("");
+                      },
+                      className: "flex items-center gap-1.5 h-[26px] px-[9px] rounded-full text-text-tertiary text-[11px] font-semibold hover:bg-surface-hover hover:text-primary cursor-pointer",
+                      children: [
+                        /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-reply text-[10px]" }),
+                        "Yanıtla"
+                      ]
+                    }
+                  ) }),
+                  R === v.id && /* @__PURE__ */ e.jsxs("div", { className: "flex gap-2 mt-2 animate-fade-in-fast", children: [
+                    /* @__PURE__ */ e.jsx(
+                      "input",
+                      {
+                        autoFocus: !0,
+                        type: "text",
+                        value: q,
+                        onChange: (k) => U(k.target.value),
+                        onKeyDown: (k) => {
+                          k.key === "Enter" && Y(v.id);
+                        },
+                        placeholder: `@${v.authorName} kullanıcısına yanıt ver…`,
+                        className: "flex-1 h-8 px-3 rounded-[9px] border border-focus bg-surface-base text-text-primary text-[12px] shadow-focus focus:outline-none"
+                      }
+                    ),
+                    /* @__PURE__ */ e.jsx(
+                      "button",
+                      {
+                        type: "button",
+                        onClick: () => Y(v.id),
+                        className: "h-8 px-3.5 rounded-[9px] bg-primary text-white text-[12px] font-bold cursor-pointer hover:bg-primary-hover",
+                        children: "Yanıtla"
+                      }
+                    )
+                  ] }),
+                  (v.replies ?? []).map((k) => /* @__PURE__ */ e.jsxs("div", { className: "flex gap-[9px] mt-2.5 pl-3 border-l-2 border-default", children: [
+                    /* @__PURE__ */ e.jsx(Dt, { name: k.authorName, size: 24 }),
+                    /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
+                      /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2", children: [
+                        /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: k.authorName }),
+                        /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: ba(k.creationTime) })
+                      ] }),
+                      /* @__PURE__ */ e.jsx("p", { className: "mt-[3px] mb-0 text-[12.5px] leading-[1.6] text-text-secondary whitespace-pre-wrap", children: k.text })
+                    ] })
+                  ] }, k.id))
+                ] })
+              ] }, v.id)) })
+            ] })
+          ] }) })
+        ]
+      }
+    )
+  );
 }
 function wn({
   lastSavedAt: t,
   isDirty: s,
   isSaving: a,
   justSaved: r,
-  onCancel: l,
-  onSave: o,
+  onCancel: o,
+  onSave: i,
   sticky: n = !1
 }) {
-  const i = t ? new Intl.DateTimeFormat("tr-TR", {
+  const l = t ? new Intl.DateTimeFormat("tr-TR", {
     day: "2-digit",
     month: "2-digit",
     year: "numeric",
     hour: "2-digit",
     minute: "2-digit"
-  }).format(new Date(t)) : "—", x = a ? "fa-solid fa-circle-notch fa-spin" : r ? "fa-solid fa-check" : "fa-regular fa-floppy-disk", u = a ? "Kaydediliyor…" : r ? "Kaydedildi" : "Kaydet", h = s && !a;
+  }).format(new Date(t)) : "—", d = a ? "fa-solid fa-circle-notch fa-spin" : r ? "fa-solid fa-check" : "fa-regular fa-floppy-disk", u = a ? "Kaydediliyor…" : r ? "Kaydedildi" : "Kaydet", b = s && !a;
   return /* @__PURE__ */ e.jsxs("footer", { className: `${n ? "sticky bottom-0 z-10 " : ""}shrink-0 flex items-center justify-between gap-4 px-6 lt-860:px-4 py-3.5 border-t border-subtle bg-surface-base`, children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3.5 min-w-0 lt-560:hidden", children: [
       /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] text-[11.5px] text-text-tertiary", children: [
         /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-clock text-[11px]" }),
         "Son kayıt: ",
-        /* @__PURE__ */ e.jsx("strong", { className: "font-semibold text-text-secondary", children: i })
+        /* @__PURE__ */ e.jsx("strong", { className: "font-semibold text-text-secondary", children: l })
       ] }),
       s && /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] text-[11.5px] font-semibold text-warning", children: [
         /* @__PURE__ */ e.jsx("span", { className: "h-[7px] w-[7px] rounded-full bg-warning animate-pulse" }),
@@ -5499,7 +5505,7 @@ function wn({
         "button",
         {
           type: "button",
-          onClick: l,
+          onClick: o,
           disabled: a,
           className: "h-9 px-4 rounded-[10px] border border-default bg-surface-base text-text-secondary text-[13px] font-semibold hover:bg-surface-hover hover:text-text-primary cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed",
           children: "Vazgeç"
@@ -5509,11 +5515,11 @@ function wn({
         "button",
         {
           type: "button",
-          onClick: o,
-          disabled: !h,
-          className: `flex items-center gap-2 h-9 px-[22px] rounded-[10px] text-white text-[13px] font-bold shadow-sm ${h ? "bg-primary hover:bg-primary-hover cursor-pointer" : "bg-border-strong cursor-not-allowed"}`,
+          onClick: i,
+          disabled: !b,
+          className: `flex items-center gap-2 h-9 px-[22px] rounded-[10px] text-white text-[13px] font-bold shadow-sm ${b ? "bg-primary hover:bg-primary-hover cursor-pointer" : "bg-border-strong cursor-not-allowed"}`,
           children: [
-            /* @__PURE__ */ e.jsx("i", { className: `${x} text-[11px]` }),
+            /* @__PURE__ */ e.jsx("i", { className: `${d} text-[11px]` }),
             u
           ]
         }
@@ -5521,7 +5527,7 @@ function wn({
     ] })
   ] });
 }
-const kn = Object.fromEntries(tt.map((t) => [t.code, t])), Cn = {
+const kn = Object.fromEntries(at.map((t) => [t.code, t])), Cn = {
   "subtask-table": { desc: "Alt görevlerin sıralanabilir tablosu", bg: "bg-neutral-subtle", fg: "text-text-secondary" },
   "subtask-board": { desc: "Alt görevleri duruma göre sütunlarda taşı", bg: "bg-primary-subtle", fg: "text-primary" },
   calendar: { desc: "Görev ve alt görev tarihleri aylık ızgarada", bg: "bg-primary-subtle", fg: "text-primary" },
@@ -5543,7 +5549,7 @@ const kn = Object.fromEntries(tt.map((t) => [t.code, t])), Cn = {
   ai: { desc: "Akıllı görev analizi, özet ve öneriler", bg: "bg-ai-subtle", fg: "text-ai-500" },
   automations: { desc: "Durum ve eylem tetikleyici kurallar", bg: "bg-ai-subtle", fg: "text-ai-500" },
   "custom-fields": { desc: "Göreve özel form alanları tanımlayın", bg: "bg-success-subtle", fg: "text-success" }
-}, Dn = /* @__PURE__ */ new Set([
+}, Tn = /* @__PURE__ */ new Set([
   "risks",
   "dashboard",
   "comments",
@@ -5552,7 +5558,7 @@ const kn = Object.fromEntries(tt.map((t) => [t.code, t])), Cn = {
   "approvals",
   "ai",
   "automations"
-]), Tn = (t) => Dn.has(t);
+]), Dn = (t) => Tn.has(t);
 function Sn(t) {
   const s = kn[t], a = Cn[t];
   return s ? {
@@ -5564,8 +5570,8 @@ function Sn(t) {
     fg: (a == null ? void 0 : a.fg) ?? "text-text-secondary"
   } : null;
 }
-tt.filter((t) => !t.hidden).length;
-function ha({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature: r, canRemove: l = !0, canAdd: o = !0 }) {
+at.filter((t) => !t.hidden).length;
+function ya({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature: r, canRemove: o = !0, canAdd: i = !0 }) {
   const n = Sn(t) ?? { title: t, desc: "", icon: "fa-cube", bg: "bg-neutral-subtle", fg: "text-text-secondary" };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col items-center gap-3 py-14 px-6 rounded-2xl border border-dashed border-strong bg-surface-base text-center", children: [
     /* @__PURE__ */ e.jsx("span", { className: `flex items-center justify-center h-14 w-14 rounded-2xl ${n.bg} ${n.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${n.icon} text-[22px]` }) }),
@@ -5578,7 +5584,7 @@ function ha({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature:
       ] })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 mt-1.5", children: [
-      l && /* @__PURE__ */ e.jsxs(
+      o && /* @__PURE__ */ e.jsxs(
         "button",
         {
           type: "button",
@@ -5590,7 +5596,7 @@ function ha({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature:
           ]
         }
       ),
-      o && /* @__PURE__ */ e.jsx(qt, { entries: a, onPick: r, children: /* @__PURE__ */ e.jsxs(
+      i && /* @__PURE__ */ e.jsx(_t, { entries: a, onPick: r, children: /* @__PURE__ */ e.jsxs(
         "button",
         {
           type: "button",
@@ -5604,18 +5610,18 @@ function ha({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature:
     ] })
   ] });
 }
-function Wa({ open: t, onClose: s, label: a, children: r }) {
+function Ha({ open: t, onClose: s, label: a, children: r }) {
   return /* @__PURE__ */ e.jsx(
-    Ss,
+    $s,
     {
       open: t,
-      onOpenChange: (l) => {
-        l || s == null || s();
+      onOpenChange: (o) => {
+        o || s == null || s();
       },
-      children: /* @__PURE__ */ e.jsxs($s, { children: [
-        /* @__PURE__ */ e.jsx(Ps, { className: "fixed inset-0", style: { pointerEvents: "none" } }),
-        /* @__PURE__ */ e.jsx(Es, { asChild: !0, "aria-describedby": void 0, children: /* @__PURE__ */ e.jsxs("div", { className: "fixed inset-0 z-modal", children: [
-          /* @__PURE__ */ e.jsx(Bs, { className: "sr-only", children: a }),
+      children: /* @__PURE__ */ e.jsxs(Ps, { children: [
+        /* @__PURE__ */ e.jsx(Es, { className: "fixed inset-0", style: { pointerEvents: "none" } }),
+        /* @__PURE__ */ e.jsx(Bs, { asChild: !0, "aria-describedby": void 0, children: /* @__PURE__ */ e.jsxs("div", { className: "fixed inset-0 z-modal", children: [
+          /* @__PURE__ */ e.jsx(Is, { className: "sr-only", children: a }),
           r
         ] }) })
       ] })
@@ -5630,7 +5636,7 @@ const $n = [
   { key: "keepAssignee", label: "Sorumluyu koru", desc: "Aksi halde atanmamış gelir" },
   { key: "keepLinks", label: "Bağımlılıkları koru", desc: "Öncül / ardıl bağlantılar" },
   { key: "shiftDates", label: "Tarihleri bugüne kaydır", desc: "Başlangıç ve son tarih ötelenir" }
-], ya = {
+], ga = {
   subtasks: !0,
   checklist: !0,
   comments: !1,
@@ -5664,47 +5670,47 @@ function En({
   mode: s = "move",
   onClose: a,
   onConfirm: r,
-  projectOptions: l = [],
-  currentProjectId: o,
+  projectOptions: o = [],
+  currentProjectId: i,
   counts: n = {},
-  onCreateProject: i
+  onCreateProject: l
 }) {
-  const [x, u] = p.useState(s), [h, m] = p.useState([]), [d, b] = p.useState(""), [f, N] = p.useState(""), [y, w] = p.useState(ya), [c, v] = p.useState(!1);
+  const [d, u] = p.useState(s), [b, f] = p.useState([]), [x, h] = p.useState(""), [m, j] = p.useState(""), [y, N] = p.useState(ga), [c, g] = p.useState(!1);
   p.useEffect(() => {
-    t && (u(s), m([]), b(""), N(""), w(ya));
+    t && (u(s), f([]), h(""), j(""), N(ga));
   }, [t, s]);
-  const D = p.useMemo(
-    () => l.filter((S) => S.value && S.value !== o),
-    [l, o]
-  ), $ = D.filter((S) => !d || S.label.toLowerCase().includes(d.toLowerCase())), K = D.length > 0 && h.length === D.length;
+  const T = p.useMemo(
+    () => o.filter((P) => P.value && P.value !== i),
+    [o, i]
+  ), $ = T.filter((P) => !x || P.label.toLowerCase().includes(x.toLowerCase())), M = T.length > 0 && b.length === T.length;
   if (!t) return null;
-  const X = (S) => m((M) => M.includes(S) ? M.filter((_) => _ !== S) : [...M, S]), B = (S) => {
-    var M;
-    return ((M = l.find((_) => _.value === S)) == null ? void 0 : M.label) ?? "";
+  const se = (P) => f((L) => L.includes(P) ? L.filter((J) => J !== P) : [...L, P]), I = (P) => {
+    var L;
+    return ((L = o.find((J) => J.value === P)) == null ? void 0 : L.label) ?? "";
   }, O = async () => {
-    const S = f.trim();
-    if (!(!S || c)) {
-      v(!0);
+    const P = m.trim();
+    if (!(!P || c)) {
+      g(!0);
       try {
-        const M = await (i == null ? void 0 : i(S));
-        M && m((_) => [..._, M]), N("");
-      } catch (M) {
-        E(M, "Proje oluşturulamadı.");
+        const L = await (l == null ? void 0 : l(P));
+        L && f((J) => [...J, L]), j("");
+      } catch (L) {
+        F(L, "Proje oluşturulamadı.");
       } finally {
-        v(!1);
+        g(!1);
       }
     }
-  }, q = async () => {
-    if (!(!h.length || c)) {
-      v(!0);
+  }, R = async () => {
+    if (!(!b.length || c)) {
+      g(!0);
       try {
-        await (r == null ? void 0 : r({ mode: x, targetProjectIds: h, include: y }));
+        await (r == null ? void 0 : r({ mode: d, targetProjectIds: b, include: y }));
       } finally {
-        v(!1);
+        g(!1);
       }
     }
-  }, L = x === "move", G = h.length, U = L ? G > 1 ? "Taşı ve kopyala" : "Taşı" : G > 1 ? `${G} projeye kopyala` : "Kopyala", V = Object.values(y).filter(Boolean).length, Y = h.map(B).filter(Boolean), Z = Y.length ? `${Y.length > 2 ? `${Y.slice(0, 2).join(", ")} +${Y.length - 2}` : Y.join(", ")} · ${V} seçenek açık` : `Proje seçilmedi · ${V} seçenek açık`, J = (S) => `flex items-center gap-[7px] h-[30px] px-[15px] rounded-lg border-0 text-[12.5px] font-bold cursor-pointer ${S ? "bg-surface-base text-primary shadow-xs" : "bg-transparent text-text-tertiary"}`;
-  return /* @__PURE__ */ e.jsx(Wa, { open: t, onClose: a, label: L ? "Başka projeye taşı" : "Başka projelere kopyala", children: /* @__PURE__ */ e.jsx(
+  }, z = d === "move", q = b.length, U = z ? q > 1 ? "Taşı ve kopyala" : "Taşı" : q > 1 ? `${q} projeye kopyala` : "Kopyala", _ = Object.values(y).filter(Boolean).length, G = b.map(I).filter(Boolean), Q = G.length ? `${G.length > 2 ? `${G.slice(0, 2).join(", ")} +${G.length - 2}` : G.join(", ")} · ${_} seçenek açık` : `Proje seçilmedi · ${_} seçenek açık`, Z = (P) => `flex items-center gap-[7px] h-[30px] px-[15px] rounded-lg border-0 text-[12.5px] font-bold cursor-pointer ${P ? "bg-surface-base text-primary shadow-xs" : "bg-transparent text-text-tertiary"}`;
+  return /* @__PURE__ */ e.jsx(Ha, { open: t, onClose: a, label: z ? "Başka projeye taşı" : "Başka projelere kopyala", children: /* @__PURE__ */ e.jsx(
     "div",
     {
       "data-apya-overlay": !0,
@@ -5716,16 +5722,16 @@ function En({
         {
           role: "dialog",
           "aria-modal": "true",
-          "aria-label": L ? "Başka projeye taşı" : "Başka projelere kopyala",
-          onClick: (S) => S.stopPropagation(),
+          "aria-label": z ? "Başka projeye taşı" : "Başka projelere kopyala",
+          onClick: (P) => P.stopPropagation(),
           className: "flex flex-col w-full max-w-[760px] max-h-[88vh] rounded-[20px] border border-default bg-surface-base shadow-xl overflow-hidden animate-dialog-in",
           children: [
             /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-4 px-[22px] pt-5 pb-4 border-b border-subtle", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3 min-w-0", children: [
                 /* @__PURE__ */ e.jsx("span", { className: "flex shrink-0 items-center justify-center h-10 w-10 rounded-[13px] bg-primary-subtle text-primary", children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-folder-tree text-base" }) }),
                 /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
-                  /* @__PURE__ */ e.jsx("h3", { className: "m-0 text-base font-extrabold tracking-[-.02em] text-text-primary", children: L ? "Başka projeye taşı" : "Başka projelere kopyala" }),
-                  /* @__PURE__ */ e.jsx("p", { className: "mt-0.5 mb-0 text-[12px] leading-[1.5] text-text-tertiary", children: L ? "Görev ilk seçtiğiniz projeye taşınır; birden fazla seçerseniz kalanlara kopya oluşturulur." : "Görevin kopyası seçtiğiniz her projede oluşturulur; bu görev yerinde kalır." })
+                  /* @__PURE__ */ e.jsx("h3", { className: "m-0 text-base font-extrabold tracking-[-.02em] text-text-primary", children: z ? "Başka projeye taşı" : "Başka projelere kopyala" }),
+                  /* @__PURE__ */ e.jsx("p", { className: "mt-0.5 mb-0 text-[12px] leading-[1.5] text-text-tertiary", children: z ? "Görev ilk seçtiğiniz projeye taşınır; birden fazla seçerseniz kalanlara kopya oluşturulur." : "Görevin kopyası seçtiğiniz her projede oluşturulur; bu görev yerinde kalır." })
                 ] })
               ] }),
               /* @__PURE__ */ e.jsx(
@@ -5740,11 +5746,11 @@ function En({
               )
             ] }),
             /* @__PURE__ */ e.jsx("div", { className: "px-[22px] pt-3.5", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-1 p-[3px] w-max rounded-[11px] bg-neutral-subtle", children: [
-              /* @__PURE__ */ e.jsxs("button", { type: "button", onClick: () => u("move"), className: J(L), children: [
+              /* @__PURE__ */ e.jsxs("button", { type: "button", onClick: () => u("move"), className: Z(z), children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-right-left text-[10px]" }),
                 "Taşı"
               ] }),
-              /* @__PURE__ */ e.jsxs("button", { type: "button", onClick: () => u("copy"), className: J(!L), children: [
+              /* @__PURE__ */ e.jsxs("button", { type: "button", onClick: () => u("copy"), className: Z(!z), children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-clone text-[10px]" }),
                 "Kopyala"
               ] })
@@ -5754,15 +5760,15 @@ function En({
                 /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2.5", children: [
                   /* @__PURE__ */ e.jsxs("span", { className: "text-[10.5px] font-extrabold uppercase tracking-[.08em] text-text-tertiary", children: [
                     "Hedef projeler · ",
-                    G
+                    q
                   ] }),
                   /* @__PURE__ */ e.jsx(
                     "button",
                     {
                       type: "button",
-                      onClick: () => m(K ? [] : D.map((S) => S.value)),
+                      onClick: () => f(M ? [] : T.map((P) => P.value)),
                       className: "p-0 border-0 bg-transparent text-primary text-[11px] font-bold cursor-pointer hover:underline",
-                      children: K ? "Seçimi temizle" : "Tümünü seç"
+                      children: M ? "Seçimi temizle" : "Tümünü seç"
                     }
                   )
                 ] }),
@@ -5772,30 +5778,30 @@ function En({
                     "input",
                     {
                       type: "text",
-                      value: d,
-                      onChange: (S) => b(S.target.value),
+                      value: x,
+                      onChange: (P) => h(P.target.value),
                       placeholder: "Proje ara…",
                       className: "w-full h-[38px] pl-[33px] pr-3 rounded-[10px] border border-default bg-neutral-subtle text-text-primary text-[12.5px] focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
                     }
                   )
                 ] }),
                 /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 max-h-[240px] overflow-y-auto custom-scrollbar", children: [
-                  $.map((S) => {
-                    const M = h.includes(S.value), _ = L && h[0] === S.value;
+                  $.map((P) => {
+                    const L = b.includes(P.value), J = z && b[0] === P.value;
                     return /* @__PURE__ */ e.jsxs(
                       "button",
                       {
                         type: "button",
-                        onClick: () => X(S.value),
-                        className: `flex items-center gap-[11px] px-3 py-[11px] rounded-[11px] border text-left cursor-pointer hover:border-focus ${M ? "border-primary bg-primary-subtle" : "border-subtle bg-surface-base"}`,
+                        onClick: () => se(P.value),
+                        className: `flex items-center gap-[11px] px-3 py-[11px] rounded-[11px] border text-left cursor-pointer hover:border-focus ${L ? "border-primary bg-primary-subtle" : "border-subtle bg-surface-base"}`,
                         children: [
-                          /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] rounded-[5px] border-[1.5px] text-white ${M ? "bg-primary border-primary" : "bg-transparent border-strong"}`, children: M && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" }) }),
+                          /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] rounded-[5px] border-[1.5px] text-white ${L ? "bg-primary border-primary" : "bg-transparent border-strong"}`, children: L && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" }) }),
                           /* @__PURE__ */ e.jsx("span", { className: "h-2.5 w-2.5 shrink-0 rounded-[3px] bg-primary" }),
-                          /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 text-[12.5px] font-semibold text-text-primary truncate", children: S.label }),
-                          _ && /* @__PURE__ */ e.jsx("span", { className: "flex shrink-0 items-center h-5 px-2 rounded-md bg-primary text-white text-[10px] font-extrabold", children: "TAŞINACAK" })
+                          /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 text-[12.5px] font-semibold text-text-primary truncate", children: P.label }),
+                          J && /* @__PURE__ */ e.jsx("span", { className: "flex shrink-0 items-center h-5 px-2 rounded-md bg-primary text-white text-[10px] font-extrabold", children: "TAŞINACAK" })
                         ]
                       },
-                      S.value
+                      P.value
                     );
                   }),
                   $.length === 0 && /* @__PURE__ */ e.jsx("div", { className: "py-6 text-center text-[12px] text-text-tertiary", children: "Uygun proje bulunamadı." })
@@ -5805,10 +5811,10 @@ function En({
                     "input",
                     {
                       type: "text",
-                      value: f,
-                      onChange: (S) => N(S.target.value),
-                      onKeyDown: (S) => {
-                        S.key === "Enter" && (S.preventDefault(), O());
+                      value: m,
+                      onChange: (P) => j(P.target.value),
+                      onKeyDown: (P) => {
+                        P.key === "Enter" && (P.preventDefault(), O());
                       },
                       placeholder: "Yeni proje adı…",
                       className: "flex-1 min-w-0 h-9 px-3 rounded-[10px] border border-dashed border-strong bg-transparent text-text-primary text-[12.5px] focus:border-solid focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
@@ -5820,13 +5826,13 @@ function En({
                       type: "button",
                       title: "Yeni proje oluştur",
                       onClick: O,
-                      disabled: !f.trim() || c,
+                      disabled: !m.trim() || c,
                       className: "flex shrink-0 items-center justify-center h-9 w-9 rounded-[10px] bg-primary-subtle text-primary cursor-pointer hover:bg-primary hover:text-white disabled:opacity-50 disabled:cursor-not-allowed",
                       children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-folder-plus text-[12px]" })
                     }
                   )
                 ] }),
-                L && G > 1 && /* @__PURE__ */ e.jsxs("div", { className: "flex items-start gap-[9px] px-3 py-[11px] rounded-[11px] border border-warning bg-warning-subtle", children: [
+                z && q > 1 && /* @__PURE__ */ e.jsxs("div", { className: "flex items-start gap-[9px] px-3 py-[11px] rounded-[11px] border border-warning bg-warning-subtle", children: [
                   /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-circle-info text-[12px] text-warning mt-px" }),
                   /* @__PURE__ */ e.jsxs("span", { className: "text-[11.5px] leading-[1.5] text-text-secondary", children: [
                     "Taşıma tek hedefe yapılır: ",
@@ -5837,24 +5843,24 @@ function En({
               ] }),
               /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[9px] min-w-0", children: [
                 /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-extrabold uppercase tracking-[.08em] text-text-tertiary", children: "Neler taşınsın?" }),
-                /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-0.5", children: $n.map((S) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3 px-2.5 py-[9px] rounded-[10px] hover:bg-surface-raised", children: [
+                /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-0.5", children: $n.map((P) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3 px-2.5 py-[9px] rounded-[10px] hover:bg-surface-raised", children: [
                   /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0 flex flex-col gap-px", children: [
-                    /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary", children: S.label }),
-                    /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: S.countKey ? `${n[S.countKey] ?? 0} ${S.unit}` : S.desc })
+                    /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary", children: P.label }),
+                    /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: P.countKey ? `${n[P.countKey] ?? 0} ${P.unit}` : P.desc })
                   ] }),
                   /* @__PURE__ */ e.jsx(
                     Pn,
                     {
-                      on: y[S.key],
-                      label: S.label,
-                      onClick: () => w((M) => ({ ...M, [S.key]: !M[S.key] }))
+                      on: y[P.key],
+                      label: P.label,
+                      onClick: () => N((L) => ({ ...L, [P.key]: !L[P.key] }))
                     }
                   )
-                ] }, S.key)) })
+                ] }, P.key)) })
               ] })
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3.5 px-[22px] py-3.5 border-t border-subtle bg-surface-raised", children: [
-              /* @__PURE__ */ e.jsx("span", { className: "min-w-0 truncate text-[11.5px] text-text-tertiary", children: Z }),
+              /* @__PURE__ */ e.jsx("span", { className: "min-w-0 truncate text-[11.5px] text-text-tertiary", children: Q }),
               /* @__PURE__ */ e.jsxs("div", { className: "flex gap-2.5 shrink-0", children: [
                 /* @__PURE__ */ e.jsx(
                   "button",
@@ -5869,9 +5875,9 @@ function En({
                   "button",
                   {
                     type: "button",
-                    onClick: q,
-                    disabled: !G || c,
-                    className: `flex items-center gap-2 h-9 px-5 rounded-[10px] text-white text-[12.5px] font-bold shadow-sm ${G && !c ? "bg-primary hover:bg-primary-hover cursor-pointer" : "bg-border-strong cursor-not-allowed"}`,
+                    onClick: R,
+                    disabled: !q || c,
+                    className: `flex items-center gap-2 h-9 px-5 rounded-[10px] text-white text-[12.5px] font-bold shadow-sm ${q && !c ? "bg-primary hover:bg-primary-hover cursor-pointer" : "bg-border-strong cursor-not-allowed"}`,
                     children: [
                       /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${c ? "fa-circle-notch fa-spin" : "fa-arrow-right"} text-[10px]` }),
                       U
@@ -5891,7 +5897,7 @@ const Bn = [
   { code: "checklist", title: "Kontrol", icon: "fa-square-check" },
   { code: "comments", title: "Yorumlar", icon: "fa-comments" },
   { code: "files", title: "Dosyalar", icon: "fa-paperclip" }
-], Qe = {
+], He = {
   pdf: { icon: "fa-file-pdf", bg: "bg-negative-subtle", fg: "text-negative" },
   img: { icon: "fa-image", bg: "bg-primary-subtle", fg: "text-primary" },
   doc: { icon: "fa-file-word", bg: "bg-primary-subtle", fg: "text-primary" },
@@ -5901,20 +5907,20 @@ const Bn = [
 function In(t = "") {
   var a;
   const s = (a = t.split(".").pop()) == null ? void 0 : a.toLowerCase();
-  return s === "pdf" ? Qe.pdf : ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(s) ? Qe.img : ["doc", "docx", "odt", "rtf"].includes(s) ? Qe.doc : ["json", "js", "ts", "cs", "xml", "yml", "yaml"].includes(s) ? Qe.code : Qe.other;
+  return s === "pdf" ? He.pdf : ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(s) ? He.img : ["doc", "docx", "odt", "rtf"].includes(s) ? He.doc : ["json", "js", "ts", "cs", "xml", "yml", "yaml"].includes(s) ? He.code : He.other;
 }
 const Fn = (t) => t ? t < 1024 ? `${t} B` : t < 1024 * 1024 ? `${Math.round(t / 1024)} KB` : `${(t / 1024 / 1024).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : "—", An = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—", zn = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(new Date(t)) : "—";
-function Ct({ name: t, size: s = 22 }) {
+function St({ name: t, size: s = 22 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
     {
       className: "flex shrink-0 items-center justify-center rounded-full text-[color:var(--apya-avatar-fg)] font-bold",
-      style: { height: s, width: s, background: et(t), fontSize: s * 0.4 },
-      children: Xe(t)
+      style: { height: s, width: s, background: tt(t), fontSize: s * 0.4 },
+      children: et(t)
     }
   );
 }
-function lt({ label: t, children: s }) {
+function ct({ label: t, children: s }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 min-w-0", children: [
     /* @__PURE__ */ e.jsx("span", { className: "text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: t }),
     s
@@ -5925,67 +5931,67 @@ function Ln({
   parentCode: s,
   onClose: a,
   onOpenFull: r,
-  onDeleted: l,
-  currentUserName: o = "Ben"
+  onDeleted: o,
+  currentUserName: i = "Ben"
 }) {
-  var de, P, ee;
-  const n = ie(), { data: i } = Lt(t), x = Rt(t), u = ht(t), [h, m] = p.useState("general"), [d, b] = p.useState(""), [f, N] = p.useState(""), [y, w] = p.useState(""), c = p.useRef(null), v = p.useRef(null);
-  i && v.current !== i.id && (v.current = i.id, b(i.description ?? ""));
-  const { data: D = [] } = Q({
+  var X, B, ce;
+  const n = ie(), { data: l } = Rt(t), d = Yt(t), u = gt(t), [b, f] = p.useState("general"), [x, h] = p.useState(""), [m, j] = p.useState(""), [y, N] = p.useState(""), c = p.useRef(null), g = p.useRef(null);
+  l && g.current !== l.id && (g.current = l.id, h(l.description ?? ""));
+  const { data: T = [] } = H({
     queryKey: ["task-comments", t],
     queryFn: () => {
-      var C, g, j, A;
-      return Promise.resolve((A = (j = (g = (C = window == null ? void 0 : window.apya) == null ? void 0 : C.platform) == null ? void 0 : g.tasks) == null ? void 0 : j.task) == null ? void 0 : A.getComments(t));
+      var C, Y, V, v;
+      return Promise.resolve((v = (V = (Y = (C = window == null ? void 0 : window.apya) == null ? void 0 : C.platform) == null ? void 0 : Y.tasks) == null ? void 0 : V.task) == null ? void 0 : v.getComments(t));
     },
     enabled: !!t,
     staleTime: 1e4,
     meta: { persist: !1 }
   });
   if (p.useEffect(() => {
-    const C = (g) => {
-      g.key === "Escape" && (g.stopPropagation(), a == null || a());
+    const C = (Y) => {
+      Y.key === "Escape" && (Y.stopPropagation(), a == null || a());
     };
     return window.addEventListener("keydown", C), () => window.removeEventListener("keydown", C);
-  }, [a]), !i) return null;
-  const { canEdit: $, canChangeStatus: K, canDelete: X } = Je(i), B = (ee = (P = (de = window == null ? void 0 : window.apya) == null ? void 0 : de.platform) == null ? void 0 : P.tasks) == null ? void 0 : ee.task, O = he(i.status), q = ft(i.priority), L = x.items ?? [], G = L.filter((C) => C.isDone).length, U = L.length ? Math.round(G / L.length * 100) : 0, V = u.attachments ?? [], Y = { checklist: L.length, comments: D.length, files: V.length }, Z = async () => {
+  }, [a]), !l) return null;
+  const { canEdit: $, canChangeStatus: M, canDelete: se } = Ze(l), I = (ce = (B = (X = window == null ? void 0 : window.apya) == null ? void 0 : X.platform) == null ? void 0 : B.tasks) == null ? void 0 : ce.task, O = ge(l.status), R = bt(l.priority), z = d.items ?? [], q = z.filter((C) => C.isDone).length, U = z.length ? Math.round(q / z.length * 100) : 0, _ = u.attachments ?? [], G = { checklist: z.length, comments: T.length, files: _.length }, Q = async () => {
     await n.invalidateQueries({ queryKey: ["task-detail", t] });
-  }, J = async (C) => {
+  }, Z = async (C) => {
     try {
-      await Promise.resolve(C()), await Z();
-    } catch (g) {
-      E(g, "Alt görev güncellenemedi.");
+      await Promise.resolve(C()), await Q();
+    } catch (Y) {
+      F(Y, "Alt görev güncellenemedi.");
     }
-  }, S = (C) => J(() => B.update(i.id, Bt(i, C))), M = () => J(() => B.updateStatus(i.id, i.status >= 4 ? 1 : i.status + 1)), _ = () => J(() => B.setPriority(i.id, i.priority >= 4 ? 1 : i.priority + 1)), ae = () => {
-    (i.description ?? "") !== d && S({ description: d || null });
-  }, le = async () => {
-    const C = f.trim();
+  }, P = (C) => Z(() => I.update(l.id, At(l, C))), L = () => Z(() => I.updateStatus(l.id, l.status >= 4 ? 1 : l.status + 1)), J = () => Z(() => I.setPriority(l.id, l.priority >= 4 ? 1 : l.priority + 1)), me = () => {
+    (l.description ?? "") !== x && P({ description: x || null });
+  }, de = async () => {
+    const C = m.trim();
+    if (C) {
+      j("");
+      try {
+        await d.addItem(C);
+      } catch (Y) {
+        F(Y, "Madde eklenemedi.");
+      }
+    }
+  }, te = async () => {
+    const C = y.trim();
     if (C) {
       N("");
       try {
-        await x.addItem(C);
-      } catch (g) {
-        E(g, "Madde eklenemedi.");
+        await Promise.resolve(I.addComment(l.id, C)), await n.invalidateQueries({ queryKey: ["task-comments", t] });
+      } catch (Y) {
+        F(Y, "Yorum gönderilemedi.");
       }
     }
-  }, ce = async () => {
-    const C = y.trim();
-    if (C) {
-      w("");
-      try {
-        await Promise.resolve(B.addComment(i.id, C)), await n.invalidateQueries({ queryKey: ["task-comments", t] });
-      } catch (g) {
-        E(g, "Yorum gönderilemedi.");
-      }
-    }
-  }, se = async () => {
+  }, oe = async () => {
     if (window.confirm("Bu alt görevi silmek istediğinize emin misiniz?"))
       try {
-        await Promise.resolve(B.delete(i.id)), l == null || l(i.id), a == null || a();
+        await Promise.resolve(I.delete(l.id)), o == null || o(l.id), a == null || a();
       } catch (C) {
-        E(C, "Alt görev silinemedi.");
+        F(C, "Alt görev silinemedi.");
       }
-  }, H = "flex items-center justify-center h-[30px] w-[30px] rounded-lg text-text-tertiary cursor-pointer";
-  return /* @__PURE__ */ e.jsxs(Wa, { open: !0, onClose: a, label: `${i.code} alt görev detayı`, children: [
+  }, D = "flex items-center justify-center h-[30px] w-[30px] rounded-lg text-text-tertiary cursor-pointer";
+  return /* @__PURE__ */ e.jsxs(Ha, { open: !0, onClose: a, label: `${l.code} alt görev detayı`, children: [
     /* @__PURE__ */ e.jsx(
       "div",
       {
@@ -6000,7 +6006,7 @@ function Ln({
       {
         role: "dialog",
         "aria-modal": "true",
-        "aria-label": `${i.code} alt görev detayı`,
+        "aria-label": `${l.code} alt görev detayı`,
         "data-apya-overlay": !0,
         className: "fixed top-0 right-0 bottom-0 z-modal flex flex-col w-full max-w-[520px] bg-surface-base border-l border-default shadow-xl animate-sheet-nudge",
         children: [
@@ -6019,18 +6025,18 @@ function Ln({
                   {
                     type: "button",
                     title: "Tam detayda aç",
-                    onClick: () => r == null ? void 0 : r(i.id),
-                    className: `${H} hover:bg-surface-hover hover:text-primary`,
+                    onClick: () => r == null ? void 0 : r(l.id),
+                    className: `${D} hover:bg-surface-hover hover:text-primary`,
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-up-right-from-square text-[11px]" })
                   }
                 ),
-                X && /* @__PURE__ */ e.jsx(
+                se && /* @__PURE__ */ e.jsx(
                   "button",
                   {
                     type: "button",
                     title: "Alt görevi sil",
-                    onClick: se,
-                    className: `${H} hover:bg-negative-subtle hover:text-negative`,
+                    onClick: oe,
+                    className: `${D} hover:bg-negative-subtle hover:text-negative`,
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
                   }
                 ),
@@ -6040,22 +6046,22 @@ function Ln({
                     type: "button",
                     title: "Kapat",
                     onClick: a,
-                    className: `${H} hover:bg-surface-hover hover:text-text-primary`,
+                    className: `${D} hover:bg-surface-hover hover:text-text-primary`,
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-xmark text-[13px]" })
                   }
                 )
               ] })
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[7px] flex-wrap", children: [
-              /* @__PURE__ */ e.jsx("span", { className: "flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] border border-primary bg-primary-subtle text-primary font-mono text-[10.5px] font-bold tracking-[.04em]", children: i.code }),
+              /* @__PURE__ */ e.jsx("span", { className: "flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] border border-primary bg-primary-subtle text-primary font-mono text-[10.5px] font-bold tracking-[.04em]", children: l.code }),
               /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
-                  onClick: M,
+                  onClick: L,
                   title: "Durumu değiştir",
-                  disabled: !K,
-                  className: `flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] text-[11.5px] font-bold ${K ? "cursor-pointer" : "cursor-default"} ${O.bg} ${O.fg}`,
+                  disabled: !M,
+                  className: `flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] text-[11.5px] font-bold ${M ? "cursor-pointer" : "cursor-default"} ${O.bg} ${O.fg}`,
                   children: [
                     /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${O.icon} text-[10px]` }),
                     O.label
@@ -6066,17 +6072,17 @@ function Ln({
                 "button",
                 {
                   type: "button",
-                  onClick: _,
+                  onClick: J,
                   title: "Önceliği değiştir",
                   disabled: !$,
-                  className: `flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] text-[11.5px] font-bold ${$ ? "cursor-pointer" : "cursor-default"} ${q.bg} ${q.fg}`,
+                  className: `flex items-center gap-1.5 h-6 px-[9px] rounded-[7px] text-[11.5px] font-bold ${$ ? "cursor-pointer" : "cursor-default"} ${R.bg} ${R.fg}`,
                   children: [
-                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${q.icon} text-[10px]` }),
-                    q.label
+                    /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${R.icon} text-[10px]` }),
+                    R.label
                   ]
                 }
               ),
-              (i.tags ?? []).map((C) => /* @__PURE__ */ e.jsx("span", { className: "flex items-center h-6 px-[9px] rounded-[7px] border border-default bg-neutral-subtle text-text-secondary text-[11px] font-semibold", children: C.name }, C.id ?? C.name)),
+              (l.tags ?? []).map((C) => /* @__PURE__ */ e.jsx("span", { className: "flex items-center h-6 px-[9px] rounded-[7px] border border-default bg-neutral-subtle text-text-secondary text-[11px] font-semibold", children: C.name }, C.id ?? C.name)),
               !$ && /* @__PURE__ */ e.jsxs(
                 "span",
                 {
@@ -6089,25 +6095,25 @@ function Ln({
                 }
               )
             ] }),
-            /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[18px] font-extrabold tracking-[-.02em] leading-[1.3] text-text-primary", children: i.title }),
+            /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[18px] font-extrabold tracking-[-.02em] leading-[1.3] text-text-primary", children: l.title }),
             /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(120px,1fr))] gap-3 pt-1", children: [
-              /* @__PURE__ */ e.jsx(lt, { label: "Sorumlu", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] min-w-0", children: [
-                /* @__PURE__ */ e.jsx(Ct, { name: i.assigneeName }),
-                /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary truncate", children: i.assigneeName || "Atanmamış" })
+              /* @__PURE__ */ e.jsx(ct, { label: "Sorumlu", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] min-w-0", children: [
+                /* @__PURE__ */ e.jsx(St, { name: l.assigneeName }),
+                /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary truncate", children: l.assigneeName || "Atanmamış" })
               ] }) }),
-              /* @__PURE__ */ e.jsx(lt, { label: "Son tarih", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] h-[22px] text-[12.5px] font-semibold text-text-primary", children: [
+              /* @__PURE__ */ e.jsx(ct, { label: "Son tarih", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] h-[22px] text-[12.5px] font-semibold text-text-primary", children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-calendar text-[11px] text-text-tertiary" }),
-                zn(i.dueDate)
+                zn(l.dueDate)
               ] }) }),
-              /* @__PURE__ */ e.jsx(lt, { label: "Süre", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center h-[22px] font-mono text-[12.5px] font-bold text-text-primary", children: [
-                i.spentHours ?? 0,
+              /* @__PURE__ */ e.jsx(ct, { label: "Süre", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center h-[22px] font-mono text-[12.5px] font-bold text-text-primary", children: [
+                l.spentHours ?? 0,
                 "s",
                 /* @__PURE__ */ e.jsxs("span", { className: "font-medium text-text-tertiary", children: [
                   " / ",
-                  i.estimatedHours != null ? `${i.estimatedHours}s` : "—"
+                  l.estimatedHours != null ? `${l.estimatedHours}s` : "—"
                 ] })
               ] }) }),
-              /* @__PURE__ */ e.jsx(lt, { label: "İlerleme", children: /* @__PURE__ */ e.jsxs("span", { className: "flex flex-col gap-1.5 pt-[3px]", children: [
+              /* @__PURE__ */ e.jsx(ct, { label: "İlerleme", children: /* @__PURE__ */ e.jsxs("span", { className: "flex flex-col gap-1.5 pt-[3px]", children: [
                 /* @__PURE__ */ e.jsxs("span", { className: "font-mono text-[12.5px] font-bold text-text-primary", children: [
                   "%",
                   U
@@ -6117,32 +6123,32 @@ function Ln({
             ] })
           ] }),
           /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-1 px-5 py-2.5 border-b border-subtle shrink-0 overflow-x-auto custom-scrollbar", children: Bn.map((C) => {
-            const g = h === C.code, j = Y[C.code] ?? 0;
+            const Y = b === C.code, V = G[C.code] ?? 0;
             return /* @__PURE__ */ e.jsxs(
               "button",
               {
                 type: "button",
-                onClick: () => m(C.code),
-                className: `flex shrink-0 items-center gap-[7px] h-8 px-3 rounded-[9px] text-[12.5px] whitespace-nowrap cursor-pointer ${g ? "bg-primary-subtle text-primary font-bold" : "text-text-secondary font-medium hover:bg-surface-hover"}`,
+                onClick: () => f(C.code),
+                className: `flex shrink-0 items-center gap-[7px] h-8 px-3 rounded-[9px] text-[12.5px] whitespace-nowrap cursor-pointer ${Y ? "bg-primary-subtle text-primary font-bold" : "text-text-secondary font-medium hover:bg-surface-hover"}`,
                 children: [
                   /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${C.icon} text-[11px] opacity-85` }),
                   /* @__PURE__ */ e.jsx("span", { children: C.title }),
-                  j > 0 && /* @__PURE__ */ e.jsx("span", { className: "flex items-center justify-center h-4 min-w-[16px] px-1 rounded-full bg-neutral-subtle text-text-tertiary text-[10px] font-extrabold", children: j })
+                  V > 0 && /* @__PURE__ */ e.jsx("span", { className: "flex items-center justify-center h-4 min-w-[16px] px-1 rounded-full bg-neutral-subtle text-text-tertiary text-[10px] font-extrabold", children: V })
                 ]
               },
               C.code
             );
           }) }),
           /* @__PURE__ */ e.jsxs("div", { className: "flex-1 overflow-y-auto custom-scrollbar px-5 py-[18px] bg-surface-raised", children: [
-            h === "general" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2", children: [
+            b === "general" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2", children: [
               /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: "Açıklama" }),
               /* @__PURE__ */ e.jsx(
                 "textarea",
                 {
                   rows: 7,
-                  value: d,
-                  onChange: (C) => b(C.target.value),
-                  onBlur: $ ? ae : void 0,
+                  value: x,
+                  onChange: (C) => h(C.target.value),
+                  onBlur: $ ? me : void 0,
                   readOnly: !$,
                   placeholder: $ ? "Bu alt görevin detayları…" : "Açıklama yok.",
                   className: "w-full p-3 rounded-xl border border-default bg-surface-base text-text-primary text-[13px] leading-[1.65] resize-y focus:border-focus focus:shadow-focus focus:outline-none"
@@ -6157,24 +6163,24 @@ function Ln({
                 ] })
               ] })
             ] }),
-            h === "checklist" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[9px]", children: [
+            b === "checklist" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[9px]", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between", children: [
                 /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: "Kontrol listesi" }),
                 /* @__PURE__ */ e.jsxs("span", { className: "font-mono text-[11px] font-bold text-text-tertiary", children: [
-                  G,
+                  q,
                   "/",
-                  L.length
+                  z.length
                 ] })
               ] }),
               /* @__PURE__ */ e.jsx("div", { className: "h-[5px] rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx("div", { className: "h-full rounded-full bg-success", style: { width: `${U}%` } }) }),
               /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[3px] mt-1", children: [
-                L.map((C) => /* @__PURE__ */ e.jsxs("div", { className: "group flex items-center gap-[11px] px-[11px] py-[9px] rounded-[10px] border border-subtle bg-surface-base hover:border-default", children: [
+                z.map((C) => /* @__PURE__ */ e.jsxs("div", { className: "group flex items-center gap-[11px] px-[11px] py-[9px] rounded-[10px] border border-subtle bg-surface-base hover:border-default", children: [
                   /* @__PURE__ */ e.jsx(
                     "button",
                     {
                       type: "button",
                       "aria-label": "Tamamlandı işaretle",
-                      onClick: () => x.toggleItem(C.id),
+                      onClick: () => d.toggleItem(C.id),
                       disabled: !$,
                       className: `flex shrink-0 items-center justify-center h-[18px] w-[18px] p-0 rounded-[5px] border-[1.5px] text-white ${$ ? "cursor-pointer" : "cursor-default"} ${C.isDone ? "bg-success border-success" : "bg-transparent border-strong"}`,
                       children: C.isDone && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[9px]" })
@@ -6186,7 +6192,7 @@ function Ln({
                     {
                       type: "button",
                       "aria-label": "Maddeyi sil",
-                      onClick: () => x.removeItem(C.id),
+                      onClick: () => d.removeItem(C.id),
                       className: "flex shrink-0 items-center justify-center h-6 w-6 rounded-md text-text-tertiary opacity-0 group-hover:opacity-100 hover:bg-negative-subtle hover:text-negative cursor-pointer",
                       children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[10px]" })
                     }
@@ -6196,10 +6202,10 @@ function Ln({
                   "input",
                   {
                     type: "text",
-                    value: f,
-                    onChange: (C) => N(C.target.value),
+                    value: m,
+                    onChange: (C) => j(C.target.value),
                     onKeyDown: (C) => {
-                      C.key === "Enter" && le();
+                      C.key === "Enter" && de();
                     },
                     placeholder: "Yeni madde yaz ve Enter'a bas…",
                     className: "h-9 mt-1 px-3 rounded-[10px] border border-dashed border-strong bg-transparent text-text-primary text-[12.5px] focus:border-solid focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
@@ -6207,17 +6213,17 @@ function Ln({
                 )
               ] })
             ] }),
-            h === "comments" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
+            b === "comments" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3.5", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "flex gap-[9px] items-start", children: [
-                /* @__PURE__ */ e.jsx(Ct, { name: o, size: 30 }),
+                /* @__PURE__ */ e.jsx(St, { name: i, size: 30 }),
                 /* @__PURE__ */ e.jsx(
                   "textarea",
                   {
                     rows: 2,
                     value: y,
-                    onChange: (C) => w(C.target.value),
+                    onChange: (C) => N(C.target.value),
                     onKeyDown: (C) => {
-                      C.key === "Enter" && !C.shiftKey && (C.preventDefault(), ce());
+                      C.key === "Enter" && !C.shiftKey && (C.preventDefault(), te());
                     },
                     placeholder: "Yorum yaz ve Enter'a bas…",
                     className: "flex-1 min-w-0 px-3 py-2.5 rounded-[11px] border border-default bg-surface-base text-text-primary text-[12.5px] leading-[1.6] resize-none focus:border-focus focus:shadow-focus focus:outline-none"
@@ -6227,18 +6233,18 @@ function Ln({
                   "button",
                   {
                     type: "button",
-                    onClick: ce,
+                    onClick: te,
                     "aria-label": "Yorumu gönder",
                     className: `flex shrink-0 items-center justify-center h-[34px] w-[34px] rounded-[10px] ${y.trim() ? "bg-primary text-white cursor-pointer hover:bg-primary-hover" : "bg-border-default text-text-tertiary cursor-not-allowed"}`,
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-paper-plane text-[11px]" })
                   }
                 )
               ] }),
-              D.length === 0 ? /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col items-center gap-[7px] py-7 rounded-xl border border-dashed border-default", children: [
+              T.length === 0 ? /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col items-center gap-[7px] py-7 rounded-xl border border-dashed border-default", children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-comments text-xl text-text-tertiary" }),
                 /* @__PURE__ */ e.jsx("span", { className: "text-[12px] text-text-tertiary", children: "Henüz yorum yok" })
-              ] }) : D.map((C) => /* @__PURE__ */ e.jsxs("div", { className: "flex gap-2.5 items-start p-3 rounded-xl border border-subtle bg-surface-base", children: [
-                /* @__PURE__ */ e.jsx(Ct, { name: C.authorName, size: 28 }),
+              ] }) : T.map((C) => /* @__PURE__ */ e.jsxs("div", { className: "flex gap-2.5 items-start p-3 rounded-xl border border-subtle bg-surface-base", children: [
+                /* @__PURE__ */ e.jsx(St, { name: C.authorName, size: 28 }),
                 /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0", children: [
                   /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2 flex-wrap", children: [
                     /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: C.authorName }),
@@ -6248,7 +6254,7 @@ function Ln({
                 ] })
               ] }, C.id))
             ] }),
-            h === "files" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2.5", children: [
+            b === "files" && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-2.5", children: [
               /* @__PURE__ */ e.jsx(
                 "input",
                 {
@@ -6256,9 +6262,9 @@ function Ln({
                   type: "file",
                   className: "hidden",
                   onChange: (C) => {
-                    var j;
-                    const g = (j = C.target.files) == null ? void 0 : j[0];
-                    C.target.value = "", g && u.upload(g).catch((A) => E(A, "Dosya yüklenemedi."));
+                    var V;
+                    const Y = (V = C.target.files) == null ? void 0 : V[0];
+                    C.target.value = "", Y && u.upload(Y).catch((v) => F(v, "Dosya yüklenemedi."));
                   }
                 }
               ),
@@ -6278,10 +6284,10 @@ function Ln({
                   ]
                 }
               ),
-              V.map((C) => {
-                const g = In(C.fileName);
+              _.map((C) => {
+                const Y = In(C.fileName);
                 return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[11px] px-3 py-[11px] rounded-xl border border-subtle bg-surface-base", children: [
-                  /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[34px] w-[34px] rounded-[9px] ${g.bg} ${g.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${g.icon} text-[13px]` }) }),
+                  /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[34px] w-[34px] rounded-[9px] ${Y.bg} ${Y.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${Y.icon} text-[13px]` }) }),
                   /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0", children: [
                     /* @__PURE__ */ e.jsx("div", { className: "text-[12.5px] font-bold text-text-primary truncate", children: C.fileName }),
                     /* @__PURE__ */ e.jsxs("div", { className: "font-mono text-[10.5px] text-text-tertiary", children: [
@@ -6304,7 +6310,7 @@ function Ln({
                     {
                       type: "button",
                       title: "Sil",
-                      onClick: () => u.remove(C.id).catch((j) => E(j, "Dosya silinemedi.")),
+                      onClick: () => u.remove(C.id).catch((V) => F(V, "Dosya silinemedi.")),
                       className: "flex shrink-0 items-center justify-center h-[26px] w-[26px] rounded-[7px] text-text-tertiary hover:bg-negative-subtle hover:text-negative cursor-pointer",
                       children: /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-trash-can text-[11px]" })
                     }
@@ -6318,7 +6324,7 @@ function Ln({
               "button",
               {
                 type: "button",
-                onClick: () => r == null ? void 0 : r(i.id),
+                onClick: () => r == null ? void 0 : r(l.id),
                 className: "flex items-center gap-2 h-[34px] px-3 rounded-[10px] border border-default bg-surface-base text-text-secondary text-[12.5px] font-semibold hover:bg-surface-hover hover:text-text-primary cursor-pointer",
                 children: [
                   /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-up-right-from-square text-[10px]" }),
@@ -6341,10 +6347,10 @@ function Ln({
     )
   ] });
 }
-const Ja = "apya.taskDetail.tabOrder", Mn = "taskdetail";
-function ga() {
+const Wa = "apya.taskDetail.tabOrder", Kn = "taskdetail";
+function va() {
   try {
-    const t = localStorage.getItem(Ja);
+    const t = localStorage.getItem(Wa);
     if (!t) return [];
     const s = JSON.parse(t);
     return Array.isArray(s) ? s.filter((a) => typeof a == "string") : [];
@@ -6352,13 +6358,13 @@ function ga() {
     return [];
   }
 }
-function Kn(t) {
+function Mn(t) {
   try {
-    localStorage.setItem(Ja, JSON.stringify(t));
+    localStorage.setItem(Wa, JSON.stringify(t));
   } catch {
   }
 }
-function va() {
+function ja() {
   const t = document.querySelector("[data-tab-order]"), s = t == null ? void 0 : t.getAttribute("data-tab-order");
   if (!s) return null;
   try {
@@ -6368,7 +6374,7 @@ function va() {
     return null;
   }
 }
-function ja(t) {
+function Na(t) {
   try {
     const s = (document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1];
     fetch("/api/app/shell/set-board-tabs", {
@@ -6379,7 +6385,7 @@ function ja(t) {
         RequestVerificationToken: s ? decodeURIComponent(s) : ""
       },
       body: JSON.stringify({
-        scope: Mn,
+        scope: Kn,
         tabs: t.map((a) => ({ kind: a, ref: "", title: "" }))
       })
     }).catch(() => {
@@ -6388,36 +6394,36 @@ function ja(t) {
   }
 }
 function Rn(t) {
-  const [s, a] = p.useState(() => va() ?? ga()), [r, l] = p.useState(null);
+  const [s, a] = p.useState(() => ja() ?? va()), [r, o] = p.useState(null);
   p.useEffect(() => {
-    if (va() === null) {
-      const u = ga();
-      u.length && ja(u);
+    if (ja() === null) {
+      const u = va();
+      u.length && Na(u);
     }
   }, []);
-  const o = p.useMemo(() => {
-    const u = new Map(t.map((m) => [m.code, m])), h = [];
-    for (const m of s) {
-      const d = u.get(m);
-      d && (h.push(d), u.delete(m));
+  const i = p.useMemo(() => {
+    const u = new Map(t.map((f) => [f.code, f])), b = [];
+    for (const f of s) {
+      const x = u.get(f);
+      x && (b.push(x), u.delete(f));
     }
-    for (const m of t)
-      u.has(m.code) && h.push(m);
-    return h;
+    for (const f of t)
+      u.has(f.code) && b.push(f);
+    return b;
   }, [t, s]), n = p.useCallback((u) => {
-    a((h) => {
-      const m = r;
-      if (!m || m === u) return h;
-      const d = h.length ? h.slice() : o.map((N) => N.code), b = d.indexOf(m), f = d.indexOf(u);
-      return b === -1 || f === -1 ? h : (d.splice(b, 1), d.splice(f, 0, m), d);
+    a((b) => {
+      const f = r;
+      if (!f || f === u) return b;
+      const x = b.length ? b.slice() : i.map((j) => j.code), h = x.indexOf(f), m = x.indexOf(u);
+      return h === -1 || m === -1 ? b : (x.splice(h, 1), x.splice(m, 0, f), x);
     });
-  }, [r, o]), i = p.useCallback((u) => l(u), []), x = p.useCallback(() => {
-    l(null), a((u) => {
-      const h = u.length ? u : o.map((m) => m.code);
-      return Kn(h), ja(h), h;
+  }, [r, i]), l = p.useCallback((u) => o(u), []), d = p.useCallback(() => {
+    o(null), a((u) => {
+      const b = u.length ? u : i.map((f) => f.code);
+      return Mn(b), Na(b), b;
     });
-  }, [o]);
-  return { orderedTabs: o, draggingCode: r, handleDragStart: i, handleDragEnd: x, reorderTo: n };
+  }, [i]);
+  return { orderedTabs: i, draggingCode: r, handleDragStart: l, handleDragEnd: d, reorderTo: n };
 }
 function qn(t) {
   const s = p.useRef(null);
@@ -6432,33 +6438,33 @@ function qn(t) {
   }, [t]);
 }
 function Gn() {
-  const [t, s] = p.useState(0), a = p.useRef(null), r = p.useCallback((l) => {
-    var o;
-    (o = a.current) == null || o.disconnect(), a.current = null, l && (s(l.getBoundingClientRect().width), !(typeof ResizeObserver > "u") && (a.current = new ResizeObserver((n) => {
-      for (const i of n) s(i.contentRect.width);
-    }), a.current.observe(l)));
+  const [t, s] = p.useState(0), a = p.useRef(null), r = p.useCallback((o) => {
+    var i;
+    (i = a.current) == null || i.disconnect(), a.current = null, o && (s(o.getBoundingClientRect().width), !(typeof ResizeObserver > "u") && (a.current = new ResizeObserver((n) => {
+      for (const l of n) s(l.contentRect.width);
+    }), a.current.observe(o)));
   }, []);
   return p.useEffect(() => () => {
-    var l;
-    return (l = a.current) == null ? void 0 : l.disconnect();
+    var o;
+    return (o = a.current) == null ? void 0 : o.disconnect();
   }, []), [r, t];
 }
 const Yn = 780;
-function Un(t) {
+function _n(t) {
   return t > 0 && t < Yn;
 }
-function Vn() {
+function Un() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t ? Promise.resolve(t.getProjectsLookup()) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function _n() {
-  const t = Q({
+function Vn() {
+  const t = H({
     queryKey: ["task-detail", "projects-lookup"],
-    queryFn: Vn,
+    queryFn: Un,
     staleTime: 3e5,
     retry: !1
-  }), s = t.data ?? [], a = On(s), r = new Map(s.map((l) => [l.id, l.name]));
+  }), s = t.data ?? [], a = On(s), r = new Map(s.map((o) => [o.id, o.name]));
   return { options: a, nameById: r, isLoading: t.isLoading };
 }
 function On(t) {
@@ -6469,12 +6475,12 @@ function On(t) {
   }));
 }
 function Qn(t) {
-  var a, r, l;
-  const s = (l = (r = (a = window == null ? void 0 : window.apya) == null ? void 0 : a.platform) == null ? void 0 : r.projects) == null ? void 0 : l.boardColumn;
+  var a, r, o;
+  const s = (o = (r = (a = window == null ? void 0 : window.apya) == null ? void 0 : a.platform) == null ? void 0 : r.projects) == null ? void 0 : o.boardColumn;
   return s ? Promise.resolve(s.getListByProject(t, { abpHandleError: !1 })) : Promise.resolve([]);
 }
 function Hn(t) {
-  const s = Q({
+  const s = H({
     queryKey: ["task-detail", "board-columns", t],
     queryFn: () => Qn(t),
     enabled: !!t,
@@ -6486,7 +6492,7 @@ function Hn(t) {
   });
   return t ? s.data ?? [] : [];
 }
-const Na = "apya.taskDetail.fullscreen", pe = {
+const wa = "apya.taskDetail.fullscreen", ue = {
   ok: (t) => {
     var s, a, r;
     return (r = (a = (s = window == null ? void 0 : window.abp) == null ? void 0 : s.notify) == null ? void 0 : a.success) == null ? void 0 : r.call(a, t);
@@ -6503,417 +6509,404 @@ const Na = "apya.taskDetail.fullscreen", pe = {
 function Wn(t) {
   return t.toLocaleUpperCase("tr-TR").replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || `PRJ-${Date.now().toString().slice(-6)}`;
 }
-function wa() {
+function ka() {
   var a;
   const t = (a = window == null ? void 0 : window.abp) == null ? void 0 : a.currentUser;
   return [t == null ? void 0 : t.name, t == null ? void 0 : t.surName].filter((r) => r && String(r).trim()).join(" ").trim() || (t == null ? void 0 : t.userName) || "Ben";
 }
-function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r }) {
-  const [l, o] = p.useState(t), { data: n, isPending: i, isError: x, error: u, refetch: h } = Lt(l), m = ie(), d = Sa(), b = La(n), f = Ma(), N = _n(), y = Hn(
-    n != null && n.projectId && b.values.projectId === n.projectId ? n.projectId : null
-  ), w = Ka(l), c = Rt(l), [v, D] = p.useState("general"), [$, K] = p.useState(!1), [X, B] = p.useState(!1), [O, q] = p.useState(!1), [L, G] = p.useState(null), [U, V] = p.useState(null), [Y, Z] = p.useState(!1), [J, S] = p.useState(!1), [M, _] = p.useState(() => {
+function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r }) {
+  const [o, i] = p.useState(t), { data: n, isPending: l, isError: d, error: u, refetch: b } = Rt(o), f = ie(), x = $a(), h = za(n), m = La(), j = Vn(), y = Hn(
+    n != null && n.projectId && h.values.projectId === n.projectId ? n.projectId : null
+  ), N = Ka(o), c = Yt(o), [g, T] = p.useState("general"), [$, M] = p.useState(!1), [se, I] = p.useState(!1), [O, R] = p.useState(!1), [z, q] = p.useState(null), [U, _] = p.useState(null), [G, Q] = p.useState(!1), [Z, P] = p.useState(!1), [L, J] = p.useState(() => {
     try {
-      return localStorage.getItem(Na) === "true";
+      return localStorage.getItem(wa) === "true";
     } catch {
       return !1;
     }
   });
-  Aa(s === "page" ? null : l), qn(s === "page" ? n == null ? void 0 : n.title : null);
-  const [ae, le] = Gn(), ce = Un(le), [se, H] = p.useState(null);
-  n != null && n.id && n.id !== se && (H(n.id), Z(!!n.isFavorite), S(!!n.isWatched)), p.useEffect(() => {
-    b.isDirty ? d.markDirty() : d.markClean();
+  Fa(s === "page" ? null : o), qn(s === "page" ? n == null ? void 0 : n.title : null);
+  const [me, de] = Gn(), te = _n(de), [oe, D] = p.useState(null);
+  n != null && n.id && n.id !== oe && (D(n.id), Q(!!n.isFavorite), P(!!n.isWatched)), p.useEffect(() => {
+    h.isDirty ? x.markDirty() : x.markClean();
   }), p.useEffect(() => {
-    const k = m.getQueryCache().subscribe((F) => {
-      var oe;
-      F.type === "updated" && ((oe = F.action) == null ? void 0 : oe.type) === "invalidate" && !Is(F.query.queryKey) && W.markChanged();
-    }), T = m.getMutationCache().subscribe((F) => {
-      F.type === "added" && W.markChanged();
+    const w = f.getQueryCache().subscribe((A) => {
+      var le;
+      A.type === "updated" && ((le = A.action) == null ? void 0 : le.type) === "invalidate" && !Fs(A.query.queryKey) && W.markChanged();
+    }), S = f.getMutationCache().subscribe((A) => {
+      A.type === "added" && W.markChanged();
     });
     return () => {
-      k(), T();
+      w(), S();
     };
-  }, [m]);
-  const de = p.useCallback(() => {
-    Kt(), a == null || a();
-  }, [a]), P = p.useCallback(() => {
-    $ || (q(!1), d.requestClose(de));
-  }, [d, de, $]), ee = (k) => {
-    q(!1), d.requestClose(() => (r ?? o)(k));
+  }, [f]);
+  const X = p.useCallback(() => {
+    Gt(), a == null || a();
+  }, [a]), B = p.useCallback(() => {
+    $ || (R(!1), x.requestClose(X));
+  }, [x, X, $]), ce = (w) => {
+    R(!1), x.requestClose(() => (r ?? i)(w));
   }, C = p.useCallback(() => {
-    _((k) => {
-      const T = !k;
+    J((w) => {
+      const S = !w;
       try {
-        localStorage.setItem(Na, String(T));
+        localStorage.setItem(wa, String(S));
       } catch {
       }
-      return T;
+      return S;
     });
-  }, []), g = p.useMemo(
-    () => Oa(w.assignedCodes),
-    [w.assignedCodes]
-  ), j = Rn(g), A = p.useMemo(
-    () => Qa(w.assignedCodes),
-    [w.assignedCodes]
-  ), I = (k, T) => {
-    if (T) {
-      D(k);
+  }, []), Y = p.useMemo(
+    () => Va(N.assignedCodes),
+    [N.assignedCodes]
+  ), V = Rn(Y), v = p.useMemo(
+    () => Oa(N.assignedCodes),
+    [N.assignedCodes]
+  ), k = (w, S) => {
+    if (S) {
+      T(w);
       return;
     }
-    xs(k);
-  }, z = p.useMemo(() => {
-    var k, T, F, oe, me;
+    ds(w);
+  }, E = p.useMemo(() => {
+    var w, S, A, le, pe;
     return {
-      subtasks: ((k = n == null ? void 0 : n.subTasks) == null ? void 0 : k.length) ?? 0,
-      files: ((T = n == null ? void 0 : n.attachments) == null ? void 0 : T.length) ?? 0,
-      dependencies: ((F = n == null ? void 0 : n.predecessorIds) == null ? void 0 : F.length) ?? 0,
-      comments: ((oe = n == null ? void 0 : n.comments) == null ? void 0 : oe.length) ?? 0,
-      checklist: ((me = c.items) == null ? void 0 : me.length) ?? 0
+      subtasks: ((w = n == null ? void 0 : n.subTasks) == null ? void 0 : w.length) ?? 0,
+      files: ((S = n == null ? void 0 : n.attachments) == null ? void 0 : S.length) ?? 0,
+      dependencies: ((A = n == null ? void 0 : n.predecessorIds) == null ? void 0 : A.length) ?? 0,
+      comments: ((le = n == null ? void 0 : n.comments) == null ? void 0 : le.length) ?? 0,
+      checklist: ((pe = c.items) == null ? void 0 : pe.length) ?? 0
     };
-  }, [n, c.items]), R = tt.find((k) => k.code === v), xe = c.items ?? [], qe = xe.filter((k) => k.isDone).length, Ge = xe.length ? Math.round(qe / xe.length * 100) : 0, Gt = p.useRef(null), [Yt, es] = p.useState(0), Ut = () => b.validate() ? !0 : (pe.err(ue("Tasks:Detail:Validation:Summary", "Kaydedilemedi: işaretli alanları düzeltin.")), es((k) => k + 1), !1);
+  }, [n, c.items]), K = at.find((w) => w.code === g), ee = c.items ?? [], ve = ee.filter((w) => w.isDone).length, st = ee.length ? Math.round(ve / ee.length * 100) : 0, Ye = p.useRef(null), [Le, Xa] = p.useState(0), Ut = () => h.validate() ? !0 : (ue.err(xe("Tasks:Detail:Validation:Summary", "Kaydedilemedi: işaretli alanları düzeltin.")), Xa((w) => w + 1), !1);
   p.useEffect(() => {
-    var T, F;
-    if (!Yt) return;
-    const k = (T = Gt.current) == null ? void 0 : T.querySelector('[aria-invalid="true"]');
-    k == null || k.focus(), (F = k == null ? void 0 : k.scrollIntoView) == null || F.call(k, { block: "nearest" });
-  }, [Yt]);
-  const at = p.useCallback(async () => {
+    var S, A;
+    if (!Le) return;
+    const w = (S = Ye.current) == null ? void 0 : S.querySelector('[aria-invalid="true"]');
+    w == null || w.focus(), (A = w == null ? void 0 : w.scrollIntoView) == null || A.call(w, { block: "nearest" });
+  }, [Le]);
+  const rt = p.useCallback(async () => {
     if (!Ut()) return !1;
-    K(!0);
+    M(!0);
     try {
-      const k = b.values, T = await Promise.resolve(window.apya.platform.tasks.task.update(l, b.toUpdateDto()));
-      await m.invalidateQueries({ queryKey: ["task-detail", l] });
-      const F = m.getQueryState(["task-detail", l]);
-      return b.commitSaved(k, (F == null ? void 0 : F.status) === "success" ? F.data : T), W.emitResult(), B(!0), setTimeout(() => B(!1), 2e3), pe.ok("Görev başarıyla güncellendi."), !0;
-    } catch (k) {
-      return E(k, "Kaydedilemedi."), !1;
+      const w = h.values, S = await Promise.resolve(window.apya.platform.tasks.task.update(o, h.toUpdateDto()));
+      await f.invalidateQueries({ queryKey: ["task-detail", o] });
+      const A = f.getQueryState(["task-detail", o]);
+      return h.commitSaved(w, (A == null ? void 0 : A.status) === "success" ? A.data : S), W.emitResult(), I(!0), setTimeout(() => I(!1), 2e3), ue.ok("Görev başarıyla güncellendi."), !0;
+    } catch (w) {
+      return F(w, "Kaydedilemedi."), !1;
     } finally {
-      K(!1);
+      M(!1);
     }
-  }, [l, b, m]), ts = () => {
-    q(!1), d.resolvePendingClose("stay");
-  }, as = () => {
-    q(!1), b.reset(), d.resolvePendingClose("discard");
-  }, ss = async () => {
-    if (q(!1), !Ut()) {
-      d.resolvePendingClose("stay");
+  }, [o, h, f]), es = () => {
+    R(!1), x.resolvePendingClose("stay");
+  }, ts = () => {
+    R(!1), h.reset(), x.resolvePendingClose("discard");
+  }, as = async () => {
+    if (R(!1), !Ut()) {
+      x.resolvePendingClose("stay");
       return;
     }
-    await at() ? d.resolvePendingClose("saved") : q(!0);
+    await rt() ? x.resolvePendingClose("saved") : R(!0);
   };
   p.useEffect(() => {
-    const k = (T) => {
-      if ((T.ctrlKey || T.metaKey) && T.key.toLowerCase() === "s") {
-        T.preventDefault(), b.isDirty && !$ && !d.pendingClose && at();
+    const w = (S) => {
+      if ((S.ctrlKey || S.metaKey) && S.key.toLowerCase() === "s") {
+        S.preventDefault(), h.isDirty && !$ && !x.pendingClose && rt();
         return;
       }
-      T.key === "Escape" && L && (T.stopPropagation(), G(null));
+      S.key === "Escape" && z && (S.stopPropagation(), q(null));
     };
-    return window.addEventListener("keydown", k), () => window.removeEventListener("keydown", k);
-  }, [at, b.isDirty, $, L, d.pendingClose]);
-  const Be = () => {
-    var k, T, F;
-    return (F = (T = (k = window == null ? void 0 : window.apya) == null ? void 0 : k.platform) == null ? void 0 : T.tasks) == null ? void 0 : F.task;
-  }, rs = async () => {
-    var T;
-    const k = !Y;
-    Z(k), W.markChanged();
+    return window.addEventListener("keydown", w), () => window.removeEventListener("keydown", w);
+  }, [rt, h.isDirty, $, z, x.pendingClose]);
+  const Se = () => {
+    var w, S, A;
+    return (A = (S = (w = window == null ? void 0 : window.apya) == null ? void 0 : w.platform) == null ? void 0 : S.tasks) == null ? void 0 : A.task;
+  }, ss = async () => {
+    var S;
+    const w = !G;
+    Q(w), W.markChanged();
     try {
-      await Promise.resolve((T = Be()) == null ? void 0 : T.toggleFavorite(l));
-    } catch (F) {
-      Z(!k), E(F, "Favori güncellenemedi.");
+      await Promise.resolve((S = Se()) == null ? void 0 : S.toggleFavorite(o));
+    } catch (A) {
+      Q(!w), F(A, "Favori güncellenemedi.");
     }
-  }, ns = () => {
-    if (!l) return;
-    const k = document.createElement("a");
-    k.href = `/Tasks/Detail/${l}?handler=Pdf`, k.rel = "noopener", document.body.appendChild(k), k.click(), k.remove();
+  }, rs = () => {
+    if (!o) return;
+    const w = document.createElement("a");
+    w.href = `/Tasks/Detail/${o}?handler=Pdf`, w.rel = "noopener", document.body.appendChild(w), w.click(), w.remove();
+  }, ns = async () => {
+    var S;
+    const w = !Z;
+    P(w), W.markChanged();
+    try {
+      await Promise.resolve((S = Se()) == null ? void 0 : S.toggleWatch(o)), ue.info(w ? "Görev takip ediliyor." : "Takip bırakıldı.");
+    } catch (A) {
+      P(!w), F(A, "Takip durumu güncellenemedi.");
+    }
   }, is = async () => {
-    var T;
-    const k = !J;
-    S(k), W.markChanged();
-    try {
-      await Promise.resolve((T = Be()) == null ? void 0 : T.toggleWatch(l)), pe.info(k ? "Görev takip ediliyor." : "Takip bırakıldı.");
-    } catch (F) {
-      S(!k), E(F, "Takip durumu güncellenemedi.");
-    }
-  }, ls = async () => {
-    var k, T;
+    var w, S;
     W.markChanged();
     try {
-      const F = await Promise.resolve((k = Be()) == null ? void 0 : k.transfer(l, {
+      const A = await Promise.resolve((w = Se()) == null ? void 0 : w.transfer(o, {
         mode: 2,
         // Copy
         targetProjectIds: n != null && n.projectId ? [n.projectId] : [],
         include: { subtasks: !0, checklist: !0, comments: !1, files: !0, keepAssignee: !0, keepLinks: !0, shiftDates: !1 }
       }));
-      await m.invalidateQueries({ queryKey: ["task-detail"] }), pe.ok("Görev çoğaltıldı.");
-      const oe = (T = F == null ? void 0 : F.createdTaskIds) == null ? void 0 : T[0];
-      oe && ee(oe);
-    } catch (F) {
-      E(F, "Görev çoğaltılamadı.");
+      await f.invalidateQueries({ queryKey: ["task-detail"] }), ue.ok("Görev çoğaltıldı.");
+      const le = (S = A == null ? void 0 : A.createdTaskIds) == null ? void 0 : S[0];
+      le && ce(le);
+    } catch (A) {
+      F(A, "Görev çoğaltılamadı.");
     }
-  }, os = async (k, T, F, oe) => {
-    var me, fe;
+  }, ls = async (w, S, A, le) => {
+    var pe, fe;
     W.markChanged();
     try {
-      await Promise.resolve(oe ? oe() : (me = Be()) == null ? void 0 : me.updateStatus(l, k)), await m.invalidateQueries({ queryKey: ["task-detail", l] }), b.setField("status", k), b.setField(
+      await Promise.resolve(le ? le() : (pe = Se()) == null ? void 0 : pe.updateStatus(o, w)), await f.invalidateQueries({ queryKey: ["task-detail", o] }), h.setField("status", w), h.setField(
         "boardColumnId",
-        ((fe = m.getQueryData(["task-detail", l])) == null ? void 0 : fe.boardColumnId) ?? null
-      ), pe.info(T);
+        ((fe = f.getQueryData(["task-detail", o])) == null ? void 0 : fe.boardColumnId) ?? null
+      ), ue.info(S);
     } catch (je) {
-      E(je, F);
+      F(je, A);
     }
-  }, cs = async () => {
-    let k = null;
+  }, os = async () => {
+    let w = null;
     if (window.Swal) {
-      const T = await window.Swal.fire({
+      const S = await window.Swal.fire({
         title: "Görev iptal edilsin mi?",
         input: "text",
         inputLabel: "İptal nedeni",
         inputAttributes: { maxlength: 256 },
-        inputValidator: (F) => (F || "").trim() ? void 0 : "İptal nedeni yazılmalı.",
+        inputValidator: (A) => (A || "").trim() ? void 0 : "İptal nedeni yazılmalı.",
         showCancelButton: !0,
         confirmButtonText: "İptal et",
         cancelButtonText: "Vazgeç"
       });
-      if (!T.isConfirmed) return;
-      k = (T.value || "").trim();
+      if (!S.isConfirmed) return;
+      w = (S.value || "").trim();
     }
-    await os(
+    await ls(
       0,
       "Görev iptal edildi.",
       "Görev iptal edilemedi.",
       () => {
-        var T;
-        return (T = Be()) == null ? void 0 : T.cancel(l, k);
+        var S;
+        return (S = Se()) == null ? void 0 : S.cancel(o, w);
       }
     );
-  }, ds = async () => {
-    var k;
+  }, cs = async () => {
+    var w;
     if (window.confirm("Bu görev ve tüm alt görevleri kalıcı olarak silinecek. Devam edilsin mi?")) {
       W.markChanged();
       try {
-        await Promise.resolve((k = Be()) == null ? void 0 : k.delete(l)), pe.info("Görev silindi."), d.markClean(), de();
-      } catch (T) {
-        E(T, "Görev silinemedi.");
+        await Promise.resolve((w = Se()) == null ? void 0 : w.delete(o)), ue.info("Görev silindi."), x.markClean(), X();
+      } catch (S) {
+        F(S, "Görev silinemedi.");
       }
     }
-  }, xs = async (k) => {
+  }, ds = async (w) => {
     try {
-      await w.addFeature(k), D(k), pe.ok("Özellik başarıyla eklendi.");
-    } catch (T) {
-      E(T, "Özellik eklenemedi.");
+      await N.addFeature(w), T(w), ue.ok("Özellik başarıyla eklendi.");
+    } catch (S) {
+      F(S, "Özellik eklenemedi.");
     }
-  }, Vt = async (k) => {
+  }, Vt = async (w) => {
     try {
-      await w.removeFeature(k), D("general"), pe.info("Özellik görevden kaldırıldı.");
-    } catch (T) {
-      E(T, "Özellik kaldırılamadı.");
+      await N.removeFeature(w), T("general"), ue.info("Özellik görevden kaldırıldı.");
+    } catch (S) {
+      F(S, "Özellik kaldırılamadı.");
     }
-  }, us = async (k) => {
-    var oe, me, fe, je, Ie, st, Ue;
-    const T = ((je = (fe = (me = (oe = window == null ? void 0 : window.apya) == null ? void 0 : oe.platform) == null ? void 0 : me.application) == null ? void 0 : fe.projects) == null ? void 0 : je.project) ?? ((Ue = (st = (Ie = window == null ? void 0 : window.apya) == null ? void 0 : Ie.platform) == null ? void 0 : st.projects) == null ? void 0 : Ue.project);
-    if (!(T != null && T.create)) throw new Error("Proje servisi yüklenmedi.");
-    const F = await Promise.resolve(T.create({
-      name: k,
-      code: Wn(k),
+  }, xs = async (w) => {
+    var le, pe, fe, je, $e, nt, Ue;
+    const S = ((je = (fe = (pe = (le = window == null ? void 0 : window.apya) == null ? void 0 : le.platform) == null ? void 0 : pe.application) == null ? void 0 : fe.projects) == null ? void 0 : je.project) ?? ((Ue = (nt = ($e = window == null ? void 0 : window.apya) == null ? void 0 : $e.platform) == null ? void 0 : nt.projects) == null ? void 0 : Ue.project);
+    if (!(S != null && S.create)) throw new Error("Proje servisi yüklenmedi.");
+    const A = await Promise.resolve(S.create({
+      name: w,
+      code: Wn(w),
       currency: "TRY"
     }));
-    return await m.invalidateQueries({ queryKey: ["task-detail", "projects-lookup"] }), pe.ok(`“${k}” projesi oluşturuldu.`), (F == null ? void 0 : F.id) ?? F;
-  }, ps = async ({ mode: k, targetProjectIds: T, include: F }) => {
-    var oe, me;
+    return await f.invalidateQueries({ queryKey: ["task-detail", "projects-lookup"] }), ue.ok(`“${w}” projesi oluşturuldu.`), (A == null ? void 0 : A.id) ?? A;
+  }, us = async ({ mode: w, targetProjectIds: S, include: A }) => {
+    var le, pe;
     W.markChanged();
     try {
-      const fe = await Promise.resolve((oe = Be()) == null ? void 0 : oe.transfer(l, {
-        mode: k === "move" ? 1 : 2,
-        targetProjectIds: T,
-        include: F
+      const fe = await Promise.resolve((le = Se()) == null ? void 0 : le.transfer(o, {
+        mode: w === "move" ? 1 : 2,
+        targetProjectIds: S,
+        include: A
       }));
-      await m.invalidateQueries({ queryKey: ["task-detail", l] }), k === "move" && b.setField("projectId", T[0]);
-      const je = T.map((st) => {
+      await f.invalidateQueries({ queryKey: ["task-detail", o] }), w === "move" && h.setField("projectId", S[0]);
+      const je = S.map((nt) => {
         var Ue;
-        return (Ue = N.options.find((hs) => hs.value === st)) == null ? void 0 : Ue.label;
-      }).filter(Boolean), Ie = ((me = fe == null ? void 0 : fe.createdTaskIds) == null ? void 0 : me.length) ?? 0;
-      pe.ok(k === "move" ? Ie ? `“${je[0]}” projesine taşındı, ${Ie} projeye kopyalandı.` : `Görev “${je[0]}” projesine taşındı.` : Ie > 1 ? `${Ie} projeye kopyalandı.` : `Kopya “${je[0]}” projesinde oluşturuldu.`), G(null);
+        return (Ue = j.options.find((hs) => hs.value === nt)) == null ? void 0 : Ue.label;
+      }).filter(Boolean), $e = ((pe = fe == null ? void 0 : fe.createdTaskIds) == null ? void 0 : pe.length) ?? 0;
+      ue.ok(w === "move" ? $e ? `“${je[0]}” projesine taşındı, ${$e} projeye kopyalandı.` : `Görev “${je[0]}” projesine taşındı.` : $e > 1 ? `${$e} projeye kopyalandı.` : `Kopya “${je[0]}” projesinde oluşturuldu.`), q(null);
     } catch (fe) {
-      E(fe, "Transfer tamamlanamadı.");
+      F(fe, "Transfer tamamlanamadı.");
     }
-  }, { canEdit: be, canChangeStatus: ms, canDelete: fs } = Je(n), bs = v === "general" ? /* @__PURE__ */ e.jsxs(
-    "div",
+  }, { canEdit: he, canChangeStatus: ms, canDelete: ps } = Ze(n), fs = g === "general" ? /* @__PURE__ */ e.jsxs("div", { ref: me, className: te ? "grid gap-5 grid-cols-[minmax(0,1fr)]" : "h-full min-h-0", children: [
+    /* @__PURE__ */ e.jsx(
+      Nn,
+      {
+        task: n,
+        onFieldChange: h.setField,
+        descriptionValue: h.values.description,
+        checklist: c,
+        readOnly: !he,
+        currentUserName: ka(),
+        twoColumn: !te,
+        details: te ? null : /* @__PURE__ */ e.jsx(pa, { task: n, nameById: m.nameById, compact: !0 })
+      }
+    ),
+    te && /* @__PURE__ */ e.jsx("div", { className: "w-full grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5", children: /* @__PURE__ */ e.jsx(pa, { task: n, nameById: m.nameById }) })
+  ] }) : Dn(g) ? /* @__PURE__ */ e.jsx(
+    ya,
     {
-      ref: ae,
-      className: `grid gap-5 items-start ${ce ? "grid-cols-[minmax(0,1fr)]" : "grid-cols-[minmax(0,1fr)_330px] lt-1080:grid-cols-[minmax(0,1fr)]"}`,
-      children: [
-        /* @__PURE__ */ e.jsx(
-          Nn,
-          {
-            task: n,
-            onFieldChange: b.setField,
-            descriptionValue: b.values.description,
-            checklist: c,
-            readOnly: !be,
-            currentUserName: wa()
-          }
-        ),
-        /* @__PURE__ */ e.jsx(
-          "div",
-          {
-            className: ce ? "w-full grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5" : "w-full lt-1080:grid lt-1080:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] lt-1080:gap-3.5",
-            children: /* @__PURE__ */ e.jsx(vn, { task: n, nameById: f.nameById })
-          }
-        )
-      ]
-    }
-  ) : Tn(v) ? /* @__PURE__ */ e.jsx(
-    ha,
-    {
-      code: v,
+      code: g,
       onRemoveFeature: Vt,
-      pickerEntries: A,
-      onPickFeature: I,
-      canRemove: be && !(R != null && R.isCore),
-      canAdd: be
+      pickerEntries: v,
+      onPickFeature: k,
+      canRemove: he && !(K != null && K.isCore),
+      canAdd: he
     }
-  ) : /* @__PURE__ */ e.jsx(p.Suspense, { fallback: /* @__PURE__ */ e.jsx(Ce, { className: "h-48 w-full" }), children: R != null && R.component ? /* @__PURE__ */ e.jsx(
-    R.component,
+  ) : /* @__PURE__ */ e.jsx(p.Suspense, { fallback: /* @__PURE__ */ e.jsx(Ce, { className: "h-48 w-full" }), children: K != null && K.component ? /* @__PURE__ */ e.jsx(
+    K.component,
     {
-      taskId: l,
+      taskId: o,
       task: n,
-      form: b,
-      nameById: f.nameById,
-      onOpenSubtask: V,
-      readOnly: !be
+      form: h,
+      nameById: m.nameById,
+      onOpenSubtask: _,
+      readOnly: !he
     }
   ) : /* @__PURE__ */ e.jsx(
-    ha,
+    ya,
     {
-      code: v,
+      code: g,
       onRemoveFeature: Vt,
-      pickerEntries: A,
-      onPickFeature: I,
-      canRemove: be && !(R != null && R.isCore),
-      canAdd: be
+      pickerEntries: v,
+      onPickFeature: k,
+      canRemove: he && !(K != null && K.isCore),
+      canAdd: he
     }
-  ) }), Ye = x && ((u == null ? void 0 : u.status) === 404 || (u == null ? void 0 : u.status) === 403) ? u.status : null, _t = i ? /* @__PURE__ */ e.jsxs("div", { className: "p-8 space-y-4", children: [
+  ) }), _e = d && ((u == null ? void 0 : u.status) === 404 || (u == null ? void 0 : u.status) === 403) ? u.status : null, Ot = l ? /* @__PURE__ */ e.jsxs("div", { className: "p-8 space-y-4", children: [
     /* @__PURE__ */ e.jsx(Ce, { className: "h-8 w-1/3" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-20 w-full" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-64 w-full" })
-  ] }) : Ye ? /* @__PURE__ */ e.jsx(
-    ys,
+  ] }) : _e ? /* @__PURE__ */ e.jsx(
+    bs,
     {
-      variant: Ye === 404 ? "error" : "locked",
-      icon: Ye === 404 ? /* @__PURE__ */ e.jsx("i", { className: "fa fa-magnifying-glass" }) : void 0,
-      title: Ye === 404 ? ue("Tasks:Detail:NotFound:Title", "Bu görev bulunamadı") : ue("Tasks:Detail:Forbidden:Title", "Bu görevi görüntüleyemezsiniz"),
-      description: Ye === 404 ? ue("Tasks:Detail:NotFound:Body", "Görev silinmiş ya da bağlantı eskimiş olabilir.") : gs(u),
+      variant: _e === 404 ? "error" : "locked",
+      icon: _e === 404 ? /* @__PURE__ */ e.jsx("i", { className: "fa fa-magnifying-glass" }) : void 0,
+      title: _e === 404 ? xe("Tasks:Detail:NotFound:Title", "Bu görev bulunamadı") : xe("Tasks:Detail:Forbidden:Title", "Bu görevi görüntüleyemezsiniz"),
+      description: _e === 404 ? xe("Tasks:Detail:NotFound:Body", "Görev silinmiş ya da bağlantı eskimiş olabilir.") : ys(u),
       action: s === "page" ? /* @__PURE__ */ e.jsx(re, { asChild: !0, size: "sm", children: /* @__PURE__ */ e.jsxs("a", { href: "/Tasks", children: [
         /* @__PURE__ */ e.jsx("i", { className: "fa fa-arrow-left", "aria-hidden": "true" }),
-        ue("Tasks:Detail:BackToList", "Görevlere dön")
-      ] }) }) : /* @__PURE__ */ e.jsx(re, { variant: "secondary", size: "sm", onClick: P, children: ue("Common:Close", "Kapat") })
+        xe("Tasks:Detail:BackToList", "Görevlere dön")
+      ] }) }) : /* @__PURE__ */ e.jsx(re, { variant: "secondary", size: "sm", onClick: B, children: xe("Common:Close", "Kapat") })
     }
-  ) : x && !n ? (
+  ) : d && !n ? (
     /* Yalnız İLK yükleme hatası. Görev ekrandayken düşen tazeleme (odak dönüşü, kayıt sonrası
        yeniden çekme; oturum düşünce 401) formu sökmez: yazılanlar görünür kalır, sonraki
        başarılı tazeleme forma işlenir (useTaskForm rebase). */
     /* @__PURE__ */ e.jsxs("div", { className: "p-12 text-center flex flex-col items-center gap-3", children: [
       /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-triangle-exclamation text-3xl text-warning" }),
       /* @__PURE__ */ e.jsx("p", { className: "text-text-secondary font-medium", children: "Görev detayları yüklenemedi." }),
-      /* @__PURE__ */ e.jsx(vs, { onRetry: h })
+      /* @__PURE__ */ e.jsx(gs, { onRetry: b })
     ] })
-  ) : /* @__PURE__ */ e.jsxs("div", { ref: Gt, className: "flex flex-col flex-1 min-h-0 bg-surface-base", children: [
+  ) : /* @__PURE__ */ e.jsxs("div", { ref: Ye, className: "flex flex-col flex-1 min-h-0 bg-surface-base", children: [
     /* @__PURE__ */ e.jsx(
-      fn,
+      hn,
       {
         task: n,
         presentation: s,
-        onClose: P,
-        isFullscreen: M,
+        onClose: B,
+        isFullscreen: L,
         onToggleFullscreen: C,
-        onFieldChange: b.setField,
-        statusValue: b.values.status,
+        onFieldChange: h.setField,
+        statusValue: h.values.status,
         boardColumns: y,
-        boardColumnValue: b.values.boardColumnId,
+        boardColumnValue: h.values.boardColumnId,
         titleValue: n == null ? void 0 : n.title,
-        titleError: b.errors.title,
-        isPrivateValue: b.values.isPrivate,
-        isFavorite: Y,
-        onToggleFavorite: rs,
-        isWatched: J,
-        onToggleWatch: is,
-        onDuplicate: ls,
-        onCancelTask: cs,
-        onDelete: ds,
-        onOpenTransfer: (k) => G({ mode: k }),
-        onExportPdf: ns,
-        canEdit: be,
+        titleError: h.errors.title,
+        isPrivateValue: h.values.isPrivate,
+        isFavorite: G,
+        onToggleFavorite: ss,
+        isWatched: Z,
+        onToggleWatch: ns,
+        onDuplicate: is,
+        onCancelTask: os,
+        onDelete: cs,
+        onOpenTransfer: (w) => q({ mode: w }),
+        onExportPdf: rs,
+        canEdit: he,
         canChangeStatus: ms,
-        canDelete: fs
+        canDelete: ps
       }
     ),
-    /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-h-0 overflow-y-auto custom-scrollbar", children: [
+    /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar", children: [
       /* @__PURE__ */ e.jsx(
         bn,
         {
           task: n,
-          assigneeOptions: ne("Platform.Tasks.Assign") ? f.options : f.options.filter((k) => {
-            var T, F;
-            return k.value === ((F = (T = window == null ? void 0 : window.abp) == null ? void 0 : T.currentUser) == null ? void 0 : F.id) || k.value === (n == null ? void 0 : n.assigneeId);
+          assigneeOptions: ne("Platform.Tasks.Assign") ? m.options : m.options.filter((w) => {
+            var S, A;
+            return w.value === ((A = (S = window == null ? void 0 : window.abp) == null ? void 0 : S.currentUser) == null ? void 0 : A.id) || w.value === (n == null ? void 0 : n.assigneeId);
           }),
-          projectOptions: N.options,
-          onFieldChange: b.setField,
-          statusValue: b.values.status,
-          boardColumns: y,
-          boardColumnValue: b.values.boardColumnId,
-          priorityValue: b.values.priority,
-          assigneeValue: b.values.assigneeId,
-          projectValue: b.values.projectId,
-          dueDateValue: b.values.dueDate,
-          startDateValue: b.values.startDate,
-          startDateError: b.errors.startDate,
-          dueDateError: b.errors.dueDate,
-          tagsValue: b.values.tagNames,
-          progressPercent: Ge,
-          progressNote: `${qe}/${xe.length} madde`,
-          onOpenTransfer: (k) => G({ mode: k }),
-          readOnly: !be
+          projectOptions: j.options,
+          onFieldChange: h.setField,
+          statusValue: h.values.status,
+          priorityValue: h.values.priority,
+          assigneeValue: h.values.assigneeId,
+          projectValue: h.values.projectId,
+          dueDateValue: h.values.dueDate,
+          startDateValue: h.values.startDate,
+          startDateError: h.errors.startDate,
+          dueDateError: h.errors.dueDate,
+          tagsValue: h.values.tagNames,
+          progressPercent: st,
+          progressNote: `${ve}/${ee.length} madde`,
+          onOpenTransfer: (w) => q({ mode: w }),
+          readOnly: !he
         }
       ),
-      /* @__PURE__ */ e.jsxs("div", { className: "flex items-stretch min-w-0", children: [
+      /* @__PURE__ */ e.jsxs("div", { className: "flex flex-1 min-h-[380px] items-stretch min-w-0", children: [
         s === "page" && /* @__PURE__ */ e.jsx(
-          gn,
+          vn,
           {
-            activeTab: v,
-            onTabChange: D,
-            orderedTabs: j.orderedTabs,
-            draggingCode: j.draggingCode,
-            onDragStart: j.handleDragStart,
-            onDragEnd: j.handleDragEnd,
-            onReorderTo: j.reorderTo,
-            onReorderDrop: () => pe.info("Sekme sırası güncellendi."),
-            pickerEntries: A,
-            onPickFeature: I,
-            counts: z,
-            canAdd: be
+            activeTab: g,
+            onTabChange: T,
+            orderedTabs: V.orderedTabs,
+            draggingCode: V.draggingCode,
+            onDragStart: V.handleDragStart,
+            onDragEnd: V.handleDragEnd,
+            onReorderTo: V.reorderTo,
+            onReorderDrop: () => ue.info("Sekme sırası güncellendi."),
+            pickerEntries: v,
+            onPickFeature: k,
+            counts: E,
+            canAdd: he
           }
         ),
-        /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col min-w-0 flex-1", children: [
+        /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col min-w-0 min-h-0 flex-1", children: [
           /* @__PURE__ */ e.jsx("div", { className: s === "page" ? "gte-861:hidden" : "", children: /* @__PURE__ */ e.jsx(
-            yn,
+            gn,
             {
-              activeTab: v,
-              onTabChange: D,
-              orderedTabs: j.orderedTabs,
-              draggingCode: j.draggingCode,
-              onDragStart: j.handleDragStart,
-              onDragEnd: j.handleDragEnd,
-              onReorderTo: j.reorderTo,
-              onReorderDrop: () => pe.info("Sekme sırası güncellendi."),
-              pickerEntries: A,
-              onPickFeature: I,
-              counts: z,
-              isDirty: b.isDirty,
-              canAdd: be
+              activeTab: g,
+              onTabChange: T,
+              orderedTabs: V.orderedTabs,
+              draggingCode: V.draggingCode,
+              onDragStart: V.handleDragStart,
+              onDragEnd: V.handleDragEnd,
+              onReorderTo: V.reorderTo,
+              onReorderDrop: () => ue.info("Sekme sırası güncellendi."),
+              pickerEntries: v,
+              onPickFeature: k,
+              counts: E,
+              isDirty: h.isDirty,
+              canAdd: he
             }
           ) }),
-          /* @__PURE__ */ e.jsx("div", { className: "flex-1 min-h-[420px] px-6 py-[22px] lt-860:px-4 bg-surface-raised", children: bs })
+          /* @__PURE__ */ e.jsx("div", { className: "flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 py-4 lt-860:px-4 bg-surface-raised", children: fs })
         ] })
       ] })
     ] }),
@@ -6921,26 +6914,26 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       wn,
       {
         lastSavedAt: n == null ? void 0 : n.lastModificationTime,
-        isDirty: b.isDirty,
+        isDirty: h.isDirty,
         isSaving: $,
-        justSaved: X,
-        onCancel: P,
-        onSave: at,
+        justSaved: se,
+        onCancel: B,
+        onSave: rt,
         sticky: s === "page"
       }
     )
-  ] }), Ot = /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+  ] }), Qt = /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     /* @__PURE__ */ e.jsx(
       En,
       {
-        open: !!L,
-        mode: (L == null ? void 0 : L.mode) ?? "move",
-        onClose: () => G(null),
-        onConfirm: ps,
-        projectOptions: N.options,
-        currentProjectId: b.values.projectId,
-        counts: z,
-        onCreateProject: us
+        open: !!z,
+        mode: (z == null ? void 0 : z.mode) ?? "move",
+        onClose: () => q(null),
+        onConfirm: us,
+        projectOptions: j.options,
+        currentProjectId: h.values.projectId,
+        counts: E,
+        onCreateProject: xs
       }
     ),
     U && /* @__PURE__ */ e.jsx(
@@ -6948,57 +6941,57 @@ function Za({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       {
         subtaskId: U,
         parentCode: n == null ? void 0 : n.code,
-        onClose: () => V(null),
-        onOpenFull: (k) => {
-          V(null), ee(k);
+        onClose: () => _(null),
+        onOpenFull: (w) => {
+          _(null), ce(w);
         },
-        onDeleted: () => m.invalidateQueries({ queryKey: ["task-detail", l] }),
-        currentUserName: wa()
+        onDeleted: () => f.invalidateQueries({ queryKey: ["task-detail", o] }),
+        currentUserName: ka()
       }
     ),
     /* @__PURE__ */ e.jsx(
-      At,
+      Kt,
       {
-        open: d.pendingClose,
+        open: x.pendingClose,
         isSaving: $,
-        errorText: O ? ue("Common:Unsaved:SaveFailed", "Kaydedilemedi. Düzenlemeye dönebilir ya da değişiklikleri atabilirsiniz.") : void 0,
-        onStay: ts,
-        onDiscard: as,
-        onSave: ss
+        errorText: O ? xe("Common:Unsaved:SaveFailed", "Kaydedilemedi. Düzenlemeye dönebilir ya da değişiklikleri atabilirsiniz.") : void 0,
+        onStay: es,
+        onDiscard: ts,
+        onSave: as
       }
     )
   ] });
   return s === "page" ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col w-full min-h-[calc(100vh-54px)] border-y border-subtle bg-surface-base", children: _t }),
-    Ot
+    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col w-full min-h-[calc(100vh-54px)] border-y border-subtle bg-surface-base", children: Ot }),
+    Qt
   ] }) : /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-    /* @__PURE__ */ e.jsx(It, { open: !0, onOpenChange: (k) => {
-      k || P();
+    /* @__PURE__ */ e.jsx(zt, { open: !0, onOpenChange: (w) => {
+      w || B();
     }, children: /* @__PURE__ */ e.jsx(
-      Ft,
+      Lt,
       {
         title: n != null && n.title ? `Görev Detayı: ${n.title}` : "Görev Detayı",
-        fullscreen: M,
-        className: M ? "p-0 rounded-xl border border-default shadow-xl short:h-[100svh]" : "w-[min(96vw,1180px)] max-w-none p-0 rounded-[18px] border border-default shadow-xl short:h-[100svh]",
-        onInteractOutside: (k) => {
-          var T, F;
-          k.preventDefault(), !(L || U || d.pendingClose) && ((F = (T = k.target) == null ? void 0 : T.closest) != null && F.call(T, "[data-apya-overlay]") || P());
+        fullscreen: L,
+        className: L ? "p-0 rounded-xl border border-default shadow-xl short:h-[100svh]" : "w-[min(96vw,1180px)] h-[min(calc(100svh-24px),1000px)] max-w-none p-0 rounded-[18px] border border-default shadow-xl short:h-[100svh]",
+        onInteractOutside: (w) => {
+          var S, A;
+          w.preventDefault(), !(z || U || x.pendingClose) && ((A = (S = w.target) == null ? void 0 : S.closest) != null && A.call(S, "[data-apya-overlay]") || B());
         },
-        onEscapeKeyDown: (k) => {
-          if (L || U) {
-            k.preventDefault();
+        onEscapeKeyDown: (w) => {
+          if (z || U) {
+            w.preventDefault();
             return;
           }
           if (document.querySelector(".modal.show")) {
-            k.preventDefault();
+            w.preventDefault();
             return;
           }
-          k.preventDefault(), P();
+          w.preventDefault(), B();
         },
-        children: _t
+        children: Ot
       }
     ) }),
-    Ot
+    Qt
   ] });
 }
 function Jn(t) {
@@ -7010,28 +7003,28 @@ function Zn() {
     W.getSnapshot,
     () => null
   );
-  return t ? /* @__PURE__ */ e.jsx(js, { name: "task-detail", fallback: (s) => /* @__PURE__ */ e.jsx(Xn, { ...s }), children: /* @__PURE__ */ e.jsx(ei, { taskId: t }) }) : null;
+  return t ? /* @__PURE__ */ e.jsx(vs, { name: "task-detail", fallback: (s) => /* @__PURE__ */ e.jsx(Xn, { ...s }), children: /* @__PURE__ */ e.jsx(ei, { taskId: t }) }) : null;
 }
 function Xn(t) {
   const s = () => {
     var a;
-    Kt(), W.close(), (a = window.apya) != null && a.taskDetailV3Enabled ? W.emitResultIfChanged() : W.emitResult();
+    Gt(), W.close(), (a = window.apya) != null && a.taskDetailV3Enabled ? W.emitResultIfChanged() : W.emitResult();
   };
-  return /* @__PURE__ */ e.jsx(It, { open: !0, onOpenChange: (a) => {
+  return /* @__PURE__ */ e.jsx(zt, { open: !0, onOpenChange: (a) => {
     a || s();
   }, children: /* @__PURE__ */ e.jsx(
-    Ft,
+    Lt,
     {
-      title: ue("Common:SectionError:Title", "Bu bölüm gösterilemedi"),
+      title: xe("Common:SectionError:Title", "Bu bölüm gösterilemedi"),
       className: "w-full max-w-[480px] h-auto tablet:min-h-0 justify-center p-6",
-      children: /* @__PURE__ */ e.jsx(Ns, { ...t, onClose: s })
+      children: /* @__PURE__ */ e.jsx(js, { ...t, onClose: s })
     }
   ) });
 }
 function ei({ taskId: t }) {
   var s;
-  return (s = window.apya) != null && s.taskDetailV3Enabled ? /* @__PURE__ */ e.jsx(dt, { children: /* @__PURE__ */ e.jsx(
-    Za,
+  return (s = window.apya) != null && s.taskDetailV3Enabled ? /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
+    Ja,
     {
       taskId: t,
       presentation: "modal",
@@ -7040,8 +7033,8 @@ function ei({ taskId: t }) {
       }
     },
     t
-  ) }) : /* @__PURE__ */ e.jsx(dt, { children: /* @__PURE__ */ e.jsx(
-    Ha,
+  ) }) : /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
+    Qa,
     {
       taskId: t,
       presentation: "modal",
@@ -7052,7 +7045,7 @@ function ei({ taskId: t }) {
     t
   ) });
 }
-function Xa() {
+function Za() {
   var a;
   try {
     const r = new URLSearchParams(window.location.search).get("taskui");
@@ -7063,45 +7056,45 @@ function Xa() {
   return s === "v1" || s === "v2" ? s : "v3";
 }
 function ti() {
-  return Xa() === "v2";
+  return Za() === "v2";
 }
 function ai() {
-  return Xa() === "v3";
+  return Za() === "v3";
 }
 window.apya = window.apya || {};
 window.apya.taskDetailV3Enabled = ai();
 window.apya.taskDetailV2Enabled = ti() && !window.apya.taskDetailV3Enabled;
-const ka = {
+const Ca = {
   open: (t) => {
     W.open(t);
   },
   close: () => W.close(),
   onResult: (t) => W.onResult(t)
 };
-typeof window.apya._taskDetailFlush == "function" ? window.apya._taskDetailFlush(ka) : window.apya.taskDetail = ka;
-function Ca() {
+typeof window.apya._taskDetailFlush == "function" ? window.apya._taskDetailFlush(Ca) : window.apya.taskDetail = Ca;
+function Ta() {
   let t = document.getElementById("task-detail-island");
   if (t || (t = document.createElement("div"), t.id = "task-detail-island", document.body.appendChild(t)), t._reactRoot || (t._reactRoot = Da(t, "task-detail", /* @__PURE__ */ e.jsx(Zn, {}))), window.apya.taskDetailV2Enabled || window.apya.taskDetailV3Enabled) {
-    const s = Fa();
+    const s = Ia();
     s && W.open(s);
   }
 }
-document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Ca) : Ca();
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Ta) : Ta();
 function si({ taskId: t }) {
   var a;
   const s = () => {
     window.history.length > 1 ? window.history.back() : window.location.href = "/Tasks";
   };
-  return (a = window.apya) != null && a.taskDetailV3Enabled ? /* @__PURE__ */ e.jsx(dt, { children: /* @__PURE__ */ e.jsx(
-    Za,
+  return (a = window.apya) != null && a.taskDetailV3Enabled ? /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
+    Ja,
     {
       taskId: t,
       presentation: "page",
       onClose: s,
       switchToTask: Jn
     }
-  ) }) : /* @__PURE__ */ e.jsx(dt, { children: /* @__PURE__ */ e.jsx(
-    Ha,
+  ) }) : /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
+    Qa,
     {
       taskId: t,
       presentation: "page",
@@ -7109,8 +7102,8 @@ function si({ taskId: t }) {
     }
   ) });
 }
-const Dt = document.getElementById("task-detail-page-island");
-if (Dt) {
-  const t = Dt.getAttribute("data-task-id");
-  t && Da(Dt, "task-detail-page", /* @__PURE__ */ e.jsx(si, { taskId: t }));
+const $t = document.getElementById("task-detail-page-island");
+if ($t) {
+  const t = $t.getAttribute("data-task-id");
+  t && Da($t, "task-detail-page", /* @__PURE__ */ e.jsx(si, { taskId: t }));
 }

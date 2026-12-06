@@ -16,3 +16,15 @@ describe('TaskSidePanelV3 · izleyenler', () => {
         expect(screen.getByText('Kimse izlemiyor')).toBeInTheDocument();
     });
 });
+
+// 2026-12-06 · Genel sekmesi iki sütunken kayıt bilgisi tek şerit (sağ sütun yorumlara kaldı).
+describe('TaskSidePanelV3 · compact şerit', () => {
+    it('oluşturan ve izleyenleri tek şeritte gösterir, boş tip/sprint basılmaz', () => {
+        render(<TaskSidePanelV3 compact task={{ creatorName: 'Ayşe Kaya', watcherNames: ['Can Öztürk'] }} />);
+        const strip = screen.getByLabelText('Kayıt bilgisi');
+        expect(strip).toHaveTextContent('Ayşe Kaya');
+        expect(strip).toHaveTextContent('Can Öztürk');
+        expect(screen.queryByText('Sprint')).not.toBeInTheDocument();
+        expect(screen.queryByText('Detaylar')).not.toBeInTheDocument();
+    });
+});
