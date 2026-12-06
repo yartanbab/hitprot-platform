@@ -133,7 +133,7 @@ export function TaskDetailHeaderV3({
     ].filter((item) => item.allowed !== false);
 
     return (
-        <header ref={setRootEl} className="shrink-0 px-6 lt-860:px-4 pt-[18px] pb-4 border-b border-subtle bg-surface-base">
+        <header ref={setRootEl} className="shrink-0 px-6 lt-860:px-4 pt-3 pb-2.5 border-b border-subtle bg-surface-base">
             <div className="flex items-start justify-between gap-4">
 
                 {/* ---- Sol: rozetler ---- */}
@@ -313,7 +313,7 @@ export function TaskDetailHeaderV3({
                 Başlık daha önce sol sütunun içindeydi; sağdaki 3-4 aksiyon düğmesi
                 kadar dar kalıyordu ve dar ekranda iki-üç satıra kırılıyordu. Kendi
                 satırına alınınca modalın tamamı kadar genişler. */}
-            <div className="flex items-center gap-2 min-w-0 mt-[9px]">
+            <div className="flex items-center gap-2 min-w-0 mt-1">
                 {/* Değer HER TUŞTA forma yazılır (onInput): yalnız odak çıkışında yazılsaydı
                     başlık odaktayken Esc'e basınca form "temiz" görünür, modal uyarısız
                     kapanır, yazılan kaybolurdu. İmleç oynamaz, çünkü çocuk metin
@@ -332,7 +332,7 @@ export function TaskDetailHeaderV3({
                     spellCheck={false}
                     onInput={canEdit ? (e) => onFieldChange('title', e.currentTarget.textContent.trim()) : undefined}
                     onBlur={canEdit ? (e) => onFieldChange('title', e.currentTarget.textContent.trim()) : undefined}
-                    className={`flex-1 min-w-0 text-[24px] lt-560:text-[20px] font-extrabold tracking-[-.025em] leading-[1.2] text-text-primary px-2 -ml-2 py-[3px] rounded-[9px] border ${
+                    className={`flex-1 min-w-0 text-[22px] lt-560:text-[20px] font-extrabold tracking-[-.025em] leading-[1.2] text-text-primary px-2 -ml-2 py-[3px] rounded-[9px] border ${
                         titleError ? 'border-negative' : 'border-transparent'
                     } ${
                         canEdit

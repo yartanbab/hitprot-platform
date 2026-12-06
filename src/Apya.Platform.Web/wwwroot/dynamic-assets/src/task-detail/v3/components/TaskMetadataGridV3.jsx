@@ -1,7 +1,6 @@
 import React, { useId, useState } from 'react';
 import * as Popover from '@radix-ui/react-popover';
 import {
-    statusOf, statusChoices, activeStatusChoice,
     PRIORITY_META, SELECTABLE_PRIORITIES, priorityOf,
     initialsOf, avatarColorOf, dueUrgency,
 } from '../taskMetaV3';
@@ -28,8 +27,8 @@ function PopoverItem({ children }) {
 
 function Cell({ label, children }) {
     return (
-        <div className="flex flex-col gap-[7px] min-w-0">
-            <span className="text-[10.5px] font-bold uppercase tracking-[.08em] text-text-tertiary select-none">
+        <div className="flex flex-col gap-1 min-w-0">
+            <span className="text-[10.5px] font-bold uppercase tracking-[.08em] text-text-tertiary select-none truncate" title={label}>
                 {label}
             </span>
             {children}
@@ -64,9 +63,6 @@ export function TaskMetadataGridV3({
     projectOptions = [],
     onFieldChange = () => {},
     statusValue,
-    /* Projenin kanban kolonları (useBoardColumns): özel kolon da bir durum seçeneğidir. */
-    boardColumns,
-    boardColumnValue,
     priorityValue,
     assigneeValue,
     projectValue,
@@ -96,16 +92,10 @@ export function TaskMetadataGridV3({
        olur ve düğüm yerine oturur. Bkz. dialogPortalContainer. */
     const [rootEl, setRootEl] = useState(null);
 
+    /* Durum burada DÜZENLENMEZ (2026-12-06): başlıktaki durum çipi tek kontrol —
+       ızgaradaki ikinci "Durum" alanı bir satır yer kaplıyordu. Yalnız son tarih
+       aciliyeti için okunur. */
     const currentStatus = statusValue ?? task.status;
-    const choices = statusChoices(boardColumns);
-    const activeChoice = activeStatusChoice(choices, currentStatus,
-        boardColumnValue === undefined ? task.boardColumnId : boardColumnValue);
-    /* Renk/ikon temel durumdan, ad seçili kolondan (sistem kolonu da yeniden adlandırılabilir). */
-    const status = { ...statusOf(currentStatus), ...(activeChoice ? { label: activeChoice.label } : {}) };
-    const pickStatus = (c) => {
-        onFieldChange('status', c.status);
-        onFieldChange('boardColumnId', c.boardColumnId);
-    };
     const priority = priorityOf(priorityValue ?? task.priority);
     const assigneeId = assigneeValue ?? task.assigneeId ?? null;
     const projectId = projectValue ?? task.projectId ?? null;
@@ -130,14 +120,18 @@ export function TaskMetadataGridV3({
     };
 
     return (
-        <div ref={setRootEl} className="px-6 lt-860:px-4 py-[18px] border-b border-subtle bg-surface-base">
+        <div ref={setRootEl} className="shrink-0 px-6 lt-860:px-4 py-3 border-b border-subtle bg-surface-base">
             {/* <fieldset disabled> içindeki her düğme/girdi yerel olarak kilitlenir; popover
                 tetikleyicileri de düğme olduğu için açılmaz. */}
             <fieldset
                 disabled={readOnly}
                 className="m-0 p-0 border-0 min-w-0 [&:disabled_label]:pointer-events-none [&_:disabled]:pointer-events-none [&:disabled_.fa-chevron-down]:hidden"
             >
-            <div className="grid grid-cols-4 lt-860:grid-cols-2 lt-560:grid-cols-1 gap-y-5 gap-x-6">
+            {/* Geniş pencerede TEK SATIR (8 hücre): 15" dizüstünde ızgara gövdenin yarısını
+                kaplıyor, yorumlar ancak kaydırınca görünüyordu. Tarih hücreleri yerel tarih
+                girdisi kırpılmasın diye 142px'in altına inmez; ad/proje kısalır (truncate).
+                ≤1240px pencerede 4 sütun (2 satır), ≤860 2, ≤560 1. */}
+            <div className="grid grid-cols-[minmax(0,1.1fr)_minmax(142px,1.1fr)_minmax(142px,1.1fr)_minmax(0,1fr)_minmax(0,.7fr)_minmax(0,.9fr)_minmax(0,1.5fr)_minmax(0,1fr)] lt-1240:grid-cols-4 lt-860:grid-cols-2 lt-560:grid-cols-1 gap-y-3 gap-x-4">
 
                 {/* 1 — Sorumlu */}
                 <Cell label="Sorumlu">
@@ -250,7 +244,7 @@ export function TaskMetadataGridV3({
                             <span className="font-mono text-[15px] font-extrabold tracking-[-.02em] text-text-primary">
                                 %{progressPercent}
                             </span>
-                            <span className="text-[11px] font-medium text-text-tertiary">{progressNote}</span>
+                            <span className="text-[11px] font-medium text-text-tertiary truncate">{progressNote}</span>
                         </div>
                         <div className="h-1.5 rounded-full bg-neutral-subtle overflow-hidden">
                             <div
@@ -258,49 +252,6 @@ export function TaskMetadataGridV3({
                                 style={{ width: `${progressPercent}%` }}
                             />
                         </div>
-                    </div>
-                </Cell>
-
-                {/* 5 — Durum */}
-                <Cell label="Durum">
-                    <div className="flex items-center h-8">
-                        <Popover.Root modal>
-                            <Popover.Trigger asChild>
-                                <button
-                                    type="button"
-                                    className={`flex items-center gap-[7px] h-[26px] px-2.5 rounded-[7px] text-[12.5px] font-bold cursor-pointer ${status.bg} ${status.fg}`}
-                                >
-                                    <i className={`fa-solid ${status.icon} text-[11px]`} />
-                                    <span>{status.label}</span>
-                                    <i className="fa-solid fa-chevron-down text-[8px] opacity-60" />
-                                </button>
-                            </Popover.Trigger>
-                            <Popover.Portal container={dialogPortalContainer(rootEl)}>
-                                <Popover.Content sideOffset={6} align="start" className={`${POPOVER_CLS} w-[196px]`}>
-                                    <div className="px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary">
-                                        Durumu değiştir
-                                    </div>
-                                    {choices.map((c) => {
-                                        const active = activeChoice?.key === c.key;
-                                        return (
-                                            <PopoverItem key={c.key}>
-                                                <button
-                                                    type="button"
-                                                    onClick={() => pickStatus(c)}
-                                                    className={`flex items-center gap-[9px] w-full px-[9px] py-[7px] rounded-[9px] text-[12.5px] font-semibold text-left cursor-pointer ${
-                                                        active ? 'bg-primary-subtle text-primary' : 'text-text-primary hover:bg-surface-hover'
-                                                    }`}
-                                                >
-                                                    <span className={`h-2 w-2 rounded-full ${c.dot}`} />
-                                                    <span className="flex-1">{c.label}</span>
-                                                    {active && <i className="fa-solid fa-check text-[10px]" />}
-                                                </button>
-                                            </PopoverItem>
-                                        );
-                                    })}
-                                </Popover.Content>
-                            </Popover.Portal>
-                        </Popover.Root>
                     </div>
                 </Cell>
 

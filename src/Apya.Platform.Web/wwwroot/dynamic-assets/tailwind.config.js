@@ -32,6 +32,7 @@ export default {
            bile dardır. Modallerin oradaki dikey payı israf olmasın diye. */
         short: { raw: '(max-height: 560px)' },
         /* Görev detayı V4 duyarlılık tablosu (handoff §Duyarlılık) */
+        'lt-1240': { max: '1240px' }, // metadata tek satır (8) → 4 sütun
         'lt-1080': { max: '1080px' }, // Genel tek kolon; Detaylar ızgaraya döner
         'lt-860':  { max: '860px' },  // metadata 4→2, sol ray gizlenir, padding 24→16
         'lt-560':  { max: '560px' },  // metadata 2→1, footer "Son kayıt" gizlenir, başlık 24→20
