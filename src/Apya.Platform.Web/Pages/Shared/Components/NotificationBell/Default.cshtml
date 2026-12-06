@@ -11,6 +11,11 @@
             <h6 class="mb-0">Bildirimler</h6>
             <a href="#" id="mark-all-as-read" class="text-xs">Tümünü oku</a>
         </li>
+        @* Okunan bildirim silinmez; "Tümü" onları geçmiş olarak (soluk) gösterir. *@
+        <li class="apya-notif-scope px-3 py-2 border-bottom" role="group" aria-label="Gösterilecek bildirimler">
+            <button type="button" class="btn btn-sm apya-notif-scope-btn active" data-scope="unread" aria-pressed="true">Okunmamış</button>
+            <button type="button" class="btn btn-sm apya-notif-scope-btn" data-scope="all" aria-pressed="false">Tümü</button>
+        </li>
         <li id="notification-items-list">
             @* Bildirimler JS ile buraya yüklenecek *@
             <div class="text-center p-4">
@@ -55,6 +60,13 @@
         transition: background var(--apya-motion-base) ease; }
     .notification-item:hover { background-color: var(--apya-surface-raised); }
     .notification-item.unread { background-color: var(--apya-surface-sunken); }
+    /* Okunmuş: geçmiş kaydı — başlık normal kalınlıkta ve ikincil renkte (kontrast AA içinde kalır). */
+    .notification-item.is-read .apya-notif-title { font-weight: 400; color: var(--apya-text-secondary); }
+
+    .apya-notif-scope { display: flex; gap: 0.25rem; }
+    .apya-notif-scope-btn { padding: 0.125rem 0.625rem; font-size: 0.75rem; border-radius: 999px;
+        color: var(--apya-text-secondary); background: transparent; border: 1px solid var(--apya-border-subtle); }
+    .apya-notif-scope-btn.active { color: #fff; background-color: var(--apya-accent-600); border-color: var(--apya-accent-600); }
 
     /* Aciliyet yalnız renkle değil, konumla da anlatılıyor (üstte "Önemli" bölümü). */
     .notification-item.sev-critical { border-left-color: var(--apya-negative-500); }
