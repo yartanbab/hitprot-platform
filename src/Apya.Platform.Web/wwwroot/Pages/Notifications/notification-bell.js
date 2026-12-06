@@ -10,6 +10,9 @@
     var $badge = $('#notification-unread-badge');
     var $container = $('#notification-items-list');
     var isListOpen = false;
+    // Panel kapsamı: 'unread' (varsayılan, rozetle aynı şeyi gösterir) ya da 'all'.
+    // Okunan bildirim silinmez; 'all' onu geçmiş olarak gösterir.
+    var scope = 'unread';
 
     // Aciliyet: sunucudaki NotificationSeverity ile aynı sıra (Info<Normal<High<Critical).
     var SEVERITY = { INFO: 1, NORMAL: 2, HIGH: 3, CRITICAL: 4 };
@@ -412,10 +415,27 @@
             isListOpen = false;
         });
 
+        // Kapsam düğmeleri panelin içinde: tıklama belgeye ulaşırsa Bootstrap paneli kapatır.
+        $(document).on('click', '#notification-list .apya-notif-scope-btn', function(e) {
+            e.preventDefault();
+            e.stopPropagation();
+            scope = $(this).data('scope');
+            $('#notification-list .apya-notif-scope-btn').each(function() {
+                var on = $(this).data('scope') === scope;
+                $(this).toggleClass('active', on).attr('aria-pressed', on ? 'true' : 'false');
+            });
+            fetchNotifications();
+        });
+
         $(document).on('click', '#notification-items-list .notification-item', function() {
             var id = $(this).data('id');
             var url = $(this).data('url');
             var service = getService();
+            // Zaten okunmuşsa yeniden işaretlemeye gerek yok; doğrudan kayda git.
+            if ($(this).hasClass('is-read')) {
+                if (url && url !== '#') { window.location.href = url; }
+                return;
+            }
             if (service) {
                 service.markAsRead(id).then(function() {
                     if (url && url !== '#') {
@@ -549,15 +569,22 @@
 
         // Aciliyet sıralı çekiliyor: kritik olan, daha yeni ama önemsiz olanın
         // altında kalmasın. Bölümlere ayırmayı istemci yapıyor.
-        service.getMyNotifications({
-            maxResultCount: 8,
-            isRead: false,
-            sort: 1 // Importance
-        }).then(function(result) {
+        // 'Tümü' kapsamında ise geçmiş akışı: en son olay üstte, okunmuşlar dahil.
+        var all = scope === 'all';
+        var input = { maxResultCount: all ? 15 : 8, sort: all ? 0 /* Recent */ : 1 /* Importance */ };
+        if (!all) { input.isRead = false; }
+
+        service.getMyNotifications(input).then(function(result) {
             $container.empty();
 
             if (result.items.length === 0) {
-                $container.append('<div class="apya-notif-empty">Okunmamış bildiriminiz yok.</div>');
+                $container.append($('<div class="apya-notif-empty"></div>')
+                    .text(all ? 'Henüz bildiriminiz yok.' : 'Okunmamış bildiriminiz yok.'));
+                return;
+            }
+
+            if (all) {
+                appendItems(result.items);
                 return;
             }
 
@@ -598,7 +625,8 @@
     // jQuery ile kurulup .text() kullanılıyor: başlık/gövde kullanıcı içeriği
     // (yorum metni, görev adı) taşıyor, şablon dizesine gömülmemeli.
     function buildItem(item) {
-        var $row = $('<div class="notification-item unread"></div>')
+        var $row = $('<div class="notification-item"></div>')
+            .addClass(item.isRead ? 'is-read' : 'unread')
             .addClass(severityClass(item.severity))
             .attr('data-id', item.id)
             .attr('data-url', item.deepLinkUrl || '#');

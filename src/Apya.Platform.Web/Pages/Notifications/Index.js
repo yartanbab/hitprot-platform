@@ -25,7 +25,7 @@ $(function () {
     var state = {
         skipCount: 0,
         category: null,
-        isRead: false,
+        isRead: null, // Tümü — okunanlar geçmiş olarak görünür kalır
         minSeverity: null,
         sort: 0,
         filter: ''

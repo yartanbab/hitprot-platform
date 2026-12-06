@@ -27,8 +27,9 @@
                         </div>
 
                         <select id="notif-read-filter" class="form-select form-select-sm w-auto" aria-label="Okunma durumu">
-                            <option value="">Tümü</option>
-                            <option value="false" selected>Okunmamış</option>
+                            @* Varsayılan Tümü: okunan bildirim silinmez, geçmiş olarak burada görünür kalır. *@
+                            <option value="" selected>Tümü</option>
+                            <option value="false">Okunmamış</option>
                             <option value="true">Okunmuş</option>
                         </select>
 
