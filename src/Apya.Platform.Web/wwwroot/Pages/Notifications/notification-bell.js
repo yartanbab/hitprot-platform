@@ -328,6 +328,9 @@
         // İzin önceden verilmişse abonelik sessizce kurulur / tazelenir.
         PUSH.sync();
 
+        // Uygulama açılışında okunmamışlar sağ üstte kart olarak (oturumda bir kez).
+        CARDS.startup();
+
         // --- SignalR Bağlantısı ---
         if (typeof signalR !== "undefined") {
             var connection = new signalR.HubConnectionBuilder()
@@ -338,7 +341,7 @@
             connection.on("ReceiveNotification", function(notificationDto) {
                 live = true;
                 refreshBadge();
-                notifyToast(notificationDto);
+                CARDS.show(notificationDto);
                 DESKTOP.show(notificationDto);
                 if (isListOpen) {
                     fetchNotifications();
@@ -504,32 +507,142 @@
         $cta.insertBefore('#notification-items-list');
     }
 
-    // Aciliyet toast biçimini seçer: kritik bir uyarı mavi bilgi kutusunda
-    // kaybolmasın, kritikte kendiliğinden kapanmasın.
-    // N-01 · Balon NE olduğunu söyler: başlık türün adı ("Sizden bahsedildi"), ileti kim/ne
-    // (bildirim gövdesi, ör. "admin, "X" görevinde sizden bahsetti: …"). Eskiden ileti yalnız başlık,
-    // başlık sabit "Yeni Bildirim"di. Gövde kullanıcı metni taşır (yorum) → HTML olarak kaçışlanır
-    // (abp.notify iletiyi innerHTML ile basar). Balona tıklamak kaydı açar.
-    function notifyToast(dto) {
-        var severity = dto.severity || 0;
-        var esc = (abp.utils && abp.utils.htmlEscape) || function (s) { return $('<div>').text(s).html(); };
-        var body = (dto.body || '').length > 160 ? dto.body.substring(0, 157) + '…' : (dto.body || '');
-        var message = esc(body || dto.title || '');
-        var title = esc(dto.title || 'Yeni Bildirim');
-        var options = dto.deepLinkUrl
-            ? { onclick: function () { window.location.href = dto.deepLinkUrl; } }
-            : {};
+    // ─── Bildirim kartları (sağ üst, alt alta) ─────────────────────────────────
+    // Bildirimler sistem balonlarından (abp.notify — "kaydedildi" vb., sağ alt) ayrı bir yığında,
+    // zilin hemen altında görünür: bildirim zile aittir. İki kaynak var:
+    //  1) Açılış: okunmamışların en önemlileri, oturumda BİR KEZ (MVC her sayfada yeniden yüklenir;
+    //     işaret sessionStorage'da, sekme kapanınca sıfırlanır → bir sonraki açılışta yine gösterilir).
+    //  2) Anlık (SignalR) gelen bildirim.
+    // Kartı kapatmak bildirimi OKUNDU YAPMAZ; okundu yalnız karta tıklayıp kayda gidince işaretlenir.
+    // Aciliyet: kritik kendiliğinden kapanmaz; yüksek 12 sn, diğerleri 8 sn (fare üstündeyken durur).
+    var CARDS = (function() {
+        var SS_SHOWN = 'apya.notif.startupShown';
+        var STARTUP_MAX = 3;     // açılışta en fazla bu kadar kart; fazlası tek "+N" kartında
+        var VISIBLE_MAX = 4;     // yığın bundan uzarsa en eski (kritik olmayan) kart düşer
+        var $stack = null;
 
-        if (severity >= SEVERITY.CRITICAL) {
-            abp.notify.error(message, title, $.extend({ sticky: true }, options));
-            return;
+        function stack() {
+            if ($stack && $stack.closest('body').length) { return $stack; }
+            $stack = $('<div id="apya-notif-cards" class="apya-ncards" role="region" aria-live="polite"></div>')
+                .attr('aria-label', 'Yeni bildirimler')
+                .appendTo(document.body);
+            position();
+            return $stack;
         }
-        if (severity >= SEVERITY.HIGH) {
-            abp.notify.warn(message, title, options);
-            return;
+
+        // Yığın zilin altına hizalanır; başlık yüksekliği temaya/ekrana göre değişiyor.
+        function position() {
+            if (!$stack) { return; }
+            var bell = document.getElementById('notification-bell-container');
+            var top = bell ? Math.round(bell.getBoundingClientRect().bottom) + 8 : 72;
+            $stack.css('top', Math.max(top, 8) + 'px');
         }
-        abp.notify.info(message, title, options);
-    }
+        $(window).on('resize', position);
+
+        function lifetime(severity) {
+            if (severity >= SEVERITY.CRITICAL) { return 0; }
+            return severity >= SEVERITY.HIGH ? 12000 : 8000;
+        }
+
+        function dismiss($card) {
+            window.clearTimeout($card.data('timer'));
+            $card.addClass('is-leaving');
+            window.setTimeout(function() { $card.remove(); }, 200);
+        }
+
+        function arm($card, ms) {
+            if (!ms) { return; }
+            var start = function() { $card.data('timer', window.setTimeout(function() { dismiss($card); }, ms)); };
+            $card.on('mouseenter focusin', function() { window.clearTimeout($card.data('timer')); });
+            $card.on('mouseleave focusout', start);
+            start();
+        }
+
+        function trim() {
+            var $cards = stack().children('.apya-ncard:not(.is-leaving)');
+            var extra = $cards.length - VISIBLE_MAX;
+            $cards.not('.sev-critical').slice(0, Math.max(extra, 0)).each(function() { dismiss($(this)); });
+        }
+
+        // Metin .text() ile basılır: başlık/gövde kullanıcı içeriği (yorum, görev adı) taşır.
+        function show(dto) {
+            var severity = dto.severity || 0;
+            var body = (dto.body || '').length > 160 ? dto.body.substring(0, 157) + '…' : (dto.body || '');
+            var $card = $('<div class="apya-ncard" role="article"></div>').addClass(severityClass(severity));
+
+            var $main = $('<button type="button" class="apya-ncard-main"></button>');
+            $main.append($('<span class="apya-ncard-icon" aria-hidden="true"></span>')
+                .append($('<i></i>').addClass(dto.icon || 'fa fa-bell')));
+            var $text = $('<span class="apya-ncard-text"></span>');
+            $text.append($('<span class="apya-ncard-title"></span>').text(dto.title || 'Yeni bildirim'));
+            if (body) { $text.append($('<span class="apya-ncard-body"></span>').text(body)); }
+            var when = dto.lastOccurredAt || dto.creationTime;
+            if (when && window.moment) {
+                $text.append($('<span class="apya-ncard-time"></span>').text(moment(when).fromNow()));
+            }
+            $main.append($text);
+
+            $main.on('click', function() {
+                var go = function() {
+                    if (dto.deepLinkUrl) { window.location.href = dto.deepLinkUrl; }
+                    else { window.location.href = '/Notifications'; }
+                };
+                var service = getService();
+                if (service && dto.id) { service.markAsRead(dto.id).then(go, go); } else { go(); }
+            });
+
+            var $close = $('<button type="button" class="apya-ncard-close" aria-label="Kapat"><i class="fa fa-xmark" aria-hidden="true"></i></button>');
+            $close.on('click', function() { dismiss($card); });
+
+            $card.append($main, $close).appendTo(stack());
+            arm($card, lifetime(severity));
+            trim();
+        }
+
+        function showMore(count) {
+            var $card = $('<div class="apya-ncard apya-ncard-more" role="article"></div>');
+            var $main = $('<a class="apya-ncard-main" href="/Notifications"></a>');
+            $main.append($('<span class="apya-ncard-icon" aria-hidden="true"><i class="fa fa-layer-group"></i></span>'));
+            $main.append($('<span class="apya-ncard-text"></span>')
+                .append($('<span class="apya-ncard-title"></span>').text('+' + count + ' bildirim daha'))
+                .append($('<span class="apya-ncard-body"></span>').text('Tümünü görmek için tıklayın')));
+            var $close = $('<button type="button" class="apya-ncard-close" aria-label="Kapat"><i class="fa fa-xmark" aria-hidden="true"></i></button>');
+            $close.on('click', function() { dismiss($card); });
+            $card.append($main, $close).appendTo(stack());
+            arm($card, 10000);
+        }
+
+        function shownThisSession() {
+            try { return window.sessionStorage.getItem(SS_SHOWN) === '1'; } catch (e) { return true; }
+        }
+        function markShown() {
+            try { window.sessionStorage.setItem(SS_SHOWN, '1'); } catch (e) { /* yoksay */ }
+        }
+
+        // Oturumun ilk sayfası: en önemli okunmamışlar, önem sırasıyla yukarıdan aşağı.
+        function startup() {
+            if (shownThisSession()) { return; }
+            var service = getService();
+            if (!service) { return; }
+            markShown(); // istek başarısız olsa da her sayfada yeniden denenmez
+
+            service.getMyNotifications({ maxResultCount: STARTUP_MAX, isRead: false, sort: 1 /* Importance */ })
+                .then(function(result) {
+                    var items = result.items || [];
+                    items.forEach(function(item, i) {
+                        // Kademeli giriş: kartlar sırayla, yukarıdan aşağı belirir.
+                        window.setTimeout(function() { show(item); }, i * 150);
+                    });
+                    var rest = (result.totalCount || 0) - items.length;
+                    if (rest > 0) {
+                        window.setTimeout(function() { showMore(rest); }, items.length * 150);
+                    }
+                })
+                .catch(function(err) { console.warn('[NotificationBell] açılış kartları alınamadı', err); });
+        }
+
+        return { show: show, startup: startup };
+    })();
 
     // --- Badge Güncelleme ---
     // Rozet her zaman sunucudaki gerçek sayıyı gösterir. (Önceden yerel +1/-1

@@ -109,4 +109,41 @@
     .apya-notif-panel-bar a { color: var(--apya-text-primary); text-decoration: none; }
     .apya-notif-panel-bar a:hover { color: var(--apya-accent-500); }
     .apya-notif-panel-bar #mark-all-as-read { color: var(--apya-accent-500); }
+
+    /* Bildirim kartları — zilin altında, sağ üstte alt alta (notification-bell.js → CARDS).
+       top JS ile zilin alt kenarına hizalanır. Sistem balonları (abp.notify) sağ altta kalır. */
+    .apya-ncards { position: fixed; right: 1rem; top: 72px; z-index: var(--apya-z-toast, 1090);
+        width: 360px; max-width: calc(100vw - 2rem);
+        display: flex; flex-direction: column; gap: 0.5rem; pointer-events: none; }
+    .apya-ncard { pointer-events: auto; position: relative; display: flex; align-items: flex-start;
+        background-color: var(--apya-surface-base, #fff); color: var(--apya-text-primary);
+        border: 1px solid var(--apya-border-subtle); border-left: 4px solid var(--apya-accent-500);
+        border-radius: var(--apya-radius-lg, 0.5rem); box-shadow: var(--apya-shadow-lg, 0 8px 24px rgba(0,0,0,.12));
+        animation: apya-ncard-in 200ms ease-out both; }
+    .apya-ncard.sev-critical { border-left-color: var(--apya-negative-500); }
+    .apya-ncard.sev-high     { border-left-color: var(--apya-warning-500); }
+    .apya-ncard.is-leaving   { animation: apya-ncard-out 200ms ease-in both; }
+    .apya-ncard-main { flex: 1 1 auto; min-width: 0; display: flex; gap: 0.625rem; text-align: left;
+        padding: 0.75rem 0.25rem 0.75rem 0.75rem; background: none; border: 0; color: inherit;
+        text-decoration: none; cursor: pointer; border-radius: inherit; }
+    .apya-ncard-main:focus-visible { outline: 2px solid var(--apya-accent-500); outline-offset: -2px; }
+    .apya-ncard-icon { flex: 0 0 auto; width: 2rem; height: 2rem; border-radius: 50%;
+        display: grid; place-items: center; font-size: 0.8125rem;
+        background-color: var(--apya-surface-sunken); color: var(--apya-accent-500); }
+    .apya-ncard.sev-critical .apya-ncard-icon { color: var(--apya-negative-500); }
+    .apya-ncard.sev-high     .apya-ncard-icon { color: var(--apya-warning-500); }
+    .apya-ncard-text { min-width: 0; display: flex; flex-direction: column; gap: 0.125rem; }
+    .apya-ncard-title { font-size: 0.875rem; font-weight: 600; color: var(--apya-text-primary); }
+    .apya-ncard-body { font-size: 0.8125rem; color: var(--apya-text-secondary);
+        overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
+    .apya-ncard-time { font-size: 0.6875rem; color: var(--apya-text-secondary); }
+    .apya-ncard-close { flex: 0 0 auto; background: none; border: 0; padding: 0.5rem 0.625rem;
+        color: var(--apya-text-secondary); font-size: 0.875rem; line-height: 1; cursor: pointer; }
+    .apya-ncard-close:hover { color: var(--apya-text-primary); }
+    @@keyframes apya-ncard-in  { from { opacity: 0; transform: translateX(16px); } to { opacity: 1; transform: none; } }
+    @@keyframes apya-ncard-out { to { opacity: 0; transform: translateX(16px); } }
+    @@media (prefers-reduced-motion: reduce) { .apya-ncard, .apya-ncard.is-leaving { animation: none; } }
+    @@media (max-width: 575.98px) { .apya-ncards { right: 0.5rem; left: 0.5rem; width: auto; max-width: none; } }
+    /* Açık pencere (modal) ya da zil paneli varken kartlar yolu kesmesin (panel aynı listeyi gösteriyor). */
+    :root:has(.modal.show) .apya-ncards, :root:has(#notification-list.show) .apya-ncards { display: none; }
 </style>
