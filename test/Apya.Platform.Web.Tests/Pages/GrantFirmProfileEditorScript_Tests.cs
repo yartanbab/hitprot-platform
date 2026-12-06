@@ -275,4 +275,41 @@ public class GrantFirmProfileEditorScript_Tests
             }
         }
     }
+
+    /// <summary>
+    /// Bölüm Kurumsal Veriler'in ana formunun DIŞINDA, kendi Kaydet'iyle kaydolur: alttaki Kaydet'e basan
+    /// ya da sayfadan ayrılan kurum buradaki değişikliği sessizce kaybediyordu (12-06 değerlendirmesi).
+    /// Etiket ve tematik alan düğme olduğundan alan taraması onları görmez; koruma kayda gidecek profilin
+    /// anlık görüntüsüne bakar. Başarılı kayıtta (yönlendirmeden ÖNCE) ve sunucudan boyamada temizlenir.
+    /// </summary>
+    [Fact]
+    public void Kaydedilmemis_profil_degisikligi_korunur()
+    {
+        var script = Script();
+
+        script.ShouldContain("apya.dirtyGuard.watch($editor[0], {");
+        script.ShouldContain("snapshot: function () { return JSON.stringify(collectProfile()); }");
+
+        var save = Body(script, "function saveProfile(backToGrants)");
+        ShouldAppearInOrder(save,
+            "profileSvc.updateMyProfile(collectProfile()).then(function () {",
+            "guard.reset();",
+            "location.href = '/Grants';");
+
+        ShouldAppearInOrder(Body(script, "function load()"), "paintProfile(p);", "guard.reset();");
+    }
+
+    /// <summary>"Konsorsiyum ortağı" evet/hayır sorusudur; kaynak ekranının "Etkin / pasif" metni gösteriliyordu.</summary>
+    [Fact]
+    public void Konsorsiyum_ortagi_evet_hayir_sorar()
+    {
+        var markup = Markup();
+
+        markup.ShouldNotContain("Grants:Sources:Active");
+        markup.ShouldNotContain("Grants:Sources:Chip:Passive");
+        ShouldAppearInOrder(markup,
+            "id=\"ProfileConsortium\"",
+            "<option value=\"true\">@L[\"FirmData:Yes\"]</option>",
+            "<option value=\"false\">@L[\"FirmData:No\"]</option>");
+    }
 }

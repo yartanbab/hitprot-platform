@@ -156,7 +156,9 @@ else
         <partial name="_GrantProfileEditor" />
     }
 
-    <form method="post" class="mt-3" novalidate>
+    @* Kaydedilmemiş değişiklik koruması (apya-dirty-guard.js): üstteki hibe profili ayrı kaydolur, ayrılırken
+       ya da öteki Kaydet'e basınca iki taraf da uyarır. Doğrulama hatasıyla geri basılan form kirli başlar. *@
+    <form method="post" class="mt-3" novalidate data-dirty-guard="@(Model.ErrorMessage != null ? "dirty" : "")">
         @foreach (var group in Model.Data.Groups)
         {
             <abp-card class="mt-3">
