@@ -115,7 +115,7 @@ export function TaskMetadataGridV3({
     const projectName =
         projectOptions.find((o) => o.value === projectId)?.label || task.projectName || 'Projesiz';
 
-    const due = dueUrgency(dueDateValue ?? task.dueDate);
+    const due = dueUrgency(dueDateValue ?? task.dueDate, undefined, currentStatus);
 
     const filteredAssignees = assigneeOptions.filter(
         (o) => !assigneeQuery || o.label.toLowerCase().includes(assigneeQuery.toLowerCase()));

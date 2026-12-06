@@ -83,9 +83,11 @@ export function avatarColorOf(name) {
     return name ? 'var(--apya-brand-500)' : 'var(--apya-neutral-500)';
 }
 
-/** Son tarih aciliyeti: gecikmiş → negatif, ≤3 gün → uyarı, aksi → nötr. */
-export function dueUrgency(dueDate, today = new Date()) {
-    if (!dueDate) return { tone: 'text-text-tertiary', hint: '' };
+/** Son tarih aciliyeti: gecikmiş → negatif, ≤3 gün → uyarı, aksi → nötr.
+ *  `status` verilirse ve görev kapanmışsa (Tamamlandı=4 / İptal=0) aciliyet YOKTUR:
+ *  tamamlanmış görevde "223 gün gecikti" kırmızısı kullanıcıyı yanıltıyordu. */
+export function dueUrgency(dueDate, today = new Date(), status = null) {
+    if (!dueDate || status === 4 || status === 0) return { tone: 'text-text-tertiary', hint: '' };
     const due = new Date(dueDate);
     if (Number.isNaN(due.getTime())) return { tone: 'text-text-tertiary', hint: '' };
 

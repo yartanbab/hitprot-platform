@@ -5,7 +5,7 @@ import { a as dt } from "./QueryProvider-D2Hvqdr9.js";
 import { u as Q, a as ie, b as te } from "./query-vendor-Db2mwxYI.js";
 import { C as Ta } from "./Combobox-BsuZ2Fmj.js";
 import { U as At, u as Sa } from "./useDirtyGuard-CS9NJSLR.js";
-import { i as Xe, a as et, s as he, p as ft, d as $a, b as Qt, R as Pa, c as ze, e as Ea, f as Ba, g as ks, P as Cs } from "./RichTextEditorV3-CsU1qQrh.js";
+import { i as Xe, a as et, s as he, p as ft, d as $a, b as Qt, R as Pa, c as ze, e as Ea, f as Ba, g as ks, P as Cs } from "./RichTextEditorV3-COPhqVyn.js";
 import { r as Ds } from "./httpClient-BNoyY5yK.js";
 import { S as Ce } from "./Skeleton-0zr_K-5W.js";
 import { R as De, T as Te, P as Se, C as $e, A as Ts, a as zt, D as Ss, b as $s, c as Ps, d as Es, e as Bs } from "./ui-vendor-UYevF8mE.js";
@@ -2311,7 +2311,7 @@ function Lr({ task: t = {}, onOpenSubtask: s }) {
       );
     }) }) }),
     /* @__PURE__ */ e.jsx("tbody", { children: o.map((i) => {
-      const x = he(i.status), u = ft(i.priority), h = $a(i.dueDate);
+      const x = he(i.status), u = ft(i.priority), h = $a(i.dueDate, void 0, i.status);
       return /* @__PURE__ */ e.jsxs(
         "tr",
         {
@@ -4465,7 +4465,7 @@ function bn({
     n === void 0 ? t.boardColumnId : n
   ), S = { ...he(Y), ...J ? { label: J.label } : {} }, M = (j) => {
     r("status", j.status), r("boardColumnId", j.boardColumnId);
-  }, _ = ft(i ?? t.priority), ae = x ?? t.assigneeId ?? null, le = u ?? t.projectId ?? null, ce = ((C = s.find((j) => j.value === ae)) == null ? void 0 : C.label) || t.assigneeName || "Atanmamış", se = ((g = a.find((j) => j.value === le)) == null ? void 0 : g.label) || t.projectName || "Projesiz", H = $a(h ?? t.dueDate), de = s.filter(
+  }, _ = ft(i ?? t.priority), ae = x ?? t.assigneeId ?? null, le = u ?? t.projectId ?? null, ce = ((C = s.find((j) => j.value === ae)) == null ? void 0 : C.label) || t.assigneeName || "Atanmamış", se = ((g = a.find((j) => j.value === le)) == null ? void 0 : g.label) || t.projectName || "Projesiz", H = $a(h ?? t.dueDate, void 0, Y), de = s.filter(
     (j) => !$ || j.label.toLowerCase().includes($.toLowerCase())
   ), P = a.filter(
     (j) => !X || j.label.toLowerCase().includes(X.toLowerCase())

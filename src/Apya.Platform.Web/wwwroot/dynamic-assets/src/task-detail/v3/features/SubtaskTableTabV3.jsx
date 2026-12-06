@@ -105,7 +105,7 @@ export function SubtaskTableTabV3({ task = {}, onOpenSubtask }) {
                     {rows.map((sub) => {
                         const st = statusOf(sub.status);
                         const pr = priorityOf(sub.priority);
-                        const due = dueUrgency(sub.dueDate);
+                        const due = dueUrgency(sub.dueDate, undefined, sub.status);
                         // Satırın tamamı fare için tıklanabilir, ama `role`u
                         // DEĞİŞTİRİLMEZ — `role="button"` konsaydı satır artık tablo
                         // satırı sayılmaz, ekran okuyucu ızgarayı kaybederdi. Klavye

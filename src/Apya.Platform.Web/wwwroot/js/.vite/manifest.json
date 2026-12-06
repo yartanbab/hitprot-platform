@@ -60,8 +60,8 @@
       "_dataChanged-CDwwWMH8.js"
     ]
   },
-  "_RichTextEditorV3-CsU1qQrh.js": {
-    "file": "RichTextEditorV3-CsU1qQrh.js",
+  "_RichTextEditorV3-COPhqVyn.js": {
+    "file": "RichTextEditorV3-COPhqVyn.js",
     "name": "RichTextEditorV3",
     "imports": [
       "_react-vendor-D7YDiBbi.js",
@@ -377,7 +377,7 @@
       "_react-vendor-D7YDiBbi.js",
       "_index-DgpuJ91w.js",
       "_dataChanged-CDwwWMH8.js",
-      "_RichTextEditorV3-CsU1qQrh.js"
+      "_RichTextEditorV3-COPhqVyn.js"
     ]
   },
   "src/public-form.jsx": {
@@ -420,7 +420,7 @@
       "_query-vendor-Db2mwxYI.js",
       "_Combobox-BsuZ2Fmj.js",
       "_useDirtyGuard-CS9NJSLR.js",
-      "_RichTextEditorV3-CsU1qQrh.js",
+      "_RichTextEditorV3-COPhqVyn.js",
       "_httpClient-BNoyY5yK.js",
       "_Skeleton-0zr_K-5W.js",
       "_ui-vendor-UYevF8mE.js",
