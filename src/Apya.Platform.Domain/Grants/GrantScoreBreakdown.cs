@@ -13,6 +13,10 @@ namespace Apya.Platform.Grants;
 /// <param name="IsDesiredProgram">Program kurumun başvurmak istediği programlar arasında mı.</param>
 /// <param name="SimilarLikedProgram">Kurumun ilgilendiği benzer program (skora +10); yoksa null.</param>
 /// <param name="SimilarOutOfScopeProgram">Kurumun "alan dışı" dediği benzer program (skor ¼ düşer); yoksa null.</param>
+/// <param name="MissingFirmData">
+/// Programın şart koyduğu ama kurumun verisi olmadığı için ölçülemeyen boyutlar. Boşsa az ölçüt
+/// programın az bilgi tanımlamasından gelir; kurumun veri girmesi skoru netleştirmez.
+/// </param>
 public sealed record GrantScoreBreakdown(
     int Total,
     IReadOnlyList<GrantScoreDimension> Dimensions,
@@ -20,7 +24,8 @@ public sealed record GrantScoreBreakdown(
     GrantPreferenceExclusion Exclusion = GrantPreferenceExclusion.None,
     bool IsDesiredProgram = false,
     string? SimilarLikedProgram = null,
-    string? SimilarOutOfScopeProgram = null);
+    string? SimilarOutOfScopeProgram = null,
+    IReadOnlyList<GrantMatchDimension>? MissingFirmData = null);
 
 /// <param name="Value">Boyutun 0-100 arası katkı değeri (ağırlıktan bağımsız).</param>
 /// <param name="Weight">Boyutun çarpanı — barın yanında "×2" olarak gösterilebilir.</param>

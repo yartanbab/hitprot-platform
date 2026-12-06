@@ -463,4 +463,34 @@ public class GrantMatchManager_Tests
         result.SimilarLikedProgram.ShouldBeNull();
         result.SimilarOutOfScopeProgram.ShouldBeNull();
     }
+
+    /// <summary>
+    /// Az ölçüt programın az bilgi tanımlamasından geliyorsa kurumun eksiği yoktur (2026-12-05: dolu profilli
+    /// derneğe "bilginiz yok" deniyordu). Tutmayan anahtar kelime de eksik veri sayılmaz.
+    /// </summary>
+    [Fact]
+    public void Program_Az_Olcut_Tanimliyorsa_Kurumun_Eksigi_Yok()
+    {
+        var grant = Grant(0, 0, maxAmount: 0m);
+        var gt = Tags((GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.AnahtarKelime, "taban örgütleri"));
+        var firm = Firm(null, null, ProjectCategory.GrantProject,
+            (GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.AnahtarKelime, "stk"));
+
+        var result = _m.Explain(firm, grant, gt);
+
+        result.Dimensions.Count.ShouldBe(2);
+        result.MissingFirmData.ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Programin_Baktigi_Ama_Kurumda_Olmayan_Veri_Eksik_Sayilir()
+    {
+        var grant = Grant(0, 0, maxAmount: 100000m);
+        var gt = Tags((GrantCriteriaKind.Sektor, "a"), (GrantCriteriaKind.AnahtarKelime, "taban örgütleri"));
+        var firm = Firm(null, null, null, (GrantCriteriaKind.Sektor, "a"));
+
+        var result = _m.Explain(firm, grant, gt);
+
+        result.MissingFirmData.ShouldBe(new[] { GrantMatchDimension.ProjectHistory, GrantMatchDimension.Keyword });
+    }
 }

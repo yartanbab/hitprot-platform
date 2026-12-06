@@ -77,6 +77,9 @@ public class GrantProgramImport_Tests : PlatformWebTestBase
         Currency = "EUR",
         SupportRatePercent = 75,
         ProjectDurationMonths = 18,
+        // Değer dolu olduğu için sunucu işaretleri düşürür (ClearUnspecifiedWhenValued); gidiş-dönüş "Hayır" taşır.
+        SupportRateUnspecified = true,
+        ProjectDurationUnspecified = true,
         RepaymentType = GrantRepaymentType.GeriOdemeli,
         SupportType = GrantSupportType.FaizsizKredi,
         HasAdvancePayment = true,
@@ -226,6 +229,27 @@ public class GrantProgramImport_Tests : PlatformWebTestBase
         }
 
         ShouldMatch(await ReadProgramAsync(copyId), before, nameof(UpdateGrantParameterDto.Name));
+    }
+
+    /// <summary>İçe aktarma tam güncellemedir: başka hücre değişince "duyuruda belirtilmemiş" işareti silinmemeli.</summary>
+    [Fact]
+    public async Task Baska_hucre_degisince_belirtilmemis_isareti_korunur()
+    {
+        var input = FullInput("Belirtilmemiş oran " + _code, "Kurum " + _code);
+        input.SupportRatePercent = null;
+        input.SupportRateUnspecified = true;
+        input.ProjectDurationUnspecified = false;
+        var id = await SeedProgramAsync(input);
+        (await ReadProgramAsync(id)).SupportRateUnspecified.ShouldBeTrue();
+
+        var edited = Edit(await ExportAsync(), ws => ws.Cell(RowOf(ws, id), ColumnOf(ws, "Proje süresi (ay)")).Value = 24);
+        var import = await PostAsync("Import", edited);
+        import.GetProperty("done").GetBoolean().ShouldBeTrue(Describe(import));
+
+        var after = await ReadProgramAsync(id);
+        after.ProjectDurationMonths.ShouldBe(24);
+        after.SupportRatePercent.ShouldBeNull();
+        after.SupportRateUnspecified.ShouldBeTrue();
     }
 
     private static void ShouldMatch(GrantParameterDto actual, GrantParameterDto expected, string except)

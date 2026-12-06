@@ -7,10 +7,12 @@ using Apya.Platform.Incomes;
 using Apya.Platform.IssueTasks;
 using Apya.Platform.ProjectBudgets;
 using Volo.Abp;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
 using Volo.Abp.EventBus.Local;
 using Volo.Abp.Identity;
+using Volo.Abp.Uow;
 
 namespace Apya.Platform.Tasks;
 
@@ -324,11 +326,34 @@ public class TaskManager : DomainService
     }
 
     /// <summary>Tenant içindeki bir sonraki görev sırası. DB sequence kullanılmaz —
-    /// çift provider'da (Postgres/MSSQL) sequence taşınması güvenilir değil.</summary>
+    /// çift provider'da (Postgres/MSSQL) sequence taşınması güvenilir değil.
+    /// <para>İki kural (12-06 ölçümü: bir kurumda 57 görev GRV-1, 95 görev GRV-2 almıştı):</para>
+    /// <list type="bullet">
+    /// <item>SİLİNMİŞ görevler de sayılır — aksi halde silinen en büyük numara yeniden verilir.</item>
+    /// <item>Aynı unit of work'te verilip henüz kaydedilmemiş numaralar MAX'a görünmez; son verilen
+    /// numara UoW'da tutulur. Yoksa tek istekte çok görev açan akışlar (Excel içe aktarma) hepsine
+    /// aynı numarayı verir.</item>
+    /// </list></summary>
     public async Task<int> GetNextNumberAsync()
     {
-        var q = await _taskRepository.GetQueryableAsync(); // IMultiTenant → tenant'a göre filtreli
-        var max = await AsyncExecuter.MaxAsync(q.Select(t => (int?)t.Number), x => x) ?? 0;
+        int max;
+        using (LazyServiceProvider.LazyGetRequiredService<IDataFilter>().Disable<ISoftDelete>())
+        {
+            var q = await _taskRepository.GetQueryableAsync(); // IMultiTenant → tenant'a göre filtreli
+            max = await AsyncExecuter.MaxAsync(q.Select(t => (int?)t.Number), x => x) ?? 0;
+        }
+
+        var uow = LazyServiceProvider.LazyGetRequiredService<IUnitOfWorkManager>().Current;
+        if (uow != null)
+        {
+            var key = "Apya.Tasks.LastNumber:" + (CurrentTenant.Id?.ToString() ?? "host");
+            if (uow.Items.TryGetValue(key, out var last) && last is int lastNumber && lastNumber > max)
+            {
+                max = lastNumber;
+            }
+            uow.Items[key] = max + 1;
+        }
+
         return max + 1;
     }
 

@@ -44,6 +44,9 @@ public class GrantRecommendationDto
 
     /// <summary>Skorun boyut kırılımı — kartın "Neden?" penceresi; detaydaki panelle aynı hesap.</summary>
     public List<GrantScoreDimensionDto> ScoreDimensions { get; set; } = new();
+
+    /// <summary>Programın şart koyduğu ama kurumun verisi olmadığı için ölçülemeyen boyutlar.</summary>
+    public List<GrantMatchDimension> MissingFirmData { get; set; } = new();
     public bool AlreadyApplied { get; set; }
 
     /// <summary>

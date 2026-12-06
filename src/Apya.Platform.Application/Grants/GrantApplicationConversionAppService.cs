@@ -286,6 +286,9 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
                         task.ChangeStatus(Apya.Platform.Tasks.TaskStatus.Done, Clock.Now);
                     }
 
+                    // GRV-N kodu — atanmazsa görev "GRV-—" ile kalıyordu. Kiracı bağlamındayız,
+                    // sıra kiracının kendi görevleri üzerinden hesaplanır.
+                    task.AssignNumber(await LazyServiceProvider.LazyGetRequiredService<TaskManager>().GetNextNumberAsync());
                     await _taskRepo.InsertAsync(task, autoSave: true);
                     result.TaskCount++;
                 }

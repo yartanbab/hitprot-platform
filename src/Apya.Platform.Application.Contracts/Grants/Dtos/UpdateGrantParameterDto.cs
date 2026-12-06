@@ -101,6 +101,12 @@ public class UpdateGrantParameterDto
     [Range(1, 240, ErrorMessage = "Proje süresi 1 ile 240 ay arasında olmalıdır.")]
     public int? ProjectDurationMonths { get; set; }
 
+    /// <summary>"Duyuruda belirtilmemiş": boş oran yayını engellemez. Değer girilirse yok sayılır.</summary>
+    public bool SupportRateUnspecified { get; set; }
+
+    /// <summary>Proje süresi için aynı işaret.</summary>
+    public bool ProjectDurationUnspecified { get; set; }
+
     public GrantRepaymentType RepaymentType { get; set; }
     public GrantSupportType SupportType { get; set; }
     public bool HasAdvancePayment { get; set; }

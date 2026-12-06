@@ -123,6 +123,17 @@ public class Grant : FullAuditedAggregateRoot<Guid>, IMultiTenant
     // Eş finansman oranı SAKLANMAZ: 100 - SupportRatePercent olarak türetilir.
     public int? SupportRatePercent { get; set; }
     public int? ProjectDurationMonths { get; set; }
+
+    /// <summary>
+    /// Host "duyuruda belirtilmemiş" dedi: oran boş kalır ama yayın kapısı onu eksik saymaz. Boş alanla
+    /// AYRI tutulur ki unutulan alan sessizce geçmesin. Yalnız host işaretler; kaynak tarayıcısı
+    /// işaretlemez, otomatik yayın kapısı bu yüzden okunamayan oranda sıkı kalır.
+    /// </summary>
+    public bool SupportRateUnspecified { get; set; }
+
+    /// <summary>Proje süresi için aynı sözleşme (<see cref="SupportRateUnspecified"/>).</summary>
+    public bool ProjectDurationUnspecified { get; set; }
+
     public GrantRepaymentType RepaymentType { get; set; }
 
     /// <summary>Desteğin biçimi (nakdî hibe, teknik destek, kredi…). Eşleştirmeye girmez.</summary>
@@ -162,6 +173,19 @@ public class Grant : FullAuditedAggregateRoot<Guid>, IMultiTenant
         MaxAmount = maxAmount; // Gelen sayıyı buraya atıyoruz
         MinMatchScore = minMatchScore;
         Description = ""; // Açıklama boş kalsın şimdilik
+    }
+
+    /// <summary>Değer girilmişse "belirtilmemiş" işareti anlamını yitirir; ikisi birlikte durmaz.</summary>
+    public void ClearUnspecifiedWhenValued()
+    {
+        if (SupportRatePercent.HasValue)
+        {
+            SupportRateUnspecified = false;
+        }
+        if (ProjectDurationMonths.HasValue)
+        {
+            ProjectDurationUnspecified = false;
+        }
     }
 
     /// <summary>

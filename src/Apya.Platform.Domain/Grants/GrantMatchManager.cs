@@ -37,6 +37,7 @@ public class GrantMatchManager : DomainService
         var isDesired = firm.CurrentChoices(FirmParameterCatalog.DesiredProgramsId)
             .Contains(grant.Id.ToString(), StringComparer.OrdinalIgnoreCase);
         var dims = new List<(GrantMatchDimension Dimension, double Value, double Weight)>();
+        var missingFirmData = new HashSet<GrantMatchDimension>();
 
         double baseScore;
         if (byKind.Count == 0)
@@ -62,10 +63,14 @@ public class GrantMatchManager : DomainService
                 {
                     dims.Add((dimension, value(), w[dimension]));
                 }
-                else if (grantRequires && !w.SkipMissingDimensions)
+                else if (grantRequires)
                 {
-                    // "Veri yoksa boyutu atla" kapalıysa eksik veri CEZA olur.
-                    dims.Add((dimension, 0, w[dimension]));
+                    missingFirmData.Add(dimension);
+                    if (!w.SkipMissingDimensions)
+                    {
+                        // "Veri yoksa boyutu atla" kapalıysa eksik veri CEZA olur.
+                        dims.Add((dimension, 0, w[dimension]));
+                    }
                 }
             }
 
@@ -102,6 +107,10 @@ public class GrantMatchManager : DomainService
                 // tutmayan kelime skoru düşürseydi hiçbir program eşiğe ulaşamazdı (2026-12-01 ölçümü).
                 if (g.Key == GrantCriteriaKind.AnahtarKelime && matched == 0)
                 {
+                    if (firmValues.Count == 0)
+                    {
+                        missingFirmData.Add(dimension);
+                    }
                     continue;
                 }
                 dims.Add((dimension, grantValues.Count == 0 ? 0 : (double)matched / grantValues.Count, w[dimension]));
@@ -238,7 +247,8 @@ public class GrantMatchManager : DomainService
             exclusion,
             isDesired,
             similarLiked,
-            similarOutOfScope);
+            similarOutOfScope,
+            missingFirmData.OrderBy(d => d).ToList());
     }
 
     /// <summary>"Alan dışı" denen programa benzeyen programın skor çarpanı.</summary>

@@ -180,9 +180,8 @@ $(function () {
             .map(function (t) { return t.value; }));
     }
 
-    // backToGrants: "Kaydet ve hibelere dön" — kayıt başarılıysa güncel eşleşmeyle /Grants açılır.
-    function saveProfile(backToGrants) {
-        var $buttons = $('#SaveProfileBtn, #SaveProfileAndBackBtn').prop('disabled', true);
+    // Formdaki profil; kayıt isteği ve kaydedilmemiş değişiklik koruması aynı nesneyi kullanır.
+    function collectProfile() {
         var consortium = $('#ProfileConsortium').val();
         var tags = [];
         [0, 1, 2, 3].forEach(function (kind) {
@@ -191,7 +190,7 @@ $(function () {
         getThematic().forEach(function (v) { tags.push({ kind: 4, value: v }); });
 
         // İki grubun alanları da gönderilir; sunucu türe göre karşı grubu temizler.
-        profileSvc.updateMyProfile({
+        return {
             type: Number($('#ProfileOrgType').val()),
             size: num('#ProfileSize'),
             foundedOn: $('#ProfileFoundedOn').val() || null,
@@ -206,7 +205,21 @@ $(function () {
             professionalStaffBand: num('#ProfileStaffBand'),
             projectExperience: num('#ProfileExperience'),
             tags: tags
-        }).then(function () {
+        };
+    }
+
+    // Bölüm sayfanın ana formunun DIŞINDA, kendi Kaydet'iyle kaydolur: alttaki Kaydet'e basan ya da
+    // sayfadan ayrılan kurum buradaki değişikliği sessizce kaybetmesin. Etiketler ve tematik alan
+    // düğme olduğundan alan taraması onları görmez; anlık görüntü gönderilecek profildir.
+    var guard = apya.dirtyGuard.watch($editor[0], {
+        snapshot: function () { return JSON.stringify(collectProfile()); }
+    });
+
+    // backToGrants: "Kaydet ve hibelere dön" — kayıt başarılıysa güncel eşleşmeyle /Grants açılır.
+    function saveProfile(backToGrants) {
+        var $buttons = $('#SaveProfileBtn, #SaveProfileAndBackBtn').prop('disabled', true);
+        profileSvc.updateMyProfile(collectProfile()).then(function () {
+            guard.reset();
             if (backToGrants) {
                 location.href = '/Grants';
                 return;
@@ -249,6 +262,8 @@ $(function () {
         return Promise.resolve(profileSvc.getMyProfile({ abpHandleError: false })).then(function (p) {
             if (!isLatest()) { return; }
             paintProfile(p);
+            // Sunucudan yeniden boyanan form temiz sayılır.
+            guard.reset();
             $('#ProfileLoadState').empty();
             // Yazma izni yoksa profil okunur ama alanlar kapalı kalır.
             $('#ProfileForm').prop('disabled', !canWrite);

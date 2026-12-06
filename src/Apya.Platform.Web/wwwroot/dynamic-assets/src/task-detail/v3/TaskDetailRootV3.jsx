@@ -469,13 +469,11 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
     /* ─── İçerik ─── */
     const isGeneral = activeTabCode === 'general';
 
+    /* Genel: genişse Açıklama | Yorumlar iki sütun, kayıt bilgisi sol altta şerit
+       (2026-12-06 — yorumlar 15" ekranda kaydırmadan görünsün). Darsa eski tek akış +
+       Detaylar kartı altta. Genişlik ölçümü (generalRef) sarmalayıcıda kalır. */
     const tabContent = isGeneral ? (
-        <div
-            ref={generalRef}
-            className={`grid gap-5 items-start ${stackGeneral
-                ? 'grid-cols-[minmax(0,1fr)]'
-                : 'grid-cols-[minmax(0,1fr)_330px] lt-1080:grid-cols-[minmax(0,1fr)]'}`}
-        >
+        <div ref={generalRef} className={stackGeneral ? 'grid gap-5 grid-cols-[minmax(0,1fr)]' : 'h-full min-h-0'}>
             <TaskGeneralTabV3
                 task={task}
                 onFieldChange={form.setField}
@@ -483,13 +481,14 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                 checklist={checklist}
                 readOnly={!canEdit}
                 currentUserName={currentUserDisplayName()}
+                twoColumn={!stackGeneral}
+                details={stackGeneral ? null : <TaskSidePanelV3 task={task} nameById={assignees.nameById} compact />}
             />
-            <div className={stackGeneral
-                ? 'w-full grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5'
-                : 'w-full lt-1080:grid lt-1080:grid-cols-[repeat(auto-fit,minmax(280px,1fr))] lt-1080:gap-3.5'}
-            >
-                <TaskSidePanelV3 task={task} nameById={assignees.nameById} />
-            </div>
+            {stackGeneral && (
+                <div className="w-full grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5">
+                    <TaskSidePanelV3 task={task} nameById={assignees.nameById} />
+                </div>
+            )}
         </div>
     ) : isUnbuilt(activeTabCode) ? (
         <TaskUnbuiltTabV3
@@ -595,7 +594,10 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                 canDelete={canDelete}
             />
 
-            <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar">
+            {/* Pencere kaydırması YALNIZ son çare (2026-12-06): ızgara + sekme çubuğu sabit,
+                sekme içeriği kalan yüksekliği alıp kendi içinde kayar. Kalan yer 380px'in
+                altına düşerse (çok kısa ekran) bütün gövde kayar. */}
+            <div className="flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar">
                 <TaskMetadataGridV3
                     task={task}
                     assigneeOptions={isGranted('Platform.Tasks.Assign')
@@ -606,8 +608,6 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                     projectOptions={projects.options}
                     onFieldChange={form.setField}
                     statusValue={form.values.status}
-                    boardColumns={boardColumns}
-                    boardColumnValue={form.values.boardColumnId}
                     priorityValue={form.values.priority}
                     assigneeValue={form.values.assigneeId}
                     projectValue={form.values.projectId}
@@ -622,7 +622,7 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                     readOnly={!canEdit}
                 />
 
-                <div className="flex items-stretch min-w-0">
+                <div className="flex flex-1 min-h-[380px] items-stretch min-w-0">
                     {presentation === 'page' && (
                         <TaskFeatureRailV3
                             activeTab={activeTabCode}
@@ -640,7 +640,7 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                         />
                     )}
 
-                    <div className="flex flex-col min-w-0 flex-1">
+                    <div className="flex flex-col min-w-0 min-h-0 flex-1">
                         {/* Tam sayfada üst çubuk gizlenir, yerini sol ray alır — ama
                             ≤860px'te ray gizlendiği için çubuk geri gelir. */}
                         <div className={presentation === 'page' ? 'gte-861:hidden' : ''}>
@@ -661,7 +661,7 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                             />
                         </div>
 
-                        <div className="flex-1 min-h-[420px] px-6 py-[22px] lt-860:px-4 bg-surface-raised">
+                        <div className="flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 py-4 lt-860:px-4 bg-surface-raised">
                             {tabContent}
                         </div>
                     </div>
@@ -739,7 +739,7 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                        panel tüm yüksekliği alsın. */
                     className={fullscreen
                         ? 'p-0 rounded-xl border border-default shadow-xl short:h-[100svh]'
-                        : 'w-[min(96vw,1180px)] max-w-none p-0 rounded-[18px] border border-default shadow-xl short:h-[100svh]'}
+                        : 'w-[min(96vw,1180px)] h-[min(calc(100svh-24px),1000px)] max-w-none p-0 rounded-[18px] border border-default shadow-xl short:h-[100svh]'}
                     /* Transfer diyaloğu / alt görev paneli createPortal ile body'ye
                        basılıyor; Radix'in dismissable-layer yığınında olmadıkları için
                        içlerindeki HER tıklama "dışarı tıklama" sayılıp ana modalı kapatıyordu

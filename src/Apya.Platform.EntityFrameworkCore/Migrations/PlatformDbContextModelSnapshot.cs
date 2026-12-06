@@ -6672,6 +6672,9 @@ namespace Apya.Platform.Migrations
                     b.Property<int?>("ProjectDurationMonths")
                         .HasColumnType("integer");
 
+                    b.Property<bool>("ProjectDurationUnspecified")
+                        .HasColumnType("boolean");
+
                     b.Property<int>("RepaymentType")
                         .HasColumnType("integer");
 
@@ -6690,6 +6693,9 @@ namespace Apya.Platform.Migrations
 
                     b.Property<int?>("SupportRatePercent")
                         .HasColumnType("integer");
+
+                    b.Property<bool>("SupportRateUnspecified")
+                        .HasColumnType("boolean");
 
                     b.Property<int>("SupportType")
                         .ValueGeneratedOnAdd()

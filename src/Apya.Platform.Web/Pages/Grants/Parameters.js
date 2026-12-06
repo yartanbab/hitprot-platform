@@ -214,6 +214,19 @@ $(function () {
         $('#ParamCoFinancing').val(rate == null ? '' : 100 - rate);
     }
 
+    // ---------- "Duyuruda belirtilmemiş" ----------
+    // İşaret ve değer birlikte durmaz: işaret kutuyu boşaltıp kilitler (sunucu da değer gelince işareti düşürür).
+    // Doğrudan işleyici, panellerdeki ortak önizleme işleyicisinden ÖNCE çalışır; önizleme boş değeri görür.
+    $('[data-unspecified-for]').on('change', function () {
+        paintUnspecified($(this));
+        paintCoFinancing();
+    });
+    function paintUnspecified($box) {
+        var $field = $($box.data('unspecified-for'));
+        if ($box.is(':checked')) { $field.val(''); }
+        $field.prop('disabled', $box.is(':checked'));
+    }
+
     // ---------- Sekme grubu (10b) ----------
     // Seçili sekme adreste (#eligibility) durur: kaydet sonrası yenilemede kullanıcı yerinde kalır.
     function showTab(name) {
@@ -694,6 +707,8 @@ $(function () {
             maxAmount: num('#ParamMaxAmount'),
             supportRatePercent: num('#ParamSupportRate'),
             projectDurationMonths: num('#ParamDuration'),
+            supportRateUnspecified: $('#ParamSupportRateUnspecified').is(':checked'),
+            projectDurationUnspecified: $('#ParamDurationUnspecified').is(':checked'),
             repaymentType: Number($('#ParamRepayment').val()),
             supportType: Number($('#ParamSupportType').val() || 0),
             hasAdvancePayment: $('#ParamAdvance').is(':checked'),
@@ -764,6 +779,10 @@ $(function () {
         setNum('#ParamMaxAmount', dto.maxAmount);
         setNum('#ParamSupportRate', dto.supportRatePercent);
         setNum('#ParamDuration', dto.projectDurationMonths);
+        // Değer varsa işaret yok sayılır (kaynaktan değer uygulanmış olabilir): değer silinmesin.
+        $('#ParamSupportRateUnspecified').prop('checked', !!dto.supportRateUnspecified && dto.supportRatePercent == null);
+        $('#ParamDurationUnspecified').prop('checked', !!dto.projectDurationUnspecified && dto.projectDurationMonths == null);
+        $('[data-unspecified-for]').each(function () { paintUnspecified($(this)); });
         $('#ParamRepayment').val(String(dto.repaymentType || 0));
         $('#ParamSupportType').val(String(dto.supportType || 0));
         $('#ParamTurkeyParticipation').val(String(dto.turkeyParticipation || 0));

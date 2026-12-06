@@ -28,7 +28,34 @@ public static class ReleaseNoteCatalog
         new ReleaseNote(
             version: "2026.12.05",
             date: "5 Aralık 2026",
-            title: "Proje durumu, fatura iptali ve hibe önerilerinde uyum gerekçesi",
+            title: "Yapay zekâ için kurum izni, proje durumu, fatura iptali ve hibe önerilerinde uyum gerekçesi",
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Security,
+                "Yapay zekâ özellikleri kurum izniyle çalışır",
+                "Yapay zekâ ile görev oluşturma, belgeden doldurma ve değerlendirme artık kurumunuzun açık iznine bağlıdır. " +
+                "Kurum yöneticisi Kurumsal Veriler ekranındaki \"Yapay zekâ aktarım izni\" kartından \"İzin ver\" diyene kadar " +
+                "bu özellikler kurumunuzda çalışmaz. İzin verildiğinde e-posta, telefon, T.C. kimlik numarası ve IBAN yapay " +
+                "zekâ hizmetine gizlenerek gönderilir, sonuçta size özgün hâliyle gösterilir. Yapay zekâya gönderilen ve " +
+                "ondan gelen metinler 90 gün sonra silinir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Proje bütçe raporu Finans Merkezi'nde",
+                "Projenin bütçe raporunu Excel ya da PDF olarak Finans Merkezi'nden indirirsiniz: proje seçiliyken üstteki " +
+                "çubukta iki düğme çıkar. Proje detayındaki bütçe menüsü ve bütçe bildirimleri de Finans Merkezi'ne götürür. " +
+                "Kullanılmayan Mizan raporu ve yıl sonu kur değerlemesi ekranları kaldırıldı; daha önce kaydedilen veriler " +
+                "silinmedi."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "İçe aktarmada \"Bunu mu demek istediniz?\"",
+                "Excel'den içe aktarırken bir proje, kişi, durum ya da kategori adı listedekiyle birebir tutmazsa önizlemede " +
+                "en benzer kayıtlar önerilir. Seçtiğiniz öneri aynı değerin geçtiği bütün satırlara uygulanır; Excel " +
+                "dosyanızı düzeltip yeniden yüklemeniz gerekmez. Hiçbir değer siz seçmeden değiştirilmez."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Uzun adlı projelerde daha düzenli üst kısım",
+                "Üst çubuk ve proje şeridi uzun proje adlarında taşmaz: arama kutusu tek satırda kalır, proje düğmeleri adın " +
+                "yanına çıkar, şerit iki satırda toplanır ve yalnız her şey sığınca tek satıra iner. Proje detayı, Görevler " +
+                "ve Finans Merkezi'nde ana alan ekranın iki kenarına yaslanır."),
 
             new ReleaseNoteItem(ReleaseNoteCategory.Feature,
                 "Projelerin durumu: Planlandı, Devam ediyor, Beklemede, Kapandı",
