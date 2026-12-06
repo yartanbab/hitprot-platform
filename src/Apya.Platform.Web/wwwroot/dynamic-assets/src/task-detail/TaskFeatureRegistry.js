@@ -88,8 +88,18 @@ export const TASK_FEATURE_REGISTRY = [
         surfaces: ['task', 'project'],
     },
     {
+        // SABİT SEKME (2026-12-06, kullanıcı kararı): her görevde Genel → Alt
+        // Görevler → Dosyalar → Finans. Yalnız finans tarafında bir yetkisi olana
+        // görünür (`anyPermission`) — sekmenin gösterdiği gider/gelir/fatura ve
+        // bütçe kalemi bu izinlerle gelir; hiçbiri yoksa sekme boş kalırdı.
+        // Daha önce "＋" ile eklenmiş atama satırları zararsız: çekirdek sekme
+        // atamaya bakmaz.
         code: 'finance', title: 'Finans', icon: 'fa-coins',
-        category: 'finans', isCore: false, order: 13, permission: null,
+        category: 'finans', isCore: true, order: 3, permission: null,
+        anyPermission: [
+            'Platform.Expenses', 'Platform.Incomes', 'Platform.Invoices',
+            'Platform.Projects.ViewBudget',
+        ],
         implemented: true, component: FinanceTab,
         // Proje ve /Tasks yüzeylerinde Finans katalog modülü değil SABİT sekme
         // (bütçe kapılı) — o yüzden yalnız 'task'.
@@ -209,6 +219,7 @@ export function getVisibleTabs(assignedCodes = []) {
     return TASK_FEATURE_REGISTRY
         .filter((f) => !f.hidden)
         .filter((f) => f.implemented && (f.isCore || assigned.has(f.code)))
+        .filter((f) => !f.anyPermission || f.anyPermission.some((p) => isGranted(p)))
         .sort((a, b) => a.order - b.order);
 }
 
