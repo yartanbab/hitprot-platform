@@ -4,11 +4,12 @@
     ViewData["Title"] = "Bildirimlerim";
 }
 
-<div data-page-description="Tüm bildirimlerin geçmişi" class="apya-page py-4">
+<div data-page-description="Tüm bildirimlerin geçmişi" class="apya-page pb-4">
     <div class="apya-notif-center">
 
-        @* Sol: kategori ağacı. Dar ekranda üstte yatay şeride dönüşür. *@
-        <aside class="apya-notif-sidebar">
+        @* Sol: kategori ağacı. Gizli (2026-12-06): bildirimler en üstten başlasın.
+           Öğeler JS bağları kopmasın diye DOM'da kalır. *@
+        <aside class="apya-notif-sidebar d-none">
             <div class="card">
                 <nav id="notif-categories" class="apya-notif-cats" aria-label="Bildirim kategorileri">
                     @* JS ile doldurulur — sayaçlar GetSummary'den gelir *@
@@ -18,7 +19,8 @@
 
         <section class="apya-notif-main">
             <div class="card">
-                <div class="card-header d-flex flex-wrap gap-2 justify-content-between align-items-center py-3">
+                @* Arama/filtre/eylem çubuğu gizli (2026-12-06). Tercihler avatar menüsünden açılır (?tercihler=1). *@
+                <div class="card-header d-none flex-wrap gap-2 justify-content-between align-items-center py-3">
                     <div class="d-flex flex-wrap gap-2 align-items-center">
                         <div class="input-group input-group-sm apya-notif-search">
                             <span class="input-group-text"><i class="fa fa-search"></i></span>
@@ -194,7 +196,7 @@
 <style>
     /* Kategori ağacı + liste: geniş ekranda iki kolon, dar ekranda tek kolon
        (kategoriler yatay kaydırmalı şerit olur). */
-    .apya-notif-center { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 1.25rem; }
+    .apya-notif-center { display: grid; grid-template-columns: minmax(0, 1fr); gap: 1.25rem; }
     @@media (max-width: 991.98px) {
         .apya-notif-center { grid-template-columns: minmax(0, 1fr); }
         .apya-notif-cats { display: flex; overflow-x: auto; }
