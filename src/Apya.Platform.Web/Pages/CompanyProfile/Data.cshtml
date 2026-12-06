@@ -120,10 +120,8 @@ else
         <abp-card-body>
             <div class="d-flex flex-wrap align-items-center gap-3">
                 <div class="flex-grow-1">
-                    <p class="mb-1">@L["FirmData:Intro"]</p>
-                    <div class="text-muted small" data-firm-data-progress>
-                        @L["FirmData:Progress", Model.Data.FilledCount, Model.Data.TotalCount]
-                    </div>
+                    @* Doluluk bölüm başlıklarında (12-06 kararı): sayfa başında ikinci bir sayı yok. *@
+                    <p class="mb-0">@L["FirmData:Intro"]</p>
                 </div>
                 @if (Model.CanExtract)
                 {
@@ -149,23 +147,49 @@ else
         </abp-card-body>
     </abp-card>
 
-    @if (Model.ShowGrantProfile)
-    {
-        @* Hibe profili kendi API'siyle kaydedilir (GrantProfile.js): aşağıdaki formun DIŞINDA durur,
-           sayfanın "Kaydet"i onu göndermez. *@
-        <partial name="_GrantProfileEditor" />
-    }
-
-    @* Kaydedilmemiş değişiklik koruması (apya-dirty-guard.js): üstteki hibe profili ayrı kaydolur, ayrılırken
-       ya da öteki Kaydet'e basınca iki taraf da uyarır. Doğrulama hatasıyla geri basılan form kirli başlar. *@
-    <form method="post" class="mt-3" novalidate data-dirty-guard="@(Model.ErrorMessage != null ? "dirty" : "")">
-        @foreach (var group in Model.Data.Groups)
+    @* TEK form, TEK Kaydet (12-06 kararı). Hibe profili 1. bölümün başında, formun İÇİNDE ama kendi API'siyle
+       kaydolur: alanlarının adı yok, POST'a karışmaz. Kaydet'e basılınca GrantProfile.js önce değişen profili
+       kaydeder, sonra formu gönderir. Profil kendi korumasında (data-dirty-ignore: formun koruması onu saymaz).
+       Doğrulama hatasıyla geri basılan form kirli başlar. data-firm-data-editable: kurumsal verileri değiştirme
+       izni yoksa Kaydet yalnız profili kaydeder (form gönderilmez, sunucu reddederdi). *@
+    <form method="post" class="mt-3" novalidate id="firm-data-form"
+          data-dirty-guard="@(Model.ErrorMessage != null ? "dirty" : "")" data-firm-data-editable="@(Model.CanEdit ? "true" : "false")">
+        @foreach (var part in Apya.Platform.Web.Pages.CompanyProfile.DataModel.Sections)
         {
-            <abp-card class="mt-3">
-                <abp-card-header>
-                    <abp-card-title><i class="fa @GroupIcon(group.Group) text-primary me-2"></i>@L["FirmData:Group." + group.Group]</abp-card-title>
-                </abp-card-header>
-                <abp-card-body>
+            var groups = Model.GroupsOf(part.Groups);
+            var hasProfile = part.Key == "Identity" && Model.ShowGrantProfile;
+            if (groups.Count == 0 && !hasProfile)
+            {
+                continue;
+            }
+            var sectionItems = groups.SelectMany(g => g.Items).ToList();
+            <section class="card mt-3" data-firm-section="@part.Key" aria-labelledby="firm-section-@part.Key">
+                <div class="card-header d-flex flex-wrap align-items-baseline justify-content-between gap-2">
+                    <div>
+                        <h2 class="h5 mb-1" id="firm-section-@part.Key">@L["FirmData:Section." + part.Key]</h2>
+                        <div class="small text-muted">@L["FirmData:Section." + part.Key + ".Help"]</div>
+                    </div>
+                    @if (sectionItems.Count > 0)
+                    {
+                        <span class="small text-muted apya-numeric" data-firm-section-progress>
+                            @L["FirmData:Section.Progress", sectionItems.Count(x => x.HasValue), sectionItems.Count]
+                        </span>
+                    }
+                </div>
+                <div class="card-body">
+                @if (hasProfile)
+                {
+                    <partial name="_GrantProfileEditor" />
+                }
+                @foreach (var group in groups)
+                {
+                    @* Bölümde birden çok grup varsa grup adı hafif ara başlıktır, ayrı kart değil. *@
+                    if (groups.Count > 1 || hasProfile)
+                    {
+                        <h3 class="h6 text-muted fw-semibold mt-4 mb-3 pt-3 border-top apya-firm-subhead" data-firm-group="@group.Group">
+                            <i class="fa @GroupIcon(group.Group) me-2" aria-hidden="true"></i>@L["FirmData:Group." + group.Group]
+                        </h3>
+                    }
                     <div class="row g-4">
                         @foreach (var item in group.Items)
                         {
@@ -354,16 +378,27 @@ else
                             </div>
                         }
                     </div>
-                </abp-card-body>
-            </abp-card>
+                }
+                </div>
+            </section>
         }
 
-        @if (Model.CanEdit)
+        @if (Model.CanEdit || Model.CanEditProfile)
         {
-            <div class="d-flex flex-wrap justify-content-end gap-2 mt-3">
-                <button type="submit" class="btn btn-primary">
+            @* Uzun sayfa: Kaydet ekranın altında yapışık durur, en alta inmeden ulaşılır. *@
+            <div class="d-flex flex-wrap justify-content-end gap-2 mt-3 py-2 apya-firm-savebar" data-firm-data-savebar>
+                @* Kaydet DOM'da İLK: bir metin kutusunda Enter'a basmak ilk gönder düğmesini kullanır, kurum
+                   istemeden hibe listesine gitmesin. Görsel sıra order-first ile. *@
+                <button type="submit" class="btn btn-primary" data-firm-data-save>
                     <i class="fa fa-check me-1" aria-hidden="true"></i>@L["FirmData:Save"]
                 </button>
+                @if (Model.ShowGrantProfile)
+                {
+                    @* Eşleşme profile göre değişir: kurum kaydedip doğrudan güncel hibe listesine dönebilsin. *@
+                    <button type="submit" class="btn btn-outline-primary order-first" name="ReturnToGrants" value="true" data-firm-data-save-back>
+                        <i class="fa fa-arrow-right me-1" aria-hidden="true"></i>@L["Grants:Feed:Profile:SaveAndBack"]
+                    </button>
+                }
             </div>
         }
     </form>
@@ -433,6 +468,7 @@ else
 
 @section styles {
     <link rel="stylesheet" href="~/libs/select2/css/select2.min.css" />
+    <abp-style src="/Pages/CompanyProfile/Data.css" />
     @if (Model.ShowGrantProfile)
     {
         <abp-style src="/Pages/Grants/Shared.css" />

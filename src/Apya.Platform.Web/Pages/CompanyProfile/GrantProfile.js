@@ -10,10 +10,6 @@ $(function () {
     // Salt-okur kullanıcı (yalnız görme izni) yazma denetimlerini görmez; sunucu yazmayı zaten
     // reddeder. Firma: ManageApplications, danışman: Edit — ikisi taraf-özeldir, biri yeter.
     var canWrite = abp.auth.isGranted('Platform.Grants.ManageApplications') || abp.auth.isGranted('Platform.Grants.Edit');
-    if (!canWrite) {
-        $('#SaveProfileBtn').addClass('d-none');
-        $('#SaveProfileAndBackBtn').addClass('d-none');
-    }
 
     var feed = [];
     // Son akış okuması başarıyla geldi mi. Okuma sürerken ya da düştüyse false: "N çağrı" cümlesi
@@ -208,30 +204,51 @@ $(function () {
         };
     }
 
-    // Bölüm sayfanın ana formunun DIŞINDA, kendi Kaydet'iyle kaydolur: alttaki Kaydet'e basan ya da
-    // sayfadan ayrılan kurum buradaki değişikliği sessizce kaybetmesin. Etiketler ve tematik alan
-    // düğme olduğundan alan taraması onları görmez; anlık görüntü gönderilecek profildir.
+    // Profil kendi API'siyle kaydolur (alanlarının adı yok, sayfanın POST'una karışmaz); kendi korumasındadır
+    // ki form gönderilirken ya da sayfadan ayrılırken değişikliği sessizce kaybolmasın. Etiketler ve tematik
+    // alan düğme olduğundan alan taraması onları görmez; anlık görüntü gönderilecek profildir.
     var guard = apya.dirtyGuard.watch($editor[0], {
         snapshot: function () { return JSON.stringify(collectProfile()); }
     });
 
-    // backToGrants: "Kaydet ve hibelere dön" — kayıt başarılıysa güncel eşleşmeyle /Grants açılır.
-    function saveProfile(backToGrants) {
-        var $buttons = $('#SaveProfileBtn, #SaveProfileAndBackBtn').prop('disabled', true);
+    // Sayfanın TEK Kaydet'i (12-06 kararı): değişen profil ÖNCE kaydedilir, başarılıysa form gönderilir.
+    // Profil kaydı düşerse form gönderilmez (ABP hatayı gösterir): kurum iki taraftaki değişikliği de korur.
+    // Kurumsal verileri değiştiremeyen (yalnız hibe izni olan) kullanıcıda form hiç gönderilmez.
+    // "Hâlâ güncel" (formaction) yalnız teyittir: araya girilmez, profil kirliyse tarayıcı sorar.
+    var $form = $editor.closest('form');
+    var formEditable = $form.attr('data-firm-data-editable') === 'true';
+    $form.on('submit', function (e) {
+        var submitter = e.originalEvent ? e.originalEvent.submitter : null;
+        if (submitter && submitter.hasAttribute('formaction')) { return; }
+        var back = !!submitter && submitter.name === 'ReturnToGrants';
+        var profileDirty = canWrite && guard.isDirty();
+        if (!profileDirty && formEditable) { return; }
+
+        e.preventDefault();
+        if (!profileDirty) {
+            if (back) { location.href = '/Grants'; }
+            return;
+        }
+        var $buttons = $form.find('[type="submit"]').prop('disabled', true);
         profileSvc.updateMyProfile(collectProfile()).then(function () {
             guard.reset();
-            if (backToGrants) {
+            if (formEditable) {
+                // Ertelenmiş gönderimde basılan düğmenin adı/değeri gitmez: dönüş isteği gizli alanla taşınır.
+                if (back) { $('<input type="hidden" name="ReturnToGrants" value="true">').appendTo($form); }
+                apya.dirtyGuard.allowUnload();
+                $form[0].submit();
+                return;
+            }
+            if (back) {
                 location.href = '/Grants';
                 return;
             }
             abp.notify.success(l('Grants:Sources:Saved'));
+            $buttons.prop('disabled', false);
             // Profil değişince eşleşme de değişir — sayıyı yeniden kur.
             return load();
-        }).always(function () { $buttons.prop('disabled', false); });
-    }
-
-    $('#SaveProfileBtn').on('click', function () { saveProfile(false); });
-    $('#SaveProfileAndBackBtn').on('click', function () { saveProfile(true); });
+        }, function () { $buttons.prop('disabled', false); });
+    });
 
     // "N çağrı daha ölçülebilir" sayısı için açık çağrılar okunur; kendi biletiyle ve profil
     // formuna DOKUNMADAN. Düşerse cümle boş kalır — editör çalışmaya devam eder.

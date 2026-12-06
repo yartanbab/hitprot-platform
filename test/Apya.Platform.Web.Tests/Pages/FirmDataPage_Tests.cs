@@ -35,31 +35,63 @@ public class FirmDataPage_Tests : PlatformWebTestBase
     }
 
     /// <summary>
-    /// Hibe profili (eskiden /Grants'taki "Profili Düzenle" paneli) sayfanın başında, Kurumsal Veriler
-    /// formunun DIŞINDA basılır: kendi API'siyle kaydedilir, sayfanın "Kaydet"i onu göndermez.
-    /// Form profil okunana kadar kilitli gelir; il listesi hibe klasöründeki parçadan çözülür.
+    /// Üç bölüm, tek form, tek Kaydet (12-06 kararı). Hibe profili 1. bölümün ("Kurum kimliği") başında,
+    /// formun İÇİNDE durur ama POST'a karışmaz: alanlarının adı yok, kendi API'siyle kaydolur (GrantProfile.js
+    /// sayfanın Kaydet'inde önce onu gönderir). Formun koruması profili saymaz (data-dirty-ignore); profil kendi
+    /// korumasındadır. Profil alanları okunana kadar kilitli; il listesi hibe klasöründeki parçadan çözülür.
     /// </summary>
     [Fact]
-    public async Task Hibe_profili_sayfanin_basinda_formun_disinda_basilir()
+    public async Task Uc_bolum_tek_form_profil_ilk_bolumde_posta_karismaz()
     {
         await WithTenantClientAsync(await CreateTenantAsync(), async client =>
         {
-            var html = await client.GetStringAsync("/CompanyProfile/Data");
-            var doc = Load(html);
+            var doc = Load(await client.GetStringAsync("/CompanyProfile/Data"));
 
-            var section = doc.DocumentNode.SelectSingleNode("//section[@id='hibe-profili']");
-            section.ShouldNotBeNull();
-            section.SelectSingleNode("ancestor::form").ShouldBeNull("sayfanın POST formuna karışmamalı");
-            section.SelectSingleNode(".//fieldset[@id='ProfileForm']").GetAttributeValue("disabled", null).ShouldNotBeNull();
-            section.SelectSingleNode(".//button[@id='SaveProfileAndBackBtn']").ShouldNotBeNull();
-            section.SelectNodes(".//datalist[@id='ApyaProvinceList']/option").ShouldNotBeEmpty();
-
-            // İki ayrı kayıt: ana form da kaydedilmemiş değişiklik korumasında, temiz başlar.
-            var form = doc.DocumentNode.SelectSingleNode("//form[.//*[@data-firm-param]]");
+            var form = doc.DocumentNode.SelectSingleNode("//form[@id='firm-data-form']");
+            form.ShouldNotBeNull();
             form.GetAttributeValue("data-dirty-guard", null).ShouldBe("");
+            form.GetAttributeValue("data-firm-data-editable", null).ShouldBe("true");
 
-            html.IndexOf("id=\"hibe-profili\"", StringComparison.Ordinal)
-                .ShouldBeLessThan(html.IndexOf("data-firm-param=", StringComparison.Ordinal), "bölüm parametre kartlarından önce");
+            form.SelectNodes(".//section[@data-firm-section]").Select(s => s.GetAttributeValue("data-firm-section", ""))
+                .ShouldBe(new[] { "Identity", "Goals", "Capacity" });
+            doc.DocumentNode.SelectNodes("//*[@data-firm-param]").Count
+                .ShouldBe(form.SelectNodes(".//*[@data-firm-param]").Count, "her soru bir bölümde");
+
+            var profile = form.SelectSingleNode(".//section[@data-firm-section='Identity']//div[@id='hibe-profili']");
+            profile.ShouldNotBeNull();
+            profile.Attributes.Contains("data-dirty-ignore").ShouldBeTrue();
+            profile.SelectNodes(".//*[@name]").ShouldBeNull("profil alanları sayfanın POST'una karışmamalı");
+            profile.SelectSingleNode(".//fieldset[@id='ProfileForm']").GetAttributeValue("disabled", null).ShouldNotBeNull();
+            profile.SelectNodes(".//datalist[@id='ApyaProvinceList']/option").ShouldNotBeEmpty();
+
+            // Tek Kaydet: sayfada başka gönder düğmesi yok; Enter varsayılanı Kaydet olsun diye DOM'da ilk o.
+            var bar = form.SelectSingleNode(".//*[@data-firm-data-savebar]");
+            bar.SelectNodes(".//button[@type='submit']").Select(b => b.Attributes.Contains("data-firm-data-save-back"))
+                .ShouldBe(new[] { false, true });
+            doc.DocumentNode.SelectSingleNode("//*[@id='SaveProfileBtn' or @id='SaveProfileAndBackBtn']").ShouldBeNull();
+        });
+    }
+
+    /// <summary>Her parametre grubu tam bir bölümde: yeni grup eklenip eşlenmezse soruları ekrandan düşerdi.</summary>
+    [Fact]
+    public void Her_grup_tam_bir_bolumde()
+    {
+        Apya.Platform.Web.Pages.CompanyProfile.DataModel.Sections.SelectMany(s => s.Groups)
+            .ShouldBe(Enum.GetValues<FirmParameterGroup>(), ignoreOrder: true);
+    }
+
+    /// <summary>"Kaydet ve hibelere dön": kayıt başarılıysa güncel eşleşmeyle hibe listesi açılır.</summary>
+    [Fact]
+    public async Task Kaydet_ve_hibelere_don_hibe_listesine_yonlendirir()
+    {
+        await WithTenantClientAsync(await CreateTenantAsync(), async client =>
+        {
+            var form = ReadForm(await client.GetStringAsync("/CompanyProfile/Data"));
+            form.Add(new KeyValuePair<string, string>("ReturnToGrants", "true"));
+
+            var response = await client.PostAsync("/CompanyProfile/Data", new FormUrlEncodedContent(form));
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            response.Headers.Location!.OriginalString.ShouldBe("/Grants");
         });
     }
 
@@ -245,8 +277,10 @@ public class FirmDataPage_Tests : PlatformWebTestBase
                 .GetAttributeValue("value", "").ShouldBe("0");
             HtmlEntity.DeEntitize(after.DocumentNode.SelectSingleNode("//*[@data-firm-param='cofinancing_capacity']//*[@data-firm-param-origin]").InnerText)
                 .ShouldContain("Elle girildi");
-            HtmlEntity.DeEntitize(after.DocumentNode.SelectSingleNode("//*[@data-firm-data-progress]").InnerText)
+            // Doluluk bölüm başlığında: eş finansman ve kamu borcu "Kapasite ve deneyim"de (Mali durum grubu).
+            HtmlEntity.DeEntitize(after.DocumentNode.SelectSingleNode("//*[@data-firm-section='Capacity']//*[@data-firm-section-progress]").InnerText)
                 .ShouldContain("2 /");
+            after.DocumentNode.SelectSingleNode("//*[@data-firm-data-progress]").ShouldBeNull("sayfa başında ikinci doluluk sayısı yok");
         });
 
         using (GetRequiredService<ICurrentTenant>().Change(tenantId))

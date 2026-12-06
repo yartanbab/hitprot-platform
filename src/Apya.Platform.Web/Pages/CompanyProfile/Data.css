@@ -1,0 +1,16 @@
+/* Kurumsal Veriler — uzun form (3 bölüm, ~30 soru). Kaydet çubuğu görünür alanın altına yapışır:
+   kurum en alta inmeden kaydedebilsin. Altta yapışır, üstte değil: LeptonX üst çubuğuyla çakışmaz. */
+.apya-firm-savebar {
+    position: sticky;
+    bottom: 0;
+    z-index: 5;
+    background: var(--apya-surface-app-bg, var(--bs-body-bg));
+    border-top: 1px solid var(--apya-border-subtle, var(--bs-border-color));
+}
+
+/* Bölüm içindeki ilk ara başlık kartın üst kenarına yapışmasın, çizgi de çekmesin. */
+.card-body > .apya-firm-subhead:first-child {
+    margin-top: 0 !important;
+    padding-top: 0 !important;
+    border-top: 0 !important;
+}
