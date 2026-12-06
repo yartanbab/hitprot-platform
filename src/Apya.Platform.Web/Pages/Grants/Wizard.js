@@ -446,8 +446,10 @@ $(function () {
             $row.find('.apya-wiz-note').val(typed[k].note);
         });
         $('#TotalProject').text(money(model.totalProject) + ' ₺');
-        $('#TotalSupport').text(money(model.totalSupport) + ' ₺');
-        $('#OwnContribution').text(money(model.ownContribution) + ' ₺');
+        // Oran duyuruda yoksa hesap desteği 0 sayar; "0 ₺ destek" yanıltır, nedeni yazılır.
+        var rateKnown = model.supportRatePercent != null;
+        $('#TotalSupport').text(rateKnown ? money(model.totalSupport) + ' ₺' : l('Grants:Wizard:SupportRateUnspecified'));
+        $('#OwnContribution').text(rateKnown ? money(model.ownContribution) + ' ₺' : '—');
         $('#CapNote').text(model.maxAmount
             ? l('Grants:Wizard:CapNote', money(model.maxAmount), model.supportShareOfCapPercent || 0)
             : '');

@@ -121,6 +121,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
 
         var grant = await _grantRepo.GetAsync(id);
         ObjectMapper.Map(input, grant);
+        grant.ClearUnspecifiedWhenValued();
 
         // MaxAmount kolonu NOT NULL; 0 = "üst limit yok" (ErasmusYouthCatalog seed sözleşmesi).
         // Description da NOT NULL — boş metne düşürülür.
@@ -504,8 +505,8 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
             grant.MinStaffCount.HasValue,
             grant.MinRdStaffCount.HasValue,
             grant.MinRevenue.HasValue || grant.MaxRevenue.HasValue,
-            grant.SupportRatePercent.HasValue,
-            grant.ProjectDurationMonths.HasValue,
+            grant.SupportRatePercent.HasValue || grant.SupportRateUnspecified,
+            grant.ProjectDurationMonths.HasValue || grant.ProjectDurationUnspecified,
             criteriaTagCount > 0,
             costItemCount > 0,
             documentCount > 0,

@@ -60,6 +60,8 @@ public class GrantParameterDto : EntityDto<Guid>
     public int? CoFinancingRatePercent { get; set; }
 
     public int? ProjectDurationMonths { get; set; }
+    public bool SupportRateUnspecified { get; set; }
+    public bool ProjectDurationUnspecified { get; set; }
     public GrantRepaymentType RepaymentType { get; set; }
     public GrantSupportType SupportType { get; set; }
     public bool HasAdvancePayment { get; set; }
