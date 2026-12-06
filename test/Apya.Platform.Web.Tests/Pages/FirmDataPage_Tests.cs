@@ -54,6 +54,10 @@ public class FirmDataPage_Tests : PlatformWebTestBase
             section.SelectSingleNode(".//button[@id='SaveProfileAndBackBtn']").ShouldNotBeNull();
             section.SelectNodes(".//datalist[@id='ApyaProvinceList']/option").ShouldNotBeEmpty();
 
+            // İki ayrı kayıt: ana form da kaydedilmemiş değişiklik korumasında, temiz başlar.
+            var form = doc.DocumentNode.SelectSingleNode("//form[.//*[@data-firm-param]]");
+            form.GetAttributeValue("data-dirty-guard", null).ShouldBe("");
+
             html.IndexOf("id=\"hibe-profili\"", StringComparison.Ordinal)
                 .ShouldBeLessThan(html.IndexOf("data-firm-param=", StringComparison.Ordinal), "bölüm parametre kartlarından önce");
         });
