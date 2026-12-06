@@ -344,6 +344,7 @@ $(function () {
         return cols.concat([
             {
                 title: 'Başlık',
+                name: 'title', // console_.applyColumnVisibility boşalan genişliği buna verir
                 className: 'apya-c-title',
                 width: '26%',
                 data: 'title',
@@ -806,10 +807,8 @@ $(function () {
         observe: '.apya-task-console',
         onApply: function (prefs) {
             if (!dataTable) { return; }
-            Object.keys(prefs).forEach(function (code) {
-                dataTable.column(code + ':name').visible(prefs[code], false);
-            });
-            dataTable.columns.adjust();
+            // Gizlenen kolonun payı Başlık'a gider (seçim kutusuna değil).
+            console_.applyColumnVisibility(dataTable, prefs);
         }
     });
     colPrefs.apply();
