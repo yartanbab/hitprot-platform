@@ -598,6 +598,9 @@
     color: #fff;
 }
 
+/* "Yeni" çağrı rozeti: dolu çivit hap. Sabit renk (token değil) — afiş her temada koyu, 8:1 kontrast. */
+.apya-feed-badge.is-new { background: #4338CA; color: #fff; }
+
 /* <=20 gün: kırmızı hap. Token DEĞİL sabit renk: koyu temada --apya-negative-700 açık
    pembeye döner (beyaz yazı 1,9:1). Afiş her temada koyu, hap da öyle kalmalı — 6,5:1. */
 .apya-feed-days.is-urgent { background: #B91C1C; }

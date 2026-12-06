@@ -118,6 +118,16 @@ public class GrantCall : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public bool IsOpenOn(DateTime today)
         => Status == GrantCallStatus.Acik && !IsPastDeadline(today);
 
+    /// <summary>Yayından bu kadar gün geçmemiş çağrı "yeni" sayılır (Makro haber akışıyla aynı pencere).</summary>
+    public const int NewWithinDays = 7;
+
+    /// <summary>
+    /// Çağrı <paramref name="today"/> günü "yeni" mi: açılış tarihi (yoksa oluşturulma) son
+    /// <see cref="NewWithinDays"/> gün içinde. Kişiye göre "gördü mü" tutulmaz; herkes için aynı kural.
+    /// </summary>
+    public bool IsNewOn(DateTime today)
+        => (OpenDate ?? CreationTime) >= today.Date.AddDays(-NewWithinDays);
+
     public void SetSchedule(DateTime? openDate, DateTime? deadline)
     {
         if (openDate.HasValue && deadline.HasValue && deadline.Value < openDate.Value)

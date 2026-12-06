@@ -64,6 +64,9 @@ public class GrantRecommendationDto
     /// <summary>Program kurumun "başvurmak istediği programlar" arasında: kartta rozet, aynı kovada üst sıra.</summary>
     public bool IsDesiredProgram { get; set; }
 
+    /// <summary>Çağrı son 7 gün içinde yayına girdi: kartta "Yeni" rozeti (<c>GrantCall.IsNewOn</c>).</summary>
+    public bool IsNew { get; set; }
+
     /// <summary>Kurumun ilgilendiği benzer program (skora +10); yoksa null.</summary>
     public string? SimilarLikedProgram { get; set; }
 

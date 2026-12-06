@@ -369,9 +369,10 @@ $(function () {
     // GrantPreferenceExclusion bayrakları (1 konu, 2 destek türü) → "alan dışı dediniz" metninin anahtarı.
     function exclusionKey(flags) { return flags === 3 ? 'Both' : flags === 2 ? 'SupportType' : flags === 1 ? 'Topic' : null; }
 
-    /// Afişin sol üstü: danışman önerisi ve kurumun başvurmak istediği program (Kurumsal Veriler).
+    /// Afişin sol üstü: yeni çağrı (son 7 gün), danışman önerisi ve kurumun başvurmak istediği program (Kurumsal Veriler).
     function posterBadges(r) {
-        var badges = (r.isHostRecommended ? '<span class="apya-feed-badge"><i class="fa fa-star"></i>' + esc(l('Grants:Feed:Card:HostRecommended')) + '</span>' : '') +
+        var badges = (r.isNew ? '<span class="apya-feed-badge is-new"><i class="fa fa-certificate"></i>' + esc(l('Grants:Feed:Card:New')) + '</span>' : '') +
+            (r.isHostRecommended ? '<span class="apya-feed-badge"><i class="fa fa-star"></i>' + esc(l('Grants:Feed:Card:HostRecommended')) + '</span>' : '') +
             (r.isDesiredProgram ? '<span class="apya-feed-badge"><i class="fa fa-bullseye"></i>' + esc(l('Grants:Feed:Card:Desired')) + '</span>' : '');
         return '<span class="d-flex flex-wrap gap-1">' + badges + '</span>';
     }

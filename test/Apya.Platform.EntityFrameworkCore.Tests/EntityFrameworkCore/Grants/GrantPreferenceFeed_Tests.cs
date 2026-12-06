@@ -178,4 +178,27 @@ public class GrantPreferenceFeed_Tests : PlatformEntityFrameworkCoreTestBase
             row.SimilarLikedProgram.ShouldBeNull();
         }
     }
+
+    /// <summary>Akış kartındaki "Yeni" rozeti: son 7 günde yayına giren çağrı işaretlenir, eskisi işaretlenmez.</summary>
+    [Fact]
+    public async Task Yeni_yayina_giren_cagri_yeni_isaretlenir_eskisi_isaretlenmez()
+    {
+        var sector = "s" + Guid.NewGuid().ToString("N")[..8];
+        var fresh = await HostCallAsync("Yeni Açılan Program", sector);
+        var old = await HostCallAsync("Eski Program", sector);
+        await WithUnitOfWorkAsync(async () =>
+        {
+            var call = await _callRepo.GetAsync(old.Id);
+            call.SetSchedule(DateTime.Now.Date.AddDays(-20), DateTime.Now.Date.AddDays(30));
+            await _callRepo.UpdateAsync(call, autoSave: true);
+        });
+        var tenantId = await TenantInSectorAsync(sector);
+
+        using (_currentTenant.Change(tenantId))
+        {
+            var feed = await _feed.GetOpenCallsAsync();
+            feed.Single(r => r.GrantCallId == fresh.Id).IsNew.ShouldBeTrue();
+            feed.Single(r => r.GrantCallId == old.Id).IsNew.ShouldBeFalse();
+        }
+    }
 }
