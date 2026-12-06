@@ -105,6 +105,8 @@ public class AiTaskGeneratorAppService : ApplicationService, IAiTaskGeneratorApp
                     : TaskPriority.Medium,
                 tenantId: CurrentTenant.Id
             );
+            // GRV-N kodu — atanmazsa görev "GRV-—" ile kalıyordu.
+            taskItem.AssignNumber(await LazyServiceProvider.LazyGetRequiredService<TaskManager>().GetNextNumberAsync());
             await _taskRepository.InsertAsync(taskItem, autoSave: true);
             createdCount++;
         }
