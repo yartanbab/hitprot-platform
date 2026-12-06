@@ -478,14 +478,6 @@ $(function () {
         $('#BookmarkEmpty').toggleClass('d-none', items.length > 0 || activeTab !== 'bookmarked' || filteredOut);
         $('#FilterEmpty').toggleClass('d-none', !filteredOut);
         $('#BookmarkHint').toggleClass('d-none', activeTab !== 'bookmarked' || items.length === 0);
-        $('#FeedSortLabel').text(l('Grants:Feed:SortByFit'));
-
-        // 12a · Kova sayıları tek satır.
-        var buckets = [0, 1, 2].map(function (b) { return filtered.filter(function (r) { return r.bucket === b; }).length; });
-        $('#FeedBuckets').toggleClass('d-none', activeTab !== 'all' || filtered.length === 0).html(
-            '<span class="apya-feed-bucket is-positive">' + esc(l('Grants:Feed:Bucket:Eligible', buckets[0])) + '</span>' +
-            '<span class="apya-feed-bucket is-warning">' + esc(l('Grants:Feed:Bucket:Conditional', buckets[1])) + '</span>' +
-            '<span class="apya-feed-bucket is-neutral">' + esc(l('Grants:Feed:Bucket:Ineligible', buckets[2])) + '</span>');
 
         // 13a · Eşiğin altındakiler gizlenmez; altta tek cümleyle çağrılır.
         var below = filtered.filter(function (r) { return !r.isDismissed; }).length - eligible.length;
@@ -556,23 +548,11 @@ $(function () {
         }).always(function () { $submit.prop('disabled', false); });
     });
 
-    // 10c/13a · Başlık cümlesi: kaç uygun çağrı, en yakın son tarih hangi kartta.
+    // 10c/13a · Başlık cümlesi: kaç önerilen çağrı.
     function paintHeading() {
-        var eligible = sorted(feed.filter(isActiveRecommendation));
+        var eligible = feed.filter(isActiveRecommendation);
         $('#FeedHeading').removeClass('apya-skel-num').text(eligible.length
             ? l('Grants:Feed:Heading', eligible.length) : l('Grants:Feed:Heading:None'));
-        var nearest = null, nearestIndex = -1;
-        eligible.forEach(function (r, i) {
-            if (r.daysRemaining != null && r.daysRemaining >= 0 && (nearest == null || r.daysRemaining < nearest.daysRemaining)) { nearest = r; nearestIndex = i; }
-        });
-        var lead = [];
-        if (eligible.length) { lead.push(l('Grants:Feed:Lead:Sorted')); }
-        if (nearest) {
-            lead.push(nearest.daysRemaining === 0
-                ? l('Grants:Feed:Lead:NearestToday', nearest.grantName, nearestIndex + 1)
-                : l('Grants:Feed:Lead:Nearest', nearest.daysRemaining, nearest.grantName, nearestIndex + 1));
-        }
-        $('#FeedLead').text(lead.join(' ')).toggleClass('d-none', lead.length === 0);
     }
 
     // ---------- Başvurularım ----------
@@ -643,7 +623,7 @@ $(function () {
             if (!isLatest()) { return; }
             feedFailed = true;
             $('#FeedHeading').removeClass('apya-skel-num');
-            $('#FeedEmpty, #BookmarkEmpty, #BookmarkHint, #FeedMore, #FeedBuckets').addClass('d-none');
+            $('#FeedEmpty, #BookmarkEmpty, #BookmarkHint, #FeedMore').addClass('d-none');
             $('#FeedGrid').removeClass('apya-skel-cards')
                 .html(apya.loadState.errorHtml(l('Grants:Feed:LoadFailed'), 'js-grants-feed-retry', err));
         });
