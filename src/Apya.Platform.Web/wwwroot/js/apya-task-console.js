@@ -412,6 +412,29 @@
         return { apply: apply, effective: effective };
     }
 
+    // Kolon tercihini tabloya uygular; gizlenen kolonun yüzde payı BAŞLIK'a eklenir.
+    // Neden: tablo `table-layout:fixed` + yüzde genişlikli (apya-shell.css §21). Kolon
+    // gizlenince yüzdelerin toplamı %100'ün altına iniyor ve DataTables boşalan alanı
+    // İLK kolona — 34px'lik seçim kutusuna — veriyordu (12-06 ölçümü: 4 kolon kapalıyken
+    // 598px). Başlık satırdaki tek değişken uzunluklu alan; boşluk ona gitmeli.
+    // Başlık kolonu `name: 'title'` taşımalı; ilk yüzdesi bir kez saklanır.
+    function applyColumnVisibility(dataTable, prefs) {
+        var columns = dataTable.settings()[0].aoColumns;
+        var title = columns[dataTable.column('title:name').index()];
+        if (title.apyaBaseWidth === undefined) { title.apyaBaseWidth = title.sWidthOrig; }
+
+        var freed = 0;
+        Object.keys(prefs).forEach(function (code) {
+            var column = dataTable.column(code + ':name');
+            column.visible(prefs[code], false);
+            var width = columns[column.index()].sWidthOrig || '';
+            if (!prefs[code] && /%$/.test(width)) { freed += parseFloat(width); }
+        });
+
+        title.sWidthOrig = (parseFloat(title.apyaBaseWidth) + freed) + '%';
+        dataTable.columns.adjust();
+    }
+
     // --- Boş hâller ---------------------------------------------------------
     // "Hiç görev yok" ile "filtreye uyan yok" AYRI metinlerdir; ikincisinde
     // kullanıcıya çıkış yolu (filtreleri temizle) sunulur.
@@ -1018,6 +1041,7 @@
         completeWithUndo: completeWithUndo,
         bindDensitySegment: bindDensitySegment,
         createColumnPrefs: createColumnPrefs,
+        applyColumnVisibility: applyColumnVisibility,
         renderEmptyState: renderEmptyState,
         createSavedViews: createSavedViews,
         createSubtaskHierarchy: createSubtaskHierarchy,

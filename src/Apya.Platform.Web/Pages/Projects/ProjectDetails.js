@@ -194,11 +194,16 @@ $(function () {
 
     // --- 1. DataTable ---
     var hasList = $('#ProjectTasksTable').length > 0; // 403'te tablo hiç basılmaz
+    // Varsayılan sıra son tarih (/Tasks ile aynı, QA-27). Eskiden `[[0,'asc']]` idi: toplu
+    // işlem yetkisi olanda 0. kolon seçim kutusu (`data:'id'`) → `sorting=id asc`, görevler
+    // GUID'e göre yani rastgele sıralanıyordu; yetkisi olmayanda alfabetik.
+    var columns = buildColumns();
+    var dueColumn = columns.map(function (c) { return c.data; }).indexOf('dueDate');
     var dataTable = !hasList ? null : $('#ProjectTasksTable').DataTable(
         abp.libs.datatables.normalizeConfiguration({
             serverSide: true,
             paging: true,
-            order: [[0, 'asc']],
+            order: [[dueColumn, 'asc']],
             searching: true,
             // scrollX BURADAN KAPATILAMAZ: normalizeConfiguration onu "100%"
             // ile eziyor (taze sunucuda ölçüldü). Handoff'un istediği "yatay
@@ -212,6 +217,14 @@ $(function () {
             stateLoadParams: function (settings, data) {
                 data.search.search = '';
                 data.start = 0;
+                // Eski kayıtlı hâl seçim kutusuna (GUID) göre sıralıyordu; sıralanamayan
+                // kolona işaret eden sıra atılır, varsayılan (son tarih) devreye girer.
+                if (data.order) {
+                    data.order = data.order.filter(function (o) {
+                        return columns[o[0]] && columns[o[0]].orderable !== false;
+                    });
+                    if (!data.order.length) { delete data.order; }
+                }
             },
             ajax: abp.libs.datatables.createAjax(taskService.getList, listFilter),
             createdRow: function (row, data) {
@@ -219,7 +232,7 @@ $(function () {
                 $(row).attr('data-id', data.id).css('cursor', 'pointer')
                     .addClass('apya-prio-' + data.priority + ' apya-st-' + data.status);
             },
-            columnDefs: buildColumns()
+            columnDefs: columns
         })
     );
 
@@ -261,6 +274,7 @@ $(function () {
         return cols.concat([
                 {
                     title: 'Başlık',
+                    name: 'title', // console_.applyColumnVisibility boşalan genişliği buna verir
                     className: 'apya-c-title',
                     width: '26%',
                     data: 'title',
@@ -1343,11 +1357,8 @@ $(function () {
         onApply: function (prefs) {
             if (!dataTable) { return; }
             // name seçicisi kullanılıyor: seçim kolonu yetkiye göre var/yok
-            // olduğu için sabit indeks güvenilmez.
-            Object.keys(prefs).forEach(function (c) {
-                dataTable.column(c + ':name').visible(prefs[c], false);
-            });
-            dataTable.columns.adjust();
+            // olduğu için sabit indeks güvenilmez. Gizlenen pay Başlık'a gider.
+            console_.applyColumnVisibility(dataTable, prefs);
         }
     });
 
