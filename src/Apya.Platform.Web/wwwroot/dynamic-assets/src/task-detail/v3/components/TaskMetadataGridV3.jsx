@@ -198,7 +198,26 @@ export function TaskMetadataGridV3({
                     </Popover.Root>
                 </Cell>
 
-                {/* 2 — Son tarih (+ aciliyet) */}
+                {/* 2 — Başlangıç (solda; son tarih sağında) */}
+                <Cell label="Başlangıç">
+                    <label className="flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer">
+                        <i className="fa-regular fa-calendar text-[13px] text-text-tertiary" />
+                        <input
+                            type="date"
+                            value={(startDateValue ?? task.startDate ?? '').slice(0, 10)}
+                            onChange={(e) => onFieldChange('startDate', e.target.value)}
+                            aria-label="Başlangıç"
+                            aria-invalid={Boolean(startDateError) || undefined}
+                            aria-describedby={startDateError ? startErrorId : undefined}
+                            className="bg-transparent border-0 p-0 text-text-primary text-[13px] font-semibold cursor-pointer focus:outline-none"
+                        />
+                    </label>
+                    {startDateError && (
+                        <span id={startErrorId} role="alert" className="-mt-0.5 text-[10.5px] font-semibold text-negative">{startDateError}</span>
+                    )}
+                </Cell>
+
+                {/* 3 — Son tarih (+ aciliyet) */}
                 <Cell label="Son tarih">
                     <label className="flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer">
                         <i className={`fa-regular fa-calendar text-[13px] ${due.tone}`} />
@@ -216,25 +235,6 @@ export function TaskMetadataGridV3({
                     {dueDateError
                         ? <span id={dueErrorId} role="alert" className="-mt-0.5 text-[10.5px] font-semibold text-negative">{dueDateError}</span>
                         : due.hint && <span className={`-mt-0.5 text-[10.5px] font-semibold ${due.tone}`}>{due.hint}</span>}
-                </Cell>
-
-                {/* 3 — Başlangıç */}
-                <Cell label="Başlangıç">
-                    <label className="flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer">
-                        <i className="fa-regular fa-calendar text-[13px] text-text-tertiary" />
-                        <input
-                            type="date"
-                            value={(startDateValue ?? task.startDate ?? '').slice(0, 10)}
-                            onChange={(e) => onFieldChange('startDate', e.target.value)}
-                            aria-label="Başlangıç"
-                            aria-invalid={Boolean(startDateError) || undefined}
-                            aria-describedby={startDateError ? startErrorId : undefined}
-                            className="bg-transparent border-0 p-0 text-text-primary text-[13px] font-semibold cursor-pointer focus:outline-none"
-                        />
-                    </label>
-                    {startDateError && (
-                        <span id={startErrorId} role="alert" className="-mt-0.5 text-[10.5px] font-semibold text-negative">{startDateError}</span>
-                    )}
                 </Cell>
 
                 {/* 4 — İlerleme (kontrol listesi tamamlanma oranı) */}

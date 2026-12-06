@@ -4528,24 +4528,6 @@ function bn({
             ] })
           ] }) })
         ] }) }),
-        /* @__PURE__ */ e.jsxs(we, { label: "Son tarih", children: [
-          /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer", children: [
-            /* @__PURE__ */ e.jsx("i", { className: `fa-regular fa-calendar text-[13px] ${L.tone}` }),
-            /* @__PURE__ */ e.jsx(
-              "input",
-              {
-                type: "date",
-                value: (d ?? t.dueDate ?? "").slice(0, 10),
-                onChange: (D) => r("dueDate", D.target.value),
-                "aria-label": "Son tarih",
-                "aria-invalid": !!y || void 0,
-                "aria-describedby": y ? N : void 0,
-                className: "bg-transparent border-0 p-0 text-text-primary text-[13px] font-semibold cursor-pointer focus:outline-none"
-              }
-            )
-          ] }),
-          y ? /* @__PURE__ */ e.jsx("span", { id: N, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: y }) : L.hint && /* @__PURE__ */ e.jsx("span", { className: `-mt-0.5 text-[10.5px] font-semibold ${L.tone}`, children: L.hint })
-        ] }),
         /* @__PURE__ */ e.jsxs(we, { label: "Başlangıç", children: [
           /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer", children: [
             /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-calendar text-[13px] text-text-tertiary" }),
@@ -4563,6 +4545,24 @@ function bn({
             )
           ] }),
           j && /* @__PURE__ */ e.jsx("span", { id: c, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: j })
+        ] }),
+        /* @__PURE__ */ e.jsxs(we, { label: "Son tarih", children: [
+          /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-[9px] px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer", children: [
+            /* @__PURE__ */ e.jsx("i", { className: `fa-regular fa-calendar text-[13px] ${L.tone}` }),
+            /* @__PURE__ */ e.jsx(
+              "input",
+              {
+                type: "date",
+                value: (d ?? t.dueDate ?? "").slice(0, 10),
+                onChange: (D) => r("dueDate", D.target.value),
+                "aria-label": "Son tarih",
+                "aria-invalid": !!y || void 0,
+                "aria-describedby": y ? N : void 0,
+                className: "bg-transparent border-0 p-0 text-text-primary text-[13px] font-semibold cursor-pointer focus:outline-none"
+              }
+            )
+          ] }),
+          y ? /* @__PURE__ */ e.jsx("span", { id: N, role: "alert", className: "-mt-0.5 text-[10.5px] font-semibold text-negative", children: y }) : L.hint && /* @__PURE__ */ e.jsx("span", { className: `-mt-0.5 text-[10.5px] font-semibold ${L.tone}`, children: L.hint })
         ] }),
         /* @__PURE__ */ e.jsx(we, { label: "İlerleme", children: /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 pt-[5px]", children: [
           /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline justify-between", children: [

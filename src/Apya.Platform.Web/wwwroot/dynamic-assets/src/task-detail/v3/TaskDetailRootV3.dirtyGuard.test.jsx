@@ -200,7 +200,7 @@ describe('TaskDetailRootV3 — kirli formda çıkış pencere açar (CON-01)', (
 
     it('"Kaydet ve çık" doğrulama hatasında: pencere kapanır, kayıt gitmez, modal açık kalır', async () => {
         const onClose = await open();
-        fireEvent.change(document.querySelectorAll('input[type="date"]')[1], { target: { value: '' } });   // Başlangıç
+        fireEvent.change(screen.getByLabelText('Başlangıç'), { target: { value: '' } });
         await screen.findByText(DIRTY);
         await userEvent.click(button('Vazgeç'));
         await dialog();
