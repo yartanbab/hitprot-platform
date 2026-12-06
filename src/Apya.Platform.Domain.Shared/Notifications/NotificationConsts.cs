@@ -11,8 +11,9 @@ public static class NotificationConsts
     /// <summary>
     /// Okunmuş ve silinmiş bildirimler bu kadar gün sonra tablodan kalıcı olarak
     /// kaldırılır. Tablo bugüne kadar yalnızca büyüyordu.
+    /// 2026-12-06 kullanıcı kararı: 90 → 365 gün (okunan bildirimler geçmiş olarak kalsın).
     /// </summary>
-    public const int RetentionDays = 90;
+    public const int RetentionDays = 365;
 
     /// <summary>Günlük özet e-postasının kapsadığı pencere.</summary>
     public const int DigestWindowHours = 24;

@@ -57,7 +57,7 @@ Hibe'de kanıtlanmış şablon desenini gerektiği kadar genele çıkarmak.
 | E-posta | ✅ | Kritikler anında, gerisi günlük özet |
 | Deduplication / Grouping | ✅ | `GroupKey` + `OccurrenceCount` + `Repeat()`; okunmamış satır varsa yeni satır açılmaz |
 | Digest | ✅ | `NotificationDigestWorker`, 24 saat, `Severity < Critical` |
-| Retention / arşiv | ✅ | `NotificationCleanupWorker`, 90 gün, okunmuş **ve** soft-delete edilmiş satırları hard delete |
+| Retention / arşiv | ✅ | `NotificationCleanupWorker`, 365 gün (12-06 kararı; önce 90), okunmuş **ve** soft-delete edilmiş satırları hard delete |
 | Tenant izolasyonu + kişisellik | ✅ | `IMultiTenant`; AppService host dahil herkesi kendi `UserId`'sine kilitler |
 | Yetki ihlali üretmeme (§17) | ✅ | Derin link normal sayfaya gider, sayfanın izin denetimi işler — bypass yok. ⚠️ Ama **gövde metni** veriyi taşır (bkz. §4.3) |
 | Veritabanı performansı (§16) | ✅ | 4 bileşik indeks + INCLUDE; rozet sayımı indeksten çıkıyor (ayrıntı §1.4) |
