@@ -218,11 +218,6 @@ public class ProjectAppService :
 
         using (CurrentTenant.Change(targetTenantId))
         {
-            // Sıra numarası BİR KEZ okunup yerelde artırılır: GetNextNumberAsync
-            // DB'den MAX okur, insert'ler henüz flush olmadığı için döngüde
-            // çağrılsa altı görev de aynı numarayı alırdı (GRV-N kodu çakışırdı).
-            var number = await _taskManager.GetNextNumberAsync();
-
             foreach (var item in items)
             {
                 var task = new TaskItem(
@@ -235,7 +230,8 @@ public class ProjectAppService :
                     now: Clock.Now
                 );
 
-                task.AssignNumber(number++);
+                // Kaydedilmemiş insert'leri GetNextNumberAsync UoW üzerinden sayar.
+                task.AssignNumber(await _taskManager.GetNextNumberAsync());
                 await _taskRepository.InsertAsync(task);
             }
         }

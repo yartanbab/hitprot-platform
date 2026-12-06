@@ -5,6 +5,7 @@ using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.EventBus;
 using Volo.Abp.Guids;
+using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
 
 namespace Apya.Platform.Tasks;
@@ -20,17 +21,23 @@ public class DraftApprovedEventHandler : ILocalEventHandler<DraftApprovedEto>, I
     private readonly IGuidGenerator _guidGenerator;
     private readonly IClock _clock;
     private readonly ILogger<DraftApprovedEventHandler> _logger;
+    private readonly TaskManager _taskManager;
+    private readonly ICurrentTenant _currentTenant;
 
     public DraftApprovedEventHandler(
         IRepository<TaskItem, Guid> taskRepository,
         IGuidGenerator guidGenerator,
         IClock clock,
-        ILogger<DraftApprovedEventHandler> logger)
+        ILogger<DraftApprovedEventHandler> logger,
+        TaskManager taskManager,
+        ICurrentTenant currentTenant)
     {
         _taskRepository = taskRepository;
         _guidGenerator = guidGenerator;
         _clock = clock;
         _logger = logger;
+        _taskManager = taskManager;
+        _currentTenant = currentTenant;
     }
 
     public async Task HandleEventAsync(DraftApprovedEto eventData)
@@ -48,6 +55,13 @@ public class DraftApprovedEventHandler : ILocalEventHandler<DraftApprovedEto>, I
             isPrivate: false,
             tenantId: eventData.TenantId
         );
+
+        // GRV-N kodu — atanmazsa görev "GRV-—" ile kalıyordu. Sıra, görevin yazıldığı
+        // kiracının görevleri üzerinden hesaplanır.
+        using (_currentTenant.Change(eventData.TenantId))
+        {
+            task.AssignNumber(await _taskManager.GetNextNumberAsync());
+        }
 
         await _taskRepository.InsertAsync(task);
 
