@@ -12,7 +12,7 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-bottom: var(--apya-space-4);
+    margin-bottom: var(--apya-space-3);
 }
 
 .apya-feed-heading {
@@ -22,12 +22,6 @@
     font-weight: var(--apya-weight-bold);
     letter-spacing: var(--apya-tracking-tight);
     line-height: var(--apya-leading-snug);
-}
-
-.apya-feed-lead {
-    margin: 0;
-    font-size: var(--apya-fs-sm);
-    color: var(--apya-text-secondary);
 }
 
 /* --- 13 · Sekme şeridi + sıralama/görünüm --- */
@@ -45,6 +39,8 @@
    sekmeler tek satırda kalır, sığmazsa yatay kayar. */
 .apya-feed-bar .apya-tenant-tabs {
     flex-wrap: nowrap;
+    /* Sağdaki düğmelerle (btn-sm = 40px) aynı boy: şerit tek hizada okunur. */
+    height: 40px;
     max-width: 100%;
     overflow-x: auto;
     scrollbar-width: none;
@@ -57,14 +53,19 @@
     display: flex;
     align-items: center;
     flex-wrap: wrap;
-    gap: var(--apya-space-3);
+    gap: var(--apya-space-2);
     /* Düğmeler sığmayıp alt satıra inince de sağda kalır. */
     margin-left: auto;
 }
 
-.apya-feed-sort {
-    font-size: var(--apya-fs-xs);
-    color: var(--apya-text-secondary);
+/* <a> ve <button> karışık: metin taban çizgisine göre değil ortadan hizalansın, hepsi aynı boyda olsun. */
+.apya-feed-bar-right > form { display: flex; margin: 0; }
+.apya-feed-bar-right .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    height: 40px;
+    white-space: nowrap;
 }
 
 /* --- Gelişmiş filtre --- */
@@ -110,33 +111,6 @@
     font-size: var(--apya-fs-xs);
     color: var(--apya-text-secondary);
 }
-
-/* 12a · Kova sayıları tek satır. */
-.apya-feed-buckets {
-    display: flex;
-    gap: var(--apya-space-3);
-    flex-wrap: wrap;
-    margin-bottom: var(--apya-space-3);
-    font-size: var(--apya-fs-sm);
-    color: var(--apya-text-secondary);
-}
-
-.apya-feed-bucket {
-    display: inline-flex;
-    align-items: center;
-    gap: 6px;
-}
-
-.apya-feed-bucket::before {
-    content: "";
-    width: 8px;
-    height: 8px;
-    border-radius: var(--apya-radius-full);
-    background: var(--apya-text-disabled);
-}
-
-.apya-feed-bucket.is-positive::before { background: var(--apya-positive-500); }
-.apya-feed-bucket.is-warning::before { background: var(--apya-warning-500); }
 
 .apya-feed-note {
     margin: 0 0 var(--apya-space-3);
