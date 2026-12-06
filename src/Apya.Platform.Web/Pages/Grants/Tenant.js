@@ -470,7 +470,6 @@ $(function () {
         $('#TabDismissed').toggleClass('d-none', dismissedAll.length === 0);
         paintFilterChips(items.length, base.length);
 
-        $('#FeedGrid').attr('data-cols', activeTab === 'eligible' ? '2' : '3');
         // İskelet `:empty` kuralıyla çiziliyor; boş sonuçta sonsuza dek parlardı — sınıf her boyamada düşer.
         $('#FeedGrid').removeClass('apya-skel-cards').html(items.map(feedCard).join(''));
         // Hiç açık çağrı yoksa "Tüm açık hibeler" sekmesi de boş kartı gösterir, boş ızgara değil.
