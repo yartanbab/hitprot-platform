@@ -6441,6 +6441,11 @@ table.dataTable td.dt-empty > .apya-console-state { position: sticky; left: 0; m
     gap: 12px;
 }
 .apya-proj-card-metric { flex: 1 1 0; min-width: 0; }
+/* Bütçe yüzdesi yandaki "İlerleme" etiketine yapışıp "%0 İlerleme" gibi okunmasın. */
+.apya-proj-card-metric + .apya-proj-card-metric {
+    padding-left: 12px;
+    border-left: 1px solid var(--apya-border-subtle);
+}
 .apya-proj-card-metric .apya-mini-progress { height: 6px; }
 .apya-proj-card-metric .apya-proj-bar-label > :last-child {
     color: var(--apya-text-primary);
