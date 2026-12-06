@@ -1714,6 +1714,7 @@
         "Grants:Feed:Card:Missing": "Eksik bilgi",
         "Grants:Feed:Card:HostRecommended": "Danışmanınız önerdi",
         "Grants:Feed:Card:Desired": "İstediğiniz program",
+        "Grants:Feed:Card:New": "Yeni",
         "Grants:Feed:Card:Excluded:Topic": "Alan dışı dediniz: programın konusu başvurmak istemediğiniz alanlarda. Uyum skoru yarıya indirildi.",
         "Grants:Feed:Card:Excluded:SupportType": "Alan dışı dediniz: bu destek türünü istemediğinizi belirttiniz. Uyum skoru yarıya indirildi.",
         "Grants:Feed:Card:Excluded:Both": "Alan dışı dediniz: programın konusu ve destek türü istemedikleriniz arasında. Uyum skoru yarıya indirildi.",

@@ -114,4 +114,38 @@ public class GrantCall_Tests
 
         call.Status.ShouldBe(GrantCallStatus.Planlandi);
     }
+
+    /* ─── "Yeni" rozeti: yayından son 7 gün (Makro haber akışıyla aynı pencere) ─── */
+
+    private static GrantCall Opened(DateTime? openDate, DateTime creationTime)
+    {
+        var call = new GrantCall(Guid.NewGuid(), Guid.NewGuid(), "2026/1", GrantCallStatus.Acik);
+        call.SetSchedule(openDate, null);
+        typeof(GrantCall).GetProperty(nameof(GrantCall.CreationTime))!.SetValue(call, creationTime);
+        return call;
+    }
+
+    [Fact]
+    public void Son_Yedi_Gunde_Acilan_Cagri_Yenidir()
+    {
+        Opened(Today.Date, Today.AddDays(-30)).IsNewOn(Today).ShouldBeTrue();
+        // Sınır dahil: tam 7 gün önce açılan hâlâ yeni, 8 gün önce açılan değil.
+        Opened(Today.Date.AddDays(-GrantCall.NewWithinDays), Today.AddDays(-30)).IsNewOn(Today).ShouldBeTrue();
+        Opened(Today.Date.AddDays(-GrantCall.NewWithinDays - 1), Today.AddDays(-30)).IsNewOn(Today).ShouldBeFalse();
+    }
+
+    /// <summary>Açılış tarihi oluşturulmaya göre önceliklidir: eski kayıt yeniden yayına alındıysa yenidir.</summary>
+    [Fact]
+    public void Acilis_Tarihi_Olusturulmadan_Onceliklidir()
+    {
+        Opened(Today.Date.AddDays(-1), Today.AddDays(-90)).IsNewOn(Today).ShouldBeTrue();
+        Opened(Today.Date.AddDays(-20), Today.AddDays(-1)).IsNewOn(Today).ShouldBeFalse();
+    }
+
+    [Fact]
+    public void Acilis_Tarihi_Yoksa_Olusturulma_Tarihine_Bakilir()
+    {
+        Opened(null, Today.AddDays(-2)).IsNewOn(Today).ShouldBeTrue();
+        Opened(null, Today.AddDays(-10)).IsNewOn(Today).ShouldBeFalse();
+    }
 }

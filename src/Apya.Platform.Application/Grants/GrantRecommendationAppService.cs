@@ -655,6 +655,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                     IsHostRecommended = isHostRecommended,
                     HostRecommendationNote = hostRecNotes.GetValueOrDefault(call.Id),
                     IsDesiredProgram = breakdown.IsDesiredProgram,
+                    IsNew = call.IsNewOn(today),
                     SimilarLikedProgram = breakdown.SimilarLikedProgram,
                     SimilarOutOfScopeProgram = breakdown.SimilarOutOfScopeProgram,
                     PreferenceExclusion = breakdown.Exclusion,

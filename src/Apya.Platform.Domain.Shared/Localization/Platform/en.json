@@ -1781,6 +1781,7 @@
     "Grants:Feed:Card:Missing": "Missing information",
     "Grants:Feed:Card:HostRecommended": "Recommended by your consultant",
     "Grants:Feed:Card:Desired": "Your chosen program",
+    "Grants:Feed:Card:New": "New",
     "Grants:Feed:Card:Excluded:Topic": "Marked out of scope: the program's topic is among the areas you do not want to apply to. Match score halved.",
     "Grants:Feed:Card:Excluded:SupportType": "Marked out of scope: you said you do not want this support type. Match score halved.",
     "Grants:Feed:Card:Excluded:Both": "Marked out of scope: the program's topic and support type are among those you excluded. Match score halved.",
