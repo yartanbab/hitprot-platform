@@ -75,6 +75,8 @@ public static class DataTransferModules
         new("my-grant-applications", "Export:MyGrantApplications:Name", Tenant, PlatformPermissions.Grants.Default),
         new("grant-stage-templates", "DataTransfer:Module:GrantStageTemplates", Host, PlatformPermissions.Grants.Edit, PlatformPermissions.Grants.Edit),
         new("grant-notification-templates", "DataTransfer:Module:GrantNotificationTemplates", Host, PlatformPermissions.Grants.Edit, PlatformPermissions.Grants.Edit),
+        // Öneri modeli eğitim verisi (anonim JSONL + veri sözlüğü, #990): yalnız host, yalnız dışa.
+        new("grant-training-data", "DataTransfer:Module:GrantTrainingData", Host, PlatformPermissions.Grants.ExportTrainingData),
         new("documents", "Export:Documents:Name", Both, PlatformPermissions.Documents.Default),
         new("report-templates", "DataTransfer:Module:ReportTemplates", Both, PlatformPermissions.Documents.Default, PlatformPermissions.Documents.Default),
         new("forms", "DataTransfer:Module:Forms", Both, PlatformPermissions.DynamicAssets.Default, PlatformPermissions.DynamicAssets.Default),
