@@ -3,6 +3,7 @@ using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.DataProtection;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using Volo.Abp;
@@ -24,11 +25,13 @@ public class DetayModel : AbpPageModel
 {
     private readonly IGrantPublicAppService _public;
     private readonly IGrantFunnelAppService _funnel;
+    private readonly IDataProtectionProvider _dataProtection;
 
-    public DetayModel(IGrantPublicAppService publicService, IGrantFunnelAppService funnel)
+    public DetayModel(IGrantPublicAppService publicService, IGrantFunnelAppService funnel, IDataProtectionProvider dataProtection)
     {
         _public = publicService;
         _funnel = funnel;
+        _dataProtection = dataProtection;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -104,7 +107,8 @@ public class DetayModel : AbpPageModel
         try
         {
             var result = await _public.SubmitLeadAsync(Lead);
-            return RedirectToPage("./Randevu", new { lead = result.LeadId });
+            // APL-1169: talep kimliği adreste açık taşınmaz — imzalı, süreli jeton.
+            return RedirectToPage("./Randevu", new { t = GrantMeetingLink.Create(_dataProtection, result.LeadId) });
         }
         catch (BusinessException ex)
         {

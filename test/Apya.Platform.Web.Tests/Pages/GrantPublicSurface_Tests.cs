@@ -4,6 +4,8 @@ using System.Net;
 using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
+using Apya.Platform.Web.Pages.Hibeler;
+using Microsoft.AspNetCore.DataProtection;
 using Shouldly;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
@@ -233,14 +235,120 @@ public class GrantPublicSurface_Tests : PlatformWebTestBase
     public async Task Randevu_Sayfasi_Render_Oluyor()
     {
         var call = await OpenCallAsync();
-        var lead = await _public.SubmitLeadAsync(NewLead(call.Id, $"sayfa-{Guid.NewGuid():N}@test.local"));
+        var email = $"sayfa-{Guid.NewGuid():N}@test.local";
+        var lead = await _public.SubmitLeadAsync(NewLead(call.Id, email));
 
-        var html = await GetResponseAsStringAsync($"/Hibeler/Randevu?lead={lead.LeadId}");
+        var html = await GetResponseAsStringAsync($"/Hibeler/Randevu?t={MeetingToken(lead.LeadId)}");
 
         html.ShouldContain("satış görüşmesi değil");
         // 🔴 Müsaitlik takvimi olmadığı ekranda AÇIKÇA yazmalı.
         html.ShouldContain("Onaylanmış bir randevu saati değildir");
+        // Geçerli jetonla form testten önden dolu gelir.
+        WebUtility.HtmlDecode(html).ShouldContain(email);
     }
+
+    // ─────────────────────────────────────────── APL-1169 · randevu bağlantısı talep kimliğiyle açılmaz
+
+    /// <summary>
+    /// Talep kimliği bağlantı DEĞİL: kimliği bilen herkes firmanın adını, iletişim kişisini,
+    /// e-postasını ve telefonunu görüyordu (sayfa anonim).
+    /// </summary>
+    [Fact]
+    public async Task Ham_talep_kimligiyle_randevu_sayfasi_kisisel_veri_gostermez()
+    {
+        var call = await OpenCallAsync();
+        var input = NewLead(call.Id, $"ham-{Guid.NewGuid():N}@test.local");
+        input.FirmName = $"Gizli Firma {Guid.NewGuid():N}";
+        var lead = await _public.SubmitLeadAsync(input);
+
+        var response = await Client.GetAsync($"/Hibeler/Randevu?lead={lead.LeadId}");
+
+        var html = WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync());
+        html.ShouldNotContain(input.Email);
+        html.ShouldNotContain(input.FirmName);
+        html.ShouldNotContain(input.Phone!);
+    }
+
+    /// <summary>
+    /// Aynı açık yazma yolunda: kimliği bilen, başkasının talebine randevu tercihi yazıp telefonunu
+    /// değiştirebiliyordu. Antiforgery jetonu herhangi bir kamu formundan alınabildiği için koruma değil.
+    /// </summary>
+    [Fact]
+    public async Task Ham_talep_kimligiyle_randevu_talebi_yazilamaz()
+    {
+        var call = await OpenCallAsync();
+        var input = NewLead(call.Id, $"yazma-{Guid.NewGuid():N}@test.local");
+        var lead = await _public.SubmitLeadAsync(input);
+
+        var doc = new HtmlAgilityPack.HtmlDocument();
+        doc.LoadHtml(await GetResponseAsStringAsync($"/Hibeler/{call.Id}"));
+        var token = doc.DocumentNode.SelectSingleNode("//input[@name='__RequestVerificationToken']");
+        token.ShouldNotBeNull("detay sayfasında antiforgery jetonu yok");
+
+        using var form = new System.Net.Http.FormUrlEncodedContent(new[]
+        {
+            new System.Collections.Generic.KeyValuePair<string, string>("Input.PreferredAt", DateTime.Now.AddDays(2).ToString("yyyy-MM-ddTHH:mm")),
+            new System.Collections.Generic.KeyValuePair<string, string>("Input.Phone", "0999 999 99 99"),
+            new System.Collections.Generic.KeyValuePair<string, string>("__RequestVerificationToken", token.GetAttributeValue("value", ""))
+        });
+        await Client.PostAsync($"/Hibeler/Randevu?lead={lead.LeadId}", form);
+
+        var after = await _public.GetMeetingPrefillAsync(lead.LeadId);
+        after.AlreadyRequested.ShouldBeFalse();
+        after.Phone.ShouldBe(input.Phone);
+    }
+
+    /// <summary>
+    /// Formu gönderen ziyaretçi randevuya İMZALI jetonla yönlenir; adreste talep kimliği açık geçmez ve
+    /// jeton sayfayı gerçekten açar.
+    /// </summary>
+    [Fact]
+    public async Task Talep_gonderimi_randevuya_imzali_baglantiyla_yonlenir()
+    {
+        var call = await OpenCallAsync();
+        var email = $"akis-{Guid.NewGuid():N}@test.local";
+        var client = CreateClient(new Microsoft.AspNetCore.Mvc.Testing.WebApplicationFactoryClientOptions { AllowAutoRedirect = false });
+
+        var doc = new HtmlAgilityPack.HtmlDocument();
+        doc.LoadHtml(await client.GetStringAsync($"/Hibeler/{call.Id}"));
+        var token = doc.DocumentNode.SelectSingleNode("//input[@name='__RequestVerificationToken']");
+        token.ShouldNotBeNull("detay sayfasında antiforgery jetonu yok");
+
+        using var form = new System.Net.Http.FormUrlEncodedContent(new[]
+        {
+            new System.Collections.Generic.KeyValuePair<string, string>("Lead.FirmName", "Akış Makine A.Ş."),
+            new System.Collections.Generic.KeyValuePair<string, string>("Lead.ContactName", "Deniz Kaya"),
+            new System.Collections.Generic.KeyValuePair<string, string>("Lead.Email", email),
+            new System.Collections.Generic.KeyValuePair<string, string>("__RequestVerificationToken", token.GetAttributeValue("value", ""))
+        });
+        var response = await client.PostAsync($"/Hibeler/{call.Id}", form);
+
+        response.StatusCode.ShouldBe(HttpStatusCode.Redirect, await response.Content.ReadAsStringAsync());
+        var location = response.Headers.Location!.OriginalString;
+        location.ShouldStartWith("/Hibeler/Randevu?t=");
+        location.ShouldNotContain("lead=");
+
+        WebUtility.HtmlDecode(await client.GetStringAsync(location)).ShouldContain(email);
+    }
+
+    [Fact]
+    public async Task Suresi_dolmus_randevu_baglantisi_404_ve_durum()
+    {
+        var call = await OpenCallAsync();
+        var lead = await _public.SubmitLeadAsync(NewLead(call.Id, $"sure-{Guid.NewGuid():N}@test.local"));
+        var expired = GrantMeetingLink.Create(
+            GetRequiredService<IDataProtectionProvider>(), lead.LeadId, DateTimeOffset.UtcNow.AddMinutes(-1));
+
+        var response = await Client.GetAsync($"/Hibeler/Randevu?t={Uri.EscapeDataString(expired)}");
+
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        var html = await response.Content.ReadAsStringAsync();
+        ShouldBeUnavailablePage(html, "Bu randevu bağlantısı geçerli değil");
+        WebUtility.HtmlDecode(html).ShouldNotContain("Atlas Makine");
+    }
+
+    private string MeetingToken(Guid leadId) =>
+        Uri.EscapeDataString(GrantMeetingLink.Create(GetRequiredService<IDataProtectionProvider>(), leadId));
 
     // ─────────────────────────────────────────── yayında olmayan çağrı / geçersiz bağlantı (ACC-04, GRT-06)
 
@@ -293,7 +401,7 @@ public class GrantPublicSurface_Tests : PlatformWebTestBase
     [Fact]
     public async Task Gecersiz_randevu_baglantisi_404_ve_durum()
     {
-        var response = await Client.GetAsync($"/Hibeler/Randevu?lead={Guid.NewGuid()}");
+        var response = await Client.GetAsync("/Hibeler/Randevu?t=bozuk-jeton");
 
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
         ShouldBeUnavailablePage(await response.Content.ReadAsStringAsync(), "Bu randevu bağlantısı geçerli değil");

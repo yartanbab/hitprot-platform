@@ -4790,7 +4790,7 @@
         "Grants:Public:Meeting:Done": "Talebiniz alındı.",
         "Grants:Public:Meeting:DoneBody": "Danışman uygunluğu teyit edip size dönecek. Aynı gün içinde dönüş yapılmazsa e-posta ile hatırlatın.",
         "Grants:Public:Meeting:Invalid:Title": "Bu randevu bağlantısı geçerli değil",
-        "Grants:Public:Meeting:Invalid:Body": "Bağlantı eksik kopyalanmış ya da ilgili çağrının başvuru dönemi kapanmış olabilir.",
+        "Grants:Public:Meeting:Invalid:Body": "Bağlantının süresi dolmuş (24 saat geçerlidir), eksik kopyalanmış ya da ilgili çağrının başvuru dönemi kapanmış olabilir.",
         "Grants:Public:Unavailable:Title": "Bu çağrı artık yayında değil",
         "Grants:Public:Unavailable:Body": "Başvuru dönemi kapanmış ya da çağrı yayından kaldırılmış olabilir. Açık çağrılara göz atabilirsiniz.",
         "Grants:Public:Unavailable:Cta": "Açık çağrıları gör",
