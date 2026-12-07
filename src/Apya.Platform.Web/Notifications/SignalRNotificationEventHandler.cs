@@ -85,7 +85,11 @@ public class SignalRNotificationEventHandler :
                 entityId = eventData.EntityId,
                 type = (int)eventData.Type,
                 severity = (int)eventData.Severity,
-                deepLinkUrl = NotificationTypeRegistry.BuildDeepLink(eventData.Type, eventData.EntityId)
+                deepLinkUrl = NotificationTypeRegistry.BuildDeepLink(eventData.Type, eventData.EntityId),
+                // #1044 açılış kartı ikon ve "ne zaman"ı bu payload'dan da okur; liste DTO'su ile aynı kaynak.
+                icon = NotificationTypeRegistry.Get(eventData.Type).Icon,
+                lastOccurredAt = DateTime.UtcNow,
+                creationTime = DateTime.UtcNow
             }));
     }
 
