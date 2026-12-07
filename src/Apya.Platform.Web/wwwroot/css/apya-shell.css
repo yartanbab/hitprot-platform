@@ -6349,19 +6349,20 @@ table.dataTable td.dt-empty > .apya-console-state { position: sticky; left: 0; m
     .apya-proj-card { transition: none; }
     .apya-proj-card:hover { transform: none; }
 }
-/* Görsel (kapak ya da kategori ikonu) başlık + etiket satırlarının toplam
-   yüksekliğine uzar ve kare kalır; kapak görseli ikon kutusunun YERİNE geçer,
-   kart yüksekliği görselli/görselsiz birebir aynı. */
+/* Görsel (kapak ya da kategori ikonu) sabit 64px kare; kapak görseli ikon
+   kutusunun YERİNE geçer, kart yüksekliği görselli/görselsiz birebir aynı.
+   Eskiden başlık yüksekliğine uzayıp (stretch + aspect-ratio) genişliğini
+   oradan alıyordu: genişleyen görsel başlığı daraltıp etiketleri alt satıra
+   itiyor, ama satır yüksekliği önceden hesaplandığı için etiketler Bütçe
+   satırının üstüne taşıyordu. */
 .apya-proj-card-head > .kpi-icon-box--sm,
 .apya-proj-card-cover {
     display: flex;
     align-items: center;
     justify-content: center;
-    align-self: stretch;
-    width: auto;
-    height: auto;
-    min-width: 56px;
-    aspect-ratio: 1;
+    align-self: flex-start;
+    width: 64px;
+    height: 64px;
     flex-shrink: 0;
     overflow: hidden;
     border-radius: var(--apya-radius-lg);
