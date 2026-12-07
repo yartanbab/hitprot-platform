@@ -26,9 +26,9 @@ public static class ReleaseNoteCatalog
     public static IReadOnlyList<ReleaseNote> All { get; } = new List<ReleaseNote>
     {
         new ReleaseNote(
-            version: "2026.12.05",
-            date: "5 Aralık 2026",
-            title: "Yapay zekâ için kurum izni, proje durumu, fatura iptali ve hibe önerilerinde uyum gerekçesi",
+            version: "2026.12.07",
+            date: "7 Aralık 2026",
+            title: "Yapay zekâ için kurum izni, proje durumu, fatura iptali, yeni görev detayı ve hibe önerilerinde uyum gerekçesi",
 
             new ReleaseNoteItem(ReleaseNoteCategory.Security,
                 "Yapay zekâ özellikleri kurum izniyle çalışır",
@@ -37,6 +37,45 @@ public static class ReleaseNoteCatalog
                 "bu özellikler kurumunuzda çalışmaz. İzin verildiğinde e-posta, telefon, T.C. kimlik numarası ve IBAN yapay " +
                 "zekâ hizmetine gizlenerek gönderilir, sonuçta size özgün hâliyle gösterilir. Yapay zekâya gönderilen ve " +
                 "ondan gelen metinler 90 gün sonra silinir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Görev detayı tek ekranda",
+                "Görev penceresi dizüstü ekranda kaydırmadan sığar: üstteki bilgi satırı tek sıradadır, Genel sekmesinde " +
+                "Açıklama solda, Yorumlar sağdadır ve her sütun kendi içinde kayar. Durumu başlıktaki durum çipinden " +
+                "değiştirirsiniz. Finans sekmesi her görevde aynı yerdedir (Genel, Alt Görevler, Dosyalar, Finans). Tarih " +
+                "alanlarında başlangıç solda, son tarih sağdadır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Kurumsal Veriler üç bölümde, tek Kaydet",
+                "Kurumsal Veriler sekiz ayrı kart yerine üç bölümde toplandı: Kurum kimliği, Ne yapmak istiyorsunuz? ve " +
+                "Kapasite ve deneyim. Her bölümün başlığında kaç bilginin girildiği görünür. Sayfanın altındaki tek " +
+                "\"Kaydet\" bütün değişiklikleri kaydeder; kaydetmeden sayfadan çıkmak isterseniz uyarılırsınız. Hiçbir soru " +
+                "kaldırılmadı."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Okunmuş bildirimler kaybolmaz",
+                "Zildeki panelde \"Okunmamış\" ile \"Tümü\" arasında geçiş yaparsınız; okunmuş bildirimler soluk görünür ve " +
+                "tıklayınca kayda gider. Bildirimler sayfası varsayılan olarak tümünü gösterir. Okunmuş bildirimler bir yıl " +
+                "saklanır. Oturum açtığınızda en önemli üç okunmamış bildirim sağ üstte kart olarak çıkar; kartı kapatmak " +
+                "bildirimi okundu yapmaz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Hibe akışında \"Yeni\" rozeti ve Önerilenler sekmesi",
+                "Son yedi günde yayına giren çağrıların kartında \"Yeni\" rozeti görünür. \"Size uygun\" sekmesinin adı " +
+                "\"Önerilenler\" oldu ve bu sekmede de kartlar geniş ekranda üç sütundur. Başlık önerilen açık çağrı sayısını " +
+                "söyler."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Görev kodları tekrar etmiyor",
+                "Excel'den içe aktarılan görevlerin hepsi aynı GRV numarasını alabiliyordu; yapay zekâyla ya da hibe " +
+                "başvurusundan açılan görevlere numara verilmiyordu. Artık her yeni görev kurumunuzda tekil bir numara alır " +
+                "ve silinen görevin numarası yeniden verilmez. Daha önce verilmiş numaralar değiştirilmedi."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Görev listesinde düzen ve gecikme uyarısı",
+                "Görev listesinde bir kolonu gizlediğinizde açılan yer Başlık kolonuna gider. Proje sayfasındaki görev " +
+                "listesi son tarihe göre sıralanır. Tamamlanmış ya da iptal edilmiş görevde \"N gün gecikti\" uyarısı artık " +
+                "çıkmaz."),
 
             new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
                 "Proje bütçe raporu Finans Merkezi'nde",
@@ -77,8 +116,8 @@ public static class ReleaseNoteCatalog
                 "Fırsatlar ekranındaki her kartta uyum yüzdesi görünür. Yüzdeye tıklayınca açılan pencere, uyumun hangi " +
                 "ölçütlerden geldiğini, karşıladığınız, karşılamadığınız ve bilgisi eksik şartları gösterir; çağrı " +
                 "ayrıntısının sağ panelinde de aynı gerekçe yer alır. Yüzde yalnız bir iki ölçüte dayanıyorsa kartta " +
-                "\"N ölçüte göre\" notu çıkar; Kurumsal Verilerinizi tamamladıkça skor netleşir. Uyum skoru başvurunun " +
-                "kabul edilme olasılığı değildir."),
+                "\"N ölçüte göre\" notu çıkar; pencere, eksiğin sizin Kurumsal Verilerinizde mi yoksa programın az ölçüt " +
+                "tanımlamasından mı kaynaklandığını söyler. Uyum skoru başvurunun kabul edilme olasılığı değildir."),
 
             new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
                 "Tepkileriniz benzer çağrıların uyumunu değiştirir",
