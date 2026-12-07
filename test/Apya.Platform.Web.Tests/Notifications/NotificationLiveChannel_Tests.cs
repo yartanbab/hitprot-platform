@@ -43,13 +43,16 @@ public class NotificationLiveChannel_Tests
         bell.ShouldContain("if (!(window.abp && abp.currentUser && abp.currentUser.isAuthenticated)) { return; }");
     }
 
-    /// <summary>Balon kim/ne söyler (gövde), kullanıcı metni kaçışlanır, tıklayınca kayda gider.</summary>
+    /// <summary>
+    /// Anlık bildirim kartı (#1044 balonun yerini aldı) gövdeyi gösterir, kullanıcı metni
+    /// <c>.text()</c> ile kaçışlanır, tıklayınca kayda gider.
+    /// </summary>
     [Fact]
-    public void Balon_govdeyi_kacislanmis_gosterir_ve_kayda_goturur()
+    public void Kart_govdeyi_kacislanmis_gosterir_ve_kayda_goturur()
     {
         var bell = Src("wwwroot", "Pages", "Notifications", "notification-bell.js");
-        bell.ShouldContain("var message = esc(body || dto.title || '');");
-        bell.ShouldContain("onclick: function () { window.location.href = dto.deepLinkUrl; }");
+        bell.ShouldContain("$('<span class=\"apya-ncard-body\"></span>').text(body)");
+        bell.ShouldContain("if (dto.deepLinkUrl) { window.location.href = dto.deepLinkUrl; }");
     }
 
     [Fact]

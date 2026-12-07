@@ -1722,6 +1722,7 @@
     "Grants:RuleReason:Consortium": "You have no consortium partner — one can be found before applying",
     "Grants:RuleReason:Region": "Outside the programme's region ({0} · required {1})",
     "Grants:RuleReason:OrganizationType": "This programme is not open to your organisation type",
+    "Grants:RuleReason:CountryParticipation": "Türkiye does not take part in this programme, or Turkish organisations cannot receive funding",
     "Grants:RuleMissing": "{0} is missing from your profile",
     "Grants:DifficultyReason:ManyDocuments": "Many required documents",
     "Grants:DifficultyReason:ESignature": "A document requires an e-signature or notary",
