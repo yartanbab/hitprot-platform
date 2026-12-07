@@ -4281,7 +4281,7 @@
     "Grants:Public:Meeting:Done": "Your request has been received.",
     "Grants:Public:Meeting:DoneBody": "The consultant will confirm availability and get back to you. If you do not hear the same day, follow up by email.",
     "Grants:Public:Meeting:Invalid:Title": "This meeting link is not valid",
-    "Grants:Public:Meeting:Invalid:Body": "The link may be incomplete or the call's application period may have ended.",
+    "Grants:Public:Meeting:Invalid:Body": "The link may have expired (it is valid for 24 hours), may be incomplete, or the call's application period may have ended.",
     "Grants:Public:Unavailable:Title": "This call is no longer published",
     "Grants:Public:Unavailable:Body": "The application period may have ended or the call may have been unpublished. You can browse the open calls.",
     "Grants:Public:Unavailable:Cta": "See open calls",
