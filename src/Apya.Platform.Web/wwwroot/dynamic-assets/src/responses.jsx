@@ -4,6 +4,7 @@ import { api } from './lib/api/httpClient';
 import { Hint } from './components/ui/Hint';
 import { EmptyState, useRetryFocus } from './components/ui/EmptyState';
 import { choiceLabel } from './lib/formChoices';
+import { canTransfer } from './lib/transfer';
 import './index.css';
 
 const abpAuth = (p) => window?.abp?.auth?.isGranted(p);
@@ -182,7 +183,9 @@ function ResponsesApp({ formId }) {
   };
 
   const excelHref = `/DynamicAssets/Responses?handler=Excel&formId=${formId}${statusFilter !== '' ? `&status=${statusFilter}` : ''}`;
-  const canExport = abpAuth('Platform.DynamicAssets.Export');
+  // Aktarım yalnız host'ta (lib/transfer): tarayıcıda üretilen CSV de bir dışa aktarmadır.
+  const canDownload = canTransfer('export');
+  const canExport = canDownload && abpAuth('Platform.DynamicAssets.Export');
 
   // Başarılı "Tekrar dene"de kart içerikle yer değiştirir: odak sayfaya düşmesin, içeriğe geçsin
   // (sayfa kartı → sayfa içeriği, liste kartı → liste alanı).
@@ -229,8 +232,12 @@ function ResponsesApp({ formId }) {
           <select value={statusFilter} onChange={(e) => onFilter(e.target.value)} className="rounded-xl border border-default bg-surface-raised px-3 py-1.5 text-sm">
             {STATUS_OPTIONS.map((o) => <option key={o.v} value={o.v}>{o.label}</option>)}
           </select>
-          <button onClick={exportCsv} disabled={rowsLoading || rows.length === 0} className="rounded-xl border border-default bg-surface-raised px-3 py-1.5 text-sm font-medium hover:bg-surface-sunken disabled:opacity-50">⬇ CSV</button>
-          <Hint placement="bottom" text="CSV dosyası tarayıcıda, ekranda yüklü yanıtlardan üretilir — en fazla 200 kayıt. Tüm yanıtlar için Excel'i kullanın." />
+          {canDownload && (
+            <>
+              <button onClick={exportCsv} disabled={rowsLoading || rows.length === 0} className="rounded-xl border border-default bg-surface-raised px-3 py-1.5 text-sm font-medium hover:bg-surface-sunken disabled:opacity-50">⬇ CSV</button>
+              <Hint placement="bottom" text="CSV dosyası tarayıcıda, ekranda yüklü yanıtlardan üretilir — en fazla 200 kayıt. Tüm yanıtlar için Excel'i kullanın." />
+            </>
+          )}
           {canExport && (
             <a href={excelHref} className="rounded-xl border border-default bg-surface-raised px-3 py-1.5 text-sm font-medium hover:bg-surface-sunken">⬇ Excel</a>
           )}

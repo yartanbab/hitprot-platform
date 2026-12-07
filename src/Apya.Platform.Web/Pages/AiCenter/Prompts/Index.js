@@ -156,7 +156,8 @@ $(function () {
             '  <div class="d-flex gap-1 flex-wrap">' +
             (canEdit ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="PromptDetailEdit"><i class="fa fa-pencil me-1"></i>Düzenle</button>' : '') +
             '    <button type="button" class="btn btn-sm btn-outline-secondary" id="PromptDetailVersions"><i class="fa fa-code-branch me-1"></i>Sürümler</button>' +
-            '    <a class="btn btn-sm btn-outline-secondary" id="PromptDetailExport" download href="' + abp.appPath + 'AiCenter/Prompts?handler=Export&id=' + d.id + '"><i class="fa fa-download me-1"></i>' + esc(l('Transfer:ExportJson')) + '</a>' +
+            // Aktarım yalnız host'ta: bayrağı tema başlığı yazar (Transfer/TransferAccess).
+            (!window.apyaTransfer || window.apyaTransfer.export ? '<a class="btn btn-sm btn-outline-secondary" id="PromptDetailExport" download href="' + abp.appPath + 'AiCenter/Prompts?handler=Export&id=' + d.id + '"><i class="fa fa-download me-1"></i>' + esc(l('Transfer:ExportJson')) + '</a>' : '') +
             (canDelete ? '<button type="button" class="btn btn-sm btn-outline-danger" id="PromptDetailDelete"><i class="fa fa-trash me-1"></i>Sil</button>' : '') +
             '  </div>' +
             '</div>' +

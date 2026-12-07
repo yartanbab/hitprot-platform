@@ -2,6 +2,7 @@
 @using Apya.Platform.Localization
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @model Apya.Platform.Web.Pages.Grants.MyApplicationsModel
 @{
     ViewBag.Title = L["Grants:Mine:Title"].Value;
@@ -33,9 +34,13 @@
             <a href="/Grants/Idea" class="btn btn-sm btn-outline-primary">
                 <i class="fa fa-lightbulb me-1" aria-hidden="true"></i>@L["Grants:Idea:Share"]
             </a>
-            <a href="/Grants/MyApplications?handler=Excel" id="GflExport" data-transfer-export class="btn btn-sm btn-outline-secondary">
-                <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
-            </a>
+            @* Aktarım yalnız host'ta (Transfer/TransferAccess). *@
+            @if (await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export))
+            {
+                <a href="/Grants/MyApplications?handler=Excel" id="GflExport" data-transfer-export class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
+                </a>
+            }
         </div>
     </div>
 

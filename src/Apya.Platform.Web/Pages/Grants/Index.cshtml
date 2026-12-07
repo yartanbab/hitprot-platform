@@ -6,12 +6,16 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<PlatformResource> L
 @inject IAuthorizationService AuthorizationService
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @model Apya.Platform.Web.Pages.Grants.IndexModel
 @{
     // H-16 · Kiracıda ekran menüdeki adıyla açılır ("Fırsatlar", OPS-03); başlık eskiden "Hibeler" diyordu.
     // Katalog işlemleri (elle gir, dosyadan yükle, tara) "Künyeyi yönet" ister; izni olmayana hiç basılmaz.
     var canManage = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.ManageCatalog);
     ViewBag.Title = Model.IsHost ? L["Grants:Calls:Title"].Value : L["Menu:Grants:Opportunities"].Value;
+    // Aktarım yalnız host'ta (Transfer/TransferAccess): kurumun akışındaki "Excel'e aktar" da kalkar.
+    var canExport = await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export);
+    var canImport = await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Import);
 }
 
 @section styles {
@@ -60,7 +64,7 @@
                         <i class="fa fa-pen-to-square me-1"></i>@L["Grants:Sources:ManualEntry"]
                     </a>
                     @* Dosya programın bütün parametrelerini yazar: yalnız sistem yöneticisi (CallImportModal). *@
-                    @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit)
+                    @if (canImport && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit)
                          && await AuthorizationService.IsGrantedAsync(PlatformPermissions.DataTransfer.FullParameters))
                     {
                         <button type="button" id="CallsImportExcel" class="btn btn-outline-secondary">
@@ -68,9 +72,12 @@
                         </button>
                     }
                 }
-                <button type="button" id="CallsExportExcel" data-transfer-export class="btn btn-outline-secondary">
-                    <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
-                </button>
+                @if (canExport)
+                {
+                    <button type="button" id="CallsExportExcel" data-transfer-export class="btn btn-outline-secondary">
+                        <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
+                    </button>
+                }
                 @* X-05 · Kazıyıcı bağlı değilken düğme yalnız "atlandı" koşusu bırakıyordu. *@
                 @if (Model.ScraperConnected && canManage && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit))
                 {
@@ -177,12 +184,15 @@ else
                     <span class="apya-filters-badge ms-1 d-none" id="FilterActiveCount"></span>
                 </button>
                 @* Ekranda görünen çağrılar (sekme + gelişmiş filtre) — kimlikleri Tenant.js doldurur. *@
-                <form id="FeedExportForm" method="post" action="/Grants?handler=FeedExcel" class="d-inline">
-                    @Html.AntiForgeryToken()
-                    <button type="submit" id="FeedExportExcel" data-transfer-export class="btn btn-sm btn-outline-secondary">
-                        <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
-                    </button>
-                </form>
+                @if (canExport)
+                {
+                    <form id="FeedExportForm" method="post" action="/Grants?handler=FeedExcel" class="d-inline">
+                        @Html.AntiForgeryToken()
+                        <button type="submit" id="FeedExportExcel" data-transfer-export class="btn btn-sm btn-outline-secondary">
+                            <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
+                        </button>
+                    </form>
+                }
                 @* Hibe profili Kurumsal Veriler'de düzenlenir (kurum bilgisi tek ekranda); buradaki katlanır
                    editör kaldırıldı. Eksik alan sayısı düğmede kalır (Tenant.js). *@
                 <a href="/CompanyProfile/Data#hibe-profili" id="ProfileEditLink" class="btn btn-sm btn-outline-secondary">

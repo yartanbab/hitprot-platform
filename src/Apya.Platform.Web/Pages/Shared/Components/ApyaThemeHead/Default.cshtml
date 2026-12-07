@@ -1,6 +1,7 @@
 @using Microsoft.Extensions.Localization
 @using Apya.Platform.Localization
 @inject IStringLocalizer<PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @*
     Site-wide tema head — LayoutHooks.Head.Last ile her sayfanın <head>'ine enjekte edilir.
     Token'lar + köprü global stil bundle'ında; burada yalnız PWA head + FOUC engelleme.
@@ -100,6 +101,15 @@
             }
         } catch (e) { /* sessizce devam */ }
     })();
+</script>
+
+@* Aktarım yalnız host'ta (Transfer/TransferAccess). Razor düğmeleri sunucuda süzülür; betikle
+   çizilenler (React adaları, AI Merkezi, fatura listesi) bu bayrağa bakar. *@
+<script>
+    window.apyaTransfer = {
+        export: @((await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export)) ? "true" : "false"),
+        import: @((await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Import)) ? "true" : "false")
+    };
 </script>
 
 @*

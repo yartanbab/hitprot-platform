@@ -6,6 +6,8 @@
 @inject IAuthorizationService AuthorizationService
 @inject Volo.Abp.Settings.ISettingProvider SettingProvider
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
+@using Apya.Platform.Web.Transfer
 @model Apya.Platform.Web.Pages.Projects.IndexModel
 @{
     ViewBag.Title = "Projeler";
@@ -14,6 +16,9 @@
     var canCreate = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.Create);
     var canDelete = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.Delete);
     var canEdit = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.Edit);
+    // Aktarım yalnız host'ta (Transfer/TransferAccess).
+    var canExport = await TransferAccess.CanAsync(TransferDirection.Export);
+    var canImport = canCreate && await TransferAccess.CanAsync(TransferDirection.Import);
 
     // Açılış görünümü: Ayarlar ekranındaki kullanıcı tercihi (varsayılan "card").
     // Araç çubuğundaki anahtar bunu o cihazda localStorage ile ezer — JS karar verir.
@@ -192,12 +197,18 @@
                         </div>
                     </div>
 
-                    <div class="apya-console-menu-head is-divided">Excel</div>
-                    <a class="apya-console-menu-item text-decoration-none" href="?handler=Excel" id="ProjectsExportExcel">
-                        <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
-                        @L["Export:ExcelButton"]
-                    </a>
-                    @if (canCreate)
+                    @if (canExport || canImport)
+                    {
+                        <div class="apya-console-menu-head is-divided">Excel</div>
+                    }
+                    @if (canExport)
+                    {
+                        <a class="apya-console-menu-item text-decoration-none" href="?handler=Excel" id="ProjectsExportExcel">
+                            <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
+                            @L["Export:ExcelButton"]
+                        </a>
+                    }
+                    @if (canImport)
                     {
                         <button type="button" class="apya-console-menu-item" id="ProjectsImportExcel">
                             <span class="apya-console-menu-icon"><i class="fa fa-file-import" aria-hidden="true"></i></span>

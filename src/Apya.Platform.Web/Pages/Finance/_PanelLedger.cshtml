@@ -12,6 +12,7 @@
 @using Apya.Platform.Web.Pages.Finance
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @model IndexModel
 
 @functions {
@@ -138,8 +139,8 @@
        Çıplak /Incomes ve /Expenses bağlantıları seçili projeyi düşürüyordu. Proje seçili
        değilken — ya da kullanıcının oluşturma izni yokken — eski bağlantı kalır. *@
     <span class="ms-auto d-flex gap-2" @(Model.ProjectId.HasValue ? $"data-fin-ledger-project={Model.ProjectId.Value}" : null)>
-        @* F-05 · Ekrandaki süzgeçlerle (tür, kalem, dönem) Excel çıktısı. *@
-        @if (Model.LedgerRows.Any())
+        @* F-05 · Ekrandaki süzgeçlerle (tür, kalem, dönem) Excel çıktısı — yalnız host'ta (Transfer/TransferAccess). *@
+        @if (Model.LedgerRows.Any() && await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export))
         {
             <a href="@Model.LedgerExcelUrl" class="btn btn-sm btn-outline-secondary">
                 <i class="fa fa-file-excel me-1" aria-hidden="true"></i>Excel

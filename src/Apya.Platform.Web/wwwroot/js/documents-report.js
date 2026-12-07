@@ -1,9 +1,10 @@
 import { r as o, j as e } from "./react-vendor-D7YDiBbi.js";
-import { E as F, m as xe } from "./index-DgpuJ91w.js";
+import { E as F, m as ke } from "./index-DgpuJ91w.js";
 import { B as T, d as R, I as H } from "./Dialog-BHF0cPzq.js";
 import { S as I } from "./SkeletonShape-DUlYVhf6.js";
-import { E as ae, D as ke, P as be } from "./ProcessRibbon-DDNyGTmM.js";
-import { g as ge, k as je, a as ve } from "./api-DzWAfcOg.js";
+import { E as te, D as be, P as ge } from "./ProcessRibbon-DDNyGTmM.js";
+import { g as je, k as ve, a as Se } from "./api-DzWAfcOg.js";
+import { c as Z } from "./transfer-B04-BlcL.js";
 const S = (a, n) => {
   var r, i, m;
   return (m = (i = (r = window == null ? void 0 : window.abp) == null ? void 0 : r.notify) == null ? void 0 : i[a]) == null ? void 0 : m.call(i, n);
@@ -23,15 +24,15 @@ const j = (a, n = {}) => {
   });
   const i = r.toString();
   return `${E()}Documents/ReportBuilder?handler=${a}${i ? "&" + i : ""}`;
-}, A = (a, n) => N({ url: a, type: "POST", contentType: "application/json", data: JSON.stringify(n) }), Se = () => N({ url: j("Templates"), type: "GET" }), Ne = (a) => A(j("UpdateSections"), a), we = (a) => A(j("CreateTemplate"), a), ze = (a) => N({ url: j("DuplicateTemplate", { id: a }), type: "POST" }), Te = (a) => N({ url: j("DeleteTemplate", { id: a }), type: "POST" }), Ce = (a) => j("ExportTemplate", { id: a });
-async function Pe(a) {
+}, A = (a, n) => N({ url: a, type: "POST", contentType: "application/json", data: JSON.stringify(n) }), Ne = () => N({ url: j("Templates"), type: "GET" }), we = (a) => A(j("UpdateSections"), a), ze = (a) => A(j("CreateTemplate"), a), Te = (a) => N({ url: j("DuplicateTemplate", { id: a }), type: "POST" }), Ce = (a) => N({ url: j("DeleteTemplate", { id: a }), type: "POST" }), Pe = (a) => j("ExportTemplate", { id: a });
+async function De(a) {
   var i;
   const n = new FormData();
   n.append("file", a), n.append("__RequestVerificationToken", ((i = document.querySelector('input[name="__RequestVerificationToken"]')) == null ? void 0 : i.value) || "");
   const r = await fetch(j("ImportTemplate"), { method: "POST", body: n, credentials: "same-origin" });
   return r.ok ? r.json() : { ok: !1, message: "Dosya işlenemedi. Lütfen tekrar deneyin." };
 }
-const De = () => N({ url: j("Projects"), type: "GET" }), Ee = (a, n, r) => N({ url: j("Preview", { projectId: a, templateId: n, periodCode: r }), type: "GET" }), Re = (a, n, r) => j("PreviewPdf", { projectId: a, templateId: n, periodCode: r }), Be = (a) => N({ url: j("Packages", { projectId: a }), type: "GET" }), M = (a) => N({ url: j("ShareLinks", { packageId: a }), type: "GET" }), Ae = (a) => A(j("CreateShareLink"), a), Le = (a) => N({ url: j("RevokeShareLink", { id: a }), type: "POST" }), Z = (a, n = "TRY") => a == null ? "—" : new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(a) + " " + ({ TRY: "₺", USD: "$", EUR: "€" }[n] || n), te = (a) => a ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(a)) : "—", ne = {
+const Ee = () => N({ url: j("Projects"), type: "GET" }), Re = (a, n, r) => N({ url: j("Preview", { projectId: a, templateId: n, periodCode: r }), type: "GET" }), Be = (a, n, r) => j("PreviewPdf", { projectId: a, templateId: n, periodCode: r }), Ae = (a) => N({ url: j("Packages", { projectId: a }), type: "GET" }), M = (a) => N({ url: j("ShareLinks", { packageId: a }), type: "GET" }), Le = (a) => A(j("CreateShareLink"), a), Oe = (a) => N({ url: j("RevokeShareLink", { id: a }), type: "POST" }), J = (a, n = "TRY") => a == null ? "—" : new Intl.NumberFormat("tr-TR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(a) + " " + ({ TRY: "₺", USD: "$", EUR: "€" }[n] || n), ne = (a) => a ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(new Date(a)) : "—", se = {
   1: "Proje özeti",
   2: "İş adımı ilerlemesi",
   3: "Zaman çizelgesi",
@@ -47,30 +48,30 @@ const De = () => N({ url: j("Projects"), type: "GET" }), Ee = (a, n, r) => N({ u
   13: "Bütçe özeti",
   14: "Görev ilerlemesi",
   15: "Göstergeler"
-}, se = {
+}, ie = {
   1: "Kurum",
   2: "Banka / finans",
   3: "Müşteri",
   4: "Denetçi · YMM",
   5: "İç kullanım"
-}, Oe = (a) => N({ url: j("Schedules", { projectId: a }), type: "GET" }), $e = (a) => A(j("CreateSchedule"), a), Ie = (a, n) => N({ url: j("SetScheduleEnabled", { id: a, isEnabled: n }), type: "POST" }), We = (a) => N({ url: j("DeleteSchedule", { id: a }), type: "POST" }), Me = (a, n) => A(j("AddSubscriber", { scheduleId: a }), n), Fe = (a) => N({ url: j("RemoveSubscriber", { subscriberId: a }), type: "POST" }), Ge = 1, Ke = 7, _e = 160, qe = (a, n) => String(a ?? "").toLowerCase() === String(n ?? "").toLowerCase();
-function Ue(a, n) {
-  return (a ?? []).find((r) => r.status === Ge && qe(r.reportTemplateId, n)) ?? null;
+}, $e = (a) => N({ url: j("Schedules", { projectId: a }), type: "GET" }), Ie = (a) => A(j("CreateSchedule"), a), We = (a, n) => N({ url: j("SetScheduleEnabled", { id: a, isEnabled: n }), type: "POST" }), Me = (a) => N({ url: j("DeleteSchedule", { id: a }), type: "POST" }), Fe = (a, n) => A(j("AddSubscriber", { scheduleId: a }), n), Ge = (a) => N({ url: j("RemoveSubscriber", { subscriberId: a }), type: "POST" }), Ke = 1, _e = 7, qe = 160, Ue = (a, n) => String(a ?? "").toLowerCase() === String(n ?? "").toLowerCase();
+function Ye(a, n) {
+  return (a ?? []).find((r) => r.status === Ke && Ue(r.reportTemplateId, n)) ?? null;
 }
-function Ye(a, n = /* @__PURE__ */ new Date()) {
+function He(a, n = /* @__PURE__ */ new Date()) {
   const i = ` · ${new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric" }).format(n)}`;
-  return `${a.slice(0, _e - i.length)}${i}`;
+  return `${a.slice(0, qe - i.length)}${i}`;
 }
-async function He({ projectId: a, template: n }) {
-  const r = Ue(await ge(a), n.id);
-  return r ? { pkg: r, created: !1 } : { pkg: await je({
+async function Ze({ projectId: a, template: n }) {
+  const r = Ye(await je(a), n.id);
+  return r ? { pkg: r, created: !1 } : { pkg: await ve({
     projectId: a,
-    name: Ye(n.name),
+    name: He(n.name),
     reportTemplateId: n.id,
-    formats: Ke
+    formats: _e
   }), created: !0 };
 }
-function Ze({ projectId: a, template: n, onPickProject: r }) {
+function Je({ projectId: a, template: n, onPickProject: r }) {
   const [i, m] = o.useState(null), [c, u] = o.useState(""), [f, d] = o.useState(!1), x = o.useCallback(async () => {
     if (!a) {
       m(null);
@@ -78,7 +79,7 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
     }
     d(!0);
     try {
-      m(await Ee(a, n == null ? void 0 : n.id, c));
+      m(await Re(a, n == null ? void 0 : n.id, c));
     } catch (h) {
       S("error", "Önizleme üretilemedi."), console.error("[ReportBuilder] preview", h);
     } finally {
@@ -95,7 +96,7 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
         title: "Proje bağlamı gerekiyor",
         description: "Önizleme gerçek veriyle üretilir; üstteki listeden bir proje seçin.",
         action: /* @__PURE__ */ e.jsx(
-          ae,
+          te,
           {
             primary: /* @__PURE__ */ e.jsx(T, { size: "sm", onClick: r, children: "Proje seç" }),
             link: { label: "veya proje kapsamından seç", href: `${E()}Documents/Scope` }
@@ -133,7 +134,7 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
             className: "apya-doc-linkbtn",
             target: "_blank",
             rel: "noreferrer",
-            href: Re(a, n == null ? void 0 : n.id, c),
+            href: Be(a, n == null ? void 0 : n.id, c),
             children: "PDF önizle"
           }
         )
@@ -175,7 +176,7 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "apya-doc-kpi", children: [
         /* @__PURE__ */ e.jsx("span", { className: "apya-md-overline", children: "Belgelenen tutar" }),
-        /* @__PURE__ */ e.jsx("div", { className: "apya-numeric apya-doc-kpi-value", style: { fontSize: 16 }, children: Z(y.documentedAmount, y.currency) })
+        /* @__PURE__ */ e.jsx("div", { className: "apya-numeric apya-doc-kpi-value", style: { fontSize: 16 }, children: J(y.documentedAmount, y.currency) })
       ] })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "apya-md-overline", children: [
@@ -186,7 +187,7 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
     i.sections.length === 0 ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: 12, color: "var(--apya-text-tertiary)" }, children: "Açık bölüm yok — Bölümler sekmesinden en az bir tane açın." }) : /* @__PURE__ */ e.jsx("div", { className: "d-flex flex-wrap gap-1 mb-3", children: i.sections.map((h, t) => /* @__PURE__ */ e.jsxs(R, { variant: "neutral", size: "sm", children: [
       t + 1,
       ". ",
-      ne[h] ?? h
+      se[h] ?? h
     ] }, `${h}-${t}`)) }),
     /* @__PURE__ */ e.jsxs("div", { className: "apya-md-overline", children: [
       "Ekler (",
@@ -203,7 +204,7 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
           /* @__PURE__ */ e.jsx("span", { className: "apya-numeric", style: { fontSize: 11 }, children: h.annexNumber }),
           /* @__PURE__ */ e.jsx("span", { className: "text-truncate", style: { fontSize: 12.5 }, children: h.documentName }),
           /* @__PURE__ */ e.jsx("span", { style: { fontSize: 11, color: "var(--apya-text-tertiary)" }, children: h.typeName ?? "—" }),
-          /* @__PURE__ */ e.jsx("span", { className: "apya-numeric text-end", style: { fontSize: 11.5 }, children: h.amount != null ? Z(h.amount) : te(h.documentDate) })
+          /* @__PURE__ */ e.jsx("span", { className: "apya-numeric text-end", style: { fontSize: 11.5 }, children: h.amount != null ? J(h.amount) : ne(h.documentDate) })
         ]
       },
       h.annexNumber + h.documentName
@@ -222,27 +223,27 @@ function Ze({ projectId: a, template: n, onPickProject: r }) {
     ] })
   ] });
 }
-const Je = [
+const Ve = [
   { value: 2, label: "Aylık" },
   { value: 3, label: "Üç aylık" },
   { value: 1, label: "Haftalık" }
-], ie = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"], J = (a) => a ? new Intl.DateTimeFormat("tr-TR", {
+], re = ["Pazar", "Pazartesi", "Salı", "Çarşamba", "Perşembe", "Cuma", "Cumartesi"], V = (a) => a ? new Intl.DateTimeFormat("tr-TR", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(a)) : "—";
-function Ve(a) {
-  if (a.frequency === 1) return `Her ${ie[a.dayOfWeek]}, ${a.hourOfDay}:00`;
+function Qe(a) {
+  if (a.frequency === 1) return `Her ${re[a.dayOfWeek]}, ${a.hourOfDay}:00`;
   const n = a.frequency === 3 ? "üç ayda bir" : "her ay";
   return `Ayın ${a.dayOfMonth}'i, ${n}, ${a.hourOfDay}:00`;
 }
-function Qe({ schedule: a, busy: n, onChanged: r }) {
+function Xe({ schedule: a, busy: n, onChanged: r }) {
   const [i, m] = o.useState(""), [c, u] = o.useState(""), [f, d] = o.useState(!1), x = async () => {
     var y, h;
     try {
-      await Me(a.id, { name: i.trim(), email: c.trim(), userId: null }), m(""), u(""), d(!1), r();
+      await Fe(a.id, { name: i.trim(), email: c.trim(), userId: null }), m(""), u(""), d(!1), r();
     } catch (t) {
       S("error", ((h = (y = t == null ? void 0 : t.responseJSON) == null ? void 0 : y.error) == null ? void 0 : h.message) || "Abone eklenemedi.");
     }
@@ -265,7 +266,7 @@ function Qe({ schedule: a, busy: n, onChanged: r }) {
           className: "apya-doc-linkbtn",
           disabled: n,
           onClick: async () => {
-            await Fe(y.id), r();
+            await Ge(y.id), r();
           },
           children: "Çıkar"
         }
@@ -279,7 +280,7 @@ function Qe({ schedule: a, busy: n, onChanged: r }) {
     ] }) : /* @__PURE__ */ e.jsx("button", { type: "button", className: "apya-doc-linkbtn", onClick: () => d(!0), children: "+ Abone ekle" })
   ] });
 }
-function Xe({ projectId: a, packages: n }) {
+function ea({ projectId: a, packages: n }) {
   const [r, i] = o.useState([]), [m, c] = o.useState(!0), [u, f] = o.useState(!1), [d, x] = o.useState(null), y = o.useCallback(async () => {
     if (!a) {
       i([]), c(!1);
@@ -287,7 +288,7 @@ function Xe({ projectId: a, packages: n }) {
     }
     c(!0);
     try {
-      i(await Oe(a) ?? []);
+      i(await $e(a) ?? []);
     } catch (t) {
       S("error", "Zamanlamalar yüklenemedi."), console.error("[Documents] schedules", t);
     } finally {
@@ -300,7 +301,7 @@ function Xe({ projectId: a, packages: n }) {
   const h = async () => {
     f(!0);
     try {
-      await $e({
+      await Ie({
         deliveryPackageId: d.deliveryPackageId,
         frequency: Number(d.frequency),
         dayOfMonth: Number(d.dayOfMonth),
@@ -353,7 +354,7 @@ function Xe({ projectId: a, packages: n }) {
           value: d.frequency,
           onChange: (t) => x({ ...d, frequency: Number(t.target.value) }),
           "aria-label": "Sıklık",
-          children: Je.map((t) => /* @__PURE__ */ e.jsx("option", { value: t.value, children: t.label }, t.value))
+          children: Ve.map((t) => /* @__PURE__ */ e.jsx("option", { value: t.value, children: t.label }, t.value))
         }
       ),
       Number(d.frequency) === 1 ? /* @__PURE__ */ e.jsx(
@@ -363,7 +364,7 @@ function Xe({ projectId: a, packages: n }) {
           value: d.dayOfWeek,
           onChange: (t) => x({ ...d, dayOfWeek: Number(t.target.value) }),
           "aria-label": "Gün",
-          children: ie.map((t, g) => /* @__PURE__ */ e.jsx("option", { value: g, children: t }, t))
+          children: re.map((t, g) => /* @__PURE__ */ e.jsx("option", { value: g, children: t }, t))
         }
       ) : /* @__PURE__ */ e.jsx(
         "select",
@@ -404,7 +405,7 @@ function Xe({ projectId: a, packages: n }) {
           /* @__PURE__ */ e.jsxs("div", { className: "d-flex align-items-center gap-2 flex-wrap", children: [
             /* @__PURE__ */ e.jsx("span", { style: { fontSize: 12.5, fontWeight: 600 }, children: t.packageName }),
             /* @__PURE__ */ e.jsx(R, { variant: t.isEnabled ? "positive" : "neutral", size: "sm", children: t.isEnabled ? "açık" : "kapalı" }),
-            /* @__PURE__ */ e.jsx("span", { style: { fontSize: 11.5, color: "var(--apya-text-secondary)" }, children: Ve(t) }),
+            /* @__PURE__ */ e.jsx("span", { style: { fontSize: 11.5, color: "var(--apya-text-secondary)" }, children: Qe(t) }),
             /* @__PURE__ */ e.jsx("div", { className: "flex-grow-1" }),
             /* @__PURE__ */ e.jsx(
               "button",
@@ -415,7 +416,7 @@ function Xe({ projectId: a, packages: n }) {
                 onClick: async () => {
                   f(!0);
                   try {
-                    await Ie(t.id, !t.isEnabled), await y();
+                    await We(t.id, !t.isEnabled), await y();
                   } finally {
                     f(!1);
                   }
@@ -430,7 +431,7 @@ function Xe({ projectId: a, packages: n }) {
                 className: "apya-doc-linkbtn",
                 disabled: u,
                 onClick: async () => {
-                  await We(t.id), await y();
+                  await Me(t.id), await y();
                 },
                 children: "Sil"
               }
@@ -439,18 +440,18 @@ function Xe({ projectId: a, packages: n }) {
           /* @__PURE__ */ e.jsxs("div", { className: "d-flex gap-3 flex-wrap apya-numeric", style: { fontSize: 11, color: "var(--apya-text-tertiary)" }, children: [
             /* @__PURE__ */ e.jsxs("span", { children: [
               "sıradaki: ",
-              J(t.nextRunAt)
+              V(t.nextRunAt)
             ] }),
             /* @__PURE__ */ e.jsxs("span", { children: [
               "son: ",
-              J(t.lastRunAt)
+              V(t.lastRunAt)
             ] })
           ] }),
           t.lastError && /* @__PURE__ */ e.jsxs("div", { style: { fontSize: 11.5, color: "var(--apya-negative-500)" }, children: [
             "Son deneme başarısız: ",
             t.lastError
           ] }),
-          /* @__PURE__ */ e.jsx(Qe, { schedule: t, busy: u, onChanged: y })
+          /* @__PURE__ */ e.jsx(Xe, { schedule: t, busy: u, onChanged: y })
         ]
       },
       t.id
@@ -458,7 +459,7 @@ function Xe({ projectId: a, packages: n }) {
     r.length === 0 && !d && n.length > 0 && /* @__PURE__ */ e.jsx("div", { style: { fontSize: 12, color: "var(--apya-text-tertiary)" }, children: "Kurulu zamanlama yok." })
   ] }) : null;
 }
-function ea({ projectId: a, onPickProject: n }) {
+function aa({ projectId: a, onPickProject: n }) {
   const [r, i] = o.useState([]), [m, c] = o.useState(null), [u, f] = o.useState([]), [d, x] = o.useState(null), [y, h] = o.useState(!1), [t, g] = o.useState(!1), k = o.useCallback(async () => {
     if (!a) {
       i([]);
@@ -466,7 +467,7 @@ function ea({ projectId: a, onPickProject: n }) {
     }
     h(!0);
     try {
-      i(await Be(a) ?? []);
+      i(await Ae(a) ?? []);
     } catch (p) {
       S("error", "Paketler yüklenemedi."), console.error("[ReportBuilder] packages", p);
     } finally {
@@ -487,7 +488,7 @@ function ea({ projectId: a, onPickProject: n }) {
     if (m) {
       g(!0);
       try {
-        const w = await Ae({
+        const w = await Le({
           targetType: 1,
           // DeliveryPackage
           targetId: m.id,
@@ -505,7 +506,7 @@ function ea({ projectId: a, onPickProject: n }) {
   }, D = async (p) => {
     g(!0);
     try {
-      await Le(p), f(await M(m.id) ?? []);
+      await Oe(p), f(await M(m.id) ?? []);
     } catch {
       S("error", "Link iptal edilemedi.");
     } finally {
@@ -582,7 +583,7 @@ function ea({ projectId: a, onPickProject: n }) {
                 p.isRevoked && /* @__PURE__ */ e.jsx(R, { variant: "negative", size: "sm", children: "iptal" })
               ] }),
               /* @__PURE__ */ e.jsxs("span", { style: { fontSize: 11, color: "var(--apya-text-tertiary)" }, children: [
-                te(p.expiresAt),
+                ne(p.expiresAt),
                 " bitiyor"
               ] }),
               /* @__PURE__ */ e.jsxs("span", { className: "apya-numeric", style: { fontSize: 11 }, children: [
@@ -605,7 +606,7 @@ function ea({ projectId: a, onPickProject: n }) {
         ))
       ] })
     ] }),
-    /* @__PURE__ */ e.jsx(Xe, { projectId: a, packages: r })
+    /* @__PURE__ */ e.jsx(ea, { projectId: a, packages: r })
   ] }) : /* @__PURE__ */ e.jsx("div", { className: "apya-doc-check-card", children: /* @__PURE__ */ e.jsx(
     F,
     {
@@ -613,7 +614,7 @@ function ea({ projectId: a, onPickProject: n }) {
       title: "Proje bağlamı gerekiyor",
       description: "Dağıtım üretilmiş paketler üzerinden yürür; üstteki listeden bir proje seçin.",
       action: /* @__PURE__ */ e.jsx(
-        ae,
+        te,
         {
           primary: /* @__PURE__ */ e.jsx(T, { size: "sm", onClick: n, children: "Proje seç" }),
           link: { label: "veya proje kapsamından seç", href: `${E()}Documents/Scope` }
@@ -622,30 +623,30 @@ function ea({ projectId: a, onPickProject: n }) {
     }
   ) });
 }
-const B = "own", re = "general", aa = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
-function V(a) {
-  return String(a ?? "").toLocaleLowerCase("tr-TR").replace(/[çğıöşü]/g, (n) => aa[n]).normalize("NFD").replace(/[̀-ͯ]/g, "");
+const B = "own", le = "general", ta = { ç: "c", ğ: "g", ı: "i", ö: "o", ş: "s", ü: "u" };
+function Q(a) {
+  return String(a ?? "").toLocaleLowerCase("tr-TR").replace(/[çğıöşü]/g, (n) => ta[n]).normalize("NFD").replace(/[̀-ͯ]/g, "");
 }
-function le(a) {
-  return a.isSystem ? a.issuer ? { key: `issuer:${a.issuer}`, title: a.issuer } : { key: re, title: "Genel şablonlar" } : { key: B, title: "Kendi şablonlarım" };
+function oe(a) {
+  return a.isSystem ? a.issuer ? { key: `issuer:${a.issuer}`, title: a.issuer } : { key: le, title: "Genel şablonlar" } : { key: B, title: "Kendi şablonlarım" };
 }
-function ta(a, n) {
-  const r = V(n).split(/\s+/).filter(Boolean);
+function na(a, n) {
+  const r = Q(n).split(/\s+/).filter(Boolean);
   if (r.length === 0) return !0;
-  const i = V([a.name, a.issuer, se[a.recipient]].join(" "));
+  const i = Q([a.name, a.issuer, ie[a.recipient]].join(" "));
   return r.every((m) => i.includes(m));
 }
-function na(a, n = "") {
+function sa(a, n = "") {
   const r = /* @__PURE__ */ new Map();
   for (const c of a) {
-    if (!ta(c, n)) continue;
-    const { key: u, title: f } = le(c);
+    if (!na(c, n)) continue;
+    const { key: u, title: f } = oe(c);
     r.has(u) || r.set(u, { key: u, title: f, items: [] }), r.get(u).items.push(c);
   }
   const i = [...r.values()];
   return [...i.filter((c) => c.key === B), ...i.filter((c) => c.key !== B)];
 }
-const oe = (...a) => a.filter(Boolean).join(" "), Q = { fontSize: 11, color: "var(--apya-text-tertiary)" }, X = {
+const ce = (...a) => a.filter(Boolean).join(" "), X = { fontSize: 11, color: "var(--apya-text-tertiary)" }, ee = {
   display: "flex",
   alignItems: "center",
   gap: 6,
@@ -658,7 +659,7 @@ const oe = (...a) => a.filter(Boolean).join(" "), Q = { fontSize: 11, color: "va
   fontSize: 11.5,
   fontWeight: 600,
   textAlign: "left"
-}, sa = {
+}, ia = {
   fontSize: 12.5,
   fontWeight: 500,
   display: "-webkit-box",
@@ -667,24 +668,24 @@ const oe = (...a) => a.filter(Boolean).join(" "), Q = { fontSize: 11, color: "va
   overflow: "hidden",
   overflowWrap: "anywhere"
 };
-function ia(a, n) {
-  const r = se[a.recipient] ?? "—";
-  return n === B ? a.issuer ? `${r} · ${a.issuer}` : r : n === re ? r : null;
+function ra(a, n) {
+  const r = ie[a.recipient] ?? "—";
+  return n === B ? a.issuer ? `${r} · ${a.issuer}` : r : n === le ? r : null;
 }
-function ra({ template: a, selected: n, groupKey: r, onSelect: i }) {
-  const m = ia(a, r);
+function la({ template: a, selected: n, groupKey: r, onSelect: i }) {
+  const m = ra(a, r);
   return /* @__PURE__ */ e.jsxs(
     "button",
     {
       type: "button",
-      className: oe("apya-md-item", n && "selected"),
+      className: ce("apya-md-item", n && "selected"),
       style: { borderRadius: 8, height: "auto", paddingTop: 7, paddingBottom: 7 },
       "aria-current": n || void 0,
       title: a.name,
       onClick: () => i(a.id),
       children: [
         /* @__PURE__ */ e.jsxs("span", { style: { minWidth: 0, flex: 1, textAlign: "left" }, children: [
-          /* @__PURE__ */ e.jsx("span", { style: sa, children: a.name }),
+          /* @__PURE__ */ e.jsx("span", { style: ia, children: a.name }),
           m && /* @__PURE__ */ e.jsx("span", { className: "d-block", style: { fontSize: 10.5, color: "var(--apya-text-tertiary)" }, children: m })
         ] }),
         /* @__PURE__ */ e.jsx(R, { variant: "accent", size: "sm", children: a.enabledSectionCount })
@@ -692,21 +693,21 @@ function ra({ template: a, selected: n, groupKey: r, onSelect: i }) {
     }
   );
 }
-function la({ templates: a, selectedId: n, onSelect: r }) {
-  const [i, m] = o.useState(""), c = a.find((t) => t.id === n) ?? null, u = c ? le(c).key : null, [f, d] = o.useState(
+function oa({ templates: a, selectedId: n, onSelect: r }) {
+  const [i, m] = o.useState(""), c = a.find((t) => t.id === n) ?? null, u = c ? oe(c).key : null, [f, d] = o.useState(
     () => new Set([B, u].filter(Boolean))
   );
   o.useEffect(() => {
     u && d((t) => t.has(u) ? t : new Set(t).add(u));
   }, [u]);
-  const x = o.useMemo(() => na(a, i), [a, i]), y = i.trim().length > 0, h = (t) => d((g) => {
+  const x = o.useMemo(() => sa(a, i), [a, i]), y = i.trim().length > 0, h = (t) => d((g) => {
     const k = new Set(g);
     return k.has(t) ? k.delete(t) : k.add(t), k;
   });
   return /* @__PURE__ */ e.jsxs("div", { className: "apya-doc-check-card", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "d-flex align-items-center justify-content-between", children: [
       /* @__PURE__ */ e.jsx("span", { className: "apya-md-overline", children: "Şablonlar" }),
-      /* @__PURE__ */ e.jsx("span", { className: "apya-numeric", style: Q, children: a.length })
+      /* @__PURE__ */ e.jsx("span", { className: "apya-numeric", style: X, children: a.length })
     ] }),
     a.length === 0 ? /* @__PURE__ */ e.jsx("div", { style: { fontSize: 12, color: "var(--apya-text-tertiary)" }, children: "Şablon yok." }) : /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
       /* @__PURE__ */ e.jsxs("label", { className: "apya-console-search", style: { width: "100%", margin: 0 }, children: [
@@ -731,20 +732,20 @@ function la({ templates: a, selectedId: n, onSelect: r }) {
           /* @__PURE__ */ e.jsx(
             "i",
             {
-              className: oe("fa", k ? "fa-chevron-down" : "fa-chevron-right"),
+              className: ce("fa", k ? "fa-chevron-down" : "fa-chevron-right"),
               "aria-hidden": "true",
               style: { width: 10, fontSize: 9 }
             }
           ),
           /* @__PURE__ */ e.jsx("span", { className: "text-truncate", style: { flex: 1, minWidth: 0 }, children: t.title }),
-          /* @__PURE__ */ e.jsx("span", { className: "apya-numeric", style: Q, children: t.items.length })
+          /* @__PURE__ */ e.jsx("span", { className: "apya-numeric", style: X, children: t.items.length })
         ] });
         return /* @__PURE__ */ e.jsxs("div", { children: [
-          y ? /* @__PURE__ */ e.jsx("div", { style: X, children: P }) : /* @__PURE__ */ e.jsx(
+          y ? /* @__PURE__ */ e.jsx("div", { style: ee, children: P }) : /* @__PURE__ */ e.jsx(
             "button",
             {
               type: "button",
-              style: { ...X, cursor: "pointer" },
+              style: { ...ee, cursor: "pointer" },
               "aria-expanded": k,
               "aria-controls": C,
               onClick: () => h(t.key),
@@ -752,7 +753,7 @@ function la({ templates: a, selectedId: n, onSelect: r }) {
             }
           ),
           k && /* @__PURE__ */ e.jsx("div", { id: C, role: "group", "aria-label": t.title, className: "d-flex flex-column", style: { gap: 2 }, children: t.items.map((D) => /* @__PURE__ */ e.jsx(
-            ra,
+            la,
             {
               template: D,
               selected: D.id === n,
@@ -766,13 +767,13 @@ function la({ templates: a, selectedId: n, onSelect: r }) {
     ] })
   ] });
 }
-const oa = (...a) => a.filter(Boolean).join(" "), ca = [
+const ca = (...a) => a.filter(Boolean).join(" "), da = [
   { key: "sections", label: "Bölümler" },
   { key: "preview", label: "Önizleme" },
   { key: "distribution", label: "Dağıtım" }
 ];
-function da({ section: a, onToggle: n, onMove: r, isFirst: i, isLast: m, busy: c, readOnly: u }) {
-  const f = ne[a.sectionKey] ?? `Bölüm ${a.sectionKey}`;
+function ma({ section: a, onToggle: n, onMove: r, isFirst: i, isLast: m, busy: c, readOnly: u }) {
+  const f = se[a.sectionKey] ?? `Bölüm ${a.sectionKey}`;
   return /* @__PURE__ */ e.jsxs("div", { className: "apya-doc-check-row", style: { gridTemplateColumns: "34px minmax(0,1fr) auto auto" }, children: [
     /* @__PURE__ */ e.jsx(
       "input",
@@ -822,12 +823,12 @@ function da({ section: a, onToggle: n, onMove: r, isFirst: i, isLast: m, busy: c
     ] })
   ] });
 }
-function ma() {
+function ua() {
   var U, Y;
-  const a = new URLSearchParams(window.location.search), [n, r] = o.useState([]), [i, m] = o.useState([]), [c, u] = o.useState(null), [f, d] = o.useState((a.get("projectId") || "").toLowerCase()), [x, y] = o.useState("sections"), [h, t] = o.useState(!0), [g, k] = o.useState(!1), [C, P] = o.useState(null), D = o.useRef(null), p = ve("Platform.Documents.GenerateReports"), w = o.useCallback(async () => {
+  const a = new URLSearchParams(window.location.search), [n, r] = o.useState([]), [i, m] = o.useState([]), [c, u] = o.useState(null), [f, d] = o.useState((a.get("projectId") || "").toLowerCase()), [x, y] = o.useState("sections"), [h, t] = o.useState(!0), [g, k] = o.useState(!1), [C, P] = o.useState(null), D = o.useRef(null), p = Se("Platform.Documents.GenerateReports"), w = o.useCallback(async () => {
     t(!0);
     try {
-      const [s, l] = await Promise.all([Se(), De()]);
+      const [s, l] = await Promise.all([Ne(), Ee()]);
       r(s ?? []), m(l ?? []), u((b) => {
         var z;
         return b ?? ((z = s == null ? void 0 : s[0]) == null ? void 0 : z.id) ?? null;
@@ -851,7 +852,7 @@ function ma() {
     if (!(!v || !W)) {
       k(!0);
       try {
-        const l = await Ne({
+        const l = await we({
           templateId: v.id,
           sections: s.map((b, z) => ({ sectionId: b.id, order: z + 1, isEnabled: b.isEnabled }))
         });
@@ -862,15 +863,15 @@ function ma() {
         k(!1);
       }
     }
-  }, ce = (s, l) => G(L.map((b) => b.id === s ? { ...b, isEnabled: l } : b)), de = (s, l) => {
-    const b = [...L], z = b.findIndex((fe) => fe.id === s), $ = z + l;
+  }, de = (s, l) => G(L.map((b) => b.id === s ? { ...b, isEnabled: l } : b)), me = (s, l) => {
+    const b = [...L], z = b.findIndex((xe) => xe.id === s), $ = z + l;
     z < 0 || $ < 0 || $ >= b.length || ([b[z], b[$]] = [b[$], b[z]], G(b));
-  }, me = async () => {
+  }, ue = async () => {
     const s = window.prompt("Şablon adı:");
     if (s) {
       k(!0);
       try {
-        const l = await we({ name: s, recipient: 1, issuer: null, order: n.length + 1 });
+        const l = await ze({ name: s, recipient: 1, issuer: null, order: n.length + 1 });
         await w(), u(l.id);
       } catch {
         S("error", "Şablon oluşturulamadı.");
@@ -878,21 +879,21 @@ function ma() {
         k(!1);
       }
     }
-  }, ue = async (s) => {
+  }, ye = async (s) => {
     k(!0);
     try {
-      const l = await ze(s);
+      const l = await Te(s);
       await w(), u(l.id);
     } catch {
       S("error", "Şablon kopyalanamadı.");
     } finally {
       k(!1);
     }
-  }, O = o.useRef(null), ye = async (s) => {
+  }, O = o.useRef(null), pe = async (s) => {
     if (s) {
       k(!0);
       try {
-        const l = await Pe(s);
+        const l = await De(s);
         l.ok ? (S("success", l.message), await w(), u(l.id)) : S("error", l.message);
       } catch {
         S("error", "Dosya işlenemedi. Lütfen tekrar deneyin.");
@@ -900,11 +901,11 @@ function ma() {
         k(!1), O.current && (O.current.value = "");
       }
     }
-  }, pe = async (s) => {
+  }, he = async (s) => {
     if (window.confirm("Bu şablon silinsin mi? Üretilmiş paketler etkilenmez.")) {
       k(!0);
       try {
-        await Te(s), u(null), await w();
+        await Ce(s), u(null), await w();
       } catch {
         S("error", "Şablon silinemedi.");
       } finally {
@@ -914,14 +915,14 @@ function ma() {
   }, K = (s) => `${E()}Documents/Deliveries?projectId=${f}` + (s ? `&packageId=${s}` : ""), _ = async ({ silent: s = !1 } = {}) => {
     P(s ? "deliver" : "save");
     try {
-      const { pkg: l, created: b } = await He({ projectId: f, template: v });
+      const { pkg: l, created: b } = await Ze({ projectId: f, template: v });
       return s || S(b ? "success" : "info", b ? `Taslak kaydedildi: ${l.name}` : `Bu şablonun taslağı zaten kayıtlı: ${l.name}`), l;
     } catch (l) {
       return S("error", "Taslak kaydedilemedi."), console.error("[ReportBuilder] saveDraft", l), null;
     } finally {
       P(null);
     }
-  }, he = async () => {
+  }, fe = async () => {
     if (!p || !v) {
       window.location.assign(K(null));
       return;
@@ -941,7 +942,7 @@ function ma() {
   };
   return h ? /* @__PURE__ */ e.jsx("div", { className: "p-4", children: /* @__PURE__ */ e.jsx(I, { rows: 8 }) }) : /* @__PURE__ */ e.jsxs("div", { className: "apya-fade-in px-4 py-4 sm:px-7 sm:py-7 mx-auto", style: { maxWidth: 1560 }, children: [
     /* @__PURE__ */ e.jsx(
-      ke,
+      be,
       {
         title: "Rapor derleyici",
         description: "Şablonun bölümlerini seç, önizle, alıcıya dağıt",
@@ -960,8 +961,8 @@ function ma() {
           }
         ),
         menuItems: [
-          { key: "new-template", label: "Yeni şablon", icon: "fa-plus", disabled: g, onSelect: me },
-          ...p ? [{
+          { key: "new-template", label: "Yeni şablon", icon: "fa-plus", disabled: g, onSelect: ue },
+          ...p && Z("import") ? [{
             key: "import-template",
             label: "Şablonu içe aktar (JSON)",
             icon: "fa-file-import",
@@ -986,18 +987,18 @@ function ma() {
         "data-testid": "template-import-input",
         onChange: (s) => {
           var l;
-          return ye((l = s.target.files) == null ? void 0 : l[0]);
+          return pe((l = s.target.files) == null ? void 0 : l[0]);
         }
       }
     ),
-    /* @__PURE__ */ e.jsx(be, { active: "report", projectId: f || null }),
-    /* @__PURE__ */ e.jsx("div", { className: "apya-doc-tabs mb-3", role: "tablist", children: ca.map((s) => /* @__PURE__ */ e.jsx(
+    /* @__PURE__ */ e.jsx(ge, { active: "report", projectId: f || null }),
+    /* @__PURE__ */ e.jsx("div", { className: "apya-doc-tabs mb-3", role: "tablist", children: da.map((s) => /* @__PURE__ */ e.jsx(
       "button",
       {
         type: "button",
         role: "tab",
         "aria-selected": x === s.key,
-        className: oa("apya-doc-tab", x === s.key && "is-active"),
+        className: ca("apya-doc-tab", x === s.key && "is-active"),
         onClick: () => y(s.key),
         children: s.label
       },
@@ -1026,14 +1027,14 @@ function ma() {
             isLoading: C === "deliver",
             disabled: !f || C !== null,
             trailingIcon: /* @__PURE__ */ e.jsx("i", { className: "fa fa-arrow-right", "aria-hidden": "true" }),
-            onClick: he,
+            onClick: fe,
             children: p ? "Üret ve teslime geç" : "Teslime geç"
           }
         )
       ] })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "apya-doc-reportgrid", children: [
-      /* @__PURE__ */ e.jsx(la, { templates: n, selectedId: c, onSelect: u }),
+      /* @__PURE__ */ e.jsx(oa, { templates: n, selectedId: c, onSelect: u }),
       x === "sections" && /* @__PURE__ */ e.jsx("div", { className: "apya-doc-check-card", children: v ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
         /* @__PURE__ */ e.jsxs("div", { className: "apya-doc-check-head", children: [
           /* @__PURE__ */ e.jsx("span", { style: { fontSize: 13.5, fontWeight: 600 }, children: v.name }),
@@ -1044,15 +1045,15 @@ function ma() {
                 type: "button",
                 className: "apya-doc-linkbtn",
                 disabled: g,
-                onClick: () => ue(v.id),
+                onClick: () => ye(v.id),
                 children: "Kopyala"
               }
             ),
-            /* @__PURE__ */ e.jsx(
+            Z("export") && /* @__PURE__ */ e.jsx(
               "a",
               {
                 className: "apya-doc-linkbtn",
-                href: Ce(v.id),
+                href: Pe(v.id),
                 download: !0,
                 title: "Şablonun künyesini ve bölüm düzenini .json olarak indir",
                 children: "JSON"
@@ -1064,7 +1065,7 @@ function ma() {
                 type: "button",
                 className: "apya-doc-linkbtn",
                 disabled: g,
-                onClick: () => pe(v.id),
+                onClick: () => he(v.id),
                 children: "Sil"
               }
             )
@@ -1076,15 +1077,15 @@ function ma() {
           "'yı kullanın."
         ] }),
         L.map((s, l) => /* @__PURE__ */ e.jsx(
-          da,
+          ma,
           {
             section: s,
             busy: g,
             readOnly: !W,
             isFirst: l === 0,
             isLast: l === L.length - 1,
-            onToggle: ce,
-            onMove: de
+            onToggle: de,
+            onMove: me
           },
           s.id
         ))
@@ -1096,10 +1097,10 @@ function ma() {
           description: "Soldan bir şablon seçerek bölümlerini düzenleyin."
         }
       ) }),
-      x === "preview" && /* @__PURE__ */ e.jsx(Ze, { projectId: f, template: v, onPickProject: q }),
-      x === "distribution" && /* @__PURE__ */ e.jsx(ea, { projectId: f, onPickProject: q })
+      x === "preview" && /* @__PURE__ */ e.jsx(Je, { projectId: f, template: v, onPickProject: q }),
+      x === "distribution" && /* @__PURE__ */ e.jsx(aa, { projectId: f, onPickProject: q })
     ] })
   ] });
 }
-const ee = document.getElementById("report-builder-island");
-ee && xe(ee, "documents-report", /* @__PURE__ */ e.jsx(ma, {}));
+const ae = document.getElementById("report-builder-island");
+ae && ke(ae, "documents-report", /* @__PURE__ */ e.jsx(ua, {}));

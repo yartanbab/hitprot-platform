@@ -400,8 +400,8 @@ public class GrantProgramImport_Tests : PlatformWebTestBase
         await GetRequiredService<ITenantRepository>().InsertAsync(tenant, autoSave: true);
         await WithTenantClientAsync(tenant.Id, async client =>
         {
-            (await client.GetStringAsync("/DataTransfer")).ShouldNotContain("grant-programs");
-            (await client.GetStringAsync("/DataTransfer?tab=import")).ShouldNotContain("grant-programs");
+            // Aktarım yalnız host'ta (2026-12-07): kurum çalışma alanını hiç açamaz.
+            (await client.GetAsync("/DataTransfer")).StatusCode.ShouldNotBe(HttpStatusCode.OK);
             (await client.GetAsync($"{Url}?handler=Export")).StatusCode.ShouldNotBe(HttpStatusCode.OK);
             (await client.GetAsync($"{Url}?handler=Template")).StatusCode.ShouldNotBe(HttpStatusCode.OK);
         });

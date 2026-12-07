@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Button, EmptyState, SkeletonList } from '../components/ui';
 import { DocsPageHeader, ProcessRibbon } from '../components/documents';
 import { abpAuth } from '../deliveries/api';
+import { canTransfer } from '../lib/transfer';
 import {
   SECTION_LABEL, abpAppPath, abpNotify, createTemplate, deleteTemplate,
   duplicateTemplate, exportTemplateUrl, getProjects, getTemplates, importTemplate, updateSections,
@@ -286,7 +287,7 @@ export function ReportBuilderRoot() {
         )}
         menuItems={[
           { key: 'new-template', label: 'Yeni şablon', icon: 'fa-plus', disabled: busy, onSelect: handleCreate },
-          ...(canGenerate ? [{
+          ...(canGenerate && canTransfer('import') ? [{
             key: 'import-template', label: 'Şablonu içe aktar (JSON)', icon: 'fa-file-import', disabled: busy,
             onSelect: () => importInputRef.current?.click(),
           }] : []),
@@ -363,8 +364,10 @@ export function ReportBuilderRoot() {
                   <span className="d-flex gap-2">
                     <button type="button" className="apya-doc-linkbtn" disabled={busy}
                       onClick={() => handleDuplicate(selected.id)}>Kopyala</button>
-                    <a className="apya-doc-linkbtn" href={exportTemplateUrl(selected.id)} download
-                      title="Şablonun künyesini ve bölüm düzenini .json olarak indir">JSON</a>
+                    {canTransfer('export') && (
+                      <a className="apya-doc-linkbtn" href={exportTemplateUrl(selected.id)} download
+                        title="Şablonun künyesini ve bölüm düzenini .json olarak indir">JSON</a>
+                    )}
                     {!selected.isSystem && (
                       <button type="button" className="apya-doc-linkbtn" disabled={busy}
                         onClick={() => handleDelete(selected.id)}>Sil</button>

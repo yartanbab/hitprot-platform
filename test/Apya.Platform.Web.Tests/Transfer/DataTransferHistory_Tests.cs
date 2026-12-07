@@ -121,19 +121,19 @@ public class DataTransferHistory_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Kiracinin_islemi_host_gecmisinde_gorunmez()
+    public async Task Kurumun_reddedilen_istegi_hicbir_gecmise_yazilmaz()
     {
         var tenant = await GetRequiredService<ITenantManager>().CreateAsync("gecmis-" + _code);
         await GetRequiredService<ITenantRepository>().InsertAsync(tenant, autoSave: true);
         var hostBefore = (await RunsAsync(null, "tasks")).Count;
 
+        // Aktarım yalnız host'ta (2026-12-07): kurumun isteği uçta reddedilir, işlem sayılmaz.
         await WithTenantClientAsync(tenant.Id, async client =>
         {
-            (await client.GetAsync("/Tasks?handler=Excel&format=csv")).IsSuccessStatusCode.ShouldBeTrue();
-            (await client.GetStringAsync("/DataTransfer?tab=history")).ShouldContain("data-transfer-run=\"tasks\"");
+            (await client.GetAsync("/Tasks?handler=Excel&format=csv")).IsSuccessStatusCode.ShouldBeFalse();
         });
 
-        (await RunsAsync(tenant.Id, "tasks")).Count.ShouldBe(1);
+        (await RunsAsync(tenant.Id, "tasks")).Count.ShouldBe(0);
         (await RunsAsync(null, "tasks")).Count.ShouldBe(hostBefore);
     }
 }

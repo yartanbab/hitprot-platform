@@ -4,6 +4,7 @@
 @using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService AuthorizationService
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @{
     ViewBag.Title = "Faturalar";
 }
@@ -15,9 +16,13 @@
         <div class="apya-page-head-actions">
             @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Invoices.Create))
             {
-                <button type="button" id="InvoicesImportExcel" class="btn btn-sm btn-outline-secondary">
-                    <i class="fa fa-file-import me-1" aria-hidden="true"></i>@L["Import:ExcelButton"]
-                </button>
+                @* Aktarım yalnız host'ta (Transfer/TransferAccess); dışa aktarma düğmesini index.js çizer. *@
+                @if (await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Import))
+                {
+                    <button type="button" id="InvoicesImportExcel" class="btn btn-sm btn-outline-secondary">
+                        <i class="fa fa-file-import me-1" aria-hidden="true"></i>@L["Import:ExcelButton"]
+                    </button>
+                }
                 <abp-button id="NewInvoiceButton" text="Yeni fatura" icon="plus" button-type="Primary" size="Small" />
             }
         </div>

@@ -3,6 +3,7 @@
 @using Microsoft.AspNetCore.Authorization
 @using Apya.Platform.Web.Pages.Shared
 @inject IAuthorizationService AuthorizationService
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @model Apya.Platform.Web.Pages.AiCenter.Reports.IndexModel
 @{
     ViewBag.Title = "Yapay Zekâ Raporları";
@@ -17,7 +18,9 @@
                 <abp-card-title><i class="fa fa-file-lines me-2"></i> Yapay Zekâ Değerlendirme Raporu</abp-card-title>
             </abp-column>
             <abp-column size-md="_6" class="text-end">
-                @if (await AuthorizationService.IsGrantedAsync(AiPermissions.Reports.Export))
+                @* Aktarım yalnız host'ta (Transfer/TransferAccess). *@
+                @if (await AuthorizationService.IsGrantedAsync(AiPermissions.Reports.Export)
+                     && await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export))
                 {
                     <a href="?handler=ExportExcel" class="btn btn-sm btn-success">
                         <i class="fa fa-file-excel me-1"></i> Excel

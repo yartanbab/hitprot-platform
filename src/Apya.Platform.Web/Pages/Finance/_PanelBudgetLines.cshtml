@@ -8,6 +8,7 @@
 @using Apya.Platform.Web.Pages.Finance
 @model IndexModel
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 
 @functions {
     string Money(decimal v) => v.ToString("N2");
@@ -35,6 +36,9 @@ else
 {
     var b = Model.Budget;
     var cur = b.Currency == "TRY" ? "₺" : b.Currency;
+    // Aktarım yalnız host'ta (Transfer/TransferAccess).
+    var exportLines = b.Lines.Any() && await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export);
+    var canImportLines = await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Import);
 
     // Kırılım anahtarının bağlantıları — seçim URL'de taşınır.
     string BreakUrl(string? mode) =>
@@ -70,7 +74,7 @@ else
                 KDV istisnası · @b.VatExemptionCertificateNo@(b.VatExemptionValidUntil.HasValue ? " · " + b.VatExemptionValidUntil.Value.ToString("dd.MM.yyyy") + "'e kadar" : "")
             </span>
         }
-        @if (b.Lines.Any())
+        @if (exportLines)
         {
             @* İçe aktarmanın sütunlarıyla iner: başka bir projeye geri yüklenebilir. *@
             <a class="btn btn-sm btn-outline-secondary ms-auto" id="BtnExportBudgetLines" data-transfer-export
@@ -80,7 +84,7 @@ else
         }
         @if (Model.CanEditBudget)
         {
-            <div class="@(b.Lines.Any() ? "" : "ms-auto ")d-flex gap-2">
+            <div class="@(exportLines ? "" : "ms-auto ")d-flex gap-2">
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="BtnSupportRate">
                     <i class="fa fa-percent me-1" aria-hidden="true"></i>Destek oranı
                 </button>
@@ -96,9 +100,12 @@ else
                 <button type="button" class="btn btn-sm btn-outline-secondary" id="BtnContextWizard">
                     <i class="fa fa-list-check me-1" aria-hidden="true"></i>Bağlamı kur
                 </button>
-                <button type="button" class="btn btn-sm btn-outline-secondary" id="BtnImportBudgetLines">
-                    <i class="fa fa-file-import me-1" aria-hidden="true"></i>@L["Import:ExcelButton"]
-                </button>
+                @if (canImportLines)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="BtnImportBudgetLines">
+                        <i class="fa fa-file-import me-1" aria-hidden="true"></i>@L["Import:ExcelButton"]
+                    </button>
+                }
                 <button type="button" class="btn btn-sm btn-primary" id="BtnAddBudgetLine">
                     <i class="fa fa-plus me-1" aria-hidden="true"></i>Kalem ekle
                 </button>

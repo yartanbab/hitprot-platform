@@ -7,6 +7,7 @@
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IAuthorizationService AuthorizationService
 @inject IHtmlLocalizer<PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @model IndexModel
 @{
     ViewBag.PageTitle = L["Finance:PageTitle"].Value;
@@ -81,7 +82,9 @@
                     <i class="fa fa-sliders me-1" aria-hidden="true"></i>@L["Finance:ConfigureProject"]
                 </a>
             }
-            @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.ViewBudget))
+            @* Bütçe raporu bir dışa aktarmadır: yalnız host'ta (Transfer/TransferAccess). *@
+            @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.ViewBudget)
+                 && await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export))
             {
                 <a href="/Finance?projectId=@Model.SelectedProject.Id&handler=BudgetExcel" class="btn btn-sm btn-outline-secondary">
                     <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:BudgetReportExcel"]

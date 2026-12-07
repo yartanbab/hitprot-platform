@@ -12,6 +12,7 @@
 @using Apya.Platform.Web.Pages.Shared
 @model ProjectMoneyLinksModel
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 
 @if (Model.IncludeStatusModal)
 {
@@ -34,17 +35,21 @@
     Finans
 </a>
 
-<a href="/Finance?projectId=@Model.ProjectId&handler=BudgetExcel"
-   class="apya-console-menu-item text-decoration-none">
-    <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
-    @L["Export:BudgetReportExcel"]
-</a>
+@* Bütçe raporu bir dışa aktarmadır: yalnız host'ta (Transfer/TransferAccess). *@
+@if (await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export))
+{
+    <a href="/Finance?projectId=@Model.ProjectId&handler=BudgetExcel"
+       class="apya-console-menu-item text-decoration-none">
+        <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
+        @L["Export:BudgetReportExcel"]
+    </a>
 
-<a href="/Finance?projectId=@Model.ProjectId&handler=BudgetPdf"
-   class="apya-console-menu-item text-decoration-none">
-    <span class="apya-console-menu-icon"><i class="fa fa-file-pdf" aria-hidden="true"></i></span>
-    @L["Export:BudgetReportPdf"]
-</a>
+    <a href="/Finance?projectId=@Model.ProjectId&handler=BudgetPdf"
+       class="apya-console-menu-item text-decoration-none">
+        <span class="apya-console-menu-icon"><i class="fa fa-file-pdf" aria-hidden="true"></i></span>
+        @L["Export:BudgetReportPdf"]
+    </a>
+}
 
 @if (Model.CanViewDocuments)
 {

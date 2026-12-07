@@ -418,18 +418,21 @@ $(function () {
     $('#InvoicesImportExcel').on('click', function () { importModal.open(); });
 
     // Süzgeç istemcide; sunucu aynı süzgeci (proje, durum, arama) dosyada yeniden uygular.
-    $('<button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-transfer-export><i class="fa fa-file-excel me-1" aria-hidden="true"></i></button>')
-        .append(document.createTextNode(l('Export:ExcelButton')))
-        .appendTo('#InvoiceStatusPills')
-        .on('click', function () {
-            var params = new URLSearchParams({ handler: 'Excel' });
-            if (window.apyaExportFormat) { params.append('format', window.apyaExportFormat); }
-            if (scopeProjectId) { params.append('projectId', scopeProjectId); }
-            if (state.status !== '') { params.append('status', state.status); }
-            var q = ($('#InvoiceFilter').val() || '').trim();
-            if (q) { params.append('q', q); }
-            window.location.href = abp.appPath + 'Invoices?' + params.toString();
-        });
+    // Aktarım yalnız host'ta: bayrağı tema başlığı yazar (Transfer/TransferAccess).
+    if (!window.apyaTransfer || window.apyaTransfer.export) {
+        $('<button type="button" class="btn btn-sm btn-outline-secondary ms-auto" data-transfer-export><i class="fa fa-file-excel me-1" aria-hidden="true"></i></button>')
+            .append(document.createTextNode(l('Export:ExcelButton')))
+            .appendTo('#InvoiceStatusPills')
+            .on('click', function () {
+                var params = new URLSearchParams({ handler: 'Excel' });
+                if (window.apyaExportFormat) { params.append('format', window.apyaExportFormat); }
+                if (scopeProjectId) { params.append('projectId', scopeProjectId); }
+                if (state.status !== '') { params.append('status', state.status); }
+                var q = ($('#InvoiceFilter').val() || '').trim();
+                if (q) { params.append('q', q); }
+                window.location.href = abp.appPath + 'Invoices?' + params.toString();
+            });
+    }
 
     // FUX-05 · Finans Merkezi "Son İşlemler" satırı ?invoiceId=... ile gelir: liste ilk kez
     // yüklenince o fatura seçili açılır (süzgeçte değilse ya da görülemiyorsa sessizce geçilir).

@@ -17,8 +17,8 @@ using Xunit;
 namespace Apya.Platform.Transfer;
 
 /// <summary>
-/// İçe / Dışa Aktarma çalışma alanı: host kendi modüllerini, kiracı kendi modüllerini görür; "tek
-/// anahtar" kapalıyken herkes aktarır.
+/// İçe / Dışa Aktarma çalışma alanı: aktarım yalnız host'ta (2026-12-07); host kendi modüllerini görür,
+/// "tek anahtar" kapalıyken host'ta herkes aktarır. Kurum ne çalışma alanını ne uçları açabilir.
 /// </summary>
 public class DataTransferWorkspace_Tests : PlatformWebTestBase
 {
@@ -57,32 +57,47 @@ public class DataTransferWorkspace_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Kiraci_host_modullerini_gormez()
+    public async Task Kurum_ne_calisma_alanini_ne_aktarim_uclarini_acabilir()
     {
         await WithTenantClientAsync(await SeedTenantAsync(), async client =>
         {
-            var response = await client.GetAsync("/DataTransfer");
-            response.StatusCode.ShouldBe(HttpStatusCode.OK);
-            var modules = Modules(await response.Content.ReadAsStringAsync());
-
-            modules.ShouldContain("tasks");
-            modules.ShouldContain("my-grant-applications");
-            modules.ShouldNotContain("tenants");
-            modules.ShouldNotContain("registration-requests");
-            modules.ShouldNotContain("grant-calls");
+            // Dışa (Excel, CSV, kurumun kendi listesi, bütçe raporu PDF'i) ve içe aktarma: hepsi uçta reddedilir.
+            foreach (var url in new[]
+                     {
+                         "/DataTransfer", "/Tasks?handler=Excel", "/Expenses?handler=Excel&format=csv",
+                         "/Grants/MyApplications?handler=Excel", $"/Finance?projectId={Guid.NewGuid()}&handler=BudgetPdf",
+                         "/Expenses/ImportModal?handler=Template"
+                     })
+            {
+                (await client.GetAsync(url)).StatusCode.ShouldNotBe(HttpStatusCode.OK, url);
+            }
         });
     }
 
     [Fact]
-    public async Task Anahtar_kapaliyken_erisim_karti_yalniz_hostta_gorunur_ve_dogrudan_indirme_calisir()
+    public async Task Kurum_ekraninda_aktarim_dugmesi_basilmaz_hostta_basilir()
     {
-        var html = await GetResponseAsStringAsync("/DataTransfer");
-        html.ShouldContain("data-transfer-access");
+        var host = await GetResponseAsStringAsync("/Expenses");
+        host.ShouldContain("id=\"ExpensesExportExcel\"");
+        host.ShouldContain("id=\"ExpensesImportExcel\"");
+        host.ShouldContain("export: true");
 
         await WithTenantClientAsync(await SeedTenantAsync(), async client =>
         {
-            (await client.GetStringAsync("/DataTransfer")).ShouldNotContain("data-transfer-access");
+            var html = await client.GetStringAsync("/Expenses");
+            html.ShouldNotContain("ExpensesExportExcel");
+            html.ShouldNotContain("ExpensesImportExcel");
+            // Betikle çizilen düğmelerin (React adaları, AI Merkezi) bayrağı tema başlığında.
+            html.ShouldContain("export: false");
+            html.ShouldContain("import: false");
         });
+    }
+
+    [Fact]
+    public async Task Anahtar_kapaliyken_hostta_erisim_karti_gorunur_ve_dogrudan_indirme_calisir()
+    {
+        var html = await GetResponseAsStringAsync("/DataTransfer");
+        html.ShouldContain("data-transfer-access");
 
         var csv = await GetResponseAsync("/ExchangeRates?handler=Excel&format=csv");
         csv.Content.Headers.ContentType!.MediaType.ShouldBe("text/csv");

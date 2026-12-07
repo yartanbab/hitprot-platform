@@ -3,9 +3,14 @@
 @using Apya.Platform.Permissions
 @inject IAuthorizationService AuthorizationService
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
+@using Apya.Platform.Web.Transfer
 @model Apya.Platform.Web.Pages.ExchangeRates.IndexModel
 @{
     ViewBag.PageTitle = "Kurlar";
+    // Aktarım yalnız host'ta (Transfer/TransferAccess).
+    var canExport = await TransferAccess.CanAsync(TransferDirection.Export);
+    var canImport = await TransferAccess.CanAsync(TransferDirection.Import);
 }
 @section scripts {
     <abp-script src="/Pages/ExchangeRates/Index.js" />
@@ -19,9 +24,12 @@
                 <abp-card-title>@ViewBag.PageTitle</abp-card-title>
             </abp-column>
             <abp-column size-md="_6" class="text-end">
-                <button type="button" id="ExchangeRatesExportExcel" data-transfer-export class="btn btn-outline-secondary btn-sm me-1">
-                    <i class="fa fa-file-excel" aria-hidden="true"></i> @L["Export:ExcelButton"]
-                </button>
+                @if (canExport)
+                {
+                    <button type="button" id="ExchangeRatesExportExcel" data-transfer-export class="btn btn-outline-secondary btn-sm me-1">
+                        <i class="fa fa-file-excel" aria-hidden="true"></i> @L["Export:ExcelButton"]
+                    </button>
+                }
                 @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.ExchangeRates.Create))
                 {
                     <input type="date" id="SyncTcmbDate" class="form-control form-control-sm d-inline-block w-auto me-1"
@@ -30,9 +38,12 @@
                         <i class="fa fa-sync"></i> TCMB'den Güncelle
                     </button>
                     <apya-hint placement="bottom" text="Merkez Bankası bülteninden yalnız USD, EUR ve GBP için Döviz Alış kurunu çeker ve bültenin tarihiyle kaydeder (hafta sonu son iş gününün bülteni gelir). Tarih seçerseniz o günün arşiv bülteni çekilir. Aynı güne ait kayıt varsa üzerine yazılır; diğer para birimlerini elle eklemeniz gerekir. Dövizli bir projeniz varsa kurlar her iş günü kendiliğinden de eklenir (o günün kaydı yoksa)." />
-                    <button id="ImportExchangeRatesButton" class="btn btn-outline-secondary btn-sm me-2">
-                        <i class="fa fa-file-import" aria-hidden="true"></i> @L["Import:ExcelButton"]
-                    </button>
+                    @if (canImport)
+                    {
+                        <button id="ImportExchangeRatesButton" class="btn btn-outline-secondary btn-sm me-2">
+                            <i class="fa fa-file-import" aria-hidden="true"></i> @L["Import:ExcelButton"]
+                        </button>
+                    }
                     <button id="NewExchangeRateButton" class="btn btn-primary btn-sm">
                         <i class="fa fa-plus"></i> Yeni Kur Ekle
                     </button>

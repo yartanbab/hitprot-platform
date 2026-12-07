@@ -1,8 +1,11 @@
 @page
 @model Apya.Platform.Web.Pages.Documents.IndexModel
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
 @{
     ViewBag.Title = "Belgeler";
+    // Aktarım yalnız host'ta (Transfer/TransferAccess).
+    var canExport = await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Export);
 }
 
 @* Tailwind island stylesheet (js/style.css) — bu partial olmadan island stilsiz kalır. *@
@@ -18,25 +21,31 @@
 <div data-page-description="Klasörler ve belge arşivi" class="apya-page" data-filter="documents">
     @* Ada dışında: süzgeç adres çubuğunda yaşadığı için düğme onu tıklama anında okur,
        ada yeniden derlenmeden çalışır (sunucu tarafı: OnGetFilesExcelAsync). *@
-    <div class="apya-page-head">
-        <div class="apya-page-head-actions">
-            <button type="button" id="DocumentsExportExcel" data-transfer-export class="btn btn-sm btn-outline-secondary">
-                <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
-            </button>
+    @if (canExport)
+    {
+        <div class="apya-page-head">
+            <div class="apya-page-head-actions">
+                <button type="button" id="DocumentsExportExcel" data-transfer-export class="btn btn-sm btn-outline-secondary">
+                    <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
+                </button>
+            </div>
         </div>
-    </div>
+    }
     <div id="documents-island"></div>
 </div>
 
 <script type="module" src="~/js/documents.js" asp-append-version="true"></script>
-<script>
-    document.getElementById('DocumentsExportExcel').addEventListener('click', function () {
-        var from = new URLSearchParams(window.location.search);
-        var to = new URLSearchParams({ handler: 'FilesExcel' });
-        if (window.apyaExportFormat) { to.set('format', window.apyaExportFormat); }
-        ['folder', 'step', 'projectId', 'smart', 'q', 'sort'].forEach(function (k) {
-            if (from.get(k)) { to.set(k, from.get(k)); }
+@if (canExport)
+{
+    <script>
+        document.getElementById('DocumentsExportExcel').addEventListener('click', function () {
+            var from = new URLSearchParams(window.location.search);
+            var to = new URLSearchParams({ handler: 'FilesExcel' });
+            if (window.apyaExportFormat) { to.set('format', window.apyaExportFormat); }
+            ['folder', 'step', 'projectId', 'smart', 'q', 'sort'].forEach(function (k) {
+                if (from.get(k)) { to.set(k, from.get(k)); }
+            });
+            window.location.href = window.location.pathname + '?' + to.toString();
         });
-        window.location.href = window.location.pathname + '?' + to.toString();
-    });
-</script>
+    </script>
+}

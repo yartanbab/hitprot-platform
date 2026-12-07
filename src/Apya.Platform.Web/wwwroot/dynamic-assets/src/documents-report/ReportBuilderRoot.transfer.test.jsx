@@ -28,7 +28,7 @@ vi.mock('./DistributionTab', () => ({ DistributionTab: () => null }));
 
 const { ReportBuilderRoot } = await import('./ReportBuilderRoot');
 
-afterEach(() => { delete window.abp; templates = [OWN]; });
+afterEach(() => { delete window.abp; delete window.apyaTransfer; templates = [OWN]; });
 
 describe('ReportBuilderRoot · şablon aktarımı', () => {
   it('JSON bağlantısı seçili şablonu indirir; içe aktarılan şablon seçilir', async () => {
@@ -44,5 +44,14 @@ describe('ReportBuilderRoot · şablon aktarımı', () => {
 
     await waitFor(() => expect(importTemplate).toHaveBeenCalledWith(file));
     expect(await screen.findByText('Aktarılan şablon', { selector: '.apya-doc-check-head span' })).toBeInTheDocument();
+  });
+
+  it('kurumda (aktarım kapalı) JSON bağlantısı çizilmez', async () => {
+    window.abp = { appPath: '/', currentTenant: { id: 'k' }, auth: { isGranted: () => true }, notify: {} };
+    window.apyaTransfer = { export: false, import: false };
+    render(<ReportBuilderRoot />);
+
+    expect(await screen.findByText('Bizim şablon', { selector: '.apya-doc-check-head span' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'JSON' })).toBeNull();
   });
 });
