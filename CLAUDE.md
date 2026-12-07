@@ -183,3 +183,28 @@ node_modules/   bin/   obj/   wwwroot/libs/   wwwroot/dynamic-assets/node_module
 
 "Çalışıyor" yeterli değil — `dotnet build` geçti mi, ilgili test geçti mi, sayfa açılıyor mu, somut söyle.
 Doğrulamadan "tamamlandı" deme.
+
+---
+
+## 6. Jira (APL) çalışma akışı
+
+Jira: `https://apyapargettoyakup.atlassian.net`, proje **APYA Platform**, anahtar **`APL`**.
+Geçmişteki her birleşmiş PR orada bir kayıttır: eşleme `docs/jira/JIRA_ESLEME.md`,
+PR → APL tablosu `docs/jira/pr-apl-esleme.csv`. PR #1–#28'deki eski `APYA-NNN` numaraları
+eski projeye aittir (Jira'da `eski-apya-NNN` etiketi); yeni işte kullanma.
+
+1. **Kayıt** → İş bir APL kaydına bağlanır; yoksa önce doğru epiğin altında aç. Çok PR'lı iş =
+   Hikaye + PR başına Alt görev. Başlarken kaydı **Devam Ediyor**'a geçir.
+2. **Dal** → `<tür>/APL-XX-kisa-baslik` (ör. `docs/APL-1162-jira-esleme`). Worktree
+   `claude/…` adlı dal açtıysa PR'dan önce `git branch -m` ile yeniden adlandır.
+3. **Commit ve PR başlığı** → `<tür>(<kapsam>): <açıklama> [APL-XX]`
+   (`.agent/rules/git-commit-kurallari.md`).
+4. **PR açılınca** → Jira kaydına PR bağlantısıyla yorum ekle, kaydı **İncelemede**'ye geçir.
+5. **Merge sonrası** → **Tamam**'a geçir. Düzeltme sürümü = içine gireceği sürüm notu
+   (`ReleaseNoteCatalog.cs` ile aynı ad). Migration içeriyorsa `sema` etiketi.
+6. **Karar bekleyen iş** → `karar-bekliyor` etiketi + bayrak. Karar gelmeden uygulama.
+
+> Jira'ya erişim Chrome oturumundan REST (`/rest/api/3/...`) ile yapılır; POST/PUT isteklerinde
+> `X-Atlassian-Token: no-check` başlığı gerekir. Chrome'daki varsayılan Atlassian hesabı başka bir
+> projeye aittir ve bu siteye erişemez ("e-postanızı doğrulayın" sayfasına düşer). Hesabı
+> değiştirmeyi kullanıcı yapar; o sayfada hiçbir düğmeye basma.
