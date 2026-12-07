@@ -1183,6 +1183,7 @@
         "DataTransfer:Module:Ledger": "Gelir-gider tablosu",
         "DataTransfer:Module:ProjectBudgetReport": "Proje bütçe raporu",
         "DataTransfer:Module:GrantStageTemplates": "Hibe aşama şablonları",
+        "DataTransfer:Module:GrantTrainingData": "Öneri modeli eğitim verisi",
         "DataTransfer:Module:GrantPrograms": "Hibe programları (tüm parametreler)",
         "DataTransfer:Module:FirmDataFull": "Kurumsal Veriler (tüm parametreler)",
         "DataTransfer:Module:ProjectsFull": "Projeler (tüm parametreler)",

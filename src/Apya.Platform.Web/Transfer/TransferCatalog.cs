@@ -138,6 +138,9 @@ public static class TransferCatalog
         new(M("grant-notification-templates"), "Menu:Grants:Group", "fa fa-envelope-open-text", "/Grants/NotificationTemplates", [Json],
             [Out("/Grants/NotificationTemplates", "Export"), In("/Grants/NotificationTemplates", "Preview"), In("/Grants/NotificationTemplates", "Import")],
             ExportUrl: "/Grants/NotificationTemplates?handler=Export"),
+        new(M("grant-training-data"), "Menu:Grants:Group", "fa fa-database", "/Grants/TrainingData", [Json],
+            [Out("/Grants/TrainingData", "ExportJsonl"), Out("/Grants/TrainingData", "ExportDictionary")],
+            ExportUrl: "/Grants/TrainingData?handler=ExportJsonl"),
 
         // ── İçerik ──
         new(M("documents"), "Menu:Content", "fa fa-folder-open", "/Documents", Table,

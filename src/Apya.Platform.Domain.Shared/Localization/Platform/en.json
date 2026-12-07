@@ -1251,6 +1251,7 @@
     "DataTransfer:Module:Ledger": "Income and expense ledger",
     "DataTransfer:Module:ProjectBudgetReport": "Project budget report",
     "DataTransfer:Module:GrantStageTemplates": "Grant stage templates",
+    "DataTransfer:Module:GrantTrainingData": "Recommendation model training data",
     "DataTransfer:Module:GrantPrograms": "Grant programmes (all parameters)",
     "DataTransfer:Module:FirmDataFull": "Organisation data (all parameters)",
     "DataTransfer:Module:ProjectsFull": "Projects (all parameters)",
