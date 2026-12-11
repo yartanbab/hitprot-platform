@@ -2,6 +2,7 @@ using System;
 using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Tasks;
+using Microsoft.EntityFrameworkCore;
 using Shouldly;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.EventBus.Local;
@@ -106,4 +107,38 @@ public class TaskNumber_Tests : PlatformEntityFrameworkCoreTestBase
         var task = await WithUnitOfWorkAsync(() => _taskRepository.FirstAsync(t => t.Title == title));
         task.Number.ShouldBeGreaterThan(0);
     }
+
+    // 12-11 kararı (APL-1172): tekillik veritabanında da korunur — SİLİNMİŞ görevler dahil.
+    // Kiracı bağlamında: host'ta TenantId NULL ve SQLite/Postgres tekil indekste NULL'ları
+    // ayrık sayar (yalnız SQL Server host'u da kilitler, bkz. PlatformDbContext notu).
+    [Fact]
+    public async Task Silinmis_gorevin_numarasi_veritabaninda_da_tekildir()
+    {
+        using var _ = _currentTenant.Change(Guid.NewGuid());
+
+        var number = await WithUnitOfWorkAsync(async () =>
+        {
+            var task = NewTask("Silinen sahip");
+            task.AssignNumber(await _taskManager.GetNextNumberAsync());
+            await _taskRepository.InsertAsync(task, autoSave: true);
+            await _taskRepository.DeleteAsync(task, autoSave: true); // soft delete
+            return task.Number;
+        });
+
+        await Should.ThrowAsync<DbUpdateException>(() => WithUnitOfWorkAsync(async () =>
+        {
+            var duplicate = NewTask("Aynı numara");
+            duplicate.AssignNumber(number); // MAX+1'i atlayan bir yol aynı kodu vermeye kalkarsa
+            await _taskRepository.InsertAsync(duplicate, autoSave: true);
+        }));
+    }
+
+    // Number = 0 (henüz numara almamış) indeksin süzgecinin dışında: birden çok olabilir.
+    [Fact]
+    public Task Numarasiz_gorevler_tekil_indekse_takilmaz()
+        => WithUnitOfWorkAsync(async () =>
+        {
+            await _taskRepository.InsertAsync(NewTask("Numarasız 1"), autoSave: true);
+            await _taskRepository.InsertAsync(NewTask("Numarasız 2"), autoSave: true);
+        });
 }

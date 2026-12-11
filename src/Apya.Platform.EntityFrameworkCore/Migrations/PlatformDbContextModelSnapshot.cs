@@ -12511,7 +12511,9 @@ namespace Apya.Platform.Migrations
 
                     NpgsqlIndexBuilderExtensions.IncludeProperties(b.HasIndex("TenantId", "DueDate"), new[] { "Status", "AssigneeId", "ProjectId", "IsPrivate", "CreatorId" });
 
-                    b.HasIndex("TenantId", "Number");
+                    b.HasIndex("TenantId", "Number")
+                        .IsUnique()
+                        .HasFilter("\"Number\" > 0");
 
                     b.HasIndex("TenantId", "ParentTaskId");
 
