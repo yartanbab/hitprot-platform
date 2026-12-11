@@ -343,6 +343,18 @@ $(function () {
         }
         return cols.concat([
             {
+                // Görev kodu (GRV-17) — Jira'daki anahtar gibi sırayı gösterir; tıklayınca
+                // numaraya göre sıralanır (sorting=number → TaskItem.Number).
+                title: 'No',
+                name: 'no',
+                className: 'apya-c-no',
+                width: '6%',
+                data: 'number',
+                render: function (data, type, row) {
+                    return '<span class="apya-numeric text-muted small">' + apyaTask.esc(row.code) + '</span>';
+                }
+            },
+            {
                 title: 'Başlık',
                 name: 'title', // console_.applyColumnVisibility boşalan genişliği buna verir
                 className: 'apya-c-title',
@@ -367,7 +379,7 @@ $(function () {
                 title: 'Proje',
                 name: 'project',
                 className: 'apya-c-project',
-                width: '12%',
+                width: '10%',
                 data: 'projectName',
                 render: function (data) {
                     return data ? '<span class="small">' + apyaTask.esc(data) + '</span>'
@@ -376,6 +388,7 @@ $(function () {
             },
             {
                 title: 'Atanan',
+                name: 'assignee',
                 className: 'apya-c-assignee',
                 width: '10%',
                 data: 'assigneeName',
@@ -383,6 +396,7 @@ $(function () {
             },
             {
                 title: 'Durum',
+                name: 'status',
                 className: 'apya-c-status',
                 width: '10%',
                 data: 'status',
@@ -394,6 +408,7 @@ $(function () {
             },
             {
                 title: 'Öncelik',
+                name: 'priority',
                 className: 'apya-c-priority',
                 width: '9%',
                 data: 'priority',
@@ -404,7 +419,7 @@ $(function () {
                 title: 'Efor',
                 name: 'effort',
                 className: 'apya-c-effort',
-                width: '11%',
+                width: '9%',
                 data: 'spentHours',
                 orderable: false,
                 render: function (data, type, row) {
@@ -440,7 +455,7 @@ $(function () {
                 title: 'Bitiş',
                 name: 'due',
                 className: 'apya-c-due',
-                width: '12%',
+                width: '10%',
                 data: 'dueDate',
                 render: function (data, type, row) {
                     var chip = apyaTask.dueDateChip(data, row.status, row.completedDate);
@@ -798,6 +813,12 @@ $(function () {
     // (Önceden sayfaya özel bir kopyaydı; ikisi birbirini görmüyordu.)
     console_.bindDensitySegment();
 
+    // Sürüklenerek ayarlanan genişlikler; gizleme ile birlikte colPrefs.apply() hesaplar.
+    var colResize = console_.createColumnResize({
+        storageKey: 'apya.tasks.columnWidths',
+        onChange: function () { colPrefs.apply(); }
+    });
+
     var colPrefs = console_.createColumnPrefs({
         storageKey: 'apya.tasks.columns',
         codes: ['project', 'effort', 'start', 'due'],
@@ -808,10 +829,11 @@ $(function () {
         onApply: function (prefs) {
             if (!dataTable) { return; }
             // Gizlenen kolonun payı Başlık'a gider (seçim kutusuna değil).
-            console_.applyColumnVisibility(dataTable, prefs);
+            console_.applyColumnVisibility(dataTable, prefs, colResize.widths());
         }
     });
     colPrefs.apply();
+    colResize.attach(dataTable);
 
     // ─── Kanban (ortak çekirdek) ───────────────────────────────────────────
     var kb = apya.kanban.create({

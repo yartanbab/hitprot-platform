@@ -273,6 +273,17 @@ $(function () {
         }
         return cols.concat([
                 {
+                    // Görev kodu (GRV-17) — /Tasks listesiyle aynı; numaraya göre sıralanır.
+                    title: 'No',
+                    name: 'no',
+                    className: 'apya-c-no',
+                    width: '6%',
+                    data: 'number',
+                    render: function (data, type, row) {
+                        return '<span class="apya-numeric text-muted small">' + apyaTask.esc(row.code) + '</span>';
+                    }
+                },
+                {
                     title: 'Başlık',
                     name: 'title', // console_.applyColumnVisibility boşalan genişliği buna verir
                     className: 'apya-c-title',
@@ -295,6 +306,7 @@ $(function () {
                 },
                 {
                     title: 'Atanan',
+                    name: 'assignee',
                     className: 'apya-c-assignee',
                     width: '12%',
                     data: 'assigneeName',
@@ -302,6 +314,7 @@ $(function () {
                 },
                 {
                     title: 'Durum',
+                    name: 'status',
                     className: 'apya-c-status',
                     width: '12%',
                     data: 'status',
@@ -316,6 +329,7 @@ $(function () {
                 },
                 {
                     title: 'Öncelik',
+                    name: 'priority',
                     className: 'apya-c-priority',
                     width: '10%',
                     data: 'priority',
@@ -356,7 +370,7 @@ $(function () {
                     title: 'Başlangıç',
                     name: 'start',
                     className: 'apya-c-start',
-                    width: '12%',
+                    width: '10%',
                     data: 'startDate',
                     // Bitiş çipiyle (apyaTask.dueDateChip) aynı biçim: yan yana "14.10.2026" ve
                     // "16 Eki 2026" okunmuyordu (QA-09).
@@ -366,7 +380,7 @@ $(function () {
                     title: 'Bitiş',
                     name: 'due',
                     className: 'apya-c-due',
-                    width: '16%',
+                    width: '12%',
                     data: 'dueDate',
                     render: function (data, type, row) {
                         var chip = apyaTask.dueDateChip(data, row.status, row.completedDate);
@@ -1348,6 +1362,12 @@ $(function () {
     // 1200px viewport'unun kenar çubuğu düşülmüş karşılığı.
     // Kullanıcının localStorage tercihi EZİLMEZ: yalnız görüntülenen hâl
     // daraltılır, kap genişleyince kayıtlı tercih geri gelir.
+    // Sürüklenerek ayarlanan genişlikler tüm projelerde ortak (kolon düzeni aynı).
+    var colResize = console_.createColumnResize({
+        storageKey: 'apya.project.columnWidths',
+        onChange: function () { colPrefs.apply(); }
+    });
+
     var colPrefs = console_.createColumnPrefs({
         storageKey: 'apya.project.columns',
         codes: ['effort', 'start', 'due'],
@@ -1358,12 +1378,13 @@ $(function () {
             if (!dataTable) { return; }
             // name seçicisi kullanılıyor: seçim kolonu yetkiye göre var/yok
             // olduğu için sabit indeks güvenilmez. Gizlenen pay Başlık'a gider.
-            console_.applyColumnVisibility(dataTable, prefs);
+            console_.applyColumnVisibility(dataTable, prefs, colResize.widths());
         }
     });
 
     function applyColPrefs() { colPrefs.apply(); }
     applyColPrefs(); // kayıtlı tercihi ilk çizimden önce uygula
+    if (dataTable) { colResize.attach(dataTable); }
 
     // ================================================================
     // KAYDEDİLMİŞ GÖRÜNÜMLER — localStorage `apya.project.views`
