@@ -505,9 +505,10 @@ public class ProjectBudgetAppService : ApplicationService, IProjectBudgetAppServ
         using var scope = HostScope();
 
         // Proje gerçekten var mı — olmayan projeye kalem açılmasın.
-        await _projectRepository.GetAsync(projectId);
+        var project = await _projectRepository.GetAsync(projectId);
 
         var line = await _budgetManager.CreateLineAsync(
+            project.TenantId,
             projectId,
             input.Code ?? string.Empty,
             input.Name,
@@ -586,10 +587,10 @@ public class ProjectBudgetAppService : ApplicationService, IProjectBudgetAppServ
         await BudgetWritePermission.CheckAsync(AuthorizationService);
         using var scope = HostScope();
 
-        await _projectRepository.GetAsync(projectId);
+        var project = await _projectRepository.GetAsync(projectId);
 
         var tranche = await _budgetManager.CreateTrancheAsync(
-            projectId, input.PlannedAmount, input.PlannedDate, input.Title, input.Note);
+            project.TenantId, projectId, input.PlannedAmount, input.PlannedDate, input.Title, input.Note);
 
         await _trancheRepository.InsertAsync(tranche, autoSave: true);
         return await MapTrancheAsync(tranche);
@@ -760,7 +761,9 @@ public class ProjectBudgetAppService : ApplicationService, IProjectBudgetAppServ
             }
         }
 
+        var project = await _projectRepository.GetAsync(projectId);
         var revision = await _budgetManager.ApplyRevisionAsync(
+            project.TenantId,
             projectId,
             input.Reason,
             input.EffectiveDate == default ? Clock.Now : input.EffectiveDate,

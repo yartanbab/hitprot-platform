@@ -106,7 +106,7 @@ public class ProjectBudgetManager_Tests
         GivenRevisions();
 
         await _sut.ApplyRevisionAsync(
-            _projectId, "Kesinti sonrası", new DateTime(2026, 9, 1),
+            null, _projectId, "Kesinti sonrası", new DateTime(2026, 9, 1),
             new Dictionary<Guid, decimal> { [line.Id] = 80_000m });
 
         line.ApprovedAmount.ShouldBe(80_000m);
@@ -121,7 +121,7 @@ public class ProjectBudgetManager_Tests
         GivenRevisions();
 
         var revision = await _sut.ApplyRevisionAsync(
-            _projectId, "Kesinti sonrası", new DateTime(2026, 9, 1),
+            null, _projectId, "Kesinti sonrası", new DateTime(2026, 9, 1),
             new Dictionary<Guid, decimal> { [line.Id] = 80_000m });
 
         revision.Lines.Count.ShouldBe(1);
@@ -142,7 +142,7 @@ public class ProjectBudgetManager_Tests
         GivenRevisions(existing);
 
         var revision = await _sut.ApplyRevisionAsync(
-            _projectId, "Yeni", new DateTime(2026, 9, 1),
+            null, _projectId, "Yeni", new DateTime(2026, 9, 1),
             new Dictionary<Guid, decimal> { [line.Id] = 90_000m });
 
         revision.RevisionNo.ShouldBe(4);
@@ -162,7 +162,7 @@ public class ProjectBudgetManager_Tests
         var yabanciKalemId = Guid.NewGuid();
 
         var ex = await Should.ThrowAsync<BusinessException>(() => _sut.ApplyRevisionAsync(
-            _projectId, "Karışık", new DateTime(2026, 9, 1),
+            null, _projectId, "Karışık", new DateTime(2026, 9, 1),
             new Dictionary<Guid, decimal>
             {
                 [line.Id] = 80_000m,
@@ -182,7 +182,7 @@ public class ProjectBudgetManager_Tests
         GivenRevisions();
 
         var ex = await Should.ThrowAsync<BusinessException>(() => _sut.ApplyRevisionAsync(
-            _projectId, "Boş", new DateTime(2026, 9, 1), new Dictionary<Guid, decimal>()));
+            null, _projectId, "Boş", new DateTime(2026, 9, 1), new Dictionary<Guid, decimal>()));
 
         ex.Code.ShouldBe(PlatformDomainErrorCodes.BudgetRevisionEmpty);
     }
@@ -199,7 +199,7 @@ public class ProjectBudgetManager_Tests
         deduction.Resolution.ShouldBe(DeductionResolution.Open);
 
         var revision = await _sut.ApplyRevisionAsync(
-            _projectId, "Kesinti", new DateTime(2026, 9, 1),
+            null, _projectId, "Kesinti", new DateTime(2026, 9, 1),
             new Dictionary<Guid, decimal> { [line.Id] = 80_000m },
             deduction);
 
@@ -250,7 +250,7 @@ public class ProjectBudgetManager_Tests
             .Returns(mevcut);
 
         var ex = await Should.ThrowAsync<BusinessException>(() =>
-            _sut.CreateLineAsync(_projectId, "1.2", "Başka kalem", 10_000m));
+            _sut.CreateLineAsync(null, _projectId, "1.2", "Başka kalem", 10_000m));
 
         ex.Code.ShouldBe(PlatformDomainErrorCodes.BudgetLineCodeAlreadyExists);
     }
@@ -261,7 +261,7 @@ public class ProjectBudgetManager_Tests
     {
         GivenLines();
 
-        var line = await _sut.CreateLineAsync(_projectId, "   ", "Kodsuz kalem", 10_000m);
+        var line = await _sut.CreateLineAsync(null, _projectId, "   ", "Kodsuz kalem", 10_000m);
 
         line.Code.ShouldBe(string.Empty);
         await _lineRepo.DidNotReceive().FindAsync(
@@ -345,7 +345,7 @@ public class ProjectBudgetManager_Tests
     {
         GivenLines();
 
-        var line = await _sut.CreateLineAsync(_projectId, "2", "Hizmet", 75_000m);
+        var line = await _sut.CreateLineAsync(null, _projectId, "2", "Hizmet", 75_000m);
 
         line.PlannedAmount.ShouldBe(75_000m);
         line.ApprovedAmount.ShouldBe(75_000m);
