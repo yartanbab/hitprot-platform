@@ -71,24 +71,18 @@ public class FinanceHostScopePage_Tests : PlatformWebTestBase
     {
         var projectId = await CreateProjectAsync("FIN07-H1", tenantId: await CreateTenantAsync());
 
-        // Genel: bütçe bloğu basılır (bütçe servisi kiracı süzgecini kapatır); iki panel durum basar.
+        // Genel: bütçe bloğu basılır (bütçe servisi kiracı süzgecini kapatır); Son İşlemler durum basar.
         var overview = await TabAsync(projectId, FinanceContext.TabOverview);
-        CountOf(overview, HostScopeHook).ShouldBe(2, "Son İşlemler ve Kasa & Banka panelleri");
+        CountOf(overview, HostScopeHook).ShouldBe(1, "Son İşlemler paneli");
         overview.ShouldContain("Sözleşme bütçesi");
         overview.ShouldNotContain("Henüz işlem yok.");
-        overview.ShouldNotContain("Henüz kasa/banka hesabı yok");
+        overview.ShouldNotContain("Kasa & Banka");
 
         // Gelir-Gider: süzgeç çubuğu, host'a kayıt açan "ekle" düğmeleri ve boş tablo yok.
         var ledger = await TabAsync(projectId, FinanceContext.TabLedger);
         CountOf(ledger, HostScopeHook).ShouldBe(1);
         ledger.ShouldNotContain("Kayıt bulunamadı");
         ledger.ShouldNotContain("Gelir ekle");
-
-        // Kasa: host'un toplamı / hesapları ve transfer aracı yok.
-        var cash = await TabAsync(projectId, FinanceContext.TabCash);
-        CountOf(cash, HostScopeHook).ShouldBe(1);
-        cash.ShouldNotContain("Toplam Bakiye");
-        cash.ShouldNotContain("id=\"ApyaTransferWidget\"");
 
         // Faturalar: liste hiç kurulmaz (istemci host'un faturalarını projeye süzüp "bulunamadı" derdi).
         var invoices = await TabAsync(projectId, FinanceContext.TabInvoices);
@@ -116,11 +110,6 @@ public class FinanceHostScopePage_Tests : PlatformWebTestBase
         var ledger = await TabAsync(projectId, FinanceContext.TabLedger);
         ledger.ShouldNotContain(HostScopeHook);
         ledger.ShouldContain("Gelir ekle");
-
-        var cash = await TabAsync(projectId, FinanceContext.TabCash);
-        cash.ShouldNotContain(HostScopeHook);
-        cash.ShouldContain("Toplam Bakiye");
-        cash.ShouldContain("id=\"ApyaTransferWidget\"");
 
         var invoices = await TabAsync(projectId, FinanceContext.TabInvoices);
         invoices.ShouldNotContain(HostScopeHook);

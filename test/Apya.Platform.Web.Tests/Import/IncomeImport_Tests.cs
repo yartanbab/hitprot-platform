@@ -5,7 +5,6 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Incomes;
 using ClosedXML.Excel;
 using HtmlAgilityPack;
@@ -17,33 +16,23 @@ using Xunit;
 namespace Apya.Platform.Import;
 
 /// <summary>
-/// Gelirleri Excel'den içe aktarma: gider akışıyla aynı ortak gövde (FinanceImportPageModel);
-/// farkı kasanın isteğe bağlı olması. Kasasız satır kaydedilir, kasalı satır kasaya bağlanır.
+/// Gelirleri Excel'den içe aktarma: gider akışıyla aynı ortak gövde (FinanceImportPageModel).
 /// </summary>
 public class IncomeImport_Tests : PlatformWebTestBase
 {
     private const string Url = "/Incomes/ImportModal";
 
-    // Şablonun sütun sırası: Tarih, Başlık, Kategori, Tutar, Para birimi, Kasa, ...
-    private const int DateCol = 1, TitleCol = 2, CategoryCol = 3, AmountCol = 4, AccountCol = 6;
+    // Şablonun sütun sırası: Tarih, Başlık, Kategori, Tutar, Para birimi, Proje, ...
+    private const int DateCol = 1, TitleCol = 2, CategoryCol = 3, AmountCol = 4;
 
     private readonly string _code = Guid.NewGuid().ToString("N")[..6];
 
-    private async Task<(Guid Id, string Name)> SeedAccountAsync()
-    {
-        var account = new CashAccount(Guid.NewGuid(), "Gelir kasası " + _code);
-        using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
-        await GetRequiredService<IRepository<CashAccount, Guid>>().InsertAsync(account, autoSave: true);
-        await uow.CompleteAsync();
-        return (account.Id, account.Name);
-    }
-
-    private async Task<byte[]> FilledTemplateAsync(params (string Title, string Category, string Account)[] rows)
+    private async Task<byte[]> FilledTemplateAsync(params (string Title, string Category)[] rows)
     {
         var response = await GetResponseAsync(Url + "?handler=Template");
         using var wb = new XLWorkbook(new MemoryStream(await response.Content.ReadAsByteArrayAsync()));
         var ws = wb.Worksheet(1);
-        ws.Cell(1, AccountCol).GetString().ShouldNotEndWith("*", customMessage: "gelirde kasa isteğe bağlı");
+        ws.Row(1).CellsUsed().Select(c => c.GetString()).ShouldNotContain(h => h.Contains("Kasa"));
         for (var i = 0; i < rows.Length; i++)
         {
             var r = i + 2;
@@ -51,7 +40,6 @@ public class IncomeImport_Tests : PlatformWebTestBase
             ws.Cell(r, TitleCol).Value = rows[i].Title;
             ws.Cell(r, CategoryCol).Value = rows[i].Category;
             ws.Cell(r, AmountCol).Value = 250d;
-            ws.Cell(r, AccountCol).Value = rows[i].Account;
         }
 
         using var stream = new MemoryStream();
@@ -81,12 +69,11 @@ public class IncomeImport_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Kasasiz_ve_kasali_satirlar_kaydedilir_kategori_enum_adiyla_da_eslesir()
+    public async Task Satirlar_kaydedilir_kategori_enum_adiyla_da_eslesir()
     {
-        var account = await SeedAccountAsync();
         var file = await FilledTemplateAsync(
-            ("Gelir " + _code + " 1", "", ""),
-            ("Gelir " + _code + " 2", "Grant", account.Name));
+            ("Gelir " + _code + " 1", ""),
+            ("Gelir " + _code + " 2", "Grant"));
 
         var import = await PostAsync("Import", file);
         import.GetProperty("done").GetBoolean().ShouldBeTrue(import.GetProperty("message").GetString());
@@ -96,16 +83,14 @@ public class IncomeImport_Tests : PlatformWebTestBase
         var saved = (await GetRequiredService<IRepository<IncomeEntry, Guid>>().GetListAsync(e => e.Title.StartsWith(prefix)))
             .OrderBy(e => e.Title).ToList();
         saved.Count.ShouldBe(2);
-        saved[0].CashAccountId.ShouldBeNull();
         saved[0].Category.ShouldBe(IncomeCategory.Other);
-        saved[1].CashAccountId.ShouldBe(account.Id);
         saved[1].Category.ShouldBe(IncomeCategory.Grant);
     }
 
     [Fact]
     public async Task Bilinmeyen_kategori_onizlemede_satir_hatasi_olur()
     {
-        var file = await FilledTemplateAsync(("Gelir " + _code + " x", "Kira geliri", ""));
+        var file = await FilledTemplateAsync(("Gelir " + _code + " x", "Kira geliri"));
 
         var preview = await PostAsync("Preview", file);
         preview.GetProperty("ok").GetBoolean().ShouldBeFalse();

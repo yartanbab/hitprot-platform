@@ -15,15 +15,13 @@ const F = {
   3: { key: "grant", label: "Hibe", plural: "hibe", icon: "fa-award", railLabel: "Hibe son tarihleri" },
   4: { key: "expense", label: "Gider", plural: "gider", icon: "fa-arrow-trend-down", railLabel: "Gider / gelir" },
   5: { key: "income", label: "Gelir", plural: "gelir", icon: "fa-arrow-trend-up", railLabel: "Gider / gelir" },
-  6: { key: "cash", label: "Kasa hareketi", plural: "kasa hareketi", icon: "fa-wallet", railLabel: "Nakit hareketleri" },
   7: { key: "external", label: "Dış etkinlik", plural: "dış etkinlik", icon: "fa-calendar-days", railLabel: "Dış etkinlikler" }
-}, ue = [1, 2, 3, 4, 5, 6, 7], Vt = [
+}, ue = [1, 2, 3, 4, 5, 7], Vt = [
   { key: "task", sources: [1] },
   { key: "invoice", sources: [2] },
   { key: "grant", sources: [3] },
-  { key: "money", sources: [4, 5] },
-  { key: "cash", sources: [6] }
-], Ie = [1, 2, 3, 4, 5, 6], P = { DUE_TODAY: 1, OVERDUE: 2 }, Xt = (t) => t.risk === P.OVERDUE || t.risk === P.DUE_TODAY, bt = 864e5, Pe = (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate()), L = (t, a) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + a);
+  { key: "money", sources: [4, 5] }
+], Ie = [1, 2, 3, 4, 5], P = { DUE_TODAY: 1, OVERDUE: 2 }, Xt = (t) => t.risk === P.OVERDUE || t.risk === P.DUE_TODAY, bt = 864e5, Pe = (t) => new Date(t.getFullYear(), t.getMonth(), t.getDate()), L = (t, a) => new Date(t.getFullYear(), t.getMonth(), t.getDate() + a);
 function E(t) {
   const a = (s) => (s < 10 ? "0" : "") + s;
   return `${t.getFullYear()}-${a(t.getMonth() + 1)}-${a(t.getDate())}`;

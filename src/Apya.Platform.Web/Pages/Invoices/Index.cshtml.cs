@@ -45,7 +45,7 @@ public class IndexModel : PlatformPageModel
         var items = rows.Items.Where(x =>
             (string.IsNullOrEmpty(status)
                 || (status == "4" ? x.IsOverdue : ((int)x.Status).ToString() == status))
-            && (string.IsNullOrWhiteSpace(q) || Contains(x.InvoiceNumber) || Contains(x.CustomerName)));
+            && (string.IsNullOrWhiteSpace(q) || Contains(x.InvoiceNumber) || Contains(x.ProjectName)));
 
         var list = items.ToList();
         var labels = await FinanceExportLabels.LoadAsync(this, list.Select(x => (Guid?)x.ProjectId));
@@ -55,7 +55,6 @@ public class IndexModel : PlatformPageModel
             new(L["Export:Col:Direction"], x => L[$"Invoice:Direction:{x.Direction}"].Value),
             // Adı başka projeyle aynıysa proje koduyla yazılır; içe aktarma ikisini de tanır.
             new(L["Export:Col:Project"], x => labels.Project(x.ProjectId) ?? x.ProjectName),
-            new(L["Export:Col:Customer"], x => x.CustomerName),
             new(L["Export:Col:Date"], x => x.InvoiceDate, "dd.MM.yyyy"),
             new(L["Export:Col:DueDate"], x => x.DueDate, "dd.MM.yyyy"),
             new(L["Export:Col:Status"], x => L[x.IsOverdue ? "Invoice:Status:Overdue" : $"Invoice:Status:{x.Status}"].Value),

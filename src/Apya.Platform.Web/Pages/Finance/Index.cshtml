@@ -12,11 +12,6 @@
     ViewBag.PageTitle = L["Finance:PageTitle"].Value;
 }
 @section scripts {
-    @if (Model.ActiveTab == FinanceContext.TabCash)
-    {
-        <abp-script src="/js/apya-transfer.js" />
-        <abp-script src="/Pages/Finance/Index.js" />
-    }
     @if (Model.ActiveTab == FinanceContext.TabBudgetLines || Model.ActiveTab == FinanceContext.TabTranches
          || Model.ActiveTab == FinanceContext.TabFxBridge)
     {
@@ -34,7 +29,7 @@
     }
 }
 
-<div data-page-description="Bütçe, gelir-gider ve kasa — tek çatı" class="apya-page"
+<div data-page-description="Bütçe, gelir-gider ve faturalar — tek çatı" class="apya-page"
      data-project-id="@Model.ProjectId">
 
 @* ─── BAĞLAM ÇUBUĞU — proje seçici + şablon + aksiyonlar ─── *@
@@ -111,19 +106,6 @@
         {
             case FinanceContext.TabOverview:
                 <partial name="_PanelOverview" model="Model" />
-                break;
-
-            case FinanceContext.TabCash:
-                @if (Model.HostScope)
-                {
-                    @* Host hesabıyla kiracının projesi: kasa/banka kayıtları kiracınındır, bu bağlamda
-                       görünmez — host'un kendi hesapları ve "₺0" basılmaz (IndexModel.HostScope). *@
-                    <partial name="_EmptyState" model="Model.HostScopeState" />
-                }
-                else
-                {
-                    <partial name="_PanelCash" model="Model" />
-                }
                 break;
 
             case FinanceContext.TabBudgetLines:

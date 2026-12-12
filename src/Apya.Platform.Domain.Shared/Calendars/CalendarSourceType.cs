@@ -21,7 +21,10 @@ public enum CalendarSourceType
     /// <summary>Gelir kayıtları (IncomeEntry.IncomeDate).</summary>
     Income = 5,
 
-    /// <summary>Kasa hareketleri (CashMovement.MovementDate).</summary>
+    /// <summary>
+    /// Kasa hareketleri. Takvimde gösterilmez (kullanıcı kararı 2026-12-12: kasa ekranlarda yok);
+    /// değer, kayıtlı kaynak tercihleri ve React kodlarıyla eşleşme için durur.
+    /// </summary>
     CashMovement = 6,
 
     /// <summary>
@@ -45,7 +48,6 @@ public static class CalendarSources
         CalendarSourceType.Invoice,
         CalendarSourceType.Grant,
         CalendarSourceType.Expense,
-        CalendarSourceType.Income,
-        CalendarSourceType.CashMovement
+        CalendarSourceType.Income
     };
 }

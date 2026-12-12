@@ -33,7 +33,6 @@ public static class MacroCatalog
         Modal("ExpenseCreate", "/Expenses/CreateModal", PlatformPermissions.Expenses.Create, "fa fa-arrow-up", Finance),
         Modal("IncomeCreate", "/Incomes/CreateModal", PlatformPermissions.Incomes.Create, "fa fa-arrow-down", Finance),
         Modal("InvoiceCreate", "/Invoices/CreateModal", PlatformPermissions.Invoices.Create, "fa fa-file-invoice", Finance),
-        Modal("CashMovementCreate", "/CashMovements/CreateModal", PlatformPermissions.CashMovements.Create, "fa fa-cash-register", Finance),
 
         // Hibe: host ve kiracı ayrı öğeler görür; hangisinin basılacağına menü ağacı karar verir.
         // Başlık anahtarı yalnız host yönetim ekranı içindir; Makro Ekran menü öğesinin CANLI

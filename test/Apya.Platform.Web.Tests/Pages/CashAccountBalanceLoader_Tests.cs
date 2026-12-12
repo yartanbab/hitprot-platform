@@ -6,8 +6,8 @@ namespace Apya.Platform.Pages;
 
 /// <summary>
 /// FUX-03: kasa hesaplarını bakiyeleriyle okuyan döngü tek yerde durur
-/// (<c>CashAccountBalanceLoader</c>). Kasa &amp; Banka sayfası ile Finans Merkezi aynı döngüyü
-/// ayrı ayrı yazıyordu ve iki kopya zamanla ayrışmıştı.
+/// (<c>CashAccountBalanceLoader</c>). Finans Merkezi'nden kasa kalktı (2026-12-12);
+/// yalnız Kasa &amp; Banka sayfası kullanır.
 ///
 /// <para>Derleyici "aynı işi iki yerde yapma"yı göremez; sözleşme kaynaktan kilitlenir.</para>
 /// </summary>
@@ -15,7 +15,6 @@ public class CashAccountBalanceLoader_Tests
 {
     [Theory]
     [InlineData("src/Apya.Platform.Web/Pages/CashAccounts/Index.cshtml.cs")]
-    [InlineData("src/Apya.Platform.Web/Pages/Finance/Index.cshtml.cs")]
     public void Sayfa_hesap_bakiyesini_ortak_yukleyiciden_okur(string relativePath)
     {
         var path = Path.Combine(WebSourceFiles.RepoRoot(), relativePath.Replace('/', Path.DirectorySeparatorChar));

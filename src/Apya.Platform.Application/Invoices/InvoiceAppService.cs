@@ -301,7 +301,7 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
         {
             Id = x.Id,
             ProjectId = x.ProjectId,
-            ProjectName = project?.Name ?? "Bilinmeyen Proje",
+            ProjectName = project?.Name ?? "Silinmiş proje",
             CustomerId = x.CustomerId,
             Direction = x.Direction,
             TaskId = x.TaskId,

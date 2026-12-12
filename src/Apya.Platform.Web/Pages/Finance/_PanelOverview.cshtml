@@ -1,7 +1,7 @@
 @*
     "Genel" sekmesi — tasarım 1a.
 
-    KPI şeridi + fonlama akışı, ardından son işlemler ve kasa listesi.
+    KPI şeridi + fonlama akışı, ardından son işlemler.
     Proje seçilmemişken (portföy) ya da bütçe yetkisi yokken KPI şeridi hiç
     basılmaz; alt bloklar yine çalışır.
 *@
@@ -16,12 +16,9 @@
 @functions {
     string MoneyC(decimal v, string cur) => v.ToString("N2") + (cur == "TRY" ? " ₺" : " " + cur);
 
-    (string tone, string icon) TxVisual(IndexModel.TxType type, bool isInflow) => type switch
-    {
-        IndexModel.TxType.Transfer => ("kpi-icon-box--accent", "fa-right-left"),
-        _ when isInflow => ("kpi-icon-box--positive", "fa-arrow-down-long"),
-        _ => ("kpi-icon-box--negative", "fa-arrow-up-long")
-    };
+    (string tone, string icon) TxVisual(bool isInflow) => isInflow
+        ? ("kpi-icon-box--positive", "fa-arrow-down-long")
+        : ("kpi-icon-box--negative", "fa-arrow-up-long");
 }
 
 @if (Model.Budget != null)
@@ -78,12 +75,12 @@ else
 }
 
 <div class="row g-3">
-    <div class="col-lg-7">
+    <div class="col-12">
         <div class="card mb-0">
             <div class="card-header d-flex align-items-center justify-content-between">
                 <div>
                     <span class="fw-semibold">Son İşlemler</span>
-                    <div class="small text-muted">@(Model.SelectedProject?.Name ?? "Tüm hesaplar")</div>
+                    <div class="small text-muted">@(Model.SelectedProject?.Name ?? "Tüm projeler")</div>
                 </div>
             </div>
             <div class="list-group list-group-flush">
@@ -109,16 +106,16 @@ else
                 }
                 @foreach (var t in Model.Transactions)
                 {
-                    var (tone, icon) = TxVisual(t.Type, t.IsInflow);
+                    var (tone, icon) = TxVisual(t.IsInflow);
                     <a href="@t.Url" class="list-group-item list-group-item-action d-flex align-items-center gap-3">
                         <div class="kpi-icon-box kpi-icon-box--sm @tone">
                             <i class="fa @icon" aria-hidden="true"></i>
                         </div>
-                        @* min-width:0 satır içi — Tailwind'in min-w-0'ı bu sayfada yüklü değil (bkz. _AccountsList). *@
+                        @* min-width:0 satır içi — Tailwind'in min-w-0'ı bu sayfada yüklü değil. *@
                         <div class="flex-grow-1" style="min-width:0">
                             <div class="fw-semibold text-truncate">@t.Title</div>
                             <div class="small text-muted text-truncate">
-                                @(t.CustomerName ?? t.ProjectName ?? "—") · @t.Date.ToString("dd MMM yyyy")
+                                @(t.ProjectName ?? "—") · @t.Date.ToString("dd MMM yyyy")
                             </div>
                         </div>
                         <div class="text-end flex-shrink-0">
@@ -130,13 +127,6 @@ else
                     </a>
                 }
             </div>
-        </div>
-    </div>
-
-    <div class="col-lg-5">
-        <div class="card mb-0">
-            <div class="card-header fw-semibold">Kasa &amp; Banka</div>
-            <partial name="_AccountsList" model="Model" />
         </div>
     </div>
 </div>

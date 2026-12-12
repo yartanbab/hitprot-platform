@@ -4,8 +4,6 @@ using System.Linq;
 using System.Threading;
 using System.Threading.Tasks;
 using Apya.Platform.Calendars;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Customers;
 using Apya.Platform.Expenses;
 using Apya.Platform.Grants;
@@ -52,7 +50,6 @@ public class CalendarFeedProvider_Tests
     private readonly IRepository<Invoice, Guid> _invoiceRepo = Substitute.For<IRepository<Invoice, Guid>>();
     private readonly IRepository<Expense, Guid> _expenseRepo = Substitute.For<IRepository<Expense, Guid>>();
     private readonly IRepository<IncomeEntry, Guid> _incomeRepo = Substitute.For<IRepository<IncomeEntry, Guid>>();
-    private readonly IRepository<CashMovement, Guid> _cashMovementRepo = Substitute.For<IRepository<CashMovement, Guid>>();
     private readonly IRepository<GrantMilestone, Guid> _milestoneRepo = Substitute.For<IRepository<GrantMilestone, Guid>>();
     private readonly IRepository<Project, Guid> _projectRepo = Substitute.For<IRepository<Project, Guid>>();
     private readonly IRepository<Customer, Guid> _customerRepo = Substitute.For<IRepository<Customer, Guid>>();
@@ -68,7 +65,6 @@ public class CalendarFeedProvider_Tests
         // Boş kaynaklar: sorgulanırlarsa boş liste dönsün (izinliyken bile veri yok).
         StubEmpty(_expenseRepo);
         StubEmpty(_incomeRepo);
-        StubEmpty(_cashMovementRepo);
         StubEmpty(_milestoneRepo);
         StubEmpty(_projectRepo);
         StubEmpty(_customerRepo);
@@ -78,7 +74,6 @@ public class CalendarFeedProvider_Tests
             _invoiceRepo,
             _expenseRepo,
             _incomeRepo,
-            _cashMovementRepo,
             _milestoneRepo,
             Substitute.For<IRepository<GrantApplication, Guid>>(),
             Substitute.For<IRepository<GrantCall, Guid>>(),
@@ -87,7 +82,6 @@ public class CalendarFeedProvider_Tests
             Substitute.For<IRepository<GrantDisbursementTranche, Guid>>(),
             _projectRepo,
             _customerRepo,
-            Substitute.For<IRepository<CashAccount, Guid>>(),
             Substitute.For<IRepository<IdentityUser, Guid>>(),
             _permissionChecker,
             _executer,

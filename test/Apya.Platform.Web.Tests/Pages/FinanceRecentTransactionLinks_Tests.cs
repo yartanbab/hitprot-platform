@@ -23,7 +23,7 @@ namespace Apya.Platform.Pages;
 /// </summary>
 public class FinanceRecentTransactionLinks_Tests : PlatformWebTestBase
 {
-    private static readonly string[] ModulePages = { "/Incomes", "/Expenses", "/Invoices", "/CashAccounts" };
+    private static readonly string[] ModulePages = { "/Incomes", "/Expenses", "/Invoices" };
 
     private Guid _expenseId;
     private Guid _incomeId;

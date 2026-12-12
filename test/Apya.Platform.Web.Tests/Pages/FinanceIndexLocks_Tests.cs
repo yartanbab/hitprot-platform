@@ -4,10 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Security.Claims;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Documents;
-using Apya.Platform.ExchangeRates;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
@@ -51,9 +48,6 @@ public class FinanceIndexLocks_Tests
     private readonly IExpenseAppService _expenses = Substitute.For<IExpenseAppService>();
     private readonly IIncomeEntryAppService _incomes = Substitute.For<IIncomeEntryAppService>();
     private readonly IInvoiceAppService _invoices = Substitute.For<IInvoiceAppService>();
-    private readonly ICashAccountAppService _cashAccounts = Substitute.For<ICashAccountAppService>();
-    private readonly ICashMovementAppService _cashMovements = Substitute.For<ICashMovementAppService>();
-    private readonly IExchangeRateAppService _rates = Substitute.For<IExchangeRateAppService>();
     private readonly IProjectAppService _projects = Substitute.For<IProjectAppService>();
     private readonly IProjectBudgetAppService _budget = Substitute.For<IProjectBudgetAppService>();
     private readonly IProjectFxAppService _fx = Substitute.For<IProjectFxAppService>();
@@ -76,13 +70,6 @@ public class FinanceIndexLocks_Tests
         _invoices.GetListAsync(Arg.Any<GetInvoicesInput>())
             .Returns(new PagedResultDto<InvoiceDto>(0, new List<InvoiceDto>()));
         _invoices.GetProjectLookupAsync().Returns(new ListResultDto<ProjectLookupDto>(new List<ProjectLookupDto>()));
-        _invoices.GetCustomerLookupAsync().Returns(new ListResultDto<CustomerLookupDto>(new List<CustomerLookupDto>()));
-        _cashMovements.GetListAsync(Arg.Any<GetCashMovementsInput>())
-            .Returns(new PagedResultDto<CashMovementDto>(0, new List<CashMovementDto>()));
-        _cashAccounts.GetListAsync(Arg.Any<GetCashAccountsInput>())
-            .Returns(new PagedResultDto<CashAccountDto>(0, new List<CashAccountDto>()));
-        _rates.GetListAsync(Arg.Any<GetExchangeRatesInput>())
-            .Returns(new PagedResultDto<ExchangeRateDto>(0, new List<ExchangeRateDto>()));
         _budget.GetPortfolioAsync().Returns(new ProjectPortfolioDto());
     }
 
@@ -117,27 +104,11 @@ public class FinanceIndexLocks_Tests
         services.AddSingleton(clock);
 
         return new IndexModel(
-            _expenses, _incomes, _invoices, _cashAccounts, _cashMovements, _rates,
+            _expenses, _incomes, _invoices,
             _projects, _budget, _fx, _matching, _compliance, _packages)
         {
             LazyServiceProvider = new AbpLazyServiceProvider(services.BuildServiceProvider())
         };
-    }
-
-    private static CashAccountDto Account(string currency) => new()
-    {
-        Id = Guid.NewGuid(), Name = "Hesap " + currency, Currency = currency, IsActive = true
-    };
-
-    private void GivenAccounts(params (CashAccountDto Account, decimal Balance)[] accounts)
-    {
-        _cashAccounts.GetListAsync(Arg.Any<GetCashAccountsInput>())
-            .Returns(new PagedResultDto<CashAccountDto>(accounts.Length, accounts.Select(a => a.Account).ToList()));
-        foreach (var (account, balance) in accounts)
-        {
-            _cashMovements.GetBalanceAsync(account.Id)
-                .Returns(new CashAccountBalanceDto { CashAccountId = account.Id, Currency = account.Currency, CurrentBalance = balance });
-        }
     }
 
     private static string ReadSource(params string[] relative)
@@ -166,7 +137,7 @@ public class FinanceIndexLocks_Tests
     [Fact]
     public async Task Tek_finans_izni_sayfayi_acar()
     {
-        var result = await BuildPage(PlatformPermissions.CashAccounts.Default).OnGetAsync();
+        var result = await BuildPage(PlatformPermissions.Invoices.Default).OnGetAsync();
 
         result.ShouldBeOfType<PageResult>();
     }
@@ -174,13 +145,11 @@ public class FinanceIndexLocks_Tests
     // ─────────────────────────── Genel sekmesi ───────────────────────────
 
     [Fact]
-    public async Task Yalniz_butce_izniyle_son_islemler_ve_hesaplar_kilitli()
+    public async Task Yalniz_butce_izniyle_son_islemler_kilitli()
     {
         _incomes.GetListAsync(Arg.Any<GetIncomeEntriesInput>()).ThrowsAsync(new AbpAuthorizationException());
         _expenses.GetListAsync(Arg.Any<GetExpensesInput>()).ThrowsAsync(new AbpAuthorizationException());
         _invoices.GetListAsync(Arg.Any<GetInvoicesInput>()).ThrowsAsync(new AbpAuthorizationException());
-        _cashMovements.GetListAsync(Arg.Any<GetCashMovementsInput>()).ThrowsAsync(new AbpAuthorizationException());
-        _cashAccounts.GetListAsync(Arg.Any<GetCashAccountsInput>()).ThrowsAsync(new AbpAuthorizationException());
 
         var page = BuildPage(PlatformPermissions.Projects.Default, PlatformPermissions.Projects.ViewBudget);
         (await page.OnGetAsync()).ShouldBeOfType<PageResult>();
@@ -188,7 +157,6 @@ public class FinanceIndexLocks_Tests
         page.ActiveTab.ShouldBe(FinanceContext.TabOverview);
         page.TransactionsLocked.ShouldBeTrue();
         page.TransactionsPartiallyLocked.ShouldBeFalse();
-        page.AccountsLocked.ShouldBeTrue();
     }
 
     [Fact]
@@ -196,7 +164,6 @@ public class FinanceIndexLocks_Tests
     {
         _expenses.GetListAsync(Arg.Any<GetExpensesInput>()).ThrowsAsync(new AbpAuthorizationException());
         _invoices.GetListAsync(Arg.Any<GetInvoicesInput>()).ThrowsAsync(new AbpAuthorizationException());
-        _cashMovements.GetListAsync(Arg.Any<GetCashMovementsInput>()).ThrowsAsync(new AbpAuthorizationException());
 
         var page = BuildPage(PlatformPermissions.Projects.Default, PlatformPermissions.Incomes.Default);
         await page.OnGetAsync();
@@ -210,13 +177,11 @@ public class FinanceIndexLocks_Tests
     {
         var page = BuildPage(
             PlatformPermissions.Incomes.Default, PlatformPermissions.Expenses.Default,
-            PlatformPermissions.Invoices.Default, PlatformPermissions.CashAccounts.Default);
+            PlatformPermissions.Invoices.Default);
         await page.OnGetAsync();
 
         page.TransactionsLocked.ShouldBeFalse();
         page.TransactionsPartiallyLocked.ShouldBeFalse();
-        page.AccountsLocked.ShouldBeFalse();
-        page.RatesLocked.ShouldBeFalse();
     }
 
     /// <summary>
@@ -244,41 +209,6 @@ public class FinanceIndexLocks_Tests
         overview.ShouldContain("Finance:Locked:Budget");
         overview.ShouldNotContain("else if (Model.SelectedProject == null)",
             customMessage: "bütçe kilidi yalnız portföyde basılıyor; proje seçiliyken Budget null olunca hiçbir şey görünmez");
-    }
-
-    // ─────────────────────────── Kasa sekmesi ───────────────────────────
-
-    /// <summary>Liste CashAccounts, bakiye CashMovements ister: bakiye okunamazsa hesaplar kilitli.</summary>
-    [Fact]
-    public async Task Bakiye_izni_yoksa_hesaplar_kilitli()
-    {
-        var tl = Account("TRY");
-        GivenAccounts((tl, 100m));
-        _cashMovements.GetBalanceAsync(Arg.Any<Guid>()).ThrowsAsync(new AbpAuthorizationException());
-
-        var page = BuildPage(PlatformPermissions.CashAccounts.Default);
-        page.Tab = FinanceContext.TabCash;
-        await page.OnGetAsync();
-
-        page.ActiveTab.ShouldBe(FinanceContext.TabCash);
-        page.AccountsLocked.ShouldBeTrue();
-        page.Accounts.ShouldBeEmpty();
-    }
-
-    /// <summary>Kur okunamazsa toplam "₺0" DEĞİL: ₺ hesaplar yine toplanır, panel bunu açıkça söyler.</summary>
-    [Fact]
-    public async Task Kur_izni_yoksa_TL_hesaplar_yine_toplanir()
-    {
-        GivenAccounts((Account("TRY"), 100m), (Account("USD"), 50m));
-        _rates.GetListAsync(Arg.Any<GetExchangeRatesInput>()).ThrowsAsync(new AbpAuthorizationException());
-
-        var page = BuildPage(PlatformPermissions.CashAccounts.Default);
-        page.Tab = FinanceContext.TabCash;
-        await page.OnGetAsync();
-
-        page.AccountsLocked.ShouldBeFalse();
-        page.RatesLocked.ShouldBeTrue();
-        page.TotalBalanceTry.ShouldBe(100m);
     }
 
     // ─────────────────────────── Gelir-Gider sekmesi ───────────────────────────
@@ -312,11 +242,11 @@ public class FinanceIndexLocks_Tests
         ledger.ShouldNotContain("LedgerRows.Count >= 100");
     }
 
-    // ─────────────────────────── Host kapsamı: işlem / hesap / Gelir-Gider / Faturalar / Belgeler (FIN-07) ───────────────────────────
+    // ─────────────────────────── Host kapsamı: işlem / Gelir-Gider / Faturalar / Belgeler (FIN-07) ───────────────────────────
 
     /// <summary>
     /// Bütün finans izinlerine (ve belge iznine) sahip oturum + listede tek (kurumsal) proje. Host vakasında
-    /// kilit sebebi izin değil kapsamdır: gelir/gider/fatura/kasa/belge servisleri kiracı süzgecini kapatmaz,
+    /// kilit sebebi izin değil kapsamdır: gelir/gider/fatura/belge servisleri kiracı süzgecini kapatmaz,
     /// kiracının projesinde boş küme döner.
     /// </summary>
     /// <param name="sessionTenantId">Oturumun kiracısı; null = host hesabı ("Hesabına Gir" kullanılmadan).</param>
@@ -340,8 +270,8 @@ public class FinanceIndexLocks_Tests
     }
 
     /// <summary>
-    /// Asıl canlı vaka (L3 E1): host, kiracının projesini seçince Genel "Henüz işlem yok." ile host'un kendi
-    /// hesaplarını, Gelir-Gider 0 satırı, Kasa host'un toplamını basıyordu; Belgeler'de boş tahta "Açık yok…"
+    /// Asıl canlı vaka (L3 E1): host, kiracının projesini seçince Genel "Henüz işlem yok.",
+    /// Gelir-Gider 0 satırı basıyordu; Belgeler'de boş tahta "Açık yok…"
     /// derdi ve uygunluk servisi projeyi bulamayıp sayfayı hataya düşürürdü. Host kapsamında kiracı süzgecine
     /// takılan kaynaklar HİÇ sorgulanmaz ve sayfa bayrağı kurar; paneller durumu <c>HostScopeState</c>'ten
     /// basar (çizim <see cref="FinanceHostScopePage_Tests"/>'te; Faturalar listesi istemcide kurulur, betiği
@@ -351,13 +281,10 @@ public class FinanceIndexLocks_Tests
     [Theory]
     [InlineData(FinanceContext.TabOverview)]
     [InlineData(FinanceContext.TabLedger)]
-    [InlineData(FinanceContext.TabCash)]
     [InlineData(FinanceContext.TabInvoices)]
     [InlineData(FinanceContext.TabDocuments)]
     public async Task Host_baglaminda_kiraci_projesinde_kiraci_kayitlari_sorgulanmaz(string tab)
     {
-        // Host'un kendi hesabı: kiracının projesi altında listelenmemeli, toplanmamalı.
-        GivenAccounts((Account("TRY"), 100m));
         var page = ProjectPage(tab, sessionTenantId: null, projectTenantId: Guid.NewGuid());
 
         (await page.OnGetAsync()).ShouldBeOfType<PageResult>();
@@ -370,9 +297,6 @@ public class FinanceIndexLocks_Tests
         await _incomes.DidNotReceive().GetListAsync(Arg.Any<GetIncomeEntriesInput>());
         await _expenses.DidNotReceive().GetListAsync(Arg.Any<GetExpensesInput>());
         await _invoices.DidNotReceive().GetListAsync(Arg.Any<GetInvoicesInput>());
-        await _cashAccounts.DidNotReceive().GetListAsync(Arg.Any<GetCashAccountsInput>());
-        await _cashMovements.DidNotReceive().GetBalanceAsync(Arg.Any<Guid>());
-        await _rates.DidNotReceive().GetListAsync(Arg.Any<GetExchangeRatesInput>());
         await _matching.DidNotReceive().GetBoardAsync(Arg.Any<Guid>());
         await _compliance.DidNotReceive().GetOverviewAsync(Arg.Any<Guid>(), Arg.Any<string?>());
         await _packages.DidNotReceive().GetListAsync(Arg.Any<Guid>());
@@ -381,11 +305,8 @@ public class FinanceIndexLocks_Tests
         page.Compliance.ShouldBeNull();
         page.DeliveryPackages.ShouldBeEmpty();
         page.Transactions.ShouldBeEmpty();
-        page.Accounts.ShouldBeEmpty();
-        page.TotalBalanceTry.ShouldBe(0m);
         page.LedgerRows.ShouldBeEmpty();
         page.TransactionsLocked.ShouldBeFalse();
-        page.AccountsLocked.ShouldBeFalse();
         page.IncomesLocked.ShouldBeFalse();
         page.ExpensesLocked.ShouldBeFalse();
 
@@ -412,7 +333,6 @@ public class FinanceIndexLocks_Tests
         page.HostScope.ShouldBeFalse();
         await _incomes.Received().GetListAsync(Arg.Any<GetIncomeEntriesInput>());
         await _expenses.Received().GetListAsync(Arg.Any<GetExpensesInput>());
-        await _cashAccounts.Received().GetListAsync(Arg.Any<GetCashAccountsInput>());
     }
 
     /// <summary>
@@ -558,13 +478,12 @@ public class FinanceIndexLocks_Tests
     }
 
     /// <summary>
-    /// Adresteki Gelir-Gider süzgeci (tür, kalem, kasa) denetim kümesini daraltır: okunan kayıtlar temiz ve
+    /// Adresteki Gelir-Gider süzgeci (tür, kalem, dönem) denetim kümesini daraltır: okunan kayıtlar temiz ve
     /// hiçbir kaynak kesik olmasa da "tarih aralığında" denemez.
     /// </summary>
     [Theory]
     [InlineData("kind")]
     [InlineData("line")]
-    [InlineData("account")]
     [InlineData("period")]
     public async Task Suzgecli_listede_tarih_denetimi_eksik(string filter)
     {
@@ -573,8 +492,7 @@ public class FinanceIndexLocks_Tests
         {
             case "kind": page.Kind = "gider"; break;
             case "line": page.LineId = Guid.NewGuid(); break;
-            case "period": page.Period = "ozel"; page.From = new DateTime(2026, 3, 1); break;
-            default: page.AccountId = Guid.NewGuid(); break;
+            default: page.Period = "ozel"; page.From = new DateTime(2026, 3, 1); break;
         }
 
         await page.OnGetAsync();
@@ -652,8 +570,8 @@ public class FinanceIndexLocks_Tests
         var end = new DateTime(2026, 4, 1).AddTicks(-1);
         await _expenses.Received().GetListAsync(Arg.Is<GetExpensesInput>(i => i.FromDate == new DateTime(2026, 3, 1) && i.ToDate == end));
         await _incomes.Received().GetListAsync(Arg.Is<GetIncomeEntriesInput>(i => i.FromDate == new DateTime(2026, 3, 1) && i.ToDate == end));
-        page.LedgerUrl("gider", null, null).ShouldContain("period=ozel&from=2026-03-31&to=2026-03-01");
-        page.LedgerUrl(null, null, null, keepPeriod: false).ShouldNotContain("period=");
+        page.LedgerUrl("gider", null).ShouldContain("period=ozel&from=2026-03-31&to=2026-03-01");
+        page.LedgerUrl(null, null, keepPeriod: false).ShouldNotContain("period=");
     }
 
     [Theory]

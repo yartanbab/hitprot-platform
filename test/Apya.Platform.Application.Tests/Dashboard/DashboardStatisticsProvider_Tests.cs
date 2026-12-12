@@ -1,9 +1,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
-using Apya.Platform.CustomerLedger;
 using Apya.Platform.Dashboard;
 using Apya.Platform.Dashboard.Dtos;
 using Apya.Platform.Documents;
@@ -71,9 +68,6 @@ public class DashboardStatisticsProvider_Tests
             Substitute.For<IRepository<Expense, Guid>>(),
             Substitute.For<IRepository<IncomeEntry, Guid>>(),
             _invoiceRepo,
-            Substitute.For<IRepository<CashAccount, Guid>>(),
-            Substitute.For<IRepository<CashMovement, Guid>>(),
-            Substitute.For<IRepository<CustomerLedgerEntry, Guid>>(),
             Substitute.For<IRepository<Notification, Guid>>(),
             Substitute.For<IRepository<Document, Guid>>(),
             Substitute.For<IRepository<AppResponse, Guid>>(),

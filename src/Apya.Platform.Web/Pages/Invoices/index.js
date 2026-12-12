@@ -78,7 +78,7 @@ $(function () {
             }
             if (!q) { return true; }
             return ((x.invoiceNumber || '').toLocaleLowerCase('tr-TR').indexOf(q) !== -1)
-                || ((x.customerName || '').toLocaleLowerCase('tr-TR').indexOf(q) !== -1);
+                || ((x.projectName || '').toLocaleLowerCase('tr-TR').indexOf(q) !== -1);
         });
         // Seçili fatura süzgeç dışına düştüyse panel onu göstermeye (ve "Ödeme Ekle"yi sunmaya) devam etmesin.
         if (state.selectedId && !state.filtered.some(function (x) { return x.id === state.selectedId; })) {
@@ -117,7 +117,7 @@ $(function () {
                 '  <span class="apya-md-item-body">' +
                 '    <span class="apya-md-item-title d-block">' + esc(x.invoiceNumber || '(numarasız)') + '</span>' +
                 '    <span class="apya-md-item-sub d-block">' + (x.direction === 1 ? 'Alış' : 'Satış') + ' · ' +
-                esc(x.customerName || x.projectName || '—') + ' · ' + fmtDate(x.invoiceDate) + '</span>' +
+                esc(x.projectName || '—') + ' · ' + fmtDate(x.invoiceDate) + '</span>' +
                 '  </span>' +
                 '  <span class="apya-md-item-side">' +
                 '    <span class="d-block apya-numeric fw-bold" style="font-size:12.5px">' + fmt(x.totalAmount) + ' ' + esc(x.currency) + '</span>' +
@@ -172,7 +172,7 @@ $(function () {
             '    <div class="d-flex align-items-center gap-2 flex-wrap">' +
             '      <span class="h6 mb-0">' + esc(d.invoiceNumber || '(numarasız)') + '</span>' + statusChip(d.status, d.isOverdue) +
             '    </div>' +
-            '    <div class="text-muted mt-1" style="font-size:12.5px">' + esc(d.customerName || d.projectName || '—') + '</div>' +
+            '    <div class="text-muted mt-1" style="font-size:12.5px">' + esc(d.projectName || '—') + '</div>' +
             '  </div>' +
             '  <div class="d-flex gap-1 flex-wrap" id="InvoiceDetailActions">' +
             (d.status !== 3 && abp.auth.isGranted('Platform.Invoices.Edit')
@@ -270,7 +270,7 @@ $(function () {
     $detail.on('click', '.js-payment-reverse', function () {
         var paymentId = $(this).data('id');
         abp.message.confirm(
-            'Ödeme, kasa hareketi ve cari kaydıyla birlikte silinir; fatura durumu kalan ödemelere göre yeniden hesaplanır.',
+            'Ödeme silinir; fatura durumu kalan ödemelere göre yeniden hesaplanır.',
             'Ödeme geri alınsın mı?',
             function (ok) {
                 if (!ok) { return; }

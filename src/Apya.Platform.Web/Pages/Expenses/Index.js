@@ -33,7 +33,7 @@ $(function () {
                             text: 'Sil',
                             visible: abp.auth.isGranted('Platform.Expenses.Delete'),
                             confirmMessage: function (data) {
-                                return 'Gider ve bağlı kasa hareketi silinecek: ' + data.record.title + '?';
+                                return 'Gider silinecek: ' + data.record.title + '?';
                             },
                             action: function (data) {
                                 svc.delete(data.record.id).then(function () {
@@ -54,8 +54,7 @@ $(function () {
                 render: function (d, t, row) {
                     return apya.money.format(d, row.currency);
                 }
-            },
-            { title: 'Kasa', data: 'cashAccountName', render: function (d) { return d || '-'; } }
+            }
         ]
     }));
 

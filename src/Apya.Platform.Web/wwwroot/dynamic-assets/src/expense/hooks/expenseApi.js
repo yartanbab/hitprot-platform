@@ -9,16 +9,12 @@ import { api, readAntiForgeryToken } from '../../lib/api/httpClient';
  * sonra fiş olarak eklenir (attachReceipt).
  */
 
-/** Kayıt formunun bağlam seçicileri: proje ve kasa listesi. */
+/** Kayıt formunun bağlam seçicisi: proje listesi. */
 export async function fetchCaptureContext() {
-    const [projects, accounts] = await Promise.all([
-        api.get('/api/app/project?MaxResultCount=200&Sorting=name'),
-        api.get('/api/app/cash-account?MaxResultCount=100'),
-    ]);
+    const projects = await api.get('/api/app/project?MaxResultCount=200&Sorting=name');
 
     return {
         projects: (projects?.items ?? []).map(p => ({ id: p.id, name: p.name, currency: p.currency })),
-        accounts: (accounts?.items ?? []).map(a => ({ id: a.id, name: a.name, currency: a.currency })),
     };
 }
 
@@ -58,7 +54,8 @@ export function createExpense(payload) {
         currency: payload.currency || 'TRY',
         expenseDate: payload.date,
         category: toCategory(payload.category),
-        /* Kasa isteğe bağlı (2026-11-14): boş seçim "" değil null gider — "" Guid?'e bağlanamaz. */
+        /* Form kasa sormaz (2026-12-12); yalnız eski çevrimdışı kuyruktaki kayıtta dolu gelebilir.
+           Boş değer "" değil null gider — "" Guid?'e bağlanamaz. */
         cashAccountId: payload.cashAccountId || null,
         projectId: payload.projectId || null,
         budgetLineId: payload.budgetLineId || null,

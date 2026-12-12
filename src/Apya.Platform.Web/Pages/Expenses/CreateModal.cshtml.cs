@@ -52,7 +52,6 @@ public class CreateModalModel : AbpPageModel
     public IReadOnlyList<Apya.Platform.ProjectBudgets.Dtos.ProjectExpenseDocumentDto> LinkedDocuments { get; }
         = Array.Empty<Apya.Platform.ProjectBudgets.Dtos.ProjectExpenseDocumentDto>();
 
-    public List<SelectListItem> Accounts { get; set; } = new();
     public List<SelectListItem> Projects { get; set; } = new();
     public List<SelectListItem> Categories { get; set; } = new();
     public string ProjectDatesJson { get; set; } = "{}";
@@ -78,8 +77,8 @@ public class CreateModalModel : AbpPageModel
 
     public virtual async Task<IActionResult> OnGetAsync()
     {
-        (Accounts, Projects, Categories, ProjectDatesJson) =
-            await ExpenseLookups.LoadAsync(_expenseAppService, _projectAppService);
+        (Projects, Categories, ProjectDatesJson) =
+            await ExpenseLookups.LoadAsync(_projectAppService);
         CanAttachDocuments = await _financeDocuments.CanAttachAsync();
 
         if (FromInvoiceId.HasValue)

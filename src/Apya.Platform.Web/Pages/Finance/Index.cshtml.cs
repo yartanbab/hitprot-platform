@@ -2,10 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Expenses;
-using Apya.Platform.ExchangeRates;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
 using Apya.Platform.Invoices.Dtos;
@@ -48,9 +45,6 @@ public class IndexModel : AbpPageModel
     private readonly IExpenseAppService _expenseAppService;
     private readonly IIncomeEntryAppService _incomeAppService;
     private readonly IInvoiceAppService _invoiceAppService;
-    private readonly ICashAccountAppService _cashAccountAppService;
-    private readonly ICashMovementAppService _cashMovementAppService;
-    private readonly IExchangeRateAppService _exchangeRateAppService;
     private readonly IProjectAppService _projectAppService;
     private readonly IProjectBudgetAppService _projectBudgetAppService;
     private readonly IProjectFxAppService _projectFxAppService;
@@ -104,9 +98,8 @@ public class IndexModel : AbpPageModel
     /// <summary>"Gelir-Gider" sekmesinin birleşik kayıt listesi.</summary>
     public List<LedgerRow> LedgerRows { get; private set; } = new();
 
-    /// <summary>Gelir-Gider süzgeçlerinin seçenekleri (kalem/kasa adları).</summary>
+    /// <summary>Gelir-Gider süzgeçlerinin seçenekleri (kalem adları).</summary>
     public List<(Guid Id, string Name)> LedgerLineOptions { get; private set; } = new();
-    public List<(Guid Id, string Name)> LedgerAccountOptions { get; private set; } = new();
 
     /// <summary>Gelir-Gider tablosundaki donör kolonu; proje donörsüzse null (kolon basılmaz).</summary>
     public string? LedgerDonorCurrency { get; private set; }
@@ -136,9 +129,6 @@ public class IndexModel : AbpPageModel
 
     [BindProperty(SupportsGet = true)]
     public Guid? LineId { get; set; }
-
-    [BindProperty(SupportsGet = true)]
-    public Guid? AccountId { get; set; }
 
     /// <summary>
     /// F-05 · Gelir-Gider dönemi: "bu-ay" | "gecen-ay" | "bu-ceyrek" | "bu-yil" | "proje" | "ozel" | boş
@@ -223,9 +213,6 @@ public class IndexModel : AbpPageModel
     }
 
     public List<TransactionRow> Transactions { get; private set; } = new();
-    public List<AccountSummary> Accounts { get; private set; } = new();
-    public decimal TotalBalanceTry { get; private set; }
-    public int DistinctCurrencyCount { get; private set; }
 
     /* ─── "Okunamadı" ≠ "yok" (ROL-06) ────────────────────────────────
        Yetkisi (rol izni, paket tavanı ya da kapalı özellik) olmayan kaynak
@@ -238,12 +225,6 @@ public class IndexModel : AbpPageModel
     /// <summary>Bir kısmı okunamadı: boş liste yalnız "görebildiklerinizde yok" diyebilir.</summary>
     public bool TransactionsPartiallyLocked { get; private set; }
 
-    /// <summary>Kasa/banka listesi ya da bakiyesi okunamadı (hesaplar ve toplam gösterilmez).</summary>
-    public bool AccountsLocked { get; private set; }
-
-    /// <summary>Kurlar okunamadı: ₺ dışındaki hesaplar toplama katılamadı.</summary>
-    public bool RatesLocked { get; private set; }
-
     /// <summary>Gelir-Gider: gelir kaynağı denendi ve okunamadı (denenmeyen taraf kilitli sayılmaz).</summary>
     public bool IncomesLocked { get; private set; }
 
@@ -252,11 +233,10 @@ public class IndexModel : AbpPageModel
 
     /// <summary>
     /// Host hesabıyla ("Hesabına Gir" kullanılmadan) bir KİRACININ projesi seçili. Proje seçici ile
-    /// bütçe/kur servisleri kiracı süzgecini kapatır; gelir, gider, fatura, kasa ve belge servisleri
-    /// kapatmaz — kiracının kayıtları bu bağlamda boş küme gelir (hesap listesi host'un kendi hesapları
-    /// olurdu, uygunluk servisi projeyi bulamayıp sayfayı hataya düşürürdü). Boş küme "kayıt yok" diye
-    /// ÇİZİLEMEZ (FIN-07): işlem ve hesap panelleri ile Gelir-Gider, Faturalar, Kasa ve Belgeler
-    /// sekmeleri sorgu atmadan <see cref="HostScopeState"/> basar; donör denetimi aynı bayrakla
+    /// bütçe/kur servisleri kiracı süzgecini kapatır; gelir, gider, fatura ve belge servisleri
+    /// kapatmaz — kiracının kayıtları bu bağlamda boş küme gelir (uygunluk servisi projeyi bulamayıp
+    /// sayfayı hataya düşürürdü). Boş küme "kayıt yok" diye ÇİZİLEMEZ (FIN-07): işlem paneli ile
+    /// Gelir-Gider, Faturalar ve Belgeler sekmeleri sorgu atmadan <see cref="HostScopeState"/> basar; donör denetimi aynı bayrakla
     /// denetlenemedi satırı üretir.
     /// </summary>
     public bool HostScope { get; private set; }
@@ -276,9 +256,6 @@ public class IndexModel : AbpPageModel
         IExpenseAppService expenseAppService,
         IIncomeEntryAppService incomeAppService,
         IInvoiceAppService invoiceAppService,
-        ICashAccountAppService cashAccountAppService,
-        ICashMovementAppService cashMovementAppService,
-        IExchangeRateAppService exchangeRateAppService,
         IProjectAppService projectAppService,
         IProjectBudgetAppService projectBudgetAppService,
         IProjectFxAppService projectFxAppService,
@@ -289,9 +266,6 @@ public class IndexModel : AbpPageModel
         _expenseAppService = expenseAppService;
         _incomeAppService = incomeAppService;
         _invoiceAppService = invoiceAppService;
-        _cashAccountAppService = cashAccountAppService;
-        _cashMovementAppService = cashMovementAppService;
-        _exchangeRateAppService = exchangeRateAppService;
         _projectAppService = projectAppService;
         _projectBudgetAppService = projectBudgetAppService;
         _projectFxAppService = projectFxAppService;
@@ -325,7 +299,6 @@ public class IndexModel : AbpPageModel
         // Sekme başına yükleme: pasif sekmenin sorgusu hiç koşmaz.
         if (ActiveTab == FinanceContext.TabOverview)
         {
-            await LoadAccountsAsync();
             await LoadTransactionsAsync();
             await LoadBudgetAsync();
 
@@ -335,10 +308,6 @@ public class IndexModel : AbpPageModel
             {
                 await TryAddAsync(async () => Portfolio = await _projectBudgetAppService.GetPortfolioAsync());
             }
-        }
-        else if (ActiveTab == FinanceContext.TabCash)
-        {
-            await LoadAccountsAsync();
         }
         else if (ActiveTab == FinanceContext.TabBudgetLines)
         {
@@ -403,17 +372,6 @@ public class IndexModel : AbpPageModel
         // Servis bitişi "<=" ile karşılaştırır: saatli kayıt son günden düşmesin diye günün sonu verilir.
         var periodEndInclusive = PeriodEnd?.AddDays(1).AddTicks(-1);
 
-        var accountNames = new Dictionary<Guid, string>();
-        await TryAddAsync(async () =>
-        {
-            var accounts = await _cashAccountAppService.GetListAsync(
-                new GetCashAccountsInput { MaxResultCount = 1000 });
-            foreach (var a in accounts.Items)
-            {
-                accountNames[a.Id] = $"{a.Name} ({a.Currency})";
-            }
-        });
-
         var lineNames = new Dictionary<Guid, string>();
         if (SelectedProject != null)
         {
@@ -444,7 +402,6 @@ public class IndexModel : AbpPageModel
                 {
                     MaxResultCount = maxPerSource,
                     ProjectId = ProjectId,
-                    CashAccountId = AccountId,
                     FromDate = PeriodStart,
                     ToDate = periodEndInclusive,
                     Sorting = "IncomeDate desc"
@@ -465,7 +422,6 @@ public class IndexModel : AbpPageModel
                         CategoryLabel = CategoryLabels.ForIncome(x.Category),
                         BudgetLineId = x.BudgetLineId,
                         BudgetLineName = NameOf(lineNames, x.BudgetLineId),
-                        CashAccountName = NameOf(accountNames, x.CashAccountId),
                         Amount = x.Amount,
                         Currency = x.Currency,
                         BookAmount = x.BookAmount,
@@ -486,7 +442,6 @@ public class IndexModel : AbpPageModel
                 {
                     MaxResultCount = maxPerSource,
                     ProjectId = ProjectId,
-                    CashAccountId = AccountId,
                     FromDate = PeriodStart,
                     ToDate = periodEndInclusive,
                     Sorting = "ExpenseDate desc"
@@ -507,7 +462,6 @@ public class IndexModel : AbpPageModel
                         CategoryLabel = CategoryLabels.ForExpense(x.Category),
                         BudgetLineId = x.BudgetLineId,
                         BudgetLineName = NameOf(lineNames, x.BudgetLineId),
-                        CashAccountName = NameOf(accountNames, x.CashAccountId),
                         Amount = x.Amount,
                         Currency = x.Currency,
                         BookAmount = x.BookAmount,
@@ -530,7 +484,6 @@ public class IndexModel : AbpPageModel
 
         LedgerRows = rows.OrderByDescending(r => r.Date).ToList();
         LedgerLineOptions = lineNames.Select(kv => (kv.Key, kv.Value)).OrderBy(x => x.Value).ToList();
-        LedgerAccountOptions = accountNames.Select(kv => (kv.Key, kv.Value)).OrderBy(x => x.Value).ToList();
     }
 
     /// <summary>
@@ -627,8 +580,6 @@ public class IndexModel : AbpPageModel
 
         var projects = await SafeLookupAsync(async () =>
             (await _invoiceAppService.GetProjectLookupAsync()).Items.ToDictionary(x => x.Id, x => x.Name));
-        var customers = await SafeLookupAsync(async () =>
-            (await _invoiceAppService.GetCustomerLookupAsync()).Items.ToDictionary(x => x.Id, x => x.Name));
 
         var rows = new List<TransactionRow>();
         // Kaynak başına okundu mu: hepsi okunamadıysa liste kilitli, bir kısmıysa kısmi.
@@ -650,7 +601,6 @@ public class IndexModel : AbpPageModel
                     Currency = x.Currency,
                     CategoryLabel = CategoryLabels.ForIncome(x.Category),
                     ProjectName = NameOf(projects, x.ProjectId),
-                    CustomerName = NameOf(customers, x.CustomerId),
                     Url = TransactionUrl("/Incomes", FinanceContext.TabLedger, x.Id, "gelir")
                 });
             }
@@ -672,7 +622,6 @@ public class IndexModel : AbpPageModel
                     Currency = x.Currency,
                     CategoryLabel = CategoryLabels.ForExpense(x.Category),
                     ProjectName = NameOf(projects, x.ProjectId),
-                    CustomerName = NameOf(customers, x.CustomerId),
                     Url = TransactionUrl("/Expenses", FinanceContext.TabLedger, x.Id, "gider")
                 });
             }
@@ -695,79 +644,14 @@ public class IndexModel : AbpPageModel
                     Currency = x.Currency,
                     CategoryLabel = isSales ? "Satış geliri" : "Alış gideri",
                     ProjectName = x.ProjectName,
-                    CustomerName = x.CustomerName,
                     Url = TransactionUrl("/Invoices", FinanceContext.TabInvoices, x.Id)
                 });
             }
         }));
 
-        // Transferin projesi yoktur — proje seçiliyken listeye hiç girmez.
-        if (!ProjectId.HasValue)
-        {
-            readable.Add(await TryAddAsync(async () =>
-            {
-                // Yalnızca Transfer kaynaklı hareketler eklenir — Invoice/Expense/Income
-                // kaynaklı hareketler zaten kendi listelerinden geldi (çift sayım olmasın).
-                var page = await _cashMovementAppService.GetListAsync(new GetCashMovementsInput { MaxResultCount = MaxPerSource });
-                foreach (var x in page.Items.Where(m => m.Source == CashMovementSource.Transfer))
-                {
-                    rows.Add(new TransactionRow
-                    {
-                        Type = TxType.Transfer,
-                        IsInflow = x.Direction == CashMovementDirection.In,
-                        Date = x.MovementDate,
-                        Title = x.Description ?? "Hesaplar arası transfer",
-                        Amount = x.Amount,
-                        Currency = "TRY",
-                        CategoryLabel = "Transfer",
-                        Url = "/CashAccounts"
-                    });
-                }
-            }));
-        }
-
         Transactions = rows.OrderByDescending(r => r.Date).Take(MaxTransactionsShown).ToList();
         TransactionsLocked = readable.All(ok => !ok);
         TransactionsPartiallyLocked = !TransactionsLocked && readable.Any(ok => !ok);
-    }
-
-    private async Task LoadAccountsAsync()
-    {
-        // Host kapsamı: okunacak liste kiracının değil host'un kendi hesapları olurdu — sorgu atılmaz,
-        // hesap paneli ve Kasa sekmesi HostScopeState basar ("henüz hesap yok" / "₺0" değil).
-        if (HostScope)
-        {
-            return;
-        }
-
-        var accounts = new List<AccountSummary>();
-
-        // Liste (CashAccounts) ve bakiye (CashMovements) FARKLI izin; bakiye izni ilk hesapta
-        // düştüğü için kısmi liste birikmez — ikisinden biri yoksa hesaplar kilitli.
-        AccountsLocked = !await TryAddAsync(async () =>
-        {
-            var rows = await CashAccountBalanceLoader.LoadActiveAsync(_cashAccountAppService, _cashMovementAppService);
-
-            accounts.AddRange(rows.Select(r => new AccountSummary
-            {
-                Id = r.Account.Id,
-                Name = r.Account.Name,
-                Type = r.Account.Type,
-                Currency = r.Account.Currency,
-                Iban = r.Account.Iban,
-                Balance = r.Balance
-            }));
-        });
-
-        Accounts = accounts.OrderByDescending(a => a.Balance).ToList();
-        DistinctCurrencyCount = accounts.Select(a => a.Currency).Distinct().Count();
-
-        // Toplam try DIŞINDA: kurlar okunamasa da ₺ hesaplar toplanır (ToTry kur bulamayanı 0
-        // sayar); panel bunu "yalnız ₺ hesaplar" diye açıkça yazar — sahte ₺0 yok.
-        var ratesToTry = new Dictionary<string, decimal>();
-        RatesLocked = !await TryAddAsync(async () =>
-            ratesToTry = await CurrencyConversionHelper.LoadRatesToTryAsync(_exchangeRateAppService));
-        TotalBalanceTry = accounts.Sum(a => CurrencyConversionHelper.ToTry(a.Balance, a.Currency, ratesToTry));
     }
 
     // ─── Tek tıklık işlemler ───
@@ -855,7 +739,7 @@ public class IndexModel : AbpPageModel
 
         return isInvoice
             ? $"{TabUrl(tabCode)}&invoiceId={recordId}"
-            : $"{LedgerUrl(ledgerKind, null, null)}#{LedgerRowAnchor(recordId)}";
+            : $"{LedgerUrl(ledgerKind, null)}#{LedgerRowAnchor(recordId)}";
     }
 
     /// <summary>Gelir-Gider satırının çapası; "Son İşlemler" bağlantısı satıra bununla gelir.</summary>
@@ -867,13 +751,12 @@ public class IndexModel : AbpPageModel
     /// bakınca okunur, sayfada gizli durum birikmez.
     /// </summary>
     /// <para>F-05 · Seçili dönem korunur (<paramref name="keepPeriod"/>); "Filtreleri temizle" onu da bırakır.</para>
-    public string LedgerUrl(string? kind, Guid? lineId, Guid? accountId, bool keepPeriod = true)
+    public string LedgerUrl(string? kind, Guid? lineId, bool keepPeriod = true)
     {
         var q = new List<string> { $"tab={FinanceContext.TabLedger}" };
         if (ProjectId.HasValue) q.Insert(0, $"projectId={ProjectId.Value}");
         if (!string.IsNullOrEmpty(kind)) q.Add($"kind={kind}");
         if (lineId.HasValue) q.Add($"lineId={lineId.Value}");
-        if (accountId.HasValue) q.Add($"accountId={accountId.Value}");
         if (keepPeriod && !string.IsNullOrEmpty(Period))
         {
             q.Add($"period={Uri.EscapeDataString(Period)}");
@@ -886,8 +769,8 @@ public class IndexModel : AbpPageModel
         return "/Finance?" + string.Join("&", q);
     }
 
-    /// <summary>F-05 · Ekrandaki Gelir-Gider süzgeçleriyle (tür, kalem, kasa, dönem) Excel çıktısı.</summary>
-    public string LedgerExcelUrl => LedgerUrl(Kind, LineId, AccountId) + "&handler=LedgerExcel";
+    /// <summary>F-05 · Ekrandaki Gelir-Gider süzgeçleriyle (tür, kalem, dönem) Excel çıktısı.</summary>
+    public string LedgerExcelUrl => LedgerUrl(Kind, LineId) + "&handler=LedgerExcel";
 
     /// <summary>
     /// F-05 · Gelir-Gider tablosunun Excel çıktısı: ekrandaki süzgeçler aynen uygulanır, satırlar ve ₺ defter
@@ -912,7 +795,6 @@ public class IndexModel : AbpPageModel
         if (Kind == "gelir") filters.Add("yalnız gelir");
         if (Kind == "gider") filters.Add("yalnız gider");
         if (LineId.HasValue) filters.Add("kalem: " + LedgerLineOptions.FirstOrDefault(o => o.Id == LineId).Name);
-        if (AccountId.HasValue) filters.Add("kasa: " + LedgerAccountOptions.FirstOrDefault(o => o.Id == AccountId).Name);
         var title = $"Gelir-Gider — {scope} — {period}" + (filters.Count > 0 ? " — " + string.Join(", ", filters) : "");
 
         var notes = new List<string>();
@@ -959,7 +841,7 @@ public class IndexModel : AbpPageModel
     /// <summary>F-05 · Dönem seçeneği: öbür süzgeçler korunur, yalnız dönem değişir (boş = tüm zamanlar).</summary>
     public string LedgerPeriodUrl(string? period)
     {
-        var url = LedgerUrl(Kind, LineId, AccountId, keepPeriod: false);
+        var url = LedgerUrl(Kind, LineId, keepPeriod: false);
         return string.IsNullOrEmpty(period) ? url : $"{url}&period={Uri.EscapeDataString(period)}";
     }
 
@@ -1201,7 +1083,7 @@ public class IndexModel : AbpPageModel
                 "Finance:Donor:Unverified:Dates:Title",
                 "Finance:Donor:Unverified:Dates:NoAccess"));
         }
-        else if (LedgerTruncated || !string.IsNullOrEmpty(Kind) || LineId.HasValue || AccountId.HasValue || LedgerPeriodActive)
+        else if (LedgerTruncated || !string.IsNullOrEmpty(Kind) || LineId.HasValue || LedgerPeriodActive)
         {
             EligibilityFindings.Add(Unverified(
                 "Finance:Donor:Unverified:Dates:PartialTitle",
@@ -1240,7 +1122,7 @@ public class IndexModel : AbpPageModel
         }
     }
 
-    public enum TxType { Income, Expense, Invoice, Transfer }
+    public enum TxType { Income, Expense, Invoice }
 
     public class TransactionRow
     {
@@ -1252,7 +1134,6 @@ public class IndexModel : AbpPageModel
         public string Currency { get; set; } = "TRY";
         public string CategoryLabel { get; set; } = string.Empty;
         public string? ProjectName { get; set; }
-        public string? CustomerName { get; set; }
         public string Url { get; set; } = "#";
     }
 
@@ -1266,7 +1147,6 @@ public class IndexModel : AbpPageModel
         public string CategoryLabel { get; set; } = string.Empty;
         public Guid? BudgetLineId { get; set; }
         public string? BudgetLineName { get; set; }
-        public string? CashAccountName { get; set; }
         public decimal Amount { get; set; }
         public string Currency { get; set; } = "TRY";
 
@@ -1287,16 +1167,6 @@ public class IndexModel : AbpPageModel
 
         /// <summary>DOC-12 · Gidere eşleştirilmiş, DOC-08 · gelire bağlanmış belgeler.</summary>
         public List<Apya.Platform.ProjectBudgets.Dtos.ProjectExpenseDocumentDto> Documents { get; set; } = new();
-    }
-
-    public class AccountSummary
-    {
-        public Guid Id { get; set; }
-        public string Name { get; set; } = string.Empty;
-        public CashAccountType Type { get; set; }
-        public string Currency { get; set; } = "TRY";
-        public string? Iban { get; set; }
-        public decimal Balance { get; set; }
     }
 }
 

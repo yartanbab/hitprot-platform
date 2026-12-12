@@ -37,7 +37,6 @@ public class EditModalModel : AbpPageModel
 
     public IReadOnlyList<ProjectExpenseDocumentDto> LinkedDocuments { get; set; } = Array.Empty<ProjectExpenseDocumentDto>();
 
-    public List<SelectListItem> Accounts { get; set; } = new();
     public List<SelectListItem> Projects { get; set; } = new();
     public List<SelectListItem> Categories { get; set; } = new();
     public string ProjectDatesJson { get; set; } = "{}";
@@ -76,8 +75,8 @@ public class EditModalModel : AbpPageModel
         Income.CustomerId = dto.CustomerId;
         Income.Description = dto.Description;
 
-        (Accounts, Projects, Categories, ProjectDatesJson) =
-            await IncomeLookups.LoadAsync(_incomeAppService, _projectAppService);
+        (Projects, Categories, ProjectDatesJson) =
+            await IncomeLookups.LoadAsync(_projectAppService);
 
         CanAttachDocuments = await _financeDocuments.CanAttachAsync();
         if (CanAttachDocuments)

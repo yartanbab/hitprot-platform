@@ -12,7 +12,7 @@ import { ToastProvider } from '../../lib/feedback';
  * Kullanıcı uydurma değeri kaydedebiliyordu. Gerçek okuma ucu gelene dek form BOŞ açılır,
  * fotoğraf formda görünür; sunucuya hiç gitmeyen KDV alanı da yoktur.
  */
-const context = { projects: [], accounts: [{ id: 'k1', name: 'Merkez kasa', currency: 'TRY' }] };
+const context = { projects: [] };
 
 function renderForm(props = {}) {
     return render(
@@ -69,12 +69,12 @@ describe('ExpenseFormSheet — fotoğrafın akıbeti', () => {
     });
 });
 
-describe('ExpenseFormSheet — kasa isteğe bağlı', () => {
-    it('kasa seçilmeden de gönderilir (kullanıcı kararı 2026-11-14)', () => {
+describe('ExpenseFormSheet — kasa sorulmaz', () => {
+    it('formda kasa alanı yok, kayıt kasasız gönderilir (kullanıcı kararı 2026-12-12)', () => {
         const onSubmit = vi.fn();
         renderForm({ previewUrl: 'blob:fis-1', onSubmit });
 
-        expect(screen.getByRole('option', { name: '— Kasaya işlenmesin —' })).toBeInTheDocument();
+        expect(screen.queryByText(/kasa/i)).not.toBeInTheDocument();
         fireEvent.submit(screen.getByRole('dialog', { name: 'Masraf detayları' }).querySelector('form'));
 
         expect(onSubmit).toHaveBeenCalledTimes(1);

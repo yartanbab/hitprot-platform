@@ -22,7 +22,7 @@ internal static class LedgerExcelExporter
         using var wb = new XLWorkbook();
         var ws = wb.AddWorksheet("Gelir-Gider");
 
-        var headers = new List<string> { "Tarih", "Tür", "Başlık", "Kategori", "Bütçe kalemi", "Kasa", "Tutar", "PB", "₺ karşılığı" };
+        var headers = new List<string> { "Tarih", "Tür", "Başlık", "Kategori", "Bütçe kalemi", "Tutar", "PB", "₺ karşılığı" };
         if (donorCurrency != null)
         {
             headers.Add($"Donör ({donorCurrency})");
@@ -53,7 +53,6 @@ internal static class LedgerExcelExporter
             ws.Cell(row, col++).Value = r.Title;
             ws.Cell(row, col++).Value = r.CategoryLabel;
             ws.Cell(row, col++).Value = r.BudgetLineName ?? string.Empty;
-            ws.Cell(row, col++).Value = r.CashAccountName ?? string.Empty;
             ws.Cell(row, col).Value = r.Amount;
             ws.Cell(row, col++).Style.NumberFormat.Format = "#,##0.00";
             ws.Cell(row, col++).Value = r.Currency;
@@ -89,11 +88,11 @@ internal static class LedgerExcelExporter
         row++;
         foreach (var (label, value) in new[] { ("Toplam gelir (₺)", income), ("Toplam gider (₺)", expense), ("Net (₺)", income - expense) })
         {
-            ws.Cell(row, 8).Value = label;
+            ws.Cell(row, 7).Value = label;
+            ws.Cell(row, 7).Style.Font.Bold = true;
+            ws.Cell(row, 8).Value = value;
+            ws.Cell(row, 8).Style.NumberFormat.Format = "#,##0.00";
             ws.Cell(row, 8).Style.Font.Bold = true;
-            ws.Cell(row, 9).Value = value;
-            ws.Cell(row, 9).Style.NumberFormat.Format = "#,##0.00";
-            ws.Cell(row, 9).Style.Font.Bold = true;
             row++;
         }
 

@@ -44,7 +44,7 @@ internal sealed class InvoiceParameterSheet : FinanceParameterSheet<InvoiceDto, 
             YesNo("PricesIncludeTax", _ => false, (t, v) => t.PricesIncludeTax = v) with { Hint = Guide("PricesIncludeTax") },
             Text("Exemption", s => s.Record.VatExemptionReference, (t, v) => t.VatExemptionReference = v, maxLength: VatExemptionConsts.MaxReferenceLength)
                 with { Hint = Guide("Exemption") },
-            CurrencyField(r => r.Currency, (t, v) => t.Currency = v, _ => null, Guide("Currency")),
+            CurrencyField(r => r.Currency, (t, v) => t.Currency = v, Guide("Currency")),
             Text("Notes", s => s.Record.Notes, (t, v) => t.Notes = v),
             ItemsField(),
         ];

@@ -39,7 +39,6 @@ public class FinanceContext_Tests
             FinanceContext.TabTranches,
             FinanceContext.TabLedger,
             FinanceContext.TabInvoices,
-            FinanceContext.TabCash,
             FinanceContext.TabDocuments
         });
     }
@@ -90,7 +89,7 @@ public class FinanceContext_Tests
             codes.ShouldContain(FinanceContext.TabBudgetLines);
             codes.ShouldContain(FinanceContext.TabLedger);
             codes.ShouldContain(FinanceContext.TabInvoices);
-            codes.ShouldContain(FinanceContext.TabCash);
+            codes.ShouldNotContain("kasa", customMessage: "kasa ekranlarda gösterilmez (2026-12-12)");
             codes.ShouldContain(FinanceContext.TabDocuments);
         }
     }
@@ -107,7 +106,6 @@ public class FinanceContext_Tests
     [InlineData(FinanceContext.TabBudgetLines, false)]
     [InlineData(FinanceContext.TabLedger, false)]
     [InlineData(FinanceContext.TabInvoices, false)]
-    [InlineData(FinanceContext.TabCash, false)]
     [InlineData(FinanceContext.TabDocuments, false)]
     public void IsContextual_IsDerivedFromTabSets(string code, bool expected)
     {
@@ -152,19 +150,18 @@ public class FinanceContext_Tests
     }
 
     /// <summary>
-    /// Sayfa kapısı (ROL-06): beş finans izninden biri. Documents BİLEREK yok — stajyer/çalışan
+    /// Sayfa kapısı (ROL-06): dört finans izninden biri. Documents BİLEREK yok — stajyer/çalışan
     /// belge iznine sahip ama finans görmez.
     /// </summary>
     [Fact]
-    public void Sayfa_kapisi_bes_finans_iznidir_belge_izni_degildir()
+    public void Sayfa_kapisi_dort_finans_iznidir_belge_izni_degildir()
     {
         FinanceContext.PageAnyOfPermissions.ShouldBe(new[]
         {
             PlatformPermissions.Projects.ViewBudget,
             PlatformPermissions.Incomes.Default,
             PlatformPermissions.Expenses.Default,
-            PlatformPermissions.Invoices.Default,
-            PlatformPermissions.CashAccounts.Default
+            PlatformPermissions.Invoices.Default
         }, ignoreOrder: true);
 
         FinanceContext.PageAnyOfPermissions.ShouldNotContain(PlatformPermissions.Documents.Default);
@@ -173,7 +170,7 @@ public class FinanceContext_Tests
     /// <summary>
     /// Değişmez: kapı, belge dışındaki bir sekmeyi görebilen kullanıcıyı asla dışarıda bırakmaz.
     /// Sekme izinleri "en az biri" okunduğu için kesişim yetmez, ALT KÜME gerekir: sekmeye kapıda
-    /// olmayan ikinci bir izin eklenirse (ör. Kasa = CashAccounts|CashMovements) yalnız o izne sahip
+    /// olmayan ikinci bir izin eklenirse yalnız o izne sahip
     /// kullanıcı sekmeyi görür ama sayfa ona 403 döner. Kapı güncellenmezse burası kırmızı verir.
     /// </summary>
     [Fact]

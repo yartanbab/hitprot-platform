@@ -1,13 +1,10 @@
 using Microsoft.AspNetCore.Authorization;
 using System;
 using System.Collections.Generic;
-using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.Mvc.Rendering;
 using Volo.Abp.AspNetCore.Mvc.UI.RazorPages;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Documents;
 using Apya.Platform.Invoices;
 using Apya.Platform.ProjectBudgets.Dtos;
@@ -19,7 +16,6 @@ namespace Apya.Platform.Web.Pages.Invoices;
 public class PaymentModalModel : AbpPageModel
 {
     private readonly IInvoiceAppService _invoiceAppService;
-    private readonly ICashAccountAppService _cashAccountAppService;
     private readonly IFinanceDocumentAppService _financeDocuments;
     private readonly FinanceDocumentUploads _uploads;
 
@@ -36,10 +32,7 @@ public class PaymentModalModel : AbpPageModel
     [BindProperty]
     public string? Reference { get; set; }
 
-    [BindProperty]
-    public Guid? CashAccountId { get; set; }
-
-    /// <summary>Tahsilatın gerçekleştiği gün; kasa hareketi ve kur da bu güne yazılır (S03).</summary>
+    /// <summary>Tahsilatın gerçekleştiği gün; kur da bu güne yazılır (S03).</summary>
     [BindProperty]
     public DateTime PaymentDate { get; set; } = DateTime.Today;
 
@@ -53,16 +46,13 @@ public class PaymentModalModel : AbpPageModel
     public IReadOnlyList<ProjectExpenseDocumentDto> LinkedDocuments { get; } = Array.Empty<ProjectExpenseDocumentDto>();
 
     public string InvoiceCurrency { get; set; } = "TRY";
-    public List<SelectListItem> Accounts { get; set; } = new();
 
     public PaymentModalModel(
         IInvoiceAppService invoiceAppService,
-        ICashAccountAppService cashAccountAppService,
         IFinanceDocumentAppService financeDocuments,
         FinanceDocumentUploads uploads)
     {
         _invoiceAppService = invoiceAppService;
-        _cashAccountAppService = cashAccountAppService;
         _financeDocuments = financeDocuments;
         _uploads = uploads;
     }
@@ -74,11 +64,6 @@ public class PaymentModalModel : AbpPageModel
         Amount = invoice.TotalAmount;
         PaymentDate = Clock.Now.Date;
 
-        var accounts = await _cashAccountAppService.GetListAsync(
-            new GetCashAccountsInput { MaxResultCount = 1000, IsActive = true });
-        Accounts = accounts.Items
-            .Select(a => new SelectListItem($"{a.Name} ({a.Currency})", a.Id.ToString()))
-            .ToList();
         CanAttachDocuments = await _financeDocuments.CanAttachAsync();
 
         return Page();
@@ -93,7 +78,7 @@ public class PaymentModalModel : AbpPageModel
         try
         {
             await _invoiceAppService.AddPaymentAsync(
-                InvoiceId, Amount, Method, Reference ?? string.Empty, CashAccountId, PaymentDate);
+                InvoiceId, Amount, Method, Reference ?? string.Empty, cashAccountId: null, PaymentDate);
             foreach (var upload in uploads)
             {
                 await _financeDocuments.AttachToInvoiceAsync(

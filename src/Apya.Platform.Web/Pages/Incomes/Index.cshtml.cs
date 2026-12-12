@@ -43,7 +43,6 @@ public class IndexModel : PlatformPageModel
             new(L["Export:Col:Category"], e => L[$"Income:Category:{e.Category}"].Value),
             new(L["Export:Col:Amount"], e => e.Amount),
             new(L["Export:Col:Currency"], e => e.Currency),
-            new(L["Export:Col:CashAccount"], e => e.CashAccountName),
             new(L["Export:Col:Project"], e => labels.Project(e.ProjectId)),
             new(L["Export:Col:BudgetLine"], e => labels.BudgetLine(e.BudgetLineId)),
             new(L["Export:Col:Description"], e => e.Description),
