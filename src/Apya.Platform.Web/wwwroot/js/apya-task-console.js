@@ -417,11 +417,17 @@
     // gizlenince yüzdelerin toplamı %100'ün altına iniyor ve DataTables boşalan alanı
     // İLK kolona — 34px'lik seçim kutusuna — veriyordu (12-06 ölçümü: 4 kolon kapalıyken
     // 598px). Başlık satırdaki tek değişken uzunluklu alan; boşluk ona gitmeli.
-    // Başlık kolonu `name: 'title'` taşımalı; ilk yüzdesi bir kez saklanır.
-    function applyColumnVisibility(dataTable, prefs) {
-        var columns = dataTable.settings()[0].aoColumns;
-        var title = columns[dataTable.column('title:name').index()];
-        if (title.apyaBaseWidth === undefined) { title.apyaBaseWidth = title.sWidthOrig; }
+    // Başlık kolonu `name: 'title'` taşımalı; ilk yüzdeler bir kez saklanır.
+    // `widths` (isteğe bağlı): createColumnResize'ın kullanıcı genişlikleri — kolon adı →
+    // yüzde. Başlık için saklanan değer gizlenen paydan ÖNCEKİ taban değerdir.
+    function applyColumnVisibility(dataTable, prefs, widths) {
+        var settings = dataTable.settings()[0];
+        var columns = settings.aoColumns;
+        widths = widths || {};
+        columns.forEach(function (c) {
+            if (c.apyaBaseWidth === undefined) { c.apyaBaseWidth = c.sWidthOrig; }
+            c.sWidthOrig = (c.sName && widths[c.sName]) ? widths[c.sName] + '%' : c.apyaBaseWidth;
+        });
 
         var freed = 0;
         Object.keys(prefs).forEach(function (code) {
@@ -431,8 +437,132 @@
             if (!prefs[code] && /%$/.test(width)) { freed += parseFloat(width); }
         });
 
-        title.sWidthOrig = (parseFloat(title.apyaBaseWidth) + freed) + '%';
+        var title = columns[dataTable.column('title:name').index()];
+        settings.apyaFreed = freed;
+        title.sWidthOrig = (parseFloat(title.sWidthOrig) + freed) + '%';
         dataTable.columns.adjust();
+    }
+
+    // Kolon genişliği sürüklenerek değişir (Jira/Excel gibi): başlık hücresinin sağ
+    // kenarındaki tutamaç. Tablo `table-layout:fixed` + yüzde genişlikli kalır (§21:
+    // yatay scroll yok) — bu yüzden bir kolon genişleyince payı BAŞKA bir kolondan
+    // alınır: Başlık dışındaki kolonlarda Başlık'tan, Başlık'ta sağındaki kolondan.
+    // Yalnız `name` taşıyan yüzde genişlikli kolonlar ayarlanır (seçim kutusu px).
+    // Genişlikler localStorage'da; çift tık hepsini varsayılana döndürür.
+    // `onChange`: sayfa kolon tercihini yeniden uygular (applyColumnVisibility'ye
+    // `widths()` verilerek) — gizleme ile genişlik tek yerden hesaplanır.
+    function createColumnResize(opts) {
+        var KEY = opts.storageKey;
+        var MIN = 4;          // %; daha darı başlık metnini bile okutmaz
+        var TITLE_MIN = 15;
+
+        function read() {
+            try { return JSON.parse(localStorage.getItem(KEY) || '{}') || {}; } catch (e) { return {}; }
+        }
+        function write(w) {
+            try {
+                if (Object.keys(w).length) { localStorage.setItem(KEY, JSON.stringify(w)); }
+                else { localStorage.removeItem(KEY); }
+            } catch (e) { /* yoksay */ }
+        }
+
+        var widths = read();
+
+        function percentOf(dt, idx) {
+            var w = dt.settings()[0].aoColumns[idx].sWidthOrig || '';
+            return /%$/.test(w) ? parseFloat(w) : null;
+        }
+
+        // Başlık dışındaki kolon → Başlık; Başlık → sağındaki ilk görünür yüzdelik kolon.
+        function partnerOf(dt, idx, titleIdx) {
+            if (idx !== titleIdx) { return titleIdx; }
+            var visible = dt.columns(':visible').indexes().toArray();
+            for (var i = visible.indexOf(idx) + 1; i < visible.length; i++) {
+                if (dt.settings()[0].aoColumns[visible[i]].sName && percentOf(dt, visible[i]) !== null) {
+                    return visible[i];
+                }
+            }
+            return -1;
+        }
+
+        function attach(dt) {
+            var columns = dt.settings()[0].aoColumns;
+            var titleIdx = dt.column('title:name').index();
+
+            dt.columns().every(function (idx) {
+                if (!columns[idx].sName || percentOf(dt, idx) === null) { return; }
+                var $th = $(this.header());
+                if ($th.find('.apya-col-resizer').length) { return; }
+                $('<span class="apya-col-resizer" role="separator" aria-orientation="vertical"></span>')
+                    .attr('title', 'Sürükle: genişliği değiştir · Çift tık: varsayılan genişlikler')
+                    .attr('aria-label', 'Kolon genişliği')
+                    .appendTo($th);
+            });
+
+            var $head = $(dt.table().container());
+
+            // Sürükleme sıralama tıklamasına dönüşmesin. mousedown tutamaçta, mouseup
+            // başlıkta biter → tarayıcı click'i ortak ataya (th) gönderir ve DataTables
+            // sıralar. Devredilmiş (bubbling) dinleyici th'nin kendi dinleyicisinden SONRA
+            // çalıştığı için yetmez; mouseup'tan hemen sonraki tek click yakalama
+            // aşamasında durdurulur.
+            function swallowNextClick() {
+                function stop(ev) { ev.stopPropagation(); ev.preventDefault(); }
+                document.addEventListener('click', stop, true);
+                setTimeout(function () { document.removeEventListener('click', stop, true); }, 0);
+            }
+
+            $head.on('dblclick', '.apya-col-resizer', function (e) {
+                e.preventDefault(); e.stopPropagation();
+                widths = {};
+                write(widths);
+                opts.onChange();
+            });
+
+            $head.on('mousedown', '.apya-col-resizer', function (e) {
+                if (e.button !== 0) { return; }
+                e.preventDefault(); e.stopPropagation();
+                var idx = dt.column($(this).closest('th')).index();
+                var partner = partnerOf(dt, idx, titleIdx);
+                if (partner < 0) { return; }
+
+                var tableWidth = $(this).closest('table').outerWidth() || 1;
+                var startX = e.pageX;
+                var startOwn = percentOf(dt, idx);
+                var startPartner = percentOf(dt, partner);
+                var freed = dt.settings()[0].apyaFreed || 0;
+                var min = function (i) { return i === titleIdx ? TITLE_MIN : MIN; };
+                var frame = null;
+                $('body').addClass('apya-col-resizing');
+
+                function store(i, pct) {
+                    // Başlık'ın etkin genişliği gizlenen payı içerir; taban saklanır.
+                    var value = i === titleIdx ? pct - freed : pct;
+                    widths[columns[i].sName] = Math.round(value * 10) / 10;
+                }
+
+                $(document).on('mousemove.apyaColResize', function (ev) {
+                    var delta = (ev.pageX - startX) / tableWidth * 100;
+                    delta = Math.max(min(idx) - startOwn, Math.min(startPartner - min(partner), delta));
+                    store(idx, startOwn + delta);
+                    store(partner, startPartner - delta);
+                    if (frame) { return; }
+                    frame = requestAnimationFrame(function () { frame = null; opts.onChange(); });
+                });
+                $(document).one('mouseup.apyaColResize', function () {
+                    $(document).off('.apyaColResize');
+                    swallowNextClick();
+                    $('body').removeClass('apya-col-resizing');
+                    write(widths);
+                    opts.onChange();
+                });
+            });
+        }
+
+        return {
+            attach: attach,
+            widths: function () { return widths; }
+        };
     }
 
     // --- Boş hâller ---------------------------------------------------------
@@ -1042,6 +1172,7 @@
         bindDensitySegment: bindDensitySegment,
         createColumnPrefs: createColumnPrefs,
         applyColumnVisibility: applyColumnVisibility,
+        createColumnResize: createColumnResize,
         renderEmptyState: renderEmptyState,
         createSavedViews: createSavedViews,
         createSubtaskHierarchy: createSubtaskHierarchy,
