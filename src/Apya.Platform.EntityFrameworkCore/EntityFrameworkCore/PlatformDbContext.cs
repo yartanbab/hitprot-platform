@@ -1484,12 +1484,16 @@ namespace Apya.Platform.EntityFrameworkCore
                         new[] { nameof(TaskItem.Status), nameof(TaskItem.AssigneeId), nameof(TaskItem.ProjectId), nameof(TaskItem.IsPrivate), nameof(TaskItem.CreatorId) })
                     .HasFilter(isSqlServer ? "[IsDeleted] = 0" : "\"IsDeleted\" = false");
 
-                /* Görev kodu (GRV-N) tenant içinde tekil. UNIQUE DEĞİL bilinçli olarak:
-                   soft-delete'li görevler tabloda kalıyor ve numaraları serbest bırakılmıyor,
-                   ama host bağlamında TenantId null olan satırlar da var — unique index
-                   çok-kiracılı geçmiş veride kırılgan olur. MAX+1 ataması TaskManager'da
-                   tek yerde yapılıyor; index yalnız o sorgunun (MAX) hızı için. */
-                b.HasIndex(x => new { x.TenantId, x.Number });
+                /* Görev kodu (GRV-N) kurum içinde TEKİL — SİLİNMİŞLER DAHİL (12-11 kararı, APL-1172).
+                   Eskiden tekil değildi; tek istekte çok görev açan akışlar ve silinen numaranın
+                   yeniden verilmesi çakışma üretmişti (#1037 kaynağı kapattı). Mevcut çakışmalar
+                   Fix_TaskNumberUnique migration'ı indeksten ÖNCE onarır.
+                   Number = 0 (henüz numara almamış) süzgeç dışı: testlerin numarasız tohumları
+                   birbirini kilitlemesin. SQL Server'da açık süzgeç TenantId'nin otomatik
+                   "IS NOT NULL" süzgecini ezer → host görevleri (TenantId NULL) de tekildir;
+                   Postgres NULL'ları ayrık sayar. MAX sorgusunun hızı için de bu indeks. */
+                b.HasIndex(x => new { x.TenantId, x.Number }).IsUnique()
+                    .HasFilter(isSqlServer ? "[Number] > 0" : "\"Number\" > 0");
             });
 
             builder.Entity<Apya.Platform.Tasks.TaskComment>(b =>
