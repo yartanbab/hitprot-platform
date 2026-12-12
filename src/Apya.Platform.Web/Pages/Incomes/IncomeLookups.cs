@@ -11,13 +11,10 @@ namespace Apya.Platform.Web.Pages.Incomes;
 /// <summary>APYA-142d: Gelir modal'larının ortak dropdown yardımcısı.</summary>
 public static class IncomeLookups
 {
-    /// <remarks>Kasalar gelir servisinden gelir, cari listesi çekilmez — bkz. ExpenseLookups.</remarks>
-    public static async Task<(List<SelectListItem> accounts, List<SelectListItem> projects, List<SelectListItem> categories, string projectDatesJson)>
-        LoadAsync(IIncomeEntryAppService incomeSvc, IProjectAppService projectSvc)
+    /// <remarks>Cari ve kasa listesi çekilmez — bkz. ExpenseLookups.</remarks>
+    public static async Task<(List<SelectListItem> projects, List<SelectListItem> categories, string projectDatesJson)>
+        LoadAsync(IProjectAppService projectSvc)
     {
-        var accounts = (await incomeSvc.GetCashAccountLookupAsync())
-            .Items.Select(a => new SelectListItem($"{a.Name} ({a.Currency})", a.Id.ToString())).ToList();
-
         var projectItems = (await projectSvc.GetListAsync(new PagedAndSortedResultRequestDto { MaxResultCount = 1000 })).Items;
         var projects = projectItems.Select(p => new SelectListItem(p.Name, p.Id.ToString())).ToList();
         var projectDatesJson = FinanceLookupShared.BuildProjectDatesJson(projectItems);
@@ -31,6 +28,6 @@ public static class IncomeLookups
             new("Faiz / Finansal", ((int)IncomeCategory.Financial).ToString())
         };
 
-        return (accounts, projects, categories, projectDatesJson);
+        return (projects, categories, projectDatesJson);
     }
 }

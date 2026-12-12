@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.Permissions;
 using Apya.Platform.ProjectBudgets;
@@ -38,9 +37,6 @@ public class FullImportModalModel : FinanceEntryFullImportPageModel<ExpenseCateg
         => new FinanceEntrySheet<ExpenseCategory>(L, tenantNames, "Expense:Category:", ExpenseCategory.Other,
             ExpenseConsts.MaxTitleLength, ExpenseConsts.MaxDescriptionLength);
 
-    protected override async Task<IReadOnlyList<CashAccountLookupDto>> GetAccountsAsync()
-        => (await _expenseAppService.GetCashAccountLookupAsync()).Items;
-
     protected override async Task<IReadOnlyList<Entry>> GetEntriesAsync(DateTime? day)
     {
         var expenses = await ExcelTable.CollectAsync((skip, take) => _expenseAppService.GetListAsync(
@@ -53,8 +49,6 @@ public class FullImportModalModel : FinanceEntryFullImportPageModel<ExpenseCateg
             Category = e.Category,
             Amount = e.Amount,
             Currency = e.Currency,
-            CashAccountId = e.CashAccountId,
-            CashAccountName = e.CashAccountName,
             ProjectId = e.ProjectId,
             TaskId = e.TaskId,
             BudgetLineId = e.BudgetLineId,
@@ -70,7 +64,6 @@ public class FullImportModalModel : FinanceEntryFullImportPageModel<ExpenseCateg
             Category = input.Category,
             Amount = input.Amount,
             Currency = input.Currency,
-            CashAccountId = input.CashAccountId,
             ProjectId = input.ProjectId,
             TaskId = input.TaskId,
             BudgetLineId = input.BudgetLineId,

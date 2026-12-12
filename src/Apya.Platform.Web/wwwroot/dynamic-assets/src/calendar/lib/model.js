@@ -22,11 +22,11 @@ export const SOURCES = {
     3: { key: 'grant',   label: 'Hibe',           plural: 'hibe',          icon: 'fa-award',            railLabel: 'Hibe son tarihleri' },
     4: { key: 'expense', label: 'Gider',          plural: 'gider',         icon: 'fa-arrow-trend-down', railLabel: 'Gider / gelir' },
     5: { key: 'income',  label: 'Gelir',          plural: 'gelir',         icon: 'fa-arrow-trend-up',   railLabel: 'Gider / gelir' },
-    6: { key: 'cash',    label: 'Kasa hareketi',  plural: 'kasa hareketi', icon: 'fa-wallet',           railLabel: 'Nakit hareketleri' },
     7: { key: 'external', label: 'Dış etkinlik',  plural: 'dış etkinlik',  icon: 'fa-calendar-days',    railLabel: 'Dış etkinlikler' },
 };
 
-export const SOURCE_ORDER = [1, 2, 3, 4, 5, 6, 7];
+/* 6 (kasa hareketi) gösterilmez: kasa ekranlarda yok (2026-12-12). Kayıtlı tercihteki 6 süzülür. */
+export const SOURCE_ORDER = [1, 2, 3, 4, 5, 7];
 
 /**
  * Rayda TEK satır olarak çizilen kaynak grupları.
@@ -41,11 +41,10 @@ export const RAIL_GROUPS = [
     { key: 'invoice', sources: [2] },
     { key: 'grant',   sources: [3] },
     { key: 'money',   sources: [4, 5] },
-    { key: 'cash',    sources: [6] },
 ];
 
 /** Ray'da anahtarı olan (izne bağlı) iç kaynaklar — dış etkinlik ayrı bölümde. */
-export const INTERNAL_SOURCE_ORDER = [1, 2, 3, 4, 5, 6];
+export const INTERNAL_SOURCE_ORDER = [1, 2, 3, 4, 5];
 
 /** CalendarRiskLevel */
 export const RISK = { NONE: 0, DUE_TODAY: 1, OVERDUE: 2 };

@@ -56,7 +56,6 @@ public static class FinanceContext
     public const string TabLedger = "gelir-gider";
     public const string TabInvoices = "faturalar";
     public const string TabDonor = "donor";
-    public const string TabCash = "kasa";
     public const string TabFxBridge = "kur-koprusu";
     public const string TabDocuments = "belgeler";
 
@@ -78,9 +77,6 @@ public static class FinanceContext
 
     private static readonly FinanceTabDefinition Donor =
         new(TabDonor, "Finance:Tab:Donor", "fa-file-export", new[] { PlatformPermissions.Projects.ViewBudget });
-
-    private static readonly FinanceTabDefinition Cash =
-        new(TabCash, "Finance:Tab:Cash", "fa-cash-register", new[] { PlatformPermissions.CashAccounts.Default });
 
     // Donör defteri bir HİBE kavramı: kur köprüsü yalnız hibe şablonunda çıkar.
     // Kurumsal/etkinlik projesinin donör para birimi yoktur, boş bir ekran basmak
@@ -104,18 +100,18 @@ public static class FinanceContext
         PlatformPermissions.Projects.ViewBudget,
         PlatformPermissions.Incomes.Default,
         PlatformPermissions.Expenses.Default,
-        PlatformPermissions.Invoices.Default,
-        PlatformPermissions.CashAccounts.Default
+        PlatformPermissions.Invoices.Default
     };
 
+    // Kasa sekmesi yok (kullanıcı kararı 2026-12-12): kasa ve cari ekranlarda gösterilmez.
     // FUX-02: Faturalar HER şablonda. Eskiden yalnız kurumsal setteydi; fatura hibe ve etkinlik
     // projesine de bağlanabildiği hâlde (Invoice.ProjectId) o projelerin faturasına giden tek yol
     // Genel sekmesindeki "son işlemler" listesine tesadüfen düşmesiydi.
     private static readonly Dictionary<FinanceContextTemplate, FinanceTabDefinition[]> Sets = new()
     {
-        [FinanceContextTemplate.Corporate] = new[] { Overview, BudgetLines, Tranches, Ledger, Invoices, Cash, Documents },
-        [FinanceContextTemplate.Grant] = new[] { Overview, BudgetLines, Tranches, Ledger, Invoices, Donor, FxBridge, Cash, Documents },
-        [FinanceContextTemplate.Event] = new[] { Overview, BudgetLines, Ledger, Invoices, Cash, Documents }
+        [FinanceContextTemplate.Corporate] = new[] { Overview, BudgetLines, Tranches, Ledger, Invoices, Documents },
+        [FinanceContextTemplate.Grant] = new[] { Overview, BudgetLines, Tranches, Ledger, Invoices, Donor, FxBridge, Documents },
+        [FinanceContextTemplate.Event] = new[] { Overview, BudgetLines, Ledger, Invoices, Documents }
     };
 
     /// <summary>

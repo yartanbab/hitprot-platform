@@ -62,7 +62,6 @@ public static class DataTransferModules
         new("invoices-full", "DataTransfer:Module:InvoicesFull", Host, PlatformPermissions.DataTransfer.FullParameters, PlatformPermissions.DataTransfer.FullParameters),
         new("exchange-rates", "Import:ExchangeRates:Name", Both, PlatformPermissions.ExchangeRates.Default, PlatformPermissions.ExchangeRates.Create),
         new("budget-lines", "Import:BudgetLines:Name", Both, PlatformPermissions.Projects.ViewBudget, PlatformPermissions.Projects.ViewBudget),
-        new("cash-movements", "Export:CashMovements:Name", Both, PlatformPermissions.CashAccounts.Default),
         new("ledger", "DataTransfer:Module:Ledger", Both, PlatformPermissions.Expenses.Default),
         new("project-budget-report", "DataTransfer:Module:ProjectBudgetReport", Both, PlatformPermissions.Projects.ViewBudget),
         // İçe aktarma programın bütün parametrelerini yazar: yalnız sistem yöneticisi.

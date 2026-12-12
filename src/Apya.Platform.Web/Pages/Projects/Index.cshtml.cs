@@ -46,7 +46,6 @@ public class IndexModel : PlatformPageModel
         }
         columns.AddRange(
         [
-            new(L["Export:Col:Customer"], p => p.CustomerName),
             new(L["Export:Col:Category"], p => p.CategoryName),
             new(L["Export:Col:Status"], p => p.DisplayStatus),
             new(L["Export:Col:StartDate"], p => p.StartDate, "dd.MM.yyyy"),

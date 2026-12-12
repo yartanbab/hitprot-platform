@@ -5,7 +5,6 @@ using System.Net.Http;
 using System.Text;
 using System.Text.Json;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.ProjectBudgets;
 using Apya.Platform.Projects;
@@ -136,22 +135,15 @@ public class ExportImportRoundTrip_Tests : PlatformWebTestBase
     [Fact]
     public async Task Gider_listesi_proje_ve_butce_kalemini_tasir_ve_geri_yuklenir()
     {
-        var accountName = "Gidiş dönüş kasası " + _code;
-        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
-        {
-            await GetRequiredService<IRepository<CashAccount, Guid>>().InsertAsync(new CashAccount(Guid.NewGuid(), accountName), autoSave: true);
-            await uow.CompleteAsync();
-        }
-
         var project = await SeedProjectAsync("Gidiş dönüş projesi " + _code);
         var lineModal = "/Finance/BudgetLineImportModal?projectId=" + project.Id;
         await ImportAsync(lineModal, await CsvFromTemplateAsync(lineModal, "1;Personel;;1000"), "kalemler.csv");
 
         const string modal = "/Expenses/ImportModal";
         var title = "Gidiş dönüş gideri " + _code;
-        // Tarih, Başlık, Kategori, Tutar, Para birimi, Kasa, Proje, Bütçe kalemi, Açıklama
+        // Tarih, Başlık, Kategori, Tutar, Para birimi, Proje, Bütçe kalemi, Açıklama
         await ImportAsync(modal, await CsvFromTemplateAsync(modal,
-            $"10.11.2026;{title};;250,5;TRY;{accountName};{project.Name};1;fiş no 12"), "giderler.csv");
+            $"10.11.2026;{title};;250,5;TRY;{project.Name};1;fiş no 12"), "giderler.csv");
 
         var exportUrl = "/Expenses?handler=Excel&filter=" + Uri.EscapeDataString(title);
         var xlsx = await ExportedFilesPreviewCleanAsync(exportUrl, modal, 1);
@@ -161,10 +153,10 @@ public class ExportImportRoundTrip_Tests : PlatformWebTestBase
         using (var wb = new XLWorkbook(new MemoryStream(template)))
         {
             var headers = wb.Worksheet(1).Row(1).CellsUsed().Select(c => c.GetString().Replace(" *", "")).ToList();
-            headers.Count.ShouldBe(9);
-            Cell(xlsx, 2, headers[6]).ShouldBe(project.Name);
-            Cell(xlsx, 2, headers[7]).ShouldBe("1 - Personel");
-            Cell(xlsx, 2, headers[8]).ShouldBe("fiş no 12");
+            headers.Count.ShouldBe(8);
+            Cell(xlsx, 2, headers[5]).ShouldBe(project.Name);
+            Cell(xlsx, 2, headers[6]).ShouldBe("1 - Personel");
+            Cell(xlsx, 2, headers[7]).ShouldBe("fiş no 12");
         }
 
         // Dosya gerçekten kaydedilebiliyor: aynı satır ikinci kez, yine aynı projeye ve kaleme yazılır.
@@ -182,13 +174,6 @@ public class ExportImportRoundTrip_Tests : PlatformWebTestBase
     [Fact]
     public async Task Ayni_adli_projede_gider_proje_koduyla_tasinir()
     {
-        var accountName = "Aynı ad kasası " + _code;
-        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
-        {
-            await GetRequiredService<IRepository<CashAccount, Guid>>().InsertAsync(new CashAccount(Guid.NewGuid(), accountName), autoSave: true);
-            await uow.CompleteAsync();
-        }
-
         var name = "Aynı adlı proje " + _code;
         var first = await SeedProjectAsync(name);
         await SeedProjectAsync(name);
@@ -198,11 +183,11 @@ public class ExportImportRoundTrip_Tests : PlatformWebTestBase
 
         // Adla yazılan satır reddedilir: hangi proje olduğu belli değil.
         var byName = await PostAsync(modal, "Preview", await CsvFromTemplateAsync(modal,
-            $"10.11.2026;{title};;100;TRY;{accountName};{name};;"), "giderler.csv");
+            $"10.11.2026;{title};;100;TRY;{name};;"), "giderler.csv");
         byName.GetProperty("ok").GetBoolean().ShouldBeFalse();
 
         await ImportAsync(modal, await CsvFromTemplateAsync(modal,
-            $"10.11.2026;{title};;100;TRY;{accountName};{first.Code};;"), "giderler.csv");
+            $"10.11.2026;{title};;100;TRY;{first.Code};;"), "giderler.csv");
 
         var xlsx = await ExportedFilesPreviewCleanAsync("/Expenses?handler=Excel&filter=" + Uri.EscapeDataString(title), modal, 1);
         using var wb = new XLWorkbook(new MemoryStream(xlsx));

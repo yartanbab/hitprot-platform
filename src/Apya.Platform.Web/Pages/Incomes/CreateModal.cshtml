@@ -31,13 +31,6 @@
                     <abp-select asp-for="Income.Category" asp-items="Model.Categories" label="Kategori" />
                 </abp-column>
                 <abp-column size-md="_6">
-                    <abp-select asp-for="Income.CashAccountId" asp-items="Model.Accounts" label="Giren Kasa (isteğe bağlı — boşsa tahsil edilmemiş)">
-                        <option value="">— Kasaya işlenmesin —</option>
-                    </abp-select>
-                </abp-column>
-            </abp-row>
-            <abp-row>
-                <abp-column size-md="_12">
                     <abp-select asp-for="Income.ProjectId" asp-items="Model.Projects" label="Proje (isteğe bağlı)">
                         <option value="">— Proje yok —</option>
                     </abp-select>

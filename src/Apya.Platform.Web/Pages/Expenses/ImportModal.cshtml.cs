@@ -1,6 +1,5 @@
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.Permissions;
 using Apya.Platform.Web.Import;
@@ -21,12 +20,8 @@ public class ImportModalModel : FinanceImportPageModel<ExpenseCategory>
 
     protected override string NameKey => "Export:Expenses:Name";
     protected override string CategoryKeyPrefix => "Expense:Category:";
-    protected override bool AccountRequired => false;
     protected override int MaxTitleLength => ExpenseConsts.MaxTitleLength;
     protected override int MaxDescriptionLength => ExpenseConsts.MaxDescriptionLength;
-
-    protected override async Task<IReadOnlyList<CashAccountLookupDto>> GetAccountsAsync()
-        => (await _expenseAppService.GetCashAccountLookupAsync()).Items;
 
     protected override Task CreateAsync(FinanceImportRow<ExpenseCategory> row)
         => _expenseAppService.CreateAsync(new CreateUpdateExpenseDto
@@ -36,7 +31,6 @@ public class ImportModalModel : FinanceImportPageModel<ExpenseCategory>
             Category = row.Category,
             Amount = row.Amount,
             Currency = row.Currency,
-            CashAccountId = row.CashAccountId,
             ProjectId = row.ProjectId,
             BudgetLineId = row.BudgetLineId,
             Description = row.Description

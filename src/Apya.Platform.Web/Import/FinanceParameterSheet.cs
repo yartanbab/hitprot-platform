@@ -8,8 +8,8 @@ using Microsoft.Extensions.Localization;
 namespace Apya.Platform.Web.Import;
 
 /// <summary>
-/// Finans kaydının tek satırlık Excel karşılığının ortak sütunları. Cari bağı kullanılmayan alan olduğu
-/// için sayfada yoktur; tahsilat ve durum kasa hareketi yazdığı için ekrandan girilir.
+/// Finans kaydının tek satırlık Excel karşılığının ortak sütunları. Cari ve kasa bağı kullanılmayan
+/// alan olduğu için sayfada yoktur; tahsilat ve durum ekrandan girilir.
 /// </summary>
 internal abstract class FinanceParameterSheet<TRecord, TInput> : ParameterSheet<FinanceSheetRow<TRecord>, TInput>
     where TRecord : class
@@ -36,7 +36,7 @@ internal abstract class FinanceParameterSheet<TRecord, TInput> : ParameterSheet<
     protected Field TenantField(IReadOnlyList<string> tenantNames)
         => new(TenantHeader, Guide("Tenant"), s => s.Context.TenantName, (_, _) => { }, (_, _) => { }, Options: tenantNames);
 
-    protected Field CurrencyField(Func<TRecord, string> get, Action<TInput, string> set, Func<TInput, string?> fallback, string hint)
+    protected Field CurrencyField(Func<TRecord, string> get, Action<TInput, string> set, string hint)
     {
         var header = H("Currency");
         return new(header, hint, s => get(s.Record), (s, t) => set(t, get(s.Record)),
@@ -48,7 +48,7 @@ internal abstract class FinanceParameterSheet<TRecord, TInput> : ParameterSheet<
                     row.Errors.Add(L["Import:Error:Currency", header]);
                 }
 
-                set(t, text.Length > 0 ? text : fallback(t) ?? "TRY");
+                set(t, text.Length > 0 ? text : "TRY");
             },
             Options: FinanceLookupShared.Currencies().Select(c => c.Value).ToList());
     }
@@ -161,10 +161,6 @@ public sealed class FinanceEntry<TCategory> where TCategory : struct, Enum
 
     public string Currency { get; set; } = "TRY";
 
-    public Guid? CashAccountId { get; set; }
-
-    public string? CashAccountName { get; set; }
-
     public Guid? ProjectId { get; set; }
 
     public Guid? TaskId { get; set; }
@@ -195,10 +191,7 @@ internal sealed class FinanceEntrySheet<TCategory> : FinanceParameterSheet<Finan
             Date("Date", s => s.Record.Date, (t, v) => t.Date = v ?? default) with { Required = true },
             CategoryField(),
             Amount("Amount", s => s.Record.Amount, (t, v) => t.Amount = v ?? 0m) with { Hint = Guide("FinanceAmount"), Required = true },
-            AccountField(),
-            // Kasadan sonra okunur: boş para birimi kasanınkidir.
-            CurrencyField(r => r.Currency, (t, v) => t.Currency = v,
-                t => Target.Accounts.FirstOrDefault(a => a.Id == t.CashAccountId)?.Currency, Guide("FinanceCurrency")),
+            CurrencyField(r => r.Currency, (t, v) => t.Currency = v, Guide("FinanceCurrency")),
             ProjectField(r => r.ProjectId, (t, v) => t.ProjectId = v),
             TaskField(r => r.TaskId, t => t.ProjectId, (t, v) => t.ProjectId = v, (t, v) => t.TaskId = v),
             BudgetLineField(r => r.ProjectId, r => r.BudgetLineId, t => t.ProjectId, (t, v) => t.BudgetLineId = v),
@@ -242,19 +235,5 @@ internal sealed class FinanceEntrySheet<TCategory> : FinanceParameterSheet<Finan
                     : _fallback;
             },
             Options: _categories.Select(c => c.Label).ToList());
-    }
-
-    private Field AccountField()
-    {
-        var header = H("CashAccount");
-        return new(header, Guide("CashAccount"), s => s.Record.CashAccountName,
-            (s, t) => t.CashAccountId = s.Record.CashAccountId,
-            (row, t) =>
-            {
-                var text = row.Text(header);
-                t.CashAccountId = text.Length > 0 && TryPick(row, header, text, Target.Accounts, a => [a.Name], out var match)
-                    ? match.Id
-                    : null;
-            });
     }
 }

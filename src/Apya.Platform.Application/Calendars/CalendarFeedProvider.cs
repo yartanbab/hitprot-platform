@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Customers;
 using Apya.Platform.Expenses;
 using Apya.Platform.Grants;
@@ -58,7 +56,6 @@ public class CalendarFeedProvider : ITransientDependency
     private readonly IRepository<Invoice, Guid> _invoiceRepo;
     private readonly IRepository<Expense, Guid> _expenseRepo;
     private readonly IRepository<IncomeEntry, Guid> _incomeRepo;
-    private readonly IRepository<CashMovement, Guid> _cashMovementRepo;
     private readonly IRepository<GrantMilestone, Guid> _milestoneRepo;
     private readonly IRepository<GrantApplication, Guid> _grantAppRepo;
     private readonly IRepository<GrantCall, Guid> _callRepo;
@@ -67,7 +64,6 @@ public class CalendarFeedProvider : ITransientDependency
     private readonly IRepository<GrantDisbursementTranche, Guid> _trancheRepo;
     private readonly IRepository<Project, Guid> _projectRepo;
     private readonly IRepository<Customer, Guid> _customerRepo;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepo;
     private readonly IRepository<IdentityUser, Guid> _userRepo;
 
     private readonly IPermissionChecker _permissionChecker;
@@ -83,7 +79,6 @@ public class CalendarFeedProvider : ITransientDependency
         IRepository<Invoice, Guid> invoiceRepo,
         IRepository<Expense, Guid> expenseRepo,
         IRepository<IncomeEntry, Guid> incomeRepo,
-        IRepository<CashMovement, Guid> cashMovementRepo,
         IRepository<GrantMilestone, Guid> milestoneRepo,
         IRepository<GrantApplication, Guid> grantAppRepo,
         IRepository<GrantCall, Guid> callRepo,
@@ -92,7 +87,6 @@ public class CalendarFeedProvider : ITransientDependency
         IRepository<GrantDisbursementTranche, Guid> trancheRepo,
         IRepository<Project, Guid> projectRepo,
         IRepository<Customer, Guid> customerRepo,
-        IRepository<CashAccount, Guid> cashAccountRepo,
         IRepository<IdentityUser, Guid> userRepo,
         IPermissionChecker permissionChecker,
         IAsyncQueryableExecuter executer,
@@ -106,7 +100,6 @@ public class CalendarFeedProvider : ITransientDependency
         _invoiceRepo       = invoiceRepo;
         _expenseRepo       = expenseRepo;
         _incomeRepo        = incomeRepo;
-        _cashMovementRepo  = cashMovementRepo;
         _milestoneRepo     = milestoneRepo;
         _grantAppRepo      = grantAppRepo;
         _callRepo          = callRepo;
@@ -115,7 +108,6 @@ public class CalendarFeedProvider : ITransientDependency
         _trancheRepo       = trancheRepo;
         _projectRepo       = projectRepo;
         _customerRepo      = customerRepo;
-        _cashAccountRepo   = cashAccountRepo;
         _userRepo          = userRepo;
         _permissionChecker = permissionChecker;
         _executer          = executer;
@@ -134,7 +126,6 @@ public class CalendarFeedProvider : ITransientDependency
         CalendarSourceType.Grant        => PlatformPermissions.Grants.Default,
         CalendarSourceType.Expense      => PlatformPermissions.Expenses.Default,
         CalendarSourceType.Income       => PlatformPermissions.Incomes.Default,
-        CalendarSourceType.CashMovement => PlatformPermissions.CashMovements.Default,
         _ => throw new ArgumentOutOfRangeException(nameof(source))
     };
 
@@ -185,7 +176,6 @@ public class CalendarFeedProvider : ITransientDependency
                 CalendarSourceType.Grant        => await LoadGrantsAsync(from, toExclusive, today),
                 CalendarSourceType.Expense      => await LoadExpensesAsync(input, from, toExclusive),
                 CalendarSourceType.Income       => await LoadIncomesAsync(input, from, toExclusive),
-                CalendarSourceType.CashMovement => await LoadCashMovementsAsync(from, toExclusive),
                 _ => new List<CalendarItemDto>()
             };
 
@@ -479,42 +469,6 @@ public class CalendarFeedProvider : ITransientDependency
             Amount        = i.Amount,
             Currency      = i.Currency,
             Href          = "/Incomes",
-            CanReschedule = false
-        }).ToList();
-    }
-
-    private async Task<List<CalendarItemDto>> LoadCashMovementsAsync(DateTime from, DateTime toExclusive)
-    {
-        var query = await _cashMovementRepo.GetQueryableAsync();
-        var movements = await _executer.ToListAsync(
-            query.Where(m => m.MovementDate >= from && m.MovementDate < toExclusive)
-                 .OrderBy(m => m.MovementDate)
-                 .Take(MaxItemsPerSource));
-
-        if (movements.Count == 0)
-        {
-            return new List<CalendarItemDto>();
-        }
-
-        var accountIds = movements.Select(m => m.CashAccountId).Distinct().ToList();
-        var accountQuery = await _cashAccountRepo.GetQueryableAsync();
-        var accounts = await _executer.ToListAsync(accountQuery.Where(a => accountIds.Contains(a.Id)));
-        var accountNames = accounts.ToDictionary(a => a.Id, a => a.Name);
-
-        return movements.Select(m => new CalendarItemDto
-        {
-            Key           = $"{(int)CalendarSourceType.CashMovement}:{m.Id}",
-            Source        = CalendarSourceType.CashMovement,
-            SourceId      = m.Id,
-            Title         = string.IsNullOrWhiteSpace(m.Description)
-                                ? (m.Direction == CashMovementDirection.In ? "Kasa girişi" : "Kasa çıkışı")
-                                : m.Description!,
-            Date          = m.MovementDate.Date,
-            IsDone        = true,
-            Risk          = CalendarRiskLevel.None,
-            Subtitle      = accountNames.GetValueOrDefault(m.CashAccountId),
-            Amount        = m.Direction == CashMovementDirection.In ? m.Amount : -m.Amount,
-            Href          = "/CashAccounts",
             CanReschedule = false
         }).ToList();
     }

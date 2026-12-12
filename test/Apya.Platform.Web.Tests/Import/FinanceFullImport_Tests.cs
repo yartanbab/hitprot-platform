@@ -39,7 +39,7 @@ public abstract class FinanceFullImportTestBase : FullImportTestBase
         return (tenantId, accountId, projectId);
     }
 
-    protected static void AddEntry(IXLWorksheet ws, string tenant, string title, double amount, string? account = null,
+    protected static void AddEntry(IXLWorksheet ws, string tenant, string title, double amount, string? currency = null,
         string? project = null, string? task = null)
     {
         var next = NextRow(ws);
@@ -47,7 +47,7 @@ public abstract class FinanceFullImportTestBase : FullImportTestBase
         ws.Cell(next, ColumnOf(ws, "Başlık")).Value = title;
         ws.Cell(next, ColumnOf(ws, "Tarih")).Value = new DateTime(2026, 11, 10);
         ws.Cell(next, ColumnOf(ws, "Tutar")).Value = amount;
-        if (account != null) ws.Cell(next, ColumnOf(ws, "Kasa")).Value = account;
+        if (currency != null) ws.Cell(next, ColumnOf(ws, "Para birimi")).Value = currency;
         if (project != null) ws.Cell(next, ColumnOf(ws, "Proje")).Value = project;
         if (task != null) ws.Cell(next, ColumnOf(ws, "Görev")).Value = task;
     }
@@ -73,7 +73,7 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
     }
 
     [Fact]
-    public async Task Mevcut_satir_yazilmaz_yeni_satir_kiracida_kasadan_duser()
+    public async Task Mevcut_satir_yazilmaz_yeni_satir_kiracida_kasasiz_acilir()
     {
         var seed = await SeedFinanceAsync();
         var existingId = await SeedExpenseAsync(seed.TenantId, seed.AccountId);
@@ -83,7 +83,7 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
         ShouldBeDone(await PostAsync("Import", file), "Yeni: 0 · Güncellenen: 0");
 
         var title = "Yeni gider " + Code;
-        ShouldBeDone(await PostAsync("Import", Edit(file, ws => AddEntry(ws, TenantName, title, 1250.75, AccountName, ProjectCode))),
+        ShouldBeDone(await PostAsync("Import", Edit(file, ws => AddEntry(ws, TenantName, title, 1250.75, project: ProjectCode))),
             "Yeni: 1 · Güncellenen: 0");
 
         await InTenantAsync(seed.TenantId, async () =>
@@ -93,15 +93,12 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
 
             var created = await expenses.SingleAsync(e => e.Title == title);
             created.Amount.ShouldBe(1250.75m);
-            created.Currency.ShouldBe("EUR"); // boş para birimi kasanınki
+            created.Currency.ShouldBe("TRY"); // boş para birimi
             created.ProjectId.ShouldBe(seed.ProjectId);
 
             var movements = GetRequiredService<IRepository<CashMovement, Guid>>();
-            var movement = await movements.SingleAsync(m => m.ReferenceId == created.Id);
-            movement.Direction.ShouldBe(CashMovementDirection.Out);
-            movement.Amount.ShouldBe(1250.75m);
-            movement.CashAccountId.ShouldBe(seed.AccountId);
-            movement.TenantId.ShouldBe(seed.TenantId);
+            created.CashAccountId.ShouldBeNull();
+            (await movements.CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(0);
 
             // Mevcut kaydın kasa hareketi tek kalır.
             (await movements.CountAsync(m => m.ReferenceId == existingId)).ShouldBe(1);
@@ -129,11 +126,11 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
     }
 
     [Fact]
-    public async Task Ayni_dosya_ikinci_kez_islenmez_kasa_hareketi_ciftlenmez()
+    public async Task Ayni_dosya_ikinci_kez_islenmez()
     {
         var seed = await SeedFinanceAsync();
         var title = "Tekrar gider " + Code;
-        var file = Edit(await ExportAsync(), ws => AddEntry(ws, TenantName, title, 250.5, AccountName));
+        var file = Edit(await ExportAsync(), ws => AddEntry(ws, TenantName, title, 250.5));
         ShouldBeDone(await PostAsync("Import", file), "Yeni: 1");
 
         var again = await PostAsync("Import", file);
@@ -142,8 +139,7 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
 
         await InTenantAsync(seed.TenantId, async () =>
         {
-            var created = await GetRequiredService<IRepository<Expense, Guid>>().SingleAsync(e => e.Title == title);
-            (await GetRequiredService<IRepository<CashMovement, Guid>>().CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(1);
+            (await GetRequiredService<IRepository<Expense, Guid>>().CountAsync(e => e.Title == title)).ShouldBe(1);
         });
     }
 
@@ -164,8 +160,8 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
         }));
         var file = await ExportAsync();
 
-        // Kayıttaki saat farkı aynı günü ayrı kayıt yapmaz.
-        var sameDay = await PostAsync("Preview", Edit(file, ws => AddEntry(ws, TenantName, title, 77, AccountName)));
+        // Kayıttaki saat farkı da, dosyada artık olmayan kasa bağı da aynı kaydı ayrı kayıt yapmaz.
+        var sameDay = await PostAsync("Preview", Edit(file, ws => AddEntry(ws, TenantName, title, 77, "EUR")));
         sameDay.GetProperty("ok").GetBoolean().ShouldBeFalse();
         Describe(sameDay).ShouldContain("tekrar ediyor");
 
@@ -180,22 +176,18 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
         // Başlığı, tutarı ya da kiracısı farklı satır ayrı kayıttır.
         var distinct = await PostAsync("Preview", Edit(file, ws =>
         {
-            AddEntry(ws, TenantName, title + " 2", 77, AccountName);
-            AddEntry(ws, TenantName, title, 78, AccountName);
+            AddEntry(ws, TenantName, title + " 2", 77, "EUR");
+            AddEntry(ws, TenantName, title, 78, "EUR");
             AddEntry(ws, otherName, title, 77);
         }));
         distinct.GetProperty("ok").GetBoolean().ShouldBeTrue(Describe(distinct));
     }
 
     [Fact]
-    public async Task Baska_kiracinin_kasasi_kalemsiz_satir_ve_yabanci_gorev_reddedilir()
+    public async Task Kalemsiz_satir_ve_yabanci_gorev_reddedilir()
     {
         var seed = await SeedFinanceAsync();
-        var otherTenant = await SeedTenantAsync("baska-finans-" + Code);
-        var otherAccount = "Yabancı kasa " + Code;
         var otherProject = Guid.NewGuid();
-        await InTenantAsync(otherTenant, () => GetRequiredService<IRepository<CashAccount, Guid>>().InsertAsync(
-            new CashAccount(Guid.NewGuid(), otherAccount, tenantId: otherTenant), autoSave: true));
         await InTenantAsync(seed.TenantId, async () =>
         {
             await GetRequiredService<IRepository<ProjectBudgetLine, Guid>>().InsertAsync(
@@ -207,10 +199,6 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
             await GetRequiredService<IRepository<TaskItem, Guid>>().InsertAsync(task, autoSave: true);
         });
         var file = await ExportAsync();
-
-        var foreignAccount = await PostAsync("Preview", Edit(file, ws => AddEntry(ws, TenantName, "Yabancı kasa", 10, otherAccount)));
-        foreignAccount.GetProperty("ok").GetBoolean().ShouldBeFalse();
-        Describe(foreignAccount).ShouldContain(otherAccount);
 
         var noLine = await PostAsync("Preview", Edit(file, ws => AddEntry(ws, TenantName, "Kalemsiz", 10, project: ProjectCode)));
         noLine.GetProperty("ok").GetBoolean().ShouldBeFalse();
@@ -231,7 +219,7 @@ public class IncomeFullImport_Tests : FinanceFullImportTestBase
     {
         var seed = await SeedFinanceAsync();
         var title = "Tekrar gelir " + Code;
-        var file = Edit(await ExportAsync(), ws => AddEntry(ws, TenantName, title, 125, AccountName));
+        var file = Edit(await ExportAsync(), ws => AddEntry(ws, TenantName, title, 125));
         ShouldBeDone(await PostAsync("Import", file), "Yeni: 1");
 
         var again = await PostAsync("Import", file);
@@ -240,13 +228,12 @@ public class IncomeFullImport_Tests : FinanceFullImportTestBase
 
         await InTenantAsync(seed.TenantId, async () =>
         {
-            var created = await GetRequiredService<IRepository<IncomeEntry, Guid>>().SingleAsync(e => e.Title == title);
-            (await GetRequiredService<IRepository<CashMovement, Guid>>().CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(1);
+            (await GetRequiredService<IRepository<IncomeEntry, Guid>>().CountAsync(e => e.Title == title)).ShouldBe(1);
         });
     }
 
     [Fact]
-    public async Task Yeni_gelir_kiracida_kasaya_girer_mevcut_satir_yazilmaz()
+    public async Task Yeni_gelir_kiracida_kasasiz_acilir_mevcut_satir_yazilmaz()
     {
         var seed = await SeedFinanceAsync();
         Guid existingId = default;
@@ -264,19 +251,16 @@ public class IncomeFullImport_Tests : FinanceFullImportTestBase
         HasId(file, existingId).ShouldBeTrue();
 
         var title = "Yeni gelir " + Code;
-        ShouldBeDone(await PostAsync("Import", Edit(file, ws => AddEntry(ws, TenantName, title, 300, AccountName))), "Yeni: 1 · Güncellenen: 0");
+        ShouldBeDone(await PostAsync("Import", Edit(file, ws => AddEntry(ws, TenantName, title, 300))), "Yeni: 1 · Güncellenen: 0");
 
         await InTenantAsync(seed.TenantId, async () =>
         {
             var incomes = GetRequiredService<IRepository<IncomeEntry, Guid>>();
             (await incomes.CountAsync(e => e.TenantId == seed.TenantId)).ShouldBe(2);
             var created = await incomes.SingleAsync(e => e.Title == title);
-            created.Currency.ShouldBe("EUR");
-
-            var movement = await GetRequiredService<IRepository<CashMovement, Guid>>().SingleAsync(m => m.ReferenceId == created.Id);
-            movement.Direction.ShouldBe(CashMovementDirection.In);
-            movement.Amount.ShouldBe(300m);
-            movement.TenantId.ShouldBe(seed.TenantId);
+            created.Currency.ShouldBe("TRY");
+            created.CashAccountId.ShouldBeNull();
+            (await GetRequiredService<IRepository<CashMovement, Guid>>().CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(0);
         });
     }
 }

@@ -23,7 +23,7 @@
     // birimlerindeki tutarları toplamak anlamsız olurdu. Satırda her ikisi de var.
     var gelir = Model.LedgerRows.Where(r => r.IsInflow).Sum(r => r.BookAmount);
     var gider = Model.LedgerRows.Where(r => !r.IsInflow).Sum(r => r.BookAmount);
-    var suzgecVar = !string.IsNullOrEmpty(Model.Kind) || Model.LineId.HasValue || Model.AccountId.HasValue || Model.LedgerPeriodActive;
+    var suzgecVar = !string.IsNullOrEmpty(Model.Kind) || Model.LineId.HasValue || Model.LedgerPeriodActive;
     // F-05 · Dönem çipinin etiketi: hazır dönemde adı, proje/özel aralıkta tarihleri.
     string Day(DateTime? d) => d?.ToString("dd.MM.yyyy") ?? "…";
     var donemAraligi = $"{Day(Model.PeriodStart)} – {Day(Model.PeriodEnd)}";
@@ -53,17 +53,17 @@
 <div class="apya-console-filters mb-3" style="border-radius:var(--apya-radius-lg)">
     <span class="apya-console-filter-label">Filtre</span>
 
-    <a href="@Model.LedgerUrl(null, Model.LineId, Model.AccountId)"
+    <a href="@Model.LedgerUrl(null, Model.LineId)"
        class="apya-filter-chip text-decoration-none @(string.IsNullOrEmpty(Model.Kind) ? "is-active" : "")">Tümü</a>
     @* Okunamayan tür süzgeç, "ekle" (403) ve dip toplamda "0" olarak görünmez. *@
     @if (!Model.IncomesLocked)
     {
-        <a href="@Model.LedgerUrl("gelir", Model.LineId, Model.AccountId)"
+        <a href="@Model.LedgerUrl("gelir", Model.LineId)"
            class="apya-filter-chip text-decoration-none @(Model.Kind == "gelir" ? "is-active" : "")">Gelir</a>
     }
     @if (!Model.ExpensesLocked)
     {
-        <a href="@Model.LedgerUrl("gider", Model.LineId, Model.AccountId)"
+        <a href="@Model.LedgerUrl("gider", Model.LineId)"
            class="apya-filter-chip text-decoration-none @(Model.Kind == "gider" ? "is-active" : "")">Gider</a>
     }
 
@@ -76,28 +76,10 @@
                 <i class="fa fa-chevron-down" aria-hidden="true"></i>
             </button>
             <div class="dropdown-menu apya-console-menu">
-                <a class="apya-console-menu-item text-decoration-none" href="@Model.LedgerUrl(Model.Kind, null, Model.AccountId)">Tümü</a>
+                <a class="apya-console-menu-item text-decoration-none" href="@Model.LedgerUrl(Model.Kind, null)">Tümü</a>
                 @foreach (var o in Model.LedgerLineOptions)
                 {
-                    <a class="apya-console-menu-item text-decoration-none" href="@Model.LedgerUrl(Model.Kind, o.Id, Model.AccountId)">@o.Name</a>
-                }
-            </div>
-        </div>
-    }
-
-    @if (Model.LedgerAccountOptions.Any())
-    {
-        <div class="dropdown">
-            <button type="button" class="apya-filter-chip @(Model.AccountId.HasValue ? "is-active" : "")"
-                    data-bs-toggle="dropdown" aria-expanded="false">
-                <span>Kasa: @(Model.AccountId.HasValue ? Model.LedgerAccountOptions.FirstOrDefault(o => o.Id == Model.AccountId).Name : "tümü")</span>
-                <i class="fa fa-chevron-down" aria-hidden="true"></i>
-            </button>
-            <div class="dropdown-menu apya-console-menu">
-                <a class="apya-console-menu-item text-decoration-none" href="@Model.LedgerUrl(Model.Kind, Model.LineId, null)">Tümü</a>
-                @foreach (var o in Model.LedgerAccountOptions)
-                {
-                    <a class="apya-console-menu-item text-decoration-none" href="@Model.LedgerUrl(Model.Kind, Model.LineId, o.Id)">@o.Name</a>
+                    <a class="apya-console-menu-item text-decoration-none" href="@Model.LedgerUrl(Model.Kind, o.Id)">@o.Name</a>
                 }
             </div>
         </div>
@@ -134,10 +116,6 @@
                 {
                     <input type="hidden" name="lineId" value="@Model.LineId" />
                 }
-                @if (Model.AccountId.HasValue)
-                {
-                    <input type="hidden" name="accountId" value="@Model.AccountId" />
-                }
                 <input type="hidden" name="period" value="ozel" />
                 <span class="small fw-semibold">@L["Finance:Ledger:Period:Custom"]</span>
                 <label class="small d-flex flex-column gap-1">@L["Finance:Ledger:Period:From"]
@@ -153,14 +131,14 @@
 
     @if (suzgecVar)
     {
-        <a href="@Model.LedgerUrl(null, null, null, keepPeriod: false)" class="apya-console-filter-clear text-decoration-none">Filtreleri temizle</a>
+        <a href="@Model.LedgerUrl(null, null, keepPeriod: false)" class="apya-console-filter-clear text-decoration-none">Filtreleri temizle</a>
     }
 
     @* FUX-01: Proje seçiliyken kayıt penceresi BURADA, proje önden seçili açılır (Ledger.js).
        Çıplak /Incomes ve /Expenses bağlantıları seçili projeyi düşürüyordu. Proje seçili
        değilken — ya da kullanıcının oluşturma izni yokken — eski bağlantı kalır. *@
     <span class="ms-auto d-flex gap-2" @(Model.ProjectId.HasValue ? $"data-fin-ledger-project={Model.ProjectId.Value}" : null)>
-        @* F-05 · Ekrandaki süzgeçlerle (tür, kalem, kasa, dönem) Excel çıktısı. *@
+        @* F-05 · Ekrandaki süzgeçlerle (tür, kalem, dönem) Excel çıktısı. *@
         @if (Model.LedgerRows.Any())
         {
             <a href="@Model.LedgerExcelUrl" class="btn btn-sm btn-outline-secondary">
@@ -218,7 +196,6 @@ else
                     <th style="width:110px">Tarih</th>
                     <th>Kayıt</th>
                     <th style="width:200px">Kalem</th>
-                    <th style="width:190px">Kasa</th>
                     <th class="text-end apya-numeric" style="width:150px">İşlem PB</th>
                     <th class="text-end apya-numeric" style="width:140px">₺ defter</th>
                     @if (donorCurrency != null)
@@ -266,7 +243,6 @@ else
                                 <span class="text-muted">—</span>
                             }
                         </td>
-                        <td class="small text-muted">@(r.CashAccountName ?? "—")</td>
                         <td class="text-end apya-numeric fw-semibold @(r.IsInflow ? "text-success" : "text-danger")">
                             @(r.IsInflow ? "+" : "−")@Money(r.Amount) @(r.Currency == "TRY" ? "₺" : r.Currency)
                         </td>
@@ -307,7 +283,7 @@ else
             </tbody>
             <tfoot>
                 <tr class="fw-bold">
-                    <td colspan="4">
+                    <td colspan="3">
                         @* F-05 · Dönem seçilmeden "dönem toplamı" demez. *@
                         @(Model.LedgerPeriodActive ? L["Finance:Ledger:PeriodTotal"] : L["Finance:Ledger:Total"])
                         <span class="fw-normal text-muted ms-2" style="font-size:12px">@(Model.LedgerPeriodActive ? donemAraligi + " · " : "")@Model.LedgerRows.Count kayıt</span>

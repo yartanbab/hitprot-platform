@@ -85,7 +85,7 @@ else
             <div class="card h-100">
                 <div class="card-body">
                     <div class="apya-overline mb-2">
-                        <i class="fa fa-cash-register me-1" aria-hidden="true"></i>Kasa gerçeği
+                        <i class="fa fa-coins me-1" aria-hidden="true"></i>Para birimi bazında net
                     </div>
                     @if (!b.NetByCurrency.Any())
                     {
@@ -94,7 +94,7 @@ else
                     else
                     {
                         @* Her para birimi KENDİ içinde toplanır; çapraz kur uygulanmaz —
-                           "kasada gerçekte ne var" sorusunun cevabı budur. *@
+                           hangi para biriminde ne kaldığını gösterir. *@
                         foreach (var kv in b.NetByCurrency.OrderBy(x => x.Key))
                         {
                             <div class="d-flex justify-content-between">
@@ -196,7 +196,6 @@ else
                     <tr>
                         <th style="width:100px">Tarih</th>
                         <th>Hareket</th>
-                        <th style="width:170px">Kasa</th>
                         <th class="text-end apya-numeric" style="width:140px">İşlem PB</th>
                         <th class="text-end apya-numeric" style="width:110px">Kur</th>
                         <th class="text-end apya-numeric" style="width:140px">₺ defter</th>
@@ -212,7 +211,6 @@ else
                                 <span class="apya-chip apya-chip-@(r.IsInflow ? "positive" : "warning") me-2">@(r.IsInflow ? "Gelir" : "Gider")</span>
                                 <span class="fw-semibold">@r.Title</span>
                             </td>
-                            <td class="small text-muted">@(r.CashAccountName ?? "—")</td>
                             <td class="text-end apya-numeric">@Money(r.Amount, r.Currency)</td>
                             <td class="text-end apya-numeric text-muted">
                                 @Rate(r.DonorRate ?? r.BookRate)

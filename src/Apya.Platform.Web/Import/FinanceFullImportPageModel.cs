@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Permissions;
 using Apya.Platform.ProjectBudgets;
 using Apya.Platform.Tasks;
@@ -20,8 +19,6 @@ internal sealed class FinanceTenantContext
     public Guid? TenantId { get; init; }
 
     public string TenantName { get; init; } = string.Empty;
-
-    public IReadOnlyList<CashAccountLookupDto> Accounts { get; init; } = [];
 
     public List<ProjectLookupDto> Projects { get; init; } = [];
 
@@ -69,9 +66,9 @@ public sealed class FinanceFullLookups<TRecord, TInput>
 
 /// <summary>
 /// Sistem yöneticisine özel finans aktarımı: bütün parametreler, kiracı seçilerek, YALNIZ YENİ KAYIT
-/// (ürün kararı 2026-11-23: kasayı etkileyen kayıt toplu güncellenmez). Çıktıdaki mevcut satırlar
+/// (ürün kararı 2026-11-23: finans kaydı toplu güncellenmez). Çıktıdaki mevcut satırlar
 /// başvuru içindir; aynen geri yüklenirse atlanır, değiştirilmişse dosya reddedilir. Her yeni satır
-/// kiracının bağlamında ekranın oluşturma servisinden geçer (kasa hareketi, kur damgası, bütçe kuralı).
+/// kiracının bağlamında ekranın oluşturma servisinden geçer (kur damgası, bütçe kuralı).
 /// </summary>
 public abstract class FinanceFullImportPageModel<TRecord, TInput>
     : FullParameterImportPageModel<FinanceFullLookups<TRecord, TInput>, FinanceFullRow<TInput>>
@@ -100,10 +97,6 @@ public abstract class FinanceFullImportPageModel<TRecord, TInput>
     protected abstract Task<IReadOnlyList<TRecord>> GetRecordsAsync();
 
     protected abstract Task CreateRecordAsync(TInput input);
-
-    /// <summary>Geçerli kiracının kasaları; kasa sütunu olmayan ekranda boş.</summary>
-    protected virtual Task<IReadOnlyList<CashAccountLookupDto>> GetAccountsAsync()
-        => Task.FromResult<IReadOnlyList<CashAccountLookupDto>>([]);
 
     /// <summary>Yalnız yeni satırda çalışan ek kural (ör. fatura numarası tekilliği).</summary>
     private protected virtual Task ValidateNewAsync(ImportRow row, TInput input, FinanceTenantScope<TRecord> scope)
@@ -200,7 +193,6 @@ public abstract class FinanceFullImportPageModel<TRecord, TInput>
         {
             TenantId = tenantId,
             TenantName = tenantId is { } id ? lookups.Tenants.First(t => t.Id == id).Name : string.Empty,
-            Accounts = await GetAccountsAsync(),
             Projects = projects,
             Tasks = tasks,
             TaskCodes = codes,

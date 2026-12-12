@@ -3,9 +3,6 @@ using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
-using Apya.Platform.CustomerLedger;
 using Apya.Platform.Dashboard.Dtos;
 using Apya.Platform.Documents;
 using Apya.Platform.DynamicAssets;
@@ -67,9 +64,6 @@ public class DashboardStatisticsProvider : ITransientDependency
     private readonly IRepository<Expense, Guid> _expenseRepo;
     private readonly IRepository<IncomeEntry, Guid> _incomeRepo;
     private readonly IRepository<Invoice, Guid> _invoiceRepo;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepo;
-    private readonly IRepository<CashMovement, Guid> _cashMovementRepo;
-    private readonly IRepository<CustomerLedgerEntry, Guid> _ledgerRepo;
     private readonly IRepository<Notification, Guid> _notificationRepo;
     private readonly IRepository<Document, Guid> _documentRepo;
     private readonly IRepository<AppResponse, Guid> _responseRepo;
@@ -96,9 +90,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         IRepository<Expense, Guid> expenseRepo,
         IRepository<IncomeEntry, Guid> incomeRepo,
         IRepository<Invoice, Guid> invoiceRepo,
-        IRepository<CashAccount, Guid> cashAccountRepo,
-        IRepository<CashMovement, Guid> cashMovementRepo,
-        IRepository<CustomerLedgerEntry, Guid> ledgerRepo,
         IRepository<Notification, Guid> notificationRepo,
         IRepository<Document, Guid> documentRepo,
         IRepository<AppResponse, Guid> responseRepo,
@@ -123,9 +114,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         _expenseRepo = expenseRepo;
         _incomeRepo = incomeRepo;
         _invoiceRepo = invoiceRepo;
-        _cashAccountRepo = cashAccountRepo;
-        _cashMovementRepo = cashMovementRepo;
-        _ledgerRepo = ledgerRepo;
         _notificationRepo = notificationRepo;
         _documentRepo = documentRepo;
         _responseRepo = responseRepo;
@@ -335,10 +323,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         // Net iki toplamı da okur → iki izni de ister (Genel Bakış Gelir/Gider kartıyla aynı kural).
         new("monthly-net", DashboardStatGroup.Finance, PlatformPermissions.Incomes.Default,
             StatUnit.Money, MonthlyNetAsync, AlsoRequiredPermission: PlatformPermissions.Expenses.Default),
-        new("cash-balance", DashboardStatGroup.Finance, PlatformPermissions.CashAccounts.Default,
-            StatUnit.Money, CashBalanceAsync),
-        new("receivables-payables", DashboardStatGroup.Finance, PlatformPermissions.Customers.Default,
-            StatUnit.Money, ReceivablesPayablesAsync),
 
         // --- Hibe ---
         new("active-grants", DashboardStatGroup.Grants, PlatformPermissions.Grants.Default,
@@ -615,39 +599,6 @@ public class DashboardStatisticsProvider : ITransientDependency
         }
 
         return new StatValue(await Net(period), await Net(period.Previous()));
-    }
-
-    /// <summary>Aktif kasaların açılış bakiyesi + tüm hareketlerin net etkisi.</summary>
-    private async Task<StatValue> CashBalanceAsync(DashboardPeriod period, Guid? projectId)
-    {
-        var opening = await _executer.SumAsync(
-            (await _cashAccountRepo.GetQueryableAsync()).Where(a => a.IsActive),
-            a => a.OpeningBalance);
-
-        var movements = await _executer.ToListAsync(
-            (await _cashMovementRepo.GetQueryableAsync())
-                .GroupBy(m => m.Direction)
-                .Select(g => new { Direction = g.Key, Total = g.Sum(x => x.Amount) }));
-
-        var inflow = movements.Where(m => m.Direction == CashMovementDirection.In).Sum(m => m.Total);
-        var outflow = movements.Where(m => m.Direction == CashMovementDirection.Out).Sum(m => m.Total);
-
-        return StatValue.Of(opening + inflow - outflow);
-    }
-
-    /// <summary>Cari bakiye: borç − alacak. Pozitif = tahsil edilecek.</summary>
-    private async Task<StatValue> ReceivablesPayablesAsync(DashboardPeriod period, Guid? projectId)
-    {
-        var rows = await _executer.ToListAsync(
-            (await _ledgerRepo.GetQueryableAsync())
-                .Where(e => projectId == null || e.ProjectId == projectId)
-                .GroupBy(e => e.Direction)
-                .Select(g => new { Direction = g.Key, Total = g.Sum(x => x.Amount) }));
-
-        var debit = rows.Where(r => r.Direction == CustomerLedgerDirection.Debit).Sum(r => r.Total);
-        var credit = rows.Where(r => r.Direction == CustomerLedgerDirection.Credit).Sum(r => r.Total);
-
-        return StatValue.Of(debit - credit);
     }
 
     // ─────────────────────────── Hibe ───────────────────────────

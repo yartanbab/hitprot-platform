@@ -47,7 +47,6 @@ public class CreateModalModel : AbpPageModel
     /// <summary>Yeni kayıtta bağlı belge yok; alan düzenleme penceresiyle ortak.</summary>
     public IReadOnlyList<ProjectExpenseDocumentDto> LinkedDocuments { get; } = Array.Empty<ProjectExpenseDocumentDto>();
 
-    public List<SelectListItem> Accounts { get; set; } = new();
     public List<SelectListItem> Projects { get; set; } = new();
     public List<SelectListItem> Categories { get; set; } = new();
     public string ProjectDatesJson { get; set; } = "{}";
@@ -71,8 +70,8 @@ public class CreateModalModel : AbpPageModel
 
     public virtual async Task<IActionResult> OnGetAsync()
     {
-        (Accounts, Projects, Categories, ProjectDatesJson) =
-            await IncomeLookups.LoadAsync(_incomeAppService, _projectAppService);
+        (Projects, Categories, ProjectDatesJson) =
+            await IncomeLookups.LoadAsync(_projectAppService);
         CanAttachDocuments = await _financeDocuments.CanAttachAsync();
         if (TaskId.HasValue)
         {

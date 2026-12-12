@@ -15,16 +15,11 @@ namespace Apya.Platform.Web.Pages.Expenses;
 public static class ExpenseLookups
 {
     /// <remarks>
-    /// Kasalar gider servisinden gelir: kasa yönetme izni (CashAccounts.Default) olmayan gider
-    /// girişçisi pencereyi 403 ile açamıyordu. Cari listesi çekilmez — form cari sormuyor
-    /// (CustomerId gizli alanla taşınır) ve Customers.Default'u boşuna istiyordu.
+    /// Cari ve kasa listesi çekilmez: form ikisini de sormuyor, eski kaydın değeri gizli alanla taşınır.
     /// </remarks>
-    public static async Task<(List<SelectListItem> accounts, List<SelectListItem> projects, List<SelectListItem> categories, string projectDatesJson)>
-        LoadAsync(IExpenseAppService expenseSvc, IProjectAppService projectSvc)
+    public static async Task<(List<SelectListItem> projects, List<SelectListItem> categories, string projectDatesJson)>
+        LoadAsync(IProjectAppService projectSvc)
     {
-        var accounts = (await expenseSvc.GetCashAccountLookupAsync())
-            .Items.Select(a => new SelectListItem($"{a.Name} ({a.Currency})", a.Id.ToString())).ToList();
-
         var projectItems = (await projectSvc.GetListAsync(new PagedAndSortedResultRequestDto { MaxResultCount = 1000 })).Items;
         var projects = projectItems.Select(p => new SelectListItem(p.Name, p.Id.ToString())).ToList();
         var projectDatesJson = FinanceLookupShared.BuildProjectDatesJson(projectItems);
@@ -40,7 +35,7 @@ public static class ExpenseLookups
             new("Vergi / Harç", ((int)ExpenseCategory.Tax).ToString())
         };
 
-        return (accounts, projects, categories, projectDatesJson);
+        return (projects, categories, projectDatesJson);
     }
 
 }

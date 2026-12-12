@@ -24,8 +24,8 @@ public class ExpenseImport_Tests : PlatformWebTestBase
 {
     private const string Url = "/Expenses/ImportModal";
 
-    // Şablonun sütun sırası (ImportModal.Columns): Tarih, Başlık, Kategori, Tutar, Para birimi, Kasa, ...
-    private const int DateCol = 1, TitleCol = 2, AmountCol = 4, CurrencyCol = 5, AccountCol = 6;
+    // Şablonun sütun sırası (ImportModal.Columns): Tarih, Başlık, Kategori, Tutar, Para birimi, Proje, ...
+    private const int DateCol = 1, TitleCol = 2, AmountCol = 4, CurrencyCol = 5, ProjectCol = 6;
 
     private readonly string _code = Guid.NewGuid().ToString("N")[..6];
 
@@ -45,8 +45,8 @@ public class ExpenseImport_Tests : PlatformWebTestBase
         return (await GetRequiredService<IRepository<Expense, Guid>>().GetListAsync(e => e.Title.StartsWith(prefix))).Count;
     }
 
-    /// <summary>Şablonu indirir ve verilen satırlarla doldurur: (başlık, tutar, para birimi, kasa).</summary>
-    private async Task<byte[]> FilledTemplateAsync(params (string Title, object Amount, string Currency, string Account)[] rows)
+    /// <summary>Şablonu indirir ve verilen satırlarla doldurur: (başlık, tutar, para birimi, proje).</summary>
+    private async Task<byte[]> FilledTemplateAsync(params (string Title, object Amount, string Currency, string Project)[] rows)
     {
         var response = await GetResponseAsync(Url + "?handler=Template");
         using var wb = new XLWorkbook(new MemoryStream(await response.Content.ReadAsByteArrayAsync()));
@@ -58,7 +58,7 @@ public class ExpenseImport_Tests : PlatformWebTestBase
             ws.Cell(r, TitleCol).Value = rows[i].Title;
             ws.Cell(r, AmountCol).Value = rows[i].Amount is string s ? s : Convert.ToDouble(rows[i].Amount);
             ws.Cell(r, CurrencyCol).Value = rows[i].Currency;
-            ws.Cell(r, AccountCol).Value = rows[i].Account;
+            ws.Cell(r, ProjectCol).Value = rows[i].Project;
         }
 
         using var stream = new MemoryStream();
@@ -88,7 +88,7 @@ public class ExpenseImport_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Sablon_kasayi_secenek_olarak_tasir()
+    public async Task Sablon_kasa_sormaz()
     {
         var account = await SeedAccountAsync();
         var response = await GetResponseAsync(Url + "?handler=Template");
@@ -96,16 +96,16 @@ public class ExpenseImport_Tests : PlatformWebTestBase
 
         wb.Worksheets.Count.ShouldBe(2);
         wb.Worksheet(1).Cell(1, TitleCol).GetString().ShouldEndWith(" *");
-        wb.Worksheet(2).CellsUsed().Select(c => c.GetString()).ShouldContain(account);
+        wb.Worksheet(1).Row(1).CellsUsed().Select(c => c.GetString()).ShouldNotContain(h => h.Contains("Kasa"));
+        wb.Worksheet(2).CellsUsed().Select(c => c.GetString()).ShouldNotContain(account);
     }
 
     [Fact]
-    public async Task Onizleme_bilinmeyen_kasayi_satirda_gosterir_ve_hicbir_sey_yazmaz()
+    public async Task Onizleme_bilinmeyen_projeyi_satirda_gosterir_ve_hicbir_sey_yazmaz()
     {
-        var account = await SeedAccountAsync();
         var file = await FilledTemplateAsync(
-            ("Aktarım " + _code + " 1", 100, "TRY", account),
-            ("Aktarım " + _code + " 2", 50, "TRY", "Olmayan kasa " + _code));
+            ("Aktarım " + _code + " 1", 100, "TRY", ""),
+            ("Aktarım " + _code + " 2", 50, "TRY", "Olmayan proje " + _code));
 
         var preview = await PostAsync("Preview", file);
         preview.GetProperty("ok").GetBoolean().ShouldBeFalse();
@@ -130,11 +130,10 @@ public class ExpenseImport_Tests : PlatformWebTestBase
     [Fact]
     public async Task Sunucu_bir_satiri_reddederse_kayit_durur_ve_satir_islemli_is_biriminde_yazilir()
     {
-        var account = await SeedAccountAsync();
-        // XYZ biçimce geçerli ama kuru yok: kasa hareketi TRY kasaya çevrilemez, sunucu reddeder.
+        // 0,004 sıfırdan büyük olduğu için önizlemeden geçer; kuruşa yuvarlanınca 0 olur, sunucu reddeder.
         var file = await FilledTemplateAsync(
-            ("Aktarım " + _code + " 1", 100, "TRY", account),
-            ("Aktarım " + _code + " 2", 50, "XYZ", account));
+            ("Aktarım " + _code + " 1", 100, "TRY", ""),
+            ("Aktarım " + _code + " 2", 0.004, "TRY", ""));
 
         (await PostAsync("Preview", file)).GetProperty("ok").GetBoolean().ShouldBeTrue();
 
@@ -152,10 +151,9 @@ public class ExpenseImport_Tests : PlatformWebTestBase
     [Fact]
     public async Task Gecerli_dosya_tum_satirlari_kaydeder()
     {
-        var account = await SeedAccountAsync();
         var file = await FilledTemplateAsync(
-            ("Aktarım " + _code + " 1", 100, "TRY", account),
-            ("Aktarım " + _code + " 2", "1.500", "", account));
+            ("Aktarım " + _code + " 1", 100, "TRY", ""),
+            ("Aktarım " + _code + " 2", "1.500", "", ""));
 
         var import = await PostAsync("Import", file);
         import.GetProperty("done").GetBoolean().ShouldBeTrue(import.GetProperty("message").GetString());
@@ -170,13 +168,18 @@ public class ExpenseImport_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Kasasiz_satir_kaydedilir()
+    public async Task Eski_sablondaki_kasa_sutunu_yok_sayilir()
     {
-        // Kasa isteğe bağlı (kullanıcı kararı 2026-11-14): boş Kasa hücresi hata değildir.
+        // Kasa ekranlardan kalktı (kullanıcı kararı 2026-12-12); elde kalan eski şablon yine yüklenir.
         var account = await SeedAccountAsync();
-        var file = await FilledTemplateAsync(
-            ("Aktarım " + _code + " 1", 100, "TRY", ""),
-            ("Aktarım " + _code + " 2", 50, "TRY", account));
+        using var wb = new XLWorkbook(new MemoryStream(await FilledTemplateAsync(("Aktarım " + _code + " 1", 100, "TRY", ""))));
+        var ws = wb.Worksheet(1);
+        var cashCol = ws.Row(1).LastCellUsed()!.Address.ColumnNumber + 1;
+        ws.Cell(1, cashCol).Value = "Kasa";
+        ws.Cell(2, cashCol).Value = account;
+        using var stream = new MemoryStream();
+        wb.SaveAs(stream);
+        var file = stream.ToArray();
 
         var import = await PostAsync("Import", file);
         import.GetProperty("done").GetBoolean().ShouldBeTrue(import.GetProperty("message").GetString());
@@ -185,8 +188,7 @@ public class ExpenseImport_Tests : PlatformWebTestBase
         var prefix = "Aktarım " + _code;
         var saved = (await GetRequiredService<IRepository<Expense, Guid>>().GetListAsync(e => e.Title.StartsWith(prefix)))
             .OrderBy(e => e.Title).ToList();
-        saved.Count.ShouldBe(2);
+        saved.Count.ShouldBe(1);
         saved[0].CashAccountId.ShouldBeNull();
-        saved[1].CashAccountId.ShouldNotBeNull();
     }
 }

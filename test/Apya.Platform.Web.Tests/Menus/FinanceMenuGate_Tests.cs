@@ -19,7 +19,7 @@ namespace Apya.Platform.Menus;
 /// FUX-06 · Finans menü öğesi, /Finance sayfasını açabilen HER kullanıcıya görünür.
 ///
 /// <para>Menü kapısı gelir | gider | fatura izniydi; sayfanın kendi kapısı ise bunlara ek olarak
-/// bütçe görme ve kasa iznini de kabul ediyor. Yalnız bütçe görme izni olan proje yöneticisi
+/// bütçe görme iznini de kabul ediyor. Yalnız bütçe görme izni olan proje yöneticisi
 /// sayfayı açabiliyor, sekmelerini görebiliyor ama menüde sayfanın kendisini bulamıyordu.</para>
 ///
 /// <para>Menü çözücü gerçek barındırıcıdan alınır; yalnız izin denetleyicisi, testin o an

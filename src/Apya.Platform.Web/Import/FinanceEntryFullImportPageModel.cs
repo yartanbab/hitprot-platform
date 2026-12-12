@@ -10,15 +10,16 @@ namespace Apya.Platform.Web.Import;
 
 /// <summary>
 /// Gider ve gelir aktarımı. Kimliksiz satır her yüklemede yeni kayıt açtığı için aynı dosya iki kez
-/// yüklenince kasa iki kez işlenirdi: kiracıda başlığı, günü, tutarı, para birimi ve kasası aynı olan
-/// yeni satır, veritabanında ya da dosyada tekrar ediyorsa reddedilir.
+/// yüklenince kayıtlar çiftlenirdi: kiracıda başlığı, günü, tutarı ve para birimi aynı olan yeni
+/// satır, veritabanında ya da dosyada tekrar ediyorsa reddedilir. Kasa karşılaştırılmaz: dosyada
+/// kasa sütunu yok, kasalı eski kayıt da aynı kayıttır.
 /// </summary>
 public abstract class FinanceEntryFullImportPageModel<TCategory>
     : FinanceFullImportPageModel<FinanceEntry<TCategory>, FinanceEntry<TCategory>>
     where TCategory : struct, Enum
 {
     /// <summary>(kiracı, gün) → o günün kayıt imzaları (veritabanı + bu dosya).</summary>
-    private readonly Dictionary<(Guid Tenant, DateTime Day), HashSet<(string Title, decimal Amount, string Currency, Guid? Account)>> _seen = [];
+    private readonly Dictionary<(Guid Tenant, DateTime Day), HashSet<(string Title, decimal Amount, string Currency)>> _seen = [];
 
     protected FinanceEntryFullImportPageModel(ITaskAppService taskAppService, IProjectBudgetAppService budgetAppService,
         ITenantRepository tenantRepository)
@@ -60,6 +61,6 @@ public abstract class FinanceEntryFullImportPageModel<TCategory>
         }
     }
 
-    private static (string Title, decimal Amount, string Currency, Guid? Account) Signature(FinanceEntry<TCategory> entry)
-        => (ExcelImport.Normalize(entry.Title), entry.Amount, entry.Currency.ToUpperInvariant(), entry.CashAccountId);
+    private static (string Title, decimal Amount, string Currency) Signature(FinanceEntry<TCategory> entry)
+        => (ExcelImport.Normalize(entry.Title), entry.Amount, entry.Currency.ToUpperInvariant());
 }

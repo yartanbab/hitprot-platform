@@ -3,7 +3,7 @@ import { useMutation, useQuery } from '@tanstack/react-query';
 import { attachReceipt, createExpense, fetchBudgetLines, fetchCaptureContext } from './expenseApi';
 import { flushQueue, offlineQueue } from './offlineQueue';
 
-/** Proje + kasa seçicileri. Bağlam olmadan gider oluşturulamaz (kasa zorunlu). */
+/** Proje seçicisi. */
 export function useCaptureContext() {
     return useQuery({
         queryKey: ['expense-capture', 'context'],

@@ -117,9 +117,8 @@ export function ExpenseFormSheet({
                             </figure>
                         )}
 
-                        {/* ── BAĞLAM (tasarım 1d): proje · kalem · kasa ───────────
-                            Kasa isteğe bağlı (kullanıcı kararı 2026-11-14): boşsa kasaya
-                            işlenmez. Kalem, projede kalem tanımlıysa zorunlu; o olmadan
+                        {/* ── BAĞLAM (tasarım 1d): proje · kalem ──────────────────
+                            Kalem, projede kalem tanımlıysa zorunlu; o olmadan
                             saha kaydı doğrudan "kaleme yazılmamış" kovasına düşerdi. */}
                         <Field label="Proje">
                             <select
@@ -148,19 +147,6 @@ export function ExpenseFormSheet({
                                 </select>
                             </Field>
                         )}
-
-                        <Field label="Kasa / banka">
-                            <select
-                                className={SELECT_CLS}
-                                value={form.cashAccountId || ''}
-                                onChange={update('cashAccountId')}
-                            >
-                                <option value="">— Kasaya işlenmesin —</option>
-                                {(context?.accounts ?? []).map(a => (
-                                    <option key={a.id} value={a.id}>{a.name} ({a.currency})</option>
-                                ))}
-                            </select>
-                        </Field>
 
                         <Field label="Tutar" required>
                             <MoneyInput

@@ -104,9 +104,6 @@ public static class TransferCatalog
         // Proje seçilerek yapılır: kalemler bir projenin bütçesine aittir.
         new(M("budget-lines"), "Menu:Finance", "fa fa-sitemap", "/Finance?tab=butce", Table,
             [Out("/Finance/BudgetLineImportModal", "Export"), .. Modal("/Finance/BudgetLineImportModal")]),
-        // Kasa seçilerek yapılır.
-        new(M("cash-movements"), "Menu:Finance", "fa fa-vault", "/CashAccounts", Table,
-            [Out("/CashAccounts/Index", "MovementsExcel")]),
         new(M("ledger"), "Menu:Finance", "fa fa-scale-balanced", "/Finance?tab=gelir-gider", [Xlsx],
             [Out("/Finance/Index", "LedgerExcel")]),
         new(M("project-budget-report"), "Menu:Finance", "fa fa-chart-pie", "/Finance?tab=butce", [Xlsx, Pdf],
@@ -181,10 +178,10 @@ public static class TransferCatalog
 
     /// <summary>
     /// Çalışma alanında listelenmeyen ama aynı erişim kuralına giren uçlar: arayüzden gizli
-    /// Cari ekstresinin Excel çıktısı (adresle hâlâ çağrılabilir).
+    /// Cari ekstresinin ve kasa hareketlerinin Excel çıktısı (adresle hâlâ çağrılabilir).
     /// </summary>
     private static readonly TransferEndpoint[] Unlisted =
-        [Out("/Reports/CustomerStatement")];
+        [Out("/Reports/CustomerStatement"), Out("/CashAccounts/Index", "MovementsExcel")];
 
     public static readonly IReadOnlyList<TransferEndpoint> Endpoints =
         [.. Screens.SelectMany(s => s.Endpoints), .. Unlisted];

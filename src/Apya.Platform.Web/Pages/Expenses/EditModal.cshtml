@@ -33,13 +33,6 @@
                     <abp-select asp-for="Expense.Category" asp-items="Model.Categories" label="Kategori" />
                 </abp-column>
                 <abp-column size-md="_6">
-                    <abp-select asp-for="Expense.CashAccountId" asp-items="Model.Accounts" label="Kasa">
-                        <option value="">— Kasaya işlenmesin —</option>
-                    </abp-select>
-                </abp-column>
-            </abp-row>
-            <abp-row>
-                <abp-column size-md="_12">
                     <abp-select asp-for="Expense.ProjectId" asp-items="Model.Projects" label="Proje (isteğe bağlı)">
                         <option value="">— Proje yok —</option>
                     </abp-select>
@@ -68,6 +61,8 @@
             </abp-row>
             @* Cari alanı gizlendi (kullanıcı kararı 2026-06-22); mevcut değer korunsun diye gizli alan. *@
             <input type="hidden" asp-for="Expense.CustomerId" />
+            @* Kasa alanı gizlendi (kullanıcı kararı 2026-12-12); eski kaydın kasa bağı korunur. *@
+            <input type="hidden" asp-for="Expense.CashAccountId" />
             <abp-input asp-for="Expense.Description" label="Açıklama" />
             @if (Model.CanAttachDocuments)
             {
