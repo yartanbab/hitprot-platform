@@ -49,7 +49,10 @@ public class ProjectBudgetManager : DomainService
     /// Kalem oluşturur. Kod proje içinde tekildir; boş kod serbesttir (kodsuz
     /// çalışan kiracılar var) ama doluysa çakışamaz.
     /// </summary>
+    /// <param name="tenantId">PROJENİN kiracısı. Oturumunki değil: host, kiracının projesine kalem
+    /// açınca kayıt kiracısız doğuyor ve kiracı kendi bütçesinde onu göremiyordu.</param>
     public async Task<ProjectBudgetLine> CreateLineAsync(
+        Guid? tenantId,
         Guid projectId,
         string code,
         string name,
@@ -66,7 +69,7 @@ public class ProjectBudgetManager : DomainService
 
         var line = new ProjectBudgetLine(
             GuidGenerator.Create(),
-            CurrentTenant.Id,
+            tenantId,
             projectId,
             code,
             name,
@@ -290,7 +293,9 @@ public class ProjectBudgetManager : DomainService
         return tranches.Count == 0 ? 1 : tranches.Max(x => x.SequenceNo) + 1;
     }
 
+    /// <param name="tenantId">Projenin kiracısı — bkz. <see cref="CreateLineAsync"/>.</param>
     public async Task<FundingTranche> CreateTrancheAsync(
+        Guid? tenantId,
         Guid projectId,
         decimal plannedAmount,
         DateTime? plannedDate,
@@ -301,7 +306,7 @@ public class ProjectBudgetManager : DomainService
 
         return new FundingTranche(
             GuidGenerator.Create(),
-            CurrentTenant.Id,
+            tenantId,
             projectId,
             sequenceNo,
             plannedAmount,
@@ -322,8 +327,10 @@ public class ProjectBudgetManager : DomainService
     /// ve isteğe bağlı olarak bunu tetikleyen kesintiyi kayda bağlar. Üçü tek
     /// işlemdedir; hiçbiri tek başına anlamlı değil.
     /// </summary>
+    /// <param name="tenantId">Projenin kiracısı — bkz. <see cref="CreateLineAsync"/>.</param>
     /// <param name="changes">Kalem id → yeni onaylanan tutar. Değişmeyen kalem verilmez.</param>
     public async Task<BudgetRevision> ApplyRevisionAsync(
+        Guid? tenantId,
         Guid projectId,
         string reason,
         DateTime effectiveDate,
@@ -354,7 +361,7 @@ public class ProjectBudgetManager : DomainService
         var revisionNo = await NextRevisionNoAsync(projectId);
         var revision = new BudgetRevision(
             GuidGenerator.Create(),
-            CurrentTenant.Id,
+            tenantId,
             projectId,
             revisionNo,
             reason,
