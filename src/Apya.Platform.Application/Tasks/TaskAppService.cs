@@ -411,6 +411,15 @@ namespace Apya.Platform.Tasks
         private Task EnsureProjectOpenAsync(Guid? projectId)
             => LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>().EnsureOpenAsync(projectId);
 
+        // APL-1188 · Yorum yazmak sahiplik istemez (görevi gören yazar) ama görev yazımıdır:
+        // kapalı projede ekleme, yanıt, düzenleme ve silme kilitlidir, okuma serbesttir.
+        private async Task EnsureCommentWriteAllowedAsync(Guid taskId)
+        {
+            var task = await Repository.GetAsync(taskId);
+            await EnsureTaskPrivacyAllowedAsync(task);
+            await EnsureProjectOpenAsync(task.ProjectId);
+        }
+
         // Yorum/dosya entity'leri IMultiTenant DEĞİL (TaskComment: FullAuditedEntity,
         // TaskAttachment: CreationAuditedEntity) → üzerlerinde global tenant filtresi
         // YOK. TaskId ile doğrudan sorgulamak çapraz-tenant okuma açığı yaratıyordu.
@@ -1346,7 +1355,7 @@ namespace Apya.Platform.Tasks
                 throw new Volo.Abp.UserFriendlyException("Yorum içeriği boş olamaz.", "Platform:Task:CommentRequired");
             }
 
-            await EnsureTaskAccessAllowedAsync(taskId);
+            await EnsureCommentWriteAllowedAsync(taskId);
 
             var task = await Repository.GetAsync(taskId);
             var comment = await _commentRepository.InsertAsync(
@@ -1402,7 +1411,7 @@ namespace Apya.Platform.Tasks
             }
 
             var parent = await _commentRepository.GetAsync(parentCommentId);
-            await EnsureTaskAccessAllowedAsync(parent.TaskId);
+            await EnsureCommentWriteAllowedAsync(parent.TaskId);
 
             var rootId = parent.ParentCommentId ?? parent.Id; // tek seviye: yanıtın yanıtı köke gider
             var task = await Repository.GetAsync(parent.TaskId);
@@ -1435,7 +1444,7 @@ namespace Apya.Platform.Tasks
             }
 
             var comment = await _commentRepository.GetAsync(commentId);
-            await EnsureTaskAccessAllowedAsync(comment.TaskId);
+            await EnsureCommentWriteAllowedAsync(comment.TaskId);
             if (comment.CreatorId != CurrentUser.Id)
             {
                 throw new Volo.Abp.UserFriendlyException("Yalnızca kendi yorumunuzu düzenleyebilirsiniz.");
@@ -1449,7 +1458,7 @@ namespace Apya.Platform.Tasks
         public async Task DeleteCommentAsync(Guid commentId)
         {
             var comment = await _commentRepository.GetAsync(commentId);
-            await EnsureTaskAccessAllowedAsync(comment.TaskId);
+            await EnsureCommentWriteAllowedAsync(comment.TaskId);
             if (comment.CreatorId != CurrentUser.Id)
             {
                 throw new Volo.Abp.UserFriendlyException("Yalnızca kendi yorumunuzu silebilirsiniz.");

@@ -91,11 +91,11 @@ describe('SubtasksTab', () => {
         expect(onOpenSubtask).not.toHaveBeenCalled();
     });
 
-    it('tamamlanmis alt gorevin checkboxi geri Yapilacak yapar', async () => {
+    it('tamamlanmis alt gorevin checkboxi geri Suruyor yapar (Faz 3)', async () => {
         renderWithQueryClient(<SubtasksTab taskId="parent-1" task={TASK} onOpenSubtask={vi.fn()} />);
         // QA-44: tamamlanmış satırın adı ne yapacağını söyler.
         fireEvent.click(screen.getByRole('button', { name: /Üçüncü alt görev tamamlandı işaretini kaldır/i }));
-        await waitFor(() => expect(window.apya.platform.tasks.task.updateStatus).toHaveBeenCalledWith('sub-3', 1));
+        await waitFor(() => expect(window.apya.platform.tasks.task.updateStatus).toHaveBeenCalledWith('sub-3', 2));
     });
 });
 

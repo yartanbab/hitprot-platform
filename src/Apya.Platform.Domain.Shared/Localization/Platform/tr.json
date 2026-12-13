@@ -3051,7 +3051,7 @@
         "Platform:Project:NameRequired": "Proje adı boş bırakılamaz.",
         "Platform:Project:BudgetInvalid": "Geçersiz bütçe. Bütçe negatif olamaz.",
         "Platform:Project:ScheduleInvalid": "Geçersiz tarih aralığı. Bitiş tarihi başlangıç tarihinden önce olamaz.",
-        "Platform:Project:Closed": "Proje kapalı ({Code}): görev ve finans kaydı eklenemez, değiştirilemez. Önce projeyi yeniden açın.",
+        "Platform:Project:Closed": "Proje kapalı ({Code}): görev, yorum ve finans kaydı eklenemez, değiştirilemez. Önce projeyi yeniden açın.",
         "Platform:Project:ReopenReasonRequired": "Kapalı projeyi yeniden açmak için gerekçe yazılmalı.",
         "Platform:ProjectBudget:LineNameRequired": "Bütçe kaleminin adı boş bırakılamaz.",
         "Platform:ProjectBudget:LineCodeAlreadyExists": "Bu kalem kodu bu projede zaten kullanılıyor.",

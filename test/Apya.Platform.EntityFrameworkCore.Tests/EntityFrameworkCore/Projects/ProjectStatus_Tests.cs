@@ -105,6 +105,51 @@ public class ProjectStatus_Tests : PlatformEntityFrameworkCoreTestBase
         (await ListedAsync(projectId)).DisplayStatus.ShouldBe("Kapandı");
     }
 
+    /// <summary>APL-1188 · Yorum da görev yazımıdır: kapalı projede ekleme, yanıt, düzenleme, silme kilitli.</summary>
+    [Fact]
+    public async Task Kapali_projede_yorum_yazimi_kilitlenir_okuma_serbest_acilinca_doner()
+    {
+        var projectId = await ProjectAsync();
+        var taskId = await TaskAsync(projectId);
+        var commentId = await _tasks.AddCommentAsync(taskId, "Teslimden önceki not");
+
+        await _projects.ChangeStatusAsync(projectId, new ChangeProjectStatusDto { Status = ProjectStatus.Closed });
+
+        await ShouldBeClosedAsync(() => _tasks.AddCommentAsync(taskId, "Kapalıya yorum"));
+        await ShouldBeClosedAsync(() => _tasks.ReplyToCommentAsync(commentId, "Kapalıya yanıt"));
+        await ShouldBeClosedAsync(() => _tasks.UpdateCommentAsync(commentId, "Değişti"));
+        await ShouldBeClosedAsync(() => _tasks.DeleteCommentAsync(commentId));
+
+        var kept = (await _tasks.GetCommentsAsync(taskId)).ShouldHaveSingleItem();
+        kept.Text.ShouldBe("Teslimden önceki not");
+        kept.Replies.ShouldBeEmpty();
+
+        await _projects.ChangeStatusAsync(projectId, new ChangeProjectStatusDto
+        {
+            Status = ProjectStatus.Active, Reason = "Ek iş geldi"
+        });
+        await _tasks.ReplyToCommentAsync(commentId, "Yeniden açıldı");
+        (await _tasks.GetCommentsAsync(taskId)).Single().Replies.ShouldHaveSingleItem();
+    }
+
+    [Fact]
+    public async Task Kapali_projede_paylasim_linkiyle_misafir_yorumu_da_kilitlenir()
+    {
+        var projectId = await ProjectAsync();
+        var taskId = await TaskAsync(projectId);
+        var shares = GetRequiredService<ITaskShareAppService>();
+        var token = (await shares.CreateAsync(new CreateTaskShareLinkDto
+        {
+            TaskId = taskId, RecipientName = "Ahmet Yılmaz", LifetimeDays = 7, AllowComment = true
+        })).Url.Split('/').Last();
+        var context = new GuestRequestContextDto();
+
+        await _projects.ChangeStatusAsync(projectId, new ChangeProjectStatusDto { Status = ProjectStatus.Closed });
+
+        await ShouldBeClosedAsync(() => shares.AddGuestCommentAsync(token, taskId, "Kapalıya not", context));
+        (await shares.ResolveAsync(token, context)).Root.Comments.ShouldBeEmpty();
+    }
+
     [Fact]
     public async Task Kapali_proje_gerekcesiz_acilmaz_gerekceyle_acilinca_yazim_doner()
     {

@@ -208,6 +208,8 @@ public class TaskShareAppService : PlatformAppService, ITaskShareAppService
             var link = await ResolveLinkAsync(token);
             link.EnsureCommentAllowed();
             var task = await EnsureTaskInScopeAsync(link, taskId);
+            // APL-1188 · Misafir yorumu da görev yazımıdır: kapalı projede kilitli.
+            await LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>().EnsureOpenAsync(task.ProjectId);
 
             var comment = await _commentRepository.InsertAsync(
                 new TaskComment(taskId, task.TenantId, text.Trim()) { ShareLinkId = link.Id }, autoSave: true);
