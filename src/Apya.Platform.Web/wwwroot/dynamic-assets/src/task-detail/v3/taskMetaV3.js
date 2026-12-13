@@ -83,6 +83,19 @@ export function avatarColorOf(name) {
     return name ? 'var(--apya-brand-500)' : 'var(--apya-neutral-500)';
 }
 
+/** İlerleme göstergesi: tamamlanmış görev (4) her zaman %100'dür; diğerlerinde kontrol
+ *  listesinin tamamlanma oranı. Madde sayacı gerçeği söylemeye devam eder — tamamlanmış
+ *  görevde açık kalan madde gizlenmez; hiç madde yoksa "0/0" yerine durum yazılır. */
+export function taskProgress(status, checklistItems = []) {
+    const total = checklistItems.length;
+    const done = checklistItems.filter((c) => c.isDone).length;
+    const isCompleted = status === 4;
+    return {
+        percent: isCompleted ? 100 : total ? Math.round((done / total) * 100) : 0,
+        note: isCompleted && !total ? STATUS_META[4].label : `${done}/${total} madde`,
+    };
+}
+
 /** Son tarih aciliyeti: gecikmiş → negatif, ≤3 gün → uyarı, aksi → nötr.
  *  `status` verilirse ve görev kapanmışsa (Tamamlandı=4 / İptal=0) aciliyet YOKTUR:
  *  tamamlanmış görevde "223 gün gecikti" kırmızısı kullanıcıyı yanıltıyordu. */
