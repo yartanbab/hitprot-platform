@@ -237,7 +237,7 @@ export function TaskMetadataGridV3({
                         : due.hint && <span className={`-mt-0.5 text-[10.5px] font-semibold ${due.tone}`}>{due.hint}</span>}
                 </Cell>
 
-                {/* 4 — İlerleme (kontrol listesi tamamlanma oranı) */}
+                {/* 4 — İlerleme (bkz. taskProgress) */}
                 <Cell label="İlerleme">
                     <div className="flex flex-col gap-1.5 pt-[5px]">
                         <div className="flex items-baseline justify-between">

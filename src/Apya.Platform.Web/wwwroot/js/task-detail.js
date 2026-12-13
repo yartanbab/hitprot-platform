@@ -1,17 +1,17 @@
 import { j as e, r as p, b as Me } from "./react-vendor-D7YDiBbi.js";
-import { t as xe, n as F, E as bs, e as ys, R as gs, m as Da, I as vs, a as js } from "./index-DgpuJ91w.js";
-import { D as zt, g as Lt, d as Pt, B as re, I as We, M as Ns } from "./Dialog-BHF0cPzq.js";
+import { t as xe, n as F, E as fs, e as hs, R as bs, m as Ta, I as ys, a as gs } from "./index-DgpuJ91w.js";
+import { D as zt, g as Lt, d as Pt, B as re, I as We, M as vs } from "./Dialog-BHF0cPzq.js";
 import { a as ut } from "./QueryProvider-D2Hvqdr9.js";
 import { u as H, a as ie, b as ae } from "./query-vendor-Db2mwxYI.js";
-import { C as Sa } from "./Combobox-BsuZ2Fmj.js";
-import { U as Kt, u as $a } from "./useDirtyGuard-CS9NJSLR.js";
-import { i as et, a as tt, s as ge, p as bt, d as Pa, b as Ht, R as Ea, c as Re, e as ws, f as ks, g as Cs, P as Ts } from "./RichTextEditorV3-COPhqVyn.js";
-import { r as Ds } from "./httpClient-BNoyY5yK.js";
+import { C as Da } from "./Combobox-BsuZ2Fmj.js";
+import { U as Kt, u as Sa } from "./useDirtyGuard-CS9NJSLR.js";
+import { i as et, a as tt, s as ge, p as bt, d as $a, b as Qt, R as Pa, c as Re, e as js, f as Ns, g as ws, P as ks, t as Cs } from "./RichTextEditorV3-GCq8NsPv.js";
+import { r as Ts } from "./httpClient-BNoyY5yK.js";
 import { S as Ce } from "./Skeleton-0zr_K-5W.js";
-import { R as Ie, T as Fe, P as Ae, C as ze, A as Ss, a as Mt, D as $s, b as Ps, c as Es, d as Bs, e as Is } from "./ui-vendor-UYevF8mE.js";
-import { d as Ba } from "./draggableActivation-Ybw9Upbh.js";
-import { i as Fs } from "./dataChanged-CDwwWMH8.js";
-function As({
+import { R as Ie, T as Fe, P as Ae, C as ze, A as Ds, a as Mt, D as Ss, b as $s, c as Ps, d as Es, e as Bs } from "./ui-vendor-UYevF8mE.js";
+import { d as Ea } from "./draggableActivation-Ybw9Upbh.js";
+import { i as Is } from "./dataChanged-CDwwWMH8.js";
+function Fs({
   open: t,
   onRequestClose: s,
   fullscreen: a,
@@ -48,7 +48,7 @@ function As({
     }
   );
 }
-function zs({ title: t, header: s, footer: a, children: r }) {
+function As({ title: t, header: s, footer: a, children: r }) {
   return /* @__PURE__ */ e.jsx(
     "div",
     {
@@ -62,7 +62,7 @@ function zs({ title: t, header: s, footer: a, children: r }) {
     }
   );
 }
-function Ls({ isPrivate: t }) {
+function zs({ isPrivate: t }) {
   return t ? /* @__PURE__ */ e.jsxs(
     "span",
     {
@@ -87,7 +87,7 @@ const Et = {
   3: { text: "Yüksek", variant: "warning" },
   4: { text: "Kritik", variant: "negative" }
 };
-function Ks({
+function Ls({
   task: t,
   canDelete: s,
   onClose: a,
@@ -124,7 +124,7 @@ function Ks({
       /* @__PURE__ */ e.jsxs("div", { className: "mt-2 flex flex-wrap items-center gap-2", children: [
         /* @__PURE__ */ e.jsx(Pt, { variant: u.variant, children: u.text }),
         /* @__PURE__ */ e.jsx(Pt, { variant: b.variant, children: b.text }),
-        /* @__PURE__ */ e.jsx(Ls, { isPrivate: t == null ? void 0 : t.isPrivate })
+        /* @__PURE__ */ e.jsx(zs, { isPrivate: t == null ? void 0 : t.isPrivate })
       ] })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-none items-center gap-1", children: [
@@ -233,9 +233,9 @@ function Ks({
     ] })
   ] }) });
 }
-const Ms = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : null;
-function Rs({ lastSavedAt: t, isDirty: s, isSaving: a, onCancel: r, onSave: o }) {
-  const i = Ms(t);
+const Ks = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : null;
+function Ms({ lastSavedAt: t, isDirty: s, isSaving: a, onCancel: r, onSave: o }) {
+  const i = Ks(t);
   return /* @__PURE__ */ e.jsx("footer", { className: "flex-none border-t border-subtle px-[var(--apya-space-5)] py-[var(--apya-space-3)]", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx("span", { className: "truncate text-[13px] text-text-tertiary", children: i ? `Son kayıt: ${i}` : " " }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-none items-center gap-2", children: [
@@ -254,7 +254,7 @@ function Rs({ lastSavedAt: t, isDirty: s, isSaving: a, onCancel: r, onSave: o })
     ] })
   ] }) });
 }
-const Wt = "block h-10 w-full rounded-md border border-default bg-surface-base px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus", qs = "block w-full rounded-md border border-default bg-surface-base px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus";
+const Ht = "block h-10 w-full rounded-md border border-default bg-surface-base px-3 text-sm text-text-primary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus", Rs = "block w-full rounded-md border border-default bg-surface-base px-3 py-2 text-sm text-text-primary placeholder:text-text-tertiary focus-visible:outline-none focus-visible:shadow-focus focus-visible:border-focus";
 function Ne({ label: t, htmlFor: s, error: a, children: r }) {
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx("label", { htmlFor: s, className: "mb-1 block text-[13px] font-medium text-text-secondary", children: t }),
@@ -262,7 +262,7 @@ function Ne({ label: t, htmlFor: s, error: a, children: r }) {
     a && /* @__PURE__ */ e.jsx("p", { className: "mt-1 text-[13px] text-text-negative", children: a })
   ] });
 }
-function Gs({ value: t, onChange: s }) {
+function qs({ value: t, onChange: s }) {
   const [a, r] = p.useState(""), o = () => {
     const i = a.trim();
     i && !t.includes(i) && s([...t, i]), r("");
@@ -295,7 +295,7 @@ function Gs({ value: t, onChange: s }) {
     )
   ] });
 }
-function Ys({
+function Gs({
   values: t,
   errors: s,
   onFieldChange: a,
@@ -319,7 +319,7 @@ function Ys({
           id: "task-status",
           value: t.status,
           onChange: (i) => a("status", Number(i.target.value)),
-          className: Wt,
+          className: Ht,
           children: Object.entries(Et).map(([i, n]) => /* @__PURE__ */ e.jsx("option", { value: i, children: n.text }, i))
         }
       ) }),
@@ -329,13 +329,13 @@ function Ys({
           id: "task-priority",
           value: t.priority,
           onChange: (i) => a("priority", Number(i.target.value)),
-          className: Wt,
+          className: Ht,
           children: Object.entries(Bt).map(([i, n]) => /* @__PURE__ */ e.jsx("option", { value: i, children: n.text }, i))
         }
       ) })
     ] }),
     /* @__PURE__ */ e.jsx(Ne, { label: "Atanan", htmlFor: "task-assignee", children: /* @__PURE__ */ e.jsx(
-      Sa,
+      Da,
       {
         id: "task-assignee",
         options: r,
@@ -367,7 +367,7 @@ function Ys({
         }
       ) })
     ] }),
-    /* @__PURE__ */ e.jsx(Ne, { label: "Etiketler", htmlFor: "task-tags-input", children: /* @__PURE__ */ e.jsx(Gs, { value: t.tagNames, onChange: (i) => a("tagNames", i) }) }),
+    /* @__PURE__ */ e.jsx(Ne, { label: "Etiketler", htmlFor: "task-tags-input", children: /* @__PURE__ */ e.jsx(qs, { value: t.tagNames, onChange: (i) => a("tagNames", i) }) }),
     /* @__PURE__ */ e.jsx(Ne, { label: "Açıklama", htmlFor: "task-description", children: /* @__PURE__ */ e.jsx(
       "textarea",
       {
@@ -375,32 +375,32 @@ function Ys({
         rows: 5,
         value: t.description,
         onChange: (i) => a("description", i.target.value),
-        className: qs
+        className: Rs
       }
     ) })
   ] });
 }
-const Jt = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
+const Wt = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
 function Ve({ label: t, value: s }) {
   return /* @__PURE__ */ e.jsxs("div", { children: [
     /* @__PURE__ */ e.jsx("dt", { className: "text-[13px] text-text-tertiary", children: t }),
     /* @__PURE__ */ e.jsx("dd", { className: "mt-0.5 text-text-primary", children: s ?? "—" })
   ] });
 }
-function _s({ task: t, creatorName: s, lastModifierName: a }) {
+function Ys({ task: t, creatorName: s, lastModifierName: a }) {
   return /* @__PURE__ */ e.jsxs("aside", { className: "space-y-[var(--apya-space-4)] rounded-[var(--apya-radius-lg)] border border-subtle bg-surface-sunken p-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx("h3", { className: "text-[13px] font-semibold text-text-secondary", children: "Detaylar" }),
     /* @__PURE__ */ e.jsxs("dl", { className: "space-y-3 text-sm", children: [
       /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturan", value: s }),
-      /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturulma zamanı", value: Jt(t.creationTime) }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Oluşturulma zamanı", value: Wt(t.creationTime) }),
       /* @__PURE__ */ e.jsx(Ve, { label: "Güncelleyen", value: a }),
-      /* @__PURE__ */ e.jsx(Ve, { label: "Son güncelleme zamanı", value: Jt(t.lastModificationTime) }),
+      /* @__PURE__ */ e.jsx(Ve, { label: "Son güncelleme zamanı", value: Wt(t.lastModificationTime) }),
       /* @__PURE__ */ e.jsx(Ve, { label: "Proje", value: t.projectName })
     ] })
   ] });
 }
-const Us = "group relative flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus", Vs = "border-brand-500 text-text-primary";
-function Os({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: o }) {
+const _s = "group relative flex shrink-0 items-center gap-2 whitespace-nowrap border-b-2 border-transparent px-3 py-2.5 text-sm font-medium text-text-secondary hover:text-text-primary focus-visible:outline-none focus-visible:shadow-focus", Us = "border-brand-500 text-text-primary";
+function Vs({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: o }) {
   const i = p.useRef(/* @__PURE__ */ new Map()), n = (d) => {
     var u;
     a(d.code), (u = i.current.get(d.code)) == null || u.focus();
@@ -424,7 +424,7 @@ function Os({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: 
           tabIndex: b ? 0 : -1,
           onClick: () => a(d.code),
           onKeyDown: (f) => l(f, u),
-          className: `${Us} ${b ? Vs : ""}`,
+          className: `${_s} ${b ? Us : ""}`,
           children: [
             /* @__PURE__ */ e.jsx("i", { className: `fa ${d.icon}`, "aria-hidden": "true" }),
             d.title
@@ -447,14 +447,14 @@ function Os({ tabs: t, activeCode: s, onSelect: a, onOpenPicker: r, pickerOpen: 
     )
   ] });
 }
-const Qs = {
+const Os = {
   gorev: "Görev",
   iletisim: "İletişim",
   gecmis: "Geçmiş",
   finans: "Finans",
   ileri: "İleri Özellikler"
 };
-function Hs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
+function Qs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
   const [o, i] = p.useState(""), n = p.useMemo(() => {
     const l = o.trim().toLocaleLowerCase("tr-TR"), d = l ? t.filter((b) => b.title.toLocaleLowerCase("tr-TR").includes(l)) : t, u = /* @__PURE__ */ new Map();
     return d.forEach((b) => {
@@ -482,7 +482,7 @@ function Hs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
         /* @__PURE__ */ e.jsxs("div", { className: "mt-2 max-h-80 overflow-y-auto", children: [
           n.size === 0 && /* @__PURE__ */ e.jsx("p", { className: "px-2 py-3 text-sm text-text-tertiary", children: "Sonuç bulunamadı." }),
           [...n.entries()].map(([l, d]) => /* @__PURE__ */ e.jsxs("div", { className: "mb-2", children: [
-            /* @__PURE__ */ e.jsx("p", { className: "px-2 py-1 text-[11px] font-semibold uppercase text-text-tertiary", children: Qs[l] ?? l }),
+            /* @__PURE__ */ e.jsx("p", { className: "px-2 py-1 text-[11px] font-semibold uppercase text-text-tertiary", children: Os[l] ?? l }),
             d.map((u) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2 rounded-md px-2 py-1.5 hover:bg-surface-raised", children: [
               /* @__PURE__ */ e.jsx("i", { className: `fa ${u.icon} w-4 text-text-tertiary`, "aria-hidden": "true" }),
               /* @__PURE__ */ e.jsx("span", { className: "flex-1 truncate text-sm text-text-primary", children: u.title }),
@@ -514,7 +514,7 @@ function Hs({ entries: t, onAdd: s, onRemove: a, busyCode: r }) {
     }
   );
 }
-function Ws({ trail: t = [], current: s, onNavigate: a }) {
+function Hs({ trail: t = [], current: s, onNavigate: a }) {
   return t.length === 0 ? null : /* @__PURE__ */ e.jsxs("nav", { "aria-label": "Görev gezinme yolu", className: "flex items-center gap-1.5 text-sm text-text-secondary", children: [
     t.map((r) => /* @__PURE__ */ e.jsxs(Me.Fragment, { children: [
       /* @__PURE__ */ e.jsx(
@@ -531,7 +531,7 @@ function Ws({ trail: t = [], current: s, onNavigate: a }) {
     /* @__PURE__ */ e.jsx("span", { className: "font-medium text-text-primary", children: s.title })
   ] });
 }
-function Js(t) {
+function Ws(t) {
   var r, o, i;
   const s = (i = (o = (r = window == null ? void 0 : window.apya) == null ? void 0 : r.platform) == null ? void 0 : o.tasks) == null ? void 0 : i.task;
   if (!s) return Promise.reject(new Error("ABP görev servisi yüklenmedi."));
@@ -545,7 +545,7 @@ function Js(t) {
 function Rt(t) {
   return H({
     queryKey: ["task-detail", t],
-    queryFn: () => Js(t),
+    queryFn: () => Ws(t),
     enabled: !!t,
     /* Detay düzenlenebilir canlı kayıt: kanban, liste ve proje konsolu aynı
        görevi React Query dışından değiştiriyor. Her açılışta (modal yeni
@@ -563,21 +563,21 @@ function ne(t) {
   var s, a, r;
   return !!((r = (a = (s = window == null ? void 0 : window.abp) == null ? void 0 : s.auth) == null ? void 0 : a.isGranted) != null && r.call(a, t));
 }
-const Zs = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, qt = "task";
-function Ia() {
+const Js = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i, qt = "task";
+function Ba() {
   if (typeof window > "u") return null;
   const t = new URLSearchParams(window.location.search).get(qt);
-  return t && Zs.test(t) ? t : null;
+  return t && Js.test(t) ? t : null;
 }
 function Gt() {
   if (typeof window > "u") return;
   const t = new URL(window.location.href);
   t.searchParams.delete(qt), window.history.replaceState(null, "", t.pathname + t.search + t.hash);
 }
-function Fa(t, s) {
+function Ia(t, s) {
   const a = p.useRef(s);
   a.current = s, p.useEffect(() => {
-    if (!t || Ia() === t) return;
+    if (!t || Ba() === t) return;
     const r = new URL(window.location.href);
     r.searchParams.set(qt, t), window.history.pushState({ apyaTask: t }, "", r.pathname + r.search + r.hash);
   }, [t]), p.useEffect(() => {
@@ -588,7 +588,7 @@ function Fa(t, s) {
     return window.addEventListener("popstate", r), () => window.removeEventListener("popstate", r);
   }, []);
 }
-const Xs = {
+const Zs = {
   title: "",
   description: "",
   startDate: "",
@@ -606,7 +606,7 @@ const Xs = {
   budgetLineId: null,
   plannedAmount: null
 };
-function Zt(t) {
+function Jt(t) {
   return t ? {
     title: t.title ?? "",
     description: t.description ?? "",
@@ -625,19 +625,19 @@ function Zt(t) {
     sprint: t.sprint ?? "",
     budgetLineId: t.budgetLineId ?? null,
     plannedAmount: t.plannedAmount ?? null
-  } : Xs;
+  } : Zs;
 }
-const Aa = (t, s) => JSON.stringify(t) === JSON.stringify(s);
-function Xt(t, s, a) {
+const Fa = (t, s) => JSON.stringify(t) === JSON.stringify(s);
+function Zt(t, s, a) {
   const r = {};
-  for (const o of Object.keys(a)) r[o] = Aa(t[o], s[o]) ? a[o] : t[o];
+  for (const o of Object.keys(a)) r[o] = Fa(t[o], s[o]) ? a[o] : t[o];
   return r;
 }
-function za(t) {
-  const [s, a] = p.useState(t == null ? void 0 : t.id), r = p.useMemo(() => Zt(t), [t]), [o, i] = p.useState(r), [n, l] = p.useState(r), [d, u] = p.useState({});
-  if ((t == null ? void 0 : t.id) !== s || r !== o && !Aa(r, o)) {
+function Aa(t) {
+  const [s, a] = p.useState(t == null ? void 0 : t.id), r = p.useMemo(() => Jt(t), [t]), [o, i] = p.useState(r), [n, l] = p.useState(r), [d, u] = p.useState({});
+  if ((t == null ? void 0 : t.id) !== s || r !== o && !Fa(r, o)) {
     const y = (t == null ? void 0 : t.id) !== void 0 && t.id === s;
-    a(t == null ? void 0 : t.id), i(r), l(y ? Xt(n, o, r) : r), y || u({});
+    a(t == null ? void 0 : t.id), i(r), l(y ? Zt(n, o, r) : r), y || u({});
   }
   const b = p.useCallback((y, N) => {
     l((c) => ({ ...c, [y]: N })), u((c) => {
@@ -679,27 +679,27 @@ function za(t) {
     l(r), u({});
   }, [r]), j = p.useCallback((y, N) => {
     if (!N) return;
-    const c = Zt(N);
-    l((g) => Xt(g, y, c));
+    const c = Jt(N);
+    l((g) => Zt(g, y, c));
   }, []);
   return { values: n, setField: b, isDirty: f, errors: d, validate: x, toUpdateDto: h, reset: m, commitSaved: j };
 }
-function ea(t) {
+function Xt(t) {
   return [t.name, t.surname].filter(Boolean).join(" ") || t.userName;
 }
-function er() {
+function Xs() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t ? Promise.resolve(t.getUsersLookup()) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function La() {
+function za() {
   var o;
   const t = H({
     queryKey: ["task-detail", "users-lookup"],
-    queryFn: er,
+    queryFn: Xs,
     staleTime: 3e5,
     retry: !1
-  }), s = ((o = t.data) == null ? void 0 : o.items) ?? [], a = s.map((i) => ({ value: i.id, label: ea(i) })), r = new Map(s.map((i) => [i.id, ea(i)]));
+  }), s = ((o = t.data) == null ? void 0 : o.items) ?? [], a = s.map((i) => ({ value: i.id, label: Xt(i) })), r = new Map(s.map((i) => [i.id, Xt(i)]));
   return { options: a, nameById: r, isLoading: t.isLoading };
 }
 function It() {
@@ -707,14 +707,14 @@ function It() {
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function tr(t) {
+function er(t) {
   const s = It();
   return s ? Promise.resolve(s.getFeatureAssignments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Ka(t) {
+function La(t) {
   const s = ie(), a = ["task-features", t], r = H({
     queryKey: a,
-    queryFn: () => tr(t),
+    queryFn: () => er(t),
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
@@ -745,7 +745,7 @@ function Ze(t) {
     canDelete: a && ne("Platform.Tasks.Delete")
   };
 }
-const Ma = "rounded-2xl border border-subtle bg-surface-base shadow-xs", Te = `${Ma} overflow-hidden`;
+const Ka = "rounded-2xl border border-subtle bg-surface-base shadow-xs", Te = `${Ka} overflow-hidden`;
 function Xe({ title: t, badge: s, action: a }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 px-4 py-3.5 border-b border-subtle", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 min-w-0", children: [
@@ -755,7 +755,7 @@ function Xe({ title: t, badge: s, action: a }) {
     a
   ] });
 }
-function Ra({ children: t, tone: s = "positive" }) {
+function Ma({ children: t, tone: s = "positive" }) {
   const a = s === "positive" ? "bg-success-subtle text-success" : "bg-neutral-subtle text-text-secondary";
   return /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center h-[22px] px-[9px] rounded-full font-mono text-[11px] font-bold ${a}`, children: t });
 }
@@ -787,14 +787,14 @@ const Ge = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: 
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(t)) : "";
-function qa(t) {
+function Ra(t) {
   return t ? t < 1024 ? `${t} B` : t < 1024 * 1024 ? `${Math.round(t / 1024)} KB` : `${(t / 1024 / 1024).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : "0 KB";
 }
 function vt(t) {
   const s = Math.max(0, Math.floor(t || 0)), a = Math.floor(s / 3600), r = Math.floor(s % 3600 / 60);
   return !a && !r ? `${s}sn` : a ? r ? `${a}s ${r}dk` : `${a}s` : `${r}dk`;
 }
-function ar(t) {
+function tr(t) {
   const s = Math.max(0, Math.floor(t || 0)), a = (r) => String(r).padStart(2, "0");
   return `${a(Math.floor(s / 3600))}:${a(Math.floor(s / 60) % 60)}:${a(s % 60)}`;
 }
@@ -806,13 +806,13 @@ const ke = {
   code: { icon: "fa-file-code", bg: "bg-success-subtle", fg: "text-success" },
   zip: { icon: "fa-file-zipper", bg: "bg-warning-subtle", fg: "text-warning" },
   other: { icon: "fa-file", bg: "bg-neutral-subtle", fg: "text-text-secondary" }
-}, ta = (t = "") => Ga(t) === ke.image;
-function Ga(t = "") {
+}, ea = (t = "") => qa(t) === ke.image;
+function qa(t = "") {
   var a;
   const s = ((a = t.split(".").pop()) == null ? void 0 : a.toLowerCase()) ?? "";
   return s === "pdf" ? ke.pdf : ["png", "jpg", "jpeg", "gif", "webp", "svg", "bmp"].includes(s) ? ke.image : ["doc", "docx", "odt", "rtf", "txt"].includes(s) ? ke.doc : ["xls", "xlsx", "csv", "ods"].includes(s) ? ke.sheet : ["json", "js", "ts", "cs", "xml", "yml", "yaml", "sql"].includes(s) ? ke.code : ["zip", "rar", "7z", "tar", "gz"].includes(s) ? ke.zip : ke.other;
 }
-function sr({ taskId: t, task: s, onOpenSubtask: a }) {
+function ar({ taskId: t, task: s, onOpenSubtask: a }) {
   const [r, o] = p.useState(""), [i, n] = p.useState(!1), l = ie(), d = (s == null ? void 0 : s.subTasks) ?? [], u = d.filter((h) => h.status === 4).length, b = () => l.invalidateQueries({ queryKey: ["task-detail", t] }), f = async () => {
     const h = r.trim();
     if (h) {
@@ -842,7 +842,7 @@ function sr({ taskId: t, task: s, onOpenSubtask: a }) {
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 flex-wrap", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3", children: [
         /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[14px] font-bold text-text-primary", children: "Alt görevler" }),
-        d.length > 0 && /* @__PURE__ */ e.jsxs(Ra, { children: [
+        d.length > 0 && /* @__PURE__ */ e.jsxs(Ma, { children: [
           u,
           "/",
           d.length
@@ -916,19 +916,19 @@ function sr({ taskId: t, task: s, onOpenSubtask: a }) {
     d.length === 0 && /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Henüz alt görev yok." })
   ] });
 }
-function Ya() {
+function Ga() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function rr(t) {
-  const s = Ya();
+function sr(t) {
+  const s = Ga();
   return s ? Promise.resolve(s.getAttachments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-async function nr(t, s) {
+async function rr(t, s) {
   const a = new FormData();
   a.append("file", s);
-  const r = {}, o = Ds();
+  const r = {}, o = Ts();
   o && (r.RequestVerificationToken = o);
   const i = await fetch(`/api/tasks/attachments/upload/${t}`, {
     method: "POST",
@@ -948,16 +948,16 @@ async function nr(t, s) {
 function gt(t, { enabled: s = !0 } = {}) {
   const a = ie(), r = ["task-attachments", t], o = H({
     queryKey: r,
-    queryFn: () => rr(t),
+    queryFn: () => sr(t),
     enabled: !!t && s,
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
   }), i = () => a.invalidateQueries({ queryKey: r }), n = ae({
-    mutationFn: (d) => nr(t, d),
+    mutationFn: (d) => rr(t, d),
     onSuccess: i
   }), l = ae({
-    mutationFn: (d) => Promise.resolve(Ya().deleteAttachment(d)),
+    mutationFn: (d) => Promise.resolve(Ga().deleteAttachment(d)),
     onSuccess: i
   });
   return {
@@ -968,7 +968,7 @@ function gt(t, { enabled: s = !0 } = {}) {
     isUploading: n.isPending
   };
 }
-function ir({ taskId: t, readOnly: s = !1 }) {
+function nr({ taskId: t, readOnly: s = !1 }) {
   var y, N;
   const { attachments: a, upload: r, remove: o, isUploading: i } = gt(t), n = ie(), l = p.useRef(null), [d, u] = p.useState(!1), b = ne("Platform.Tasks.ShareExternally"), f = (N = (y = window == null ? void 0 : window.abp) == null ? void 0 : y.currentUser) == null ? void 0 : N.id, x = (c) => !s || ne("Platform.Tasks.Edit") && !!f && c.creatorId === f, h = async (c, g) => {
     try {
@@ -1008,7 +1008,7 @@ function ir({ taskId: t, readOnly: s = !1 }) {
       }
     ),
     a.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Henüz dosya yüklenmemiş." }) : /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fill,minmax(210px,1fr))] gap-3", children: a.map((c) => {
-      const g = Ga(c.fileName);
+      const g = qa(c.fileName);
       return /* @__PURE__ */ e.jsxs(
         "div",
         {
@@ -1018,7 +1018,7 @@ function ir({ taskId: t, readOnly: s = !1 }) {
               /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[38px] w-[38px] rounded-[10px] ${g.bg} ${g.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${g.icon} text-[15px]` }) }),
               /* @__PURE__ */ e.jsxs("div", { className: "min-w-0 flex-1", children: [
                 /* @__PURE__ */ e.jsx("div", { className: "truncate text-[12.5px] font-bold text-text-primary", title: c.fileName, children: c.fileName }),
-                /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: qa(c.fileSize) })
+                /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: Ra(c.fileSize) })
               ] })
             ] }),
             b && !c.isGuestUpload && /* @__PURE__ */ e.jsxs("label", { className: "flex items-center gap-1.5 text-[11px] text-text-tertiary cursor-pointer", children: [
@@ -1104,14 +1104,14 @@ function dt() {
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function lr(t) {
+function ir(t) {
   const s = dt();
   return s ? Promise.resolve(s.getChecklistItems(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
 function Yt(t) {
   const s = ie(), a = ["task-checklist", t], r = H({
     queryKey: a,
-    queryFn: () => lr(t),
+    queryFn: () => ir(t),
     enabled: !!t,
     staleTime: 3e4,
     /* toggleChecklistItem ters çevirir; bayat gösterim yanlış yöne yazar (proje
@@ -1136,7 +1136,7 @@ function Yt(t) {
     removeItem: l.mutateAsync
   };
 }
-function or({ taskId: t, readOnly: s = !1 }) {
+function lr({ taskId: t, readOnly: s = !1 }) {
   const { items: a, isLoading: r, addItem: o, toggleItem: i, removeItem: n } = Yt(t), [l, d] = p.useState(""), u = a.filter((x) => x.isDone).length, b = a.length ? Math.round(u / a.length * 100) : 0, f = async () => {
     const x = l.trim();
     if (!(!x || !t)) {
@@ -1215,7 +1215,7 @@ function or({ taskId: t, readOnly: s = !1 }) {
     ] })
   ] });
 }
-function cr({ taskId: t, task: s }) {
+function or({ taskId: t, task: s }) {
   const [a, r] = p.useState(""), [o, i] = p.useState(null), [n, l] = p.useState(""), [d, u] = p.useState(!1), b = ie(), f = (s == null ? void 0 : s.comments) ?? [], x = async (m) => {
     var j, y, N;
     if (m == null || m.preventDefault(), !(!a.trim() || d)) {
@@ -1313,7 +1313,7 @@ function jt() {
   var t, s, a;
   return ((a = (s = (t = window == null ? void 0 : window.apya) == null ? void 0 : t.platform) == null ? void 0 : s.tasks) == null ? void 0 : a.taskShare) ?? null;
 }
-function dr(t) {
+function cr(t) {
   const s = ie(), a = ["task-share-links", t], r = H({
     queryKey: a,
     queryFn: () => {
@@ -1343,7 +1343,7 @@ function dr(t) {
     isCreating: i.isPending
   };
 }
-const aa = {
+const ta = {
   recipientName: "",
   recipientEmail: "",
   lifetimeDays: 14,
@@ -1351,11 +1351,11 @@ const aa = {
   allowUpload: !0,
   allowDownload: !0
 };
-function xr(t) {
+function dr(t) {
   return t ? new Date(t).toLocaleDateString("tr-TR") : "—";
 }
-function ur({ taskId: t }) {
-  const { links: s, isPending: a, create: r, revoke: o, isCreating: i } = dr(t), [n, l] = p.useState(aa), [d, u] = p.useState(null);
+function xr({ taskId: t }) {
+  const { links: s, isPending: a, create: r, revoke: o, isCreating: i } = cr(t), [n, l] = p.useState(ta), [d, u] = p.useState(null);
   if (!ne("Platform.Tasks.ShareExternally"))
     return /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Görevi ekip dışıyla paylaşma yetkiniz yok." });
   const f = (y) => (N) => {
@@ -1371,7 +1371,7 @@ function ur({ taskId: t }) {
           recipientEmail: n.recipientEmail.trim() || null,
           lifetimeDays: Number(n.lifetimeDays) || 14
         });
-        u(N), l(aa);
+        u(N), l(ta);
       } catch (N) {
         F(N, "Paylaşım linki üretilemedi.");
       }
@@ -1497,7 +1497,7 @@ function ur({ taskId: t }) {
               ] }) : null
             ] }),
             /* @__PURE__ */ e.jsxs("div", { className: "text-[11.5px] text-text-tertiary", children: [
-              y.isActive ? `${xr(y.expiresAt)} tarihine kadar geçerli` : y.revokedAt ? "İptal edildi" : "Süresi doldu",
+              y.isActive ? `${dr(y.expiresAt)} tarihine kadar geçerli` : y.revokedAt ? "İptal edildi" : "Süresi doldu",
               " · ",
               y.accessCount,
               " erişim",
@@ -1521,7 +1521,7 @@ function ur({ taskId: t }) {
     )) })
   ] });
 }
-function mr({ task: t }) {
+function ur({ task: t }) {
   var a;
   const s = [];
   return t != null && t.creationTime && s.push({
@@ -1576,7 +1576,7 @@ const Be = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(t)) : null;
-function pr({ label: t, value: s, hint: a }) {
+function mr({ label: t, value: s, hint: a }) {
   return /* @__PURE__ */ e.jsxs("div", { className: "flex items-start justify-between gap-4 px-3.5 py-3", children: [
     /* @__PURE__ */ e.jsx("span", { className: "shrink-0 text-[12.5px] font-semibold text-text-secondary", children: t }),
     /* @__PURE__ */ e.jsxs("span", { className: "min-w-0 text-right", children: [
@@ -1585,7 +1585,7 @@ function pr({ label: t, value: s, hint: a }) {
     ] })
   ] });
 }
-function fr(t, s) {
+function pr(t, s) {
   return H({
     queryKey: ["task-history", t, s ?? null],
     queryFn: () => {
@@ -1597,7 +1597,7 @@ function fr(t, s) {
     meta: { persist: !1 }
   });
 }
-function hr({ entry: t }) {
+function fr({ entry: t }) {
   return /* @__PURE__ */ e.jsxs("li", { className: "flex flex-col gap-1 px-3.5 py-3", children: [
     /* @__PURE__ */ e.jsxs("span", { className: "text-[12px] text-text-tertiary", children: [
       /* @__PURE__ */ e.jsx("span", { className: "font-mono", children: Be(t.changeTime) }),
@@ -1616,11 +1616,11 @@ function hr({ entry: t }) {
     ] }, a))
   ] });
 }
-function br({ task: t = {}, nameById: s }) {
+function hr({ task: t = {}, nameById: s }) {
   const a = (n) => {
     var l;
     return n && ((l = s == null ? void 0 : s.get) == null ? void 0 : l.call(s, n)) || null;
-  }, r = fr(t.id, t.lastModificationTime), o = r.data ?? [], i = [
+  }, r = pr(t.id, t.lastModificationTime), o = r.data ?? [], i = [
     { label: "Görev kodu", value: t.code || "—" },
     {
       label: "Oluşturulma",
@@ -1645,7 +1645,7 @@ function br({ task: t = {}, nameById: s }) {
         /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-clock-rotate-left text-[13px] text-text-tertiary" }),
         /* @__PURE__ */ e.jsx("h2", { className: "m-0 text-[13.5px] font-bold text-text-primary", children: "Kayıt bilgileri" })
       ] }),
-      /* @__PURE__ */ e.jsx("div", { className: "divide-y divide-subtle", children: i.map((n) => /* @__PURE__ */ e.jsx(pr, { ...n }, n.label)) })
+      /* @__PURE__ */ e.jsx("div", { className: "divide-y divide-subtle", children: i.map((n) => /* @__PURE__ */ e.jsx(mr, { ...n }, n.label)) })
     ] }),
     /* @__PURE__ */ e.jsxs("div", { className: "overflow-hidden rounded-2xl border border-subtle bg-surface-base shadow-xs", children: [
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 px-3.5 py-3 border-b border-subtle bg-surface-raised", children: [
@@ -1655,20 +1655,20 @@ function br({ task: t = {}, nameById: s }) {
       r.isPending && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Yükleniyor…" }),
       r.isError && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Geçmiş yüklenemedi." }),
       r.isSuccess && !o.length && /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-3 text-[12.5px] text-text-tertiary", children: "Henüz kayıtlı değişiklik yok." }),
-      o.length > 0 && /* @__PURE__ */ e.jsx("ul", { className: "m-0 p-0 list-none divide-y divide-subtle", children: o.map((n, l) => /* @__PURE__ */ e.jsx(hr, { entry: n }, l)) })
+      o.length > 0 && /* @__PURE__ */ e.jsx("ul", { className: "m-0 p-0 list-none divide-y divide-subtle", children: o.map((n, l) => /* @__PURE__ */ e.jsx(fr, { entry: n }, l)) })
     ] })
   ] });
 }
-function yr(t) {
+function br(t) {
   var a, r, o;
   const s = (o = (r = (a = window == null ? void 0 : window.apya) == null ? void 0 : a.platform) == null ? void 0 : r.projectBudgets) == null ? void 0 : o.projectBudget;
   return s != null && s.getRecordFormLookup ? Promise.resolve(s.getRecordFormLookup(t)) : Promise.reject(new Error("Bütçe servisi yüklenmedi."));
 }
-function gr(t) {
+function yr(t) {
   var o;
   const s = ne("Platform.Projects.ViewBudget"), a = H({
     queryKey: ["task-detail", "budget-lines", t],
-    queryFn: () => yr(t),
+    queryFn: () => br(t),
     enabled: !!t && s,
     staleTime: 6e4,
     retry: !1
@@ -1694,9 +1694,9 @@ function ft(t, s = {}) {
     n != null && n !== "" && r.append(i, n);
   }), `${a}Documents/Matching?${r.toString()}`;
 }
-const _a = () => ne("Platform.Documents"), vr = () => ne("Platform.Documents.ManageMeta");
-function jr(t) {
-  const s = !!t && _a(), a = H({
+const Ya = () => ne("Platform.Documents"), gr = () => ne("Platform.Documents.ManageMeta");
+function vr(t) {
+  const s = !!t && Ya(), a = H({
     queryKey: ["task-detail", "expense-matches", t],
     queryFn: () => pt({ url: ft("Matches", { projectId: t }), type: "GET" }),
     enabled: s,
@@ -1708,18 +1708,18 @@ function jr(t) {
     r.has(o.expenseId) || r.set(o.expenseId, []), r.get(o.expenseId).push(o);
   }), { byExpense: r, enabled: s, isLoading: a.isLoading };
 }
-function Nr(t, s) {
+function jr(t, s) {
   const a = H({
     queryKey: ["task-detail", "expense-candidates", t],
     queryFn: () => pt({ url: ft("Candidates", { expenseId: t }), type: "GET" }),
-    enabled: !!t && s && _a(),
+    enabled: !!t && s && Ya(),
     staleTime: 3e4,
     meta: { persist: !1 },
     retry: !1
   });
   return { candidates: a.data ?? [], isLoading: a.isLoading };
 }
-function wr(t) {
+function Nr(t) {
   const s = ie(), a = (i) => {
     s.invalidateQueries({ queryKey: ["task-detail", "expense-matches", t] }), s.invalidateQueries({ queryKey: ["task-detail", "expense-candidates", i] });
   }, r = ae({
@@ -1736,11 +1736,11 @@ function wr(t) {
   });
   return { link: r, unlink: o, isBusy: r.isPending || o.isPending };
 }
-function kr(t) {
+function wr(t) {
   return t == null ? "—" : new Intl.NumberFormat("tr-TR", { style: "currency", currency: "TRY", minimumFractionDigits: 2 }).format(t);
 }
-function Cr({ expenseId: t, projectId: s, matches: a }) {
-  const { candidates: r, isLoading: o } = Nr(t, !0), { link: i, unlink: n, isBusy: l } = wr(s), d = vr(), u = new Set(a.map((f) => f.documentFileId)), b = r.filter((f) => !u.has(f.documentFileId));
+function kr({ expenseId: t, projectId: s, matches: a }) {
+  const { candidates: r, isLoading: o } = jr(t, !0), { link: i, unlink: n, isBusy: l } = Nr(s), d = gr(), u = new Set(a.map((f) => f.documentFileId)), b = r.filter((f) => !u.has(f.documentFileId));
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-3 px-4 pb-3.5 pt-1 bg-surface-raised", children: [
     a.length > 0 && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Bağlı evraklar" }),
@@ -1775,7 +1775,7 @@ function Cr({ expenseId: t, projectId: s, matches: a }) {
         /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-file-lines text-[11px] text-text-tertiary" }),
         /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12px] text-text-primary", children: f.displayName }),
         /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: [
-          kr(f.amount),
+          wr(f.amount),
           " · ",
           Ge(f.documentDate)
         ] }),
@@ -1809,8 +1809,8 @@ function ye(t, s) {
     return `${(t || 0).toLocaleString("tr-TR", { minimumFractionDigits: 2 })} ${a}`.trim();
   }
 }
-const Tr = ["pointerdown", "focusin", "focusout", "wheel", "touchmove"], Dr = (t) => t.stopPropagation();
-function Sr(t, s, a, r) {
+const Cr = ["pointerdown", "focusin", "focusout", "wheel", "touchmove"], Tr = (t) => t.stopPropagation();
+function Dr(t, s, a, r) {
   var d, u, b, f, x, h, m;
   const o = (d = window == null ? void 0 : window.abp) == null ? void 0 : d.ModalManager;
   if (!o) {
@@ -1822,14 +1822,14 @@ function Sr(t, s, a, r) {
   const n = new o({ viewUrl: `${i}${t}?TaskId=${s}` });
   n.onResult(() => a == null ? void 0 : a()), n.onOpen(() => r == null ? void 0 : r()), n.open();
   const l = document.getElementById(n.getModalId());
-  l && (l.setAttribute("data-apya-overlay", "abp-modal"), l.style.pointerEvents = "auto", Tr.forEach((j) => l.addEventListener(j, Dr, { passive: !0 }))), setTimeout(() => r == null ? void 0 : r(), 1e4);
+  l && (l.setAttribute("data-apya-overlay", "abp-modal"), l.style.pointerEvents = "auto", Cr.forEach((j) => l.addEventListener(j, Tr, { passive: !0 }))), setTimeout(() => r == null ? void 0 : r(), 1e4);
 }
-function $r({ taskId: t }) {
+function Sr({ taskId: t }) {
   const s = ie(), [a, r] = p.useState(null), o = ne("Platform.Expenses.Create"), i = ne("Platform.Incomes.Create"), n = ne("Platform.Invoices.Create");
   if (!t || !o && !i && !n)
     return null;
   const l = () => s.invalidateQueries({ queryKey: ["task-detail", t] }), d = (u) => {
-    a || (r(u), Sr(u, t, l, () => r((b) => b === u ? null : b)));
+    a || (r(u), Dr(u, t, l, () => r((b) => b === u ? null : b)));
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex shrink-0 items-center gap-2", children: [
     o && /* @__PURE__ */ e.jsxs(
@@ -1879,18 +1879,18 @@ function $r({ taskId: t }) {
     )
   ] });
 }
-const sa = {
+const aa = {
   0: { label: "Taslak", bg: "bg-neutral-subtle", fg: "text-text-secondary" },
   1: { label: "Gönderildi", bg: "bg-primary-subtle", fg: "text-primary" },
   2: { label: "Ödendi", bg: "bg-success-subtle", fg: "text-success" },
   3: { label: "İptal", bg: "bg-neutral-subtle", fg: "text-text-tertiary" },
   4: { label: "Gecikti", bg: "bg-negative-subtle", fg: "text-negative" }
 };
-function Pr({ invoices: t, action: s }) {
+function $r({ invoices: t, action: s }) {
   return /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
     /* @__PURE__ */ e.jsx(Xe, { title: "Faturalar", action: s }),
     t.map((a) => {
-      const r = sa[a.status] ?? sa[0];
+      const r = aa[a.status] ?? aa[0];
       return /* @__PURE__ */ e.jsxs(
         "div",
         {
@@ -1921,7 +1921,7 @@ function Pr({ invoices: t, action: s }) {
     })
   ] });
 }
-function Er({ line: t, projectId: s, matches: a, docsEnabled: r }) {
+function Pr({ line: t, projectId: s, matches: a, docsEnabled: r }) {
   const [o, i] = p.useState(!1), n = t.kind === "income";
   return /* @__PURE__ */ e.jsxs("div", { className: "border-t border-subtle first:border-t-0", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3.5 px-4 py-3 hover:bg-surface-raised", children: [
@@ -1955,7 +1955,7 @@ function Er({ line: t, projectId: s, matches: a, docsEnabled: r }) {
         }
       )
     ] }),
-    r && o && /* @__PURE__ */ e.jsx(Cr, { expenseId: t.id, projectId: s, matches: a })
+    r && o && /* @__PURE__ */ e.jsx(kr, { expenseId: t.id, projectId: s, matches: a })
   ] });
 }
 function Nt({ label: t, value: s, tone: a, note: r }) {
@@ -1965,12 +1965,12 @@ function Nt({ label: t, value: s, tone: a, note: r }) {
     r && /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] text-text-tertiary", children: r })
   ] });
 }
-function Br({ options: t, isLoading: s, lineId: a, planned: r, onField: o }) {
+function Er({ options: t, isLoading: s, lineId: a, planned: r, onField: o }) {
   return s ? null : t.length === 0 ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12px] text-text-tertiary", children: "Bu projede bütçe kalemi tanımlı değil — kalemler Finans & Bütçe ekranından açılır." }) : /* @__PURE__ */ e.jsxs("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3", children: [
     /* @__PURE__ */ e.jsxs("label", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Bütçe kalemi" }),
       /* @__PURE__ */ e.jsx(
-        Sa,
+        Da,
         {
           options: t,
           value: a ?? void 0,
@@ -1983,7 +1983,7 @@ function Br({ options: t, isLoading: s, lineId: a, planned: r, onField: o }) {
     /* @__PURE__ */ e.jsxs("label", { className: "flex flex-col gap-1.5", children: [
       /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-bold uppercase tracking-[.07em] text-text-tertiary", children: "Görev bütçesi" }),
       /* @__PURE__ */ e.jsx(
-        Ns,
+        vs,
         {
           value: r,
           onValueChange: (i) => o("plannedAmount", i),
@@ -1996,8 +1996,8 @@ function Br({ options: t, isLoading: s, lineId: a, planned: r, onField: o }) {
     ] })
   ] });
 }
-function Ir({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
-  const o = (s ? s.values.projectId : t == null ? void 0 : t.projectId) ?? null, { options: i, lines: n, canViewBudget: l, isLoading: d } = gr(o), u = !!s && !r && l && !!o, b = (s ? s.values.budgetLineId : t == null ? void 0 : t.budgetLineId) ?? null, f = (s ? s.values.plannedAmount : t == null ? void 0 : t.plannedAmount) ?? null;
+function Br({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
+  const o = (s ? s.values.projectId : t == null ? void 0 : t.projectId) ?? null, { options: i, lines: n, canViewBudget: l, isLoading: d } = yr(o), u = !!s && !r && l && !!o, b = (s ? s.values.budgetLineId : t == null ? void 0 : t.budgetLineId) ?? null, f = (s ? s.values.plannedAmount : t == null ? void 0 : t.plannedAmount) ?? null;
   if (!u && (!b || f == null))
     return null;
   const x = n.find((T) => T.id === b), h = x ? x.remainingAmount : t == null ? void 0 : t.budgetLineRemaining, m = a, j = !!b && f != null, y = (f ?? 0) - m, N = f > 0 ? Math.round(m / f * 100) : 0, c = y < 0, g = () => {
@@ -2006,7 +2006,7 @@ function Ir({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
   return (
     /* Kırpmayan kart ŞART: kalem seçicisinin listesi kartın içine absolute
        konumlanır, TAB_CARD'ın overflow-hidden'ı onu alt kenarda keserdi. */
-    /* @__PURE__ */ e.jsxs("div", { className: Ma, children: [
+    /* @__PURE__ */ e.jsxs("div", { className: Ka, children: [
       /* @__PURE__ */ e.jsx(
         Xe,
         {
@@ -2016,7 +2016,7 @@ function Ir({ task: t, form: s, spentByCurrency: a, readOnly: r }) {
       ),
       /* @__PURE__ */ e.jsxs("div", { className: "px-4 pb-4 pt-1 flex flex-col gap-3", children: [
         u ? /* @__PURE__ */ e.jsx(
-          Br,
+          Er,
           {
             options: i,
             isLoading: d,
@@ -2074,8 +2074,8 @@ function wt({ label: t, value: s, tone: a }) {
     )
   ] });
 }
-function Fr({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
-  const o = (t == null ? void 0 : t.expenses) || [], i = (t == null ? void 0 : t.incomes) || [], n = (t == null ? void 0 : t.invoices) || [], l = (a ? a.values.projectId : t == null ? void 0 : t.projectId) ?? null, { byExpense: d, enabled: u } = jr(l), b = o.filter((y) => (y.currency || "TRY") === "TRY").reduce((y, N) => y + (N.amount || 0), 0), f = /* @__PURE__ */ e.jsx(Ir, { task: t, form: a, spentByCurrency: b, readOnly: r }), x = /* @__PURE__ */ e.jsx($r, { taskId: s ?? (t == null ? void 0 : t.id) });
+function Ir({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
+  const o = (t == null ? void 0 : t.expenses) || [], i = (t == null ? void 0 : t.incomes) || [], n = (t == null ? void 0 : t.invoices) || [], l = (a ? a.values.projectId : t == null ? void 0 : t.projectId) ?? null, { byExpense: d, enabled: u } = vr(l), b = o.filter((y) => (y.currency || "TRY") === "TRY").reduce((y, N) => y + (N.amount || 0), 0), f = /* @__PURE__ */ e.jsx(Br, { task: t, form: a, spentByCurrency: b, readOnly: r }), x = /* @__PURE__ */ e.jsx(Sr, { taskId: s ?? (t == null ? void 0 : t.id) });
   if (o.length === 0 && i.length === 0 && n.length === 0)
     return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4", children: [
       f,
@@ -2113,11 +2113,11 @@ function Fr({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
         }
       )
     ] }, y)),
-    n.length > 0 && /* @__PURE__ */ e.jsx(Pr, { invoices: n, action: j.length === 0 ? x : null }),
+    n.length > 0 && /* @__PURE__ */ e.jsx($r, { invoices: n, action: j.length === 0 ? x : null }),
     j.length > 0 && /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
       /* @__PURE__ */ e.jsx(Xe, { title: "Finans kalemleri", action: x }),
       j.map((y) => /* @__PURE__ */ e.jsx(
-        Er,
+        Pr,
         {
           line: y,
           projectId: l,
@@ -2130,11 +2130,11 @@ function Fr({ task: t, taskId: s, form: a, readOnly: r = !1 }) {
     /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[11px] text-text-tertiary", children: "Buradan eklenen kayıt göreve ve projesine etiketlenir; düzenleme/silme Finans modülünden yapılır. Evraklar Belgeler modülünde yaşar, buradan gidere bağlanır." })
   ] });
 }
-function Ar({ taskId: t }) {
-  const { attachments: s, isLoading: a, upload: r, remove: o, isUploading: i } = gt(t), n = p.useRef(null), [l, d] = p.useState(!1), u = s.filter((x) => ta(x.fileName)), b = async (x) => {
+function Fr({ taskId: t }) {
+  const { attachments: s, isLoading: a, upload: r, remove: o, isUploading: i } = gt(t), n = p.useRef(null), [l, d] = p.useState(!1), u = s.filter((x) => ea(x.fileName)), b = async (x) => {
     var h, m, j, y, N, c;
     if (x) {
-      if (!ta(x.name)) {
+      if (!ea(x.name)) {
         (j = (m = (h = window == null ? void 0 : window.abp) == null ? void 0 : h.notify) == null ? void 0 : m.error) == null || j.call(m, "Galeriye yalnız görsel dosya yüklenebilir.");
         return;
       }
@@ -2197,7 +2197,7 @@ function Ar({ taskId: t }) {
           /* @__PURE__ */ e.jsxs("figcaption", { className: "flex items-center justify-between gap-2 p-2.5", children: [
             /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
               /* @__PURE__ */ e.jsx("div", { className: "truncate text-[12px] font-bold text-text-primary", title: x.fileName, children: x.fileName }),
-              /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: qa(x.fileSize) })
+              /* @__PURE__ */ e.jsx("div", { className: "font-mono text-[11px] text-text-tertiary", children: Ra(x.fileSize) })
             ] }),
             /* @__PURE__ */ e.jsx(
               "button",
@@ -2246,14 +2246,14 @@ function Ar({ taskId: t }) {
     )
   ] });
 }
-const zr = [
+const Ar = [
   { key: "title", label: "Başlık", align: "left" },
   { key: "status", label: "Durum", align: "left" },
   { key: "priority", label: "Öncelik", align: "left" },
   { key: "assignee", label: "Atanan", align: "left" },
   { key: "dueDate", label: "Termin", align: "right" }
 ];
-function ra(t, s) {
+function sa(t, s) {
   switch (s) {
     case "title":
       return (t.title || "").toLocaleLowerCase("tr");
@@ -2269,13 +2269,13 @@ function ra(t, s) {
       return null;
   }
 }
-function Lr(t, s, a, r) {
-  const o = ra(t, a), i = ra(s, a), n = o === null || o === "", l = i === null || i === "";
+function zr(t, s, a, r) {
+  const o = sa(t, a), i = sa(s, a), n = o === null || o === "", l = i === null || i === "";
   return n && l ? 0 : n ? 1 : l ? -1 : o === i ? 0 : (o < i ? -1 : 1) * (r === "asc" ? 1 : -1);
 }
-function Kr({ task: t = {}, onOpenSubtask: s }) {
+function Lr({ task: t = {}, onOpenSubtask: s }) {
   const [a, r] = p.useState({ key: "dueDate", dir: "asc" }), o = (t == null ? void 0 : t.subTasks) ?? [], i = p.useMemo(
-    () => [...o].sort((l, d) => Lr(l, d, a.key, a.dir)),
+    () => [...o].sort((l, d) => zr(l, d, a.key, a.dir)),
     [o, a.key, a.dir]
   ), n = (l) => r((d) => d.key === l ? { key: l, dir: d.dir === "asc" ? "desc" : "asc" } : { key: l, dir: "asc" });
   return o.length === 0 ? /* @__PURE__ */ e.jsx(
@@ -2286,7 +2286,7 @@ function Kr({ task: t = {}, onOpenSubtask: s }) {
       description: "Alt Görevler sekmesinden ekledikleriniz burada tablo olarak listelenir."
     }
   ) : /* @__PURE__ */ e.jsx("div", { className: `${Te} overflow-x-auto`, children: /* @__PURE__ */ e.jsxs("table", { className: "w-full border-collapse text-[12.5px]", children: [
-    /* @__PURE__ */ e.jsx("thead", { children: /* @__PURE__ */ e.jsx("tr", { className: "bg-surface-raised", children: zr.map((l) => {
+    /* @__PURE__ */ e.jsx("thead", { children: /* @__PURE__ */ e.jsx("tr", { className: "bg-surface-raised", children: Ar.map((l) => {
       const d = a.key === l.key;
       return /* @__PURE__ */ e.jsx(
         "th",
@@ -2311,7 +2311,7 @@ function Kr({ task: t = {}, onOpenSubtask: s }) {
       );
     }) }) }),
     /* @__PURE__ */ e.jsx("tbody", { children: i.map((l) => {
-      const d = ge(l.status), u = bt(l.priority), b = Pa(l.dueDate, void 0, l.status);
+      const d = ge(l.status), u = bt(l.priority), b = $a(l.dueDate, void 0, l.status);
       return /* @__PURE__ */ e.jsxs(
         "tr",
         {
@@ -2356,7 +2356,7 @@ function Kr({ task: t = {}, onOpenSubtask: s }) {
     }) })
   ] }) });
 }
-function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
+function Kr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
   const r = ie(), o = (s == null ? void 0 : s.subTasks) ?? [], [i, n] = p.useState(null), [l, d] = p.useState(null), u = async (b, f) => {
     const x = o.find((h) => h.id === b);
     if (!(!x || x.status === f || !Ze(x).canChangeStatus)) {
@@ -2383,7 +2383,7 @@ function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
     // üretilmiyor) → sınıf HTML'de durur ama CSS'i yoktur ve ızgara sessizce
     // tek sütuna düşer. auto-fit zaten istediğimizi yapıyor: dört durum
     // sütunu geniş alanda yan yana, dar alanda alt alta sarar.
-    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 items-start", children: Ht.map((b) => {
+    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-[repeat(auto-fit,minmax(190px,1fr))] gap-3 items-start", children: Qt.map((b) => {
       const f = ge(b), x = o.filter((m) => m.status === b), h = i === b;
       return /* @__PURE__ */ e.jsxs(
         "section",
@@ -2443,7 +2443,7 @@ function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
                           onChange: (N) => u(m.id, Number(N.target.value)),
                           disabled: !y,
                           className: `h-[24px] px-1.5 rounded-[6px] border border-subtle bg-surface-base text-[10.5px] text-text-secondary ${y ? "cursor-pointer" : "cursor-default"}`,
-                          children: Ht.map((N) => /* @__PURE__ */ e.jsx("option", { value: N, children: ge(N).label }, N))
+                          children: Qt.map((N) => /* @__PURE__ */ e.jsx("option", { value: N, children: ge(N).label }, N))
                         }
                       )
                     ] })
@@ -2459,7 +2459,7 @@ function Mr({ taskId: t, task: s = {}, onOpenSubtask: a }) {
     }) })
   );
 }
-const Rr = [
+const Mr = [
   "Ocak",
   "Şubat",
   "Mart",
@@ -2472,21 +2472,21 @@ const Rr = [
   "Ekim",
   "Kasım",
   "Aralık"
-], qr = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], na = (t) => String(t).padStart(2, "0"), Ua = (t, s, a) => `${t}-${na(s + 1)}-${na(a)}`;
+], Rr = ["Pzt", "Sal", "Çar", "Per", "Cum", "Cmt", "Paz"], ra = (t) => String(t).padStart(2, "0"), _a = (t, s, a) => `${t}-${ra(s + 1)}-${ra(a)}`;
 function Ft(t) {
   if (!t) return null;
   const s = /^(\d{4}-\d{2}-\d{2})/.exec(String(t));
   return s ? s[1] : null;
 }
-function Gr(t, s) {
+function qr(t, s) {
   const r = (new Date(t, s, 1).getDay() + 6) % 7, o = new Date(t, s + 1, 0).getDate(), i = [];
   for (let n = 0; n < 42; n++) {
     const l = n - r + 1;
-    i.push(l >= 1 && l <= o ? { key: Ua(t, s, l), day: l, inMonth: !0 } : { key: `bos-${n}`, day: null, inMonth: !1 });
+    i.push(l >= 1 && l <= o ? { key: _a(t, s, l), day: l, inMonth: !0 } : { key: `bos-${n}`, day: null, inMonth: !1 });
   }
   return i;
 }
-function Yr(t) {
+function Gr(t) {
   const s = /* @__PURE__ */ new Map(), a = (r, o) => {
     const i = Ft(r);
     i && (s.has(i) || s.set(i, []), s.get(i).push(o));
@@ -2496,8 +2496,8 @@ function Yr(t) {
     a(r.startDate, { id: r.id, title: r.title, kind: "start", isSelf: !1, status: r.status }), a(r.dueDate, { id: r.id, title: r.title, kind: "due", isSelf: !1, status: r.status });
   return s;
 }
-function _r({ task: t = {}, onOpenSubtask: s }) {
-  const a = p.useMemo(() => Yr(t), [t]), [r, o] = p.useState(() => {
+function Yr({ task: t = {}, onOpenSubtask: s }) {
+  const a = p.useMemo(() => Gr(t), [t]), [r, o] = p.useState(() => {
     const u = Ft(t == null ? void 0 : t.startDate) ?? Ft(t == null ? void 0 : t.dueDate);
     if (u) {
       const [f, x] = u.split("-").map(Number);
@@ -2505,10 +2505,10 @@ function _r({ task: t = {}, onOpenSubtask: s }) {
     }
     const b = /* @__PURE__ */ new Date();
     return { year: b.getFullYear(), month: b.getMonth() };
-  }), i = p.useMemo(() => Gr(r.year, r.month), [r.year, r.month]), n = (u) => o(({ year: b, month: f }) => {
+  }), i = p.useMemo(() => qr(r.year, r.month), [r.year, r.month]), n = (u) => o(({ year: b, month: f }) => {
     const x = f + u;
     return { year: b + Math.floor(x / 12), month: (x % 12 + 12) % 12 };
-  }), l = /* @__PURE__ */ new Date(), d = Ua(l.getFullYear(), l.getMonth(), l.getDate());
+  }), l = /* @__PURE__ */ new Date(), d = _a(l.getFullYear(), l.getMonth(), l.getDate());
   return a.size === 0 ? /* @__PURE__ */ e.jsx(
     be,
     {
@@ -2519,7 +2519,7 @@ function _r({ task: t = {}, onOpenSubtask: s }) {
   ) : /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col rounded-2xl border border-subtle bg-surface-base shadow-xs overflow-hidden", children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3 px-3.5 py-3 border-b border-subtle bg-surface-raised", children: [
       /* @__PURE__ */ e.jsxs("h2", { className: "m-0 text-[13.5px] font-bold text-text-primary", children: [
-        Rr[r.month],
+        Mr[r.month],
         " ",
         r.year
       ] }),
@@ -2555,7 +2555,7 @@ function _r({ task: t = {}, onOpenSubtask: s }) {
         )
       ] })
     ] }),
-    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7 border-b border-subtle bg-surface-raised", children: qr.map((u) => /* @__PURE__ */ e.jsx("span", { className: "px-2 py-1.5 text-center text-[11px] font-bold text-text-tertiary", children: u }, u)) }),
+    /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7 border-b border-subtle bg-surface-raised", children: Rr.map((u) => /* @__PURE__ */ e.jsx("span", { className: "px-2 py-1.5 text-center text-[11px] font-bold text-text-tertiary", children: u }, u)) }),
     /* @__PURE__ */ e.jsx("div", { className: "grid grid-cols-7", children: i.map((u) => {
       const b = u.inMonth ? a.get(u.key) ?? [] : [], f = u.key === d;
       return /* @__PURE__ */ e.jsxs(
@@ -2595,14 +2595,14 @@ function Je() {
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function Ur(t) {
+function _r(t) {
   const s = Je();
   return s ? Promise.resolve(s.getDocuments(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Vr(t) {
+function Ur(t) {
   const s = ie(), a = ["task-documents", t], r = H({
     queryKey: a,
-    queryFn: () => Ur(t),
+    queryFn: () => _r(t),
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
@@ -2628,7 +2628,7 @@ function Vr(t) {
     isSaving: n.isPending
   };
 }
-function Or(t) {
+function Vr(t) {
   return H({
     queryKey: ["task-document", t],
     queryFn: () => Promise.resolve(Je().getDocument(t)),
@@ -2639,8 +2639,8 @@ function Or(t) {
     retry: !1
   });
 }
-function Qr({ taskId: t, readOnly: s = !1 }) {
-  const { documents: a, isLoading: r, createDocument: o, updateDocument: i, removeDocument: n, isSaving: l } = Vr(t), [d, u] = p.useState(null), [b, f] = p.useState(""), [x, h] = p.useState(""), [m, j] = p.useState(!1), [y, N] = p.useState(!1), { data: c, isFetching: g } = Or(d);
+function Or({ taskId: t, readOnly: s = !1 }) {
+  const { documents: a, isLoading: r, createDocument: o, updateDocument: i, removeDocument: n, isSaving: l } = Ur(t), [d, u] = p.useState(null), [b, f] = p.useState(""), [x, h] = p.useState(""), [m, j] = p.useState(!1), [y, N] = p.useState(!1), { data: c, isFetching: g } = Vr(d);
   p.useEffect(() => {
     !c || c.id !== d || (f(c.title ?? ""), h(c.content ?? ""), j(!1));
   }, [c == null ? void 0 : c.id]);
@@ -2714,7 +2714,7 @@ function Qr({ taskId: t, readOnly: s = !1 }) {
       )
     ] }),
     g && !c ? /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[12.5px] text-text-tertiary", children: "Belge yükleniyor…" }) : /* @__PURE__ */ e.jsx(
-      Ea,
+      Pa,
       {
         value: x,
         ariaLabel: "Belge içeriği",
@@ -2805,14 +2805,14 @@ function qe() {
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t || null;
 }
-function Hr(t) {
+function Qr(t) {
   const s = qe();
   return s ? Promise.resolve(s.getLinkedForms(t)) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Wr(t) {
+function Hr(t) {
   const s = ie(), a = ["task-forms", t], r = H({
     queryKey: a,
-    queryFn: () => Hr(t),
+    queryFn: () => Qr(t),
     enabled: !!t,
     staleTime: 3e4,
     meta: { persist: !1 },
@@ -2836,7 +2836,7 @@ function Wr(t) {
     isLinking: i.isPending
   };
 }
-function Jr(t, s) {
+function Wr(t, s) {
   return H({
     queryKey: ["task-form-options", t],
     queryFn: () => Promise.resolve(qe().getFormOptions(t)),
@@ -2845,7 +2845,7 @@ function Jr(t, s) {
     retry: !1
   });
 }
-function Zr(t, s) {
+function Jr(t, s) {
   return H({
     queryKey: ["task-form-responses", t, s],
     queryFn: () => Promise.resolve(qe().getFormResponses(t, s)),
@@ -2854,8 +2854,8 @@ function Zr(t, s) {
     retry: !1
   });
 }
-function Xr({ taskId: t, documentId: s }) {
-  const { data: a, isLoading: r } = Zr(t, s);
+function Zr({ taskId: t, documentId: s }) {
+  const { data: a, isLoading: r } = Jr(t, s);
   return r ? /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Yanıtlar yükleniyor…" }) : a != null && a.length ? /* @__PURE__ */ e.jsx("ul", { className: "m-0 list-none p-0", children: a.map((o) => /* @__PURE__ */ e.jsxs("li", { className: "flex items-center justify-between gap-3 px-3.5 py-2 border-t border-subtle", children: [
     /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-2 min-w-0", children: [
       /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${o.isGuestSubmission ? "fa-user-clock" : "fa-user"} text-[10px] text-text-tertiary` }),
@@ -2865,8 +2865,8 @@ function Xr({ taskId: t, documentId: s }) {
     /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary", children: mt(o.creationTime) })
   ] }, o.id)) }) : /* @__PURE__ */ e.jsx("p", { className: "m-0 px-3.5 py-2.5 text-[12px] text-text-tertiary", children: "Bu görevde henüz yanıt yok." });
 }
-function en({ taskId: t, readOnly: s = !1 }) {
-  const { forms: a, isLoading: r, linkForm: o, unlinkForm: i, setGuestFillable: n, isLinking: l } = Wr(t), [d, u] = p.useState(!1), [b, f] = p.useState(null), { data: x, isLoading: h } = Jr(t, d), m = ne("Platform.Tasks.ShareExternally"), j = async (c) => {
+function Xr({ taskId: t, readOnly: s = !1 }) {
+  const { forms: a, isLoading: r, linkForm: o, unlinkForm: i, setGuestFillable: n, isLinking: l } = Hr(t), [d, u] = p.useState(!1), [b, f] = p.useState(null), { data: x, isLoading: h } = Wr(t, d), m = ne("Platform.Tasks.ShareExternally"), j = async (c) => {
     try {
       await o(c), u(!1);
     } catch (g) {
@@ -2947,7 +2947,7 @@ function en({ taskId: t, readOnly: s = !1 }) {
             ]
           }
         ),
-        c.responseCount > 0 && /* @__PURE__ */ e.jsx(Ra, { children: c.responseCount }),
+        c.responseCount > 0 && /* @__PURE__ */ e.jsx(Ma, { children: c.responseCount }),
         c.isPublished && c.slug && /* @__PURE__ */ e.jsx(
           "a",
           {
@@ -2983,11 +2983,11 @@ function en({ taskId: t, readOnly: s = !1 }) {
         ),
         "Süreli paylaşım linkiyle ekip dışından da doldurulabilsin"
       ] }),
-      b === c.documentId && /* @__PURE__ */ e.jsx(Xr, { taskId: t, documentId: c.documentId })
+      b === c.documentId && /* @__PURE__ */ e.jsx(Zr, { taskId: t, documentId: c.documentId })
     ] }, c.id))
   ] });
 }
-const tn = {
+const en = {
   0: "bg-neutral-400",
   1: "bg-text-tertiary",
   2: "bg-warning",
@@ -3000,7 +3000,7 @@ function kt(t) {
   return Number.isNaN(s.getTime()) ? null : s;
 }
 const Oe = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(t) : "—";
-function an({ task: t = {} }) {
+function tn({ task: t = {} }) {
   const s = p.useMemo(() => [{ ...t, __main: !0 }, ...t.subTasks || []].map((n, l) => ({
     id: n.id || `row-${l}`,
     name: n.title || "Başlıksız görev",
@@ -3052,7 +3052,7 @@ function an({ task: t = {} }) {
         /* @__PURE__ */ e.jsx("div", { className: "relative flex-1 h-full rounded-lg bg-neutral-subtle", children: /* @__PURE__ */ e.jsx(
           "div",
           {
-            className: `absolute top-[7px] bottom-[7px] flex items-center px-2.5 rounded-[7px] shadow-xs ${tn[i.status] || "bg-primary"}`,
+            className: `absolute top-[7px] bottom-[7px] flex items-center px-2.5 rounded-[7px] shadow-xs ${en[i.status] || "bg-primary"}`,
             style: { left: `${d}%`, width: `${u}%` },
             title: `${Oe(i.start)} – ${Oe(i.end)}`,
             children: /* @__PURE__ */ e.jsxs("span", { className: "truncate text-[10.5px] font-bold text-white", children: [
@@ -3088,7 +3088,7 @@ function At(t, s = {}) {
     ...s
   };
 }
-function ia({ icon: t, iconTone: s, title: a, note: r, children: o }) {
+function na({ icon: t, iconTone: s, title: a, note: r, children: o }) {
   return /* @__PURE__ */ e.jsxs("div", { className: Te, children: [
     /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5 px-4 py-3.5 border-b border-subtle", children: [
       /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${t} text-[12px] ${s}` }),
@@ -3098,7 +3098,7 @@ function ia({ icon: t, iconTone: s, title: a, note: r, children: o }) {
     o
   ] });
 }
-function sn({ task: t = {}, readOnly: s = !1 }) {
+function an({ task: t = {}, readOnly: s = !1 }) {
   const a = ie(), r = t.predecessorIds || [], o = () => {
     var c, g, T;
     return (T = (g = (c = window == null ? void 0 : window.apya) == null ? void 0 : c.platform) == null ? void 0 : g.tasks) == null ? void 0 : T.task;
@@ -3162,7 +3162,7 @@ function sn({ task: t = {}, readOnly: s = !1 }) {
   };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-4", children: [
     /* @__PURE__ */ e.jsxs(
-      ia,
+      na,
       {
         icon: "fa-arrow-left-long",
         iconTone: "text-warning",
@@ -3232,7 +3232,7 @@ function sn({ task: t = {}, readOnly: s = !1 }) {
       }
     ),
     /* @__PURE__ */ e.jsx(
-      ia,
+      na,
       {
         icon: "fa-arrow-right-long",
         iconTone: "text-primary",
@@ -3269,7 +3269,7 @@ function Ke() {
   var t, s, a;
   return ((a = (s = (t = window == null ? void 0 : window.apya) == null ? void 0 : t.platform) == null ? void 0 : s.tasks) == null ? void 0 : a.task) || null;
 }
-function rn(t) {
+function sn(t) {
   const s = ie(), a = ["task-timelogs", t], r = ["task-active-timelog"], o = H({
     queryKey: a,
     queryFn: () => {
@@ -3317,11 +3317,11 @@ function rn(t) {
     isMutating: l.isPending || d.isPending
   };
 }
-function la(t) {
+function ia(t) {
   return t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—";
 }
-function nn({ taskId: t, task: s = {} }) {
-  const a = rn(t), r = a.activeLog && a.activeLog.taskId === t ? a.activeLog : null, [o, i] = p.useState(() => Date.now());
+function rn({ taskId: t, task: s = {} }) {
+  const a = sn(t), r = a.activeLog && a.activeLog.taskId === t ? a.activeLog : null, [o, i] = p.useState(() => Date.now());
   p.useEffect(() => {
     if (!r) return;
     const m = setInterval(() => i(Date.now()), 1e3);
@@ -3354,7 +3354,7 @@ function nn({ taskId: t, task: s = {} }) {
             {
               className: "font-mono text-[32px] font-bold tracking-[-.03em] text-text-primary",
               style: { fontVariantNumeric: "tabular-nums" },
-              children: ar(d)
+              children: tr(d)
             }
           ),
           /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-medium text-text-tertiary", children: r ? "Kayıt sürüyor" : "Sayaç duraklatıldı" })
@@ -3396,9 +3396,9 @@ function nn({ taskId: t, task: s = {} }) {
               /* @__PURE__ */ e.jsx(yt, { name: m.userName, size: 26 }),
               /* @__PURE__ */ e.jsx("span", { className: "flex-1 min-w-0 truncate text-[12.5px] text-text-primary", children: m.note || m.userName || "Kullanıcı" }),
               /* @__PURE__ */ e.jsxs("span", { className: "shrink-0 font-mono text-[11px] text-text-tertiary lt-860:hidden", children: [
-                la(m.startTime),
+                ia(m.startTime),
                 " → ",
-                j ? "sürüyor" : la(m.endTime)
+                j ? "sürüyor" : ia(m.endTime)
               ] }),
               /* @__PURE__ */ e.jsx("span", { className: "shrink-0 font-mono text-[12.5px] font-bold text-text-primary", children: j ? "Aktif" : vt(m.secondsSpent || 0) })
             ]
@@ -3431,7 +3431,7 @@ const at = [
     order: 1,
     permission: null,
     implemented: !0,
-    component: sr,
+    component: ar,
     surfaces: ["task"]
   },
   {
@@ -3443,7 +3443,7 @@ const at = [
     order: 2,
     permission: null,
     implemented: !0,
-    component: ir,
+    component: nr,
     surfaces: ["task"]
   },
   {
@@ -3457,7 +3457,7 @@ const at = [
     order: 6,
     permission: null,
     implemented: !0,
-    component: Kr,
+    component: Lr,
     surfaces: ["task"]
   },
   {
@@ -3469,7 +3469,7 @@ const at = [
     order: 7,
     permission: null,
     implemented: !0,
-    component: Mr,
+    component: Kr,
     surfaces: ["task"]
   },
   {
@@ -3481,7 +3481,7 @@ const at = [
     order: 8,
     permission: null,
     implemented: !0,
-    component: _r,
+    component: Yr,
     surfaces: ["task", "project", "tasks"]
   },
   {
@@ -3493,7 +3493,7 @@ const at = [
     order: 10,
     permission: null,
     implemented: !0,
-    component: or,
+    component: lr,
     surfaces: ["task", "project"]
   },
   {
@@ -3505,7 +3505,7 @@ const at = [
     order: 11,
     permission: null,
     implemented: !0,
-    component: an,
+    component: tn,
     surfaces: ["task", "project", "tasks"]
   },
   {
@@ -3517,7 +3517,7 @@ const at = [
     order: 12,
     permission: null,
     implemented: !0,
-    component: sn,
+    component: an,
     surfaces: ["task", "project"]
   },
   {
@@ -3541,7 +3541,7 @@ const at = [
       "Platform.Projects.ViewBudget"
     ],
     implemented: !0,
-    component: Fr,
+    component: Ir,
     // Proje ve /Tasks yüzeylerinde Finans katalog modülü değil SABİT sekme
     // (bütçe kapılı) — o yüzden yalnız 'task'.
     surfaces: ["task"]
@@ -3555,7 +3555,7 @@ const at = [
     order: 14,
     permission: null,
     implemented: !0,
-    component: br,
+    component: hr,
     surfaces: ["task", "project"]
   },
   {
@@ -3567,7 +3567,7 @@ const at = [
     order: 15,
     permission: null,
     implemented: !0,
-    component: mr,
+    component: ur,
     hidden: !0
     // GİZLİ (2026-09-03) — bkz. dosya sonundaki not
   },
@@ -3580,7 +3580,7 @@ const at = [
     order: 20,
     permission: null,
     implemented: !0,
-    component: cr,
+    component: or,
     hidden: !0
     // GİZLİ (2026-09-03) — bkz. dosya sonundaki not
   },
@@ -3596,7 +3596,7 @@ const at = [
     order: 25,
     permission: "Platform.Tasks.ShareExternally",
     implemented: !0,
-    component: ur,
+    component: xr,
     surfaces: ["task"]
   },
   {
@@ -3636,7 +3636,7 @@ const at = [
     order: 23,
     permission: null,
     implemented: !0,
-    component: nn,
+    component: rn,
     surfaces: ["task"]
   },
   {
@@ -3720,7 +3720,7 @@ const at = [
     order: 9,
     permission: null,
     implemented: !0,
-    component: Qr,
+    component: Or,
     surfaces: ["task", "project"]
   },
   {
@@ -3734,7 +3734,7 @@ const at = [
     order: 9.5,
     permission: null,
     implemented: !0,
-    component: en,
+    component: Xr,
     surfaces: ["task", "project"]
   },
   {
@@ -3746,34 +3746,34 @@ const at = [
     order: 34,
     permission: null,
     implemented: !0,
-    component: Ar,
+    component: Fr,
     surfaces: ["task", "project", "tasks"]
   }
 ];
-function Va(t = []) {
+function Ua(t = []) {
   const s = new Set(t);
   return at.filter((a) => !a.hidden).filter((a) => a.implemented && (a.isCore || s.has(a.code))).filter((a) => !a.anyPermission || a.anyPermission.some((r) => ne(r))).sort((a, r) => a.order - r.order);
 }
-function Oa(t = []) {
+function Va(t = []) {
   const s = new Set(t);
   return at.filter((a) => !a.hidden).filter((a) => !a.isCore).filter((a) => !a.permission || ne(a.permission)).map((a) => ({ ...a, isAssigned: s.has(a.code) })).sort((a, r) => a.order - r.order);
 }
 let it = null;
 const xt = /* @__PURE__ */ new Set(), Ct = /* @__PURE__ */ new Set();
 let lt = !1;
-function oa() {
+function la() {
   xt.forEach((t) => t());
 }
-function ln(t) {
+function nn(t) {
   return typeof t == "string" && t ? t : t && typeof t == "object" && typeof t.id == "string" && t.id ? t.id : null;
 }
 const W = {
   open(t) {
-    const s = ln(t);
-    s && (it = s, oa());
+    const s = nn(t);
+    s && (it = s, la());
   },
   close() {
-    it = null, oa();
+    it = null, la();
   },
   subscribe(t) {
     return xt.add(t), () => xt.delete(t);
@@ -3801,13 +3801,13 @@ const W = {
   reset() {
     it = null, lt = !1, xt.clear(), Ct.clear();
   }
-}, ca = "apya.taskDetail.fullscreen";
-function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
-  const [r, o] = p.useState(t), [i, n] = p.useState([]), { data: l, isPending: d, isError: u, refetch: b } = Rt(r), f = $a(), x = za(l), h = La(), m = Ka(r), [j, y] = p.useState("general"), [N, c] = p.useState(!1), g = Me.useRef(null), T = p.useMemo(
-    () => Va(m.assignedCodes),
+}, oa = "apya.taskDetail.fullscreen";
+function Oa({ taskId: t, presentation: s = "modal", onClose: a }) {
+  const [r, o] = p.useState(t), [i, n] = p.useState([]), { data: l, isPending: d, isError: u, refetch: b } = Rt(r), f = Sa(), x = Aa(l), h = za(), m = La(r), [j, y] = p.useState("general"), [N, c] = p.useState(!1), g = Me.useRef(null), T = p.useMemo(
+    () => Ua(m.assignedCodes),
     [m.assignedCodes]
   ), $ = p.useMemo(
-    () => Oa(m.assignedCodes),
+    () => Va(m.assignedCodes),
     [m.assignedCodes]
   ), M = T.find((k) => k.code === j) ?? T[0];
   Me.useEffect(() => {
@@ -3816,12 +3816,12 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
   const se = M == null ? void 0 : M.component, I = ie(), [O, R] = p.useState(
     () => {
       var k;
-      return ((k = window.localStorage) == null ? void 0 : k.getItem(ca)) === "1";
+      return ((k = window.localStorage) == null ? void 0 : k.getItem(oa)) === "1";
     }
   ), [z, q] = p.useState(!1), [U, _] = p.useState(!1), G = p.useCallback(() => {
     Gt(), a == null || a();
   }, [a]);
-  Fa(s === "page" ? null : t, G), Me.useEffect(() => {
+  Ia(s === "page" ? null : t, G), Me.useEffect(() => {
     x.isDirty ? f.markDirty() : f.markClean();
   });
   const Q = p.useCallback(() => {
@@ -3830,15 +3830,15 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
     R((k) => {
       var K;
       const E = !k;
-      return (K = window.localStorage) == null || K.setItem(ca, E ? "1" : "0"), E;
+      return (K = window.localStorage) == null || K.setItem(oa, E ? "1" : "0"), E;
     });
-  }, []), P = ne("Platform.Tasks.Delete"), [L, J] = p.useState(!1), [me, de] = p.useState(!1), te = p.useCallback(async () => {
+  }, []), P = ne("Platform.Tasks.Delete"), [L, J] = p.useState(!1), [me, de] = p.useState(!1), ee = p.useCallback(async () => {
     var k, E, K;
     de(!0);
     try {
       await Promise.resolve(window.apya.platform.tasks.task.delete(r)), (K = (E = (k = window == null ? void 0 : window.abp) == null ? void 0 : k.notify) == null ? void 0 : E.info) == null || K.call(E, "Başarıyla silindi."), J(!1), f.markClean(), G();
-    } catch (ee) {
-      F(ee, "Görev silinemedi.");
+    } catch (te) {
+      F(te, "Görev silinemedi.");
     } finally {
       de(!1);
     }
@@ -3850,8 +3850,8 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
       return await Promise.resolve(
         window.apya.platform.tasks.task.update(r, x.toUpdateDto())
       ), await I.invalidateQueries({ queryKey: ["task-detail", r] }), W.emitResult(), (K = (E = (k = window == null ? void 0 : window.abp) == null ? void 0 : k.notify) == null ? void 0 : E.success) == null || K.call(E, "Kaydedildi."), !0;
-    } catch (ee) {
-      return F(ee, "Kaydedilemedi."), !1;
+    } catch (te) {
+      return F(te, "Kaydedilemedi."), !1;
     } finally {
       q(!1);
     }
@@ -3870,7 +3870,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
   }, [f, r, l]), ce = p.useCallback((k) => {
     f.requestClose(() => {
       n((E) => {
-        const K = E.findIndex((ee) => ee.id === k);
+        const K = E.findIndex((te) => te.id === k);
         return K === -1 ? E : E.slice(0, K);
       }), o(k), y("general"), f.markClean();
     });
@@ -3908,7 +3908,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
     /* @__PURE__ */ e.jsx(re, { variant: "ghost", onClick: () => b(), children: "Tekrar dene" })
   ] }) : /* @__PURE__ */ e.jsxs("div", { className: "flex min-h-0 flex-col gap-[var(--apya-space-4)]", children: [
     /* @__PURE__ */ e.jsx(
-      Ws,
+      Hs,
       {
         trail: i,
         current: { id: r, title: (l == null ? void 0 : l.title) ?? "" },
@@ -3917,7 +3917,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
     ),
     /* @__PURE__ */ e.jsxs("div", { className: "relative", ref: g, children: [
       /* @__PURE__ */ e.jsx(
-        Os,
+        Vs,
         {
           tabs: T,
           activeCode: M.code,
@@ -3929,7 +3929,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
         }
       ),
       N && /* @__PURE__ */ e.jsx(
-        Hs,
+        Qs,
         {
           entries: $,
           busyCode: m.isMutating ? m.mutatingCode : null,
@@ -3947,7 +3947,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
         className: "grid gap-[var(--apya-space-5)] tablet:grid-cols-[2fr_1fr]",
         children: [
           M.code === "general" ? /* @__PURE__ */ e.jsx(
-            Ys,
+            Gs,
             {
               values: x.values,
               errors: x.errors,
@@ -3965,7 +3965,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
             }
           ) }),
           /* @__PURE__ */ e.jsx(
-            _s,
+            Ys,
             {
               task: l,
               creatorName: h.nameById.get(l.creatorId),
@@ -3975,7 +3975,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
         ]
       }
     )
-  ] }), v = s === "page" ? zs : As;
+  ] }), v = s === "page" ? As : Fs;
   return /* @__PURE__ */ e.jsxs(
     v,
     {
@@ -3984,7 +3984,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
       onRequestClose: Q,
       title: l ? `Görev Detayı: ${l.title}` : "Görev Detayı",
       header: /* @__PURE__ */ e.jsx(
-        Ks,
+        Ls,
         {
           task: l ?? { title: "Yükleniyor…" },
           canDelete: P,
@@ -3995,7 +3995,7 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
         }
       ),
       footer: /* @__PURE__ */ e.jsx(
-        Rs,
+        Ms,
         {
           lastSavedAt: l == null ? void 0 : l.lastModificationTime,
           isDirty: f.isDirty,
@@ -4022,22 +4022,22 @@ function Qa({ taskId: t, presentation: s = "modal", onClose: a }) {
           }
         ),
         L && /* @__PURE__ */ e.jsx(
-          on,
+          ln,
           {
             taskTitle: (l == null ? void 0 : l.title) ?? "",
             busy: me,
             onCancel: () => J(!1),
-            onConfirm: te
+            onConfirm: ee
           }
         )
       ]
     }
   );
 }
-function on({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
+function ln({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
   const [o, i] = p.useState(""), n = o.trim() === "SİL";
   return /* @__PURE__ */ e.jsxs(
-    cn,
+    on,
     {
       label: "Görev silinecek",
       title: "Görev silinecek",
@@ -4078,7 +4078,7 @@ function on({ taskTitle: t, busy: s, onCancel: a, onConfirm: r }) {
     }
   );
 }
-function cn({ label: t, title: s, description: a, children: r, actions: o }) {
+function on({ label: t, title: s, description: a, children: r, actions: o }) {
   return /* @__PURE__ */ e.jsx(
     "div",
     {
@@ -4095,11 +4095,11 @@ function cn({ label: t, title: s, description: a, children: r, actions: o }) {
     }
   );
 }
-const dn = [
+const cn = [
   { value: !1, icon: "fa-globe", title: "Herkese açık", desc: "Görevi, erişimi olan tüm ekip üyeleri görebilir." },
   { value: !0, icon: "fa-lock", title: "Özel görev", desc: "Görev gizli işaretlenir; yalnızca yetkili kullanıcılar erişir." }
 ];
-function xn({ isPrivate: t = !1, onChange: s = () => {
+function dn({ isPrivate: t = !1, onChange: s = () => {
 }, disabled: a = !1 }) {
   const r = !!t, [o, i] = p.useState(null);
   return /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
@@ -4128,7 +4128,7 @@ function xn({ isPrivate: t = !1, onChange: s = () => {
             /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-shield-halved text-primary text-base" }),
             /* @__PURE__ */ e.jsx("h3", { className: "text-[14px] font-bold text-text-primary", children: "Görünürlük" })
           ] }),
-          /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-2", children: dn.map((n) => {
+          /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-2", children: cn.map((n) => {
             const l = r === n.value;
             return /* @__PURE__ */ e.jsxs(
               "button",
@@ -4151,24 +4151,24 @@ function xn({ isPrivate: t = !1, onChange: s = () => {
             );
           }) }),
           /* @__PURE__ */ e.jsx("p", { className: "text-[11px] text-text-tertiary mt-3", children: "Değişiklik “Kaydet” ile uygulanır." }),
-          /* @__PURE__ */ e.jsx(Ss, { className: "fill-surface-base stroke-subtle" })
+          /* @__PURE__ */ e.jsx(Ds, { className: "fill-surface-base stroke-subtle" })
         ]
       }
     ) })
   ] });
 }
-const da = "z-popover rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto", un = "flex items-center gap-[11px] w-full px-[9px] py-2 rounded-[9px] text-[12.5px] font-medium text-left cursor-pointer hover:bg-surface-hover", mn = [
+const ca = "z-popover rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto", xn = "flex items-center gap-[11px] w-full px-[9px] py-2 rounded-[9px] text-[12.5px] font-medium text-left cursor-pointer hover:bg-surface-hover", un = [
   { what: "Kaydet", key: "Ctrl S" },
   { what: "Yorum gönder", key: "Ctrl ↵" },
   { what: "Kapat / iptal", key: "Esc" }
 ];
-function pn({ children: t }) {
+function mn({ children: t }) {
   return /* @__PURE__ */ e.jsx(Mt, { asChild: !0, children: t });
 }
-function fn({ children: t }) {
+function pn({ children: t }) {
   return /* @__PURE__ */ e.jsx("kbd", { className: "inline-flex items-center h-[19px] px-1.5 rounded-[5px] border border-default border-b-2 bg-neutral-subtle font-mono text-[10px] font-semibold text-text-secondary", children: t });
 }
-function hn({
+function fn({
   task: t = {},
   presentation: s = "modal",
   onClose: a,
@@ -4199,13 +4199,13 @@ function hn({
   canChangeStatus: M = !0,
   canDelete: se = !0
 }) {
-  const [I, O] = p.useState(!1), [R, z] = p.useState(null), [q, U] = p.useState(!1), _ = p.useRef(null), G = p.useId(), Q = Re(R), Z = n ?? t.status, P = ws(l), L = ks(
+  const [I, O] = p.useState(!1), [R, z] = p.useState(null), [q, U] = p.useState(!1), _ = p.useRef(null), G = p.useId(), Q = Re(R), Z = n ?? t.status, P = js(l), L = Ns(
     P,
     Z,
     d === void 0 ? t.boardColumnId : d
   ), J = { ...ge(Z), ...L ? { label: L.label } : {} }, me = (B) => {
     i("status", B.status), i("boardColumnId", B.boardColumnId);
-  }, de = t.code || "GRV-—", te = () => {
+  }, de = t.code || "GRV-—", ee = () => {
     var B;
     (B = navigator.clipboard) == null || B.writeText(de), O(!0), setTimeout(() => O(!1), 1800);
   }, oe = () => {
@@ -4231,7 +4231,7 @@ function hn({
           "button",
           {
             type: "button",
-            onClick: te,
+            onClick: ee,
             title: "Kodu kopyala",
             className: "flex items-center gap-1.5 h-[26px] px-[9px] rounded-[7px] border border-primary bg-primary-subtle text-primary font-mono text-[11px] font-bold tracking-[.04em] cursor-pointer",
             children: [
@@ -4255,11 +4255,11 @@ function hn({
               ]
             }
           ) }),
-          /* @__PURE__ */ e.jsx(Ae, { container: Q, children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${da} w-[196px]`, children: [
+          /* @__PURE__ */ e.jsx(Ae, { container: Q, children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${ca} w-[196px]`, children: [
             /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Durumu değiştir" }),
             P.map((B) => {
               const ce = (L == null ? void 0 : L.key) === B.key;
-              return /* @__PURE__ */ e.jsx(pn, { children: /* @__PURE__ */ e.jsxs(
+              return /* @__PURE__ */ e.jsx(mn, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
                   type: "button",
@@ -4293,7 +4293,7 @@ function hn({
       ] }),
       /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-1.5 shrink-0", children: [
         /* @__PURE__ */ e.jsx("div", { className: "lt-860:hidden", children: /* @__PURE__ */ e.jsx(
-          xn,
+          dn,
           {
             isPrivate: f ?? !!t.isPrivate,
             onChange: (B) => i("isPrivate", B),
@@ -4328,7 +4328,7 @@ function hn({
               align: "end",
               collisionBoundary: Q ?? [],
               collisionPadding: 12,
-              className: `${da} w-[244px]`,
+              className: `${ca} w-[244px]`,
               children: [
                 X.map((B) => /* @__PURE__ */ e.jsxs(
                   "button",
@@ -4336,7 +4336,7 @@ function hn({
                     type: "button",
                     onClick: B.onClick,
                     className: [
-                      un,
+                      xn,
                       B.danger ? "text-negative" : "text-text-secondary",
                       B.separator ? "border-t border-subtle mt-[5px]" : ""
                     ].join(" "),
@@ -4353,9 +4353,9 @@ function hn({
                     /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-keyboard text-[11px] text-text-tertiary" }),
                     /* @__PURE__ */ e.jsx("span", { className: "text-[10px] font-extrabold uppercase tracking-[.09em] text-text-tertiary", children: "Kısayollar" })
                   ] }),
-                  mn.map((B) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2.5 py-1", children: [
+                  un.map((B) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-2.5 py-1", children: [
                     /* @__PURE__ */ e.jsx("span", { className: "text-[11.5px] text-text-secondary", children: B.what }),
-                    /* @__PURE__ */ e.jsx(fn, { children: B.key })
+                    /* @__PURE__ */ e.jsx(pn, { children: B.key })
                   ] }, B.what))
                 ] })
               ]
@@ -4407,7 +4407,7 @@ function hn({
     b && /* @__PURE__ */ e.jsx("p", { id: G, role: "alert", className: "mt-1 mb-0 text-[12px] font-semibold text-negative", children: b })
   ] });
 }
-const Tt = "z-popover rounded-[14px] border border-default bg-surface-elevated p-2 shadow-float animate-fade-in-fast", xa = "w-full h-[34px] pl-[31px] pr-3 rounded-[9px] border border-default bg-neutral-subtle text-text-primary text-[12.5px] focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none";
+const Tt = "z-popover rounded-[14px] border border-default bg-surface-elevated p-2 shadow-float animate-fade-in-fast", da = "w-full h-[34px] pl-[31px] pr-3 rounded-[9px] border border-default bg-neutral-subtle text-text-primary text-[12.5px] focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none";
 function Pe({ children: t }) {
   return /* @__PURE__ */ e.jsx(Mt, { asChild: !0, children: t });
 }
@@ -4417,7 +4417,7 @@ function we({ label: t, children: s }) {
     s
   ] });
 }
-function ua({ name: t, size: s = 26 }) {
+function xa({ name: t, size: s = 26 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
     {
@@ -4427,12 +4427,12 @@ function ua({ name: t, size: s = 26 }) {
     }
   );
 }
-function ma(t) {
+function ua(t) {
   if (t == null) return "—";
   const s = Math.max(0, Math.round(Number(t) * 60)), a = Math.floor(s / 60), r = s % 60;
   return a ? r ? `${a}s ${r}dk` : `${a}s` : `${r}dk`;
 }
-function bn({
+function hn({
   task: t = {},
   assigneeOptions: s = [],
   projectOptions: a = [],
@@ -4455,8 +4455,8 @@ function bn({
   startDateError: j,
   dueDateError: y
 }) {
-  var te, oe;
-  const N = p.useId(), c = p.useId(), [g, T] = p.useState(""), [$, M] = p.useState(""), [se, I] = p.useState(""), [O, R] = p.useState(!1), [z, q] = p.useState(null), U = o ?? t.status, _ = bt(i ?? t.priority), G = n ?? t.assigneeId ?? null, Q = l ?? t.projectId ?? null, Z = ((te = s.find((D) => D.value === G)) == null ? void 0 : te.label) || t.assigneeName || "Atanmamış", P = ((oe = a.find((D) => D.value === Q)) == null ? void 0 : oe.label) || t.projectName || "Projesiz", L = Pa(d ?? t.dueDate, void 0, U), J = s.filter(
+  var ee, oe;
+  const N = p.useId(), c = p.useId(), [g, T] = p.useState(""), [$, M] = p.useState(""), [se, I] = p.useState(""), [O, R] = p.useState(!1), [z, q] = p.useState(null), U = o ?? t.status, _ = bt(i ?? t.priority), G = n ?? t.assigneeId ?? null, Q = l ?? t.projectId ?? null, Z = ((ee = s.find((D) => D.value === G)) == null ? void 0 : ee.label) || t.assigneeName || "Atanmamış", P = ((oe = a.find((D) => D.value === Q)) == null ? void 0 : oe.label) || t.projectName || "Projesiz", L = $a(d ?? t.dueDate, void 0, U), J = s.filter(
     (D) => !g || D.label.toLowerCase().includes(g.toLowerCase())
   ), me = a.filter(
     (D) => !$ || D.label.toLowerCase().includes($.toLowerCase())
@@ -4477,7 +4477,7 @@ function bn({
               type: "button",
               className: "flex items-center gap-[9px] max-w-full px-[9px] -ml-[9px] py-[5px] rounded-[9px] border border-transparent hover:bg-neutral-subtle hover:border-subtle cursor-pointer",
               children: [
-                /* @__PURE__ */ e.jsx(ua, { name: G ? Z : null }),
+                /* @__PURE__ */ e.jsx(xa, { name: G ? Z : null }),
                 /* @__PURE__ */ e.jsx("span", { className: "text-[13px] font-semibold text-text-primary truncate", children: Z }),
                 /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-chevron-down text-[8px] text-text-tertiary" })
               ]
@@ -4494,7 +4494,7 @@ function bn({
                   value: g,
                   onChange: (D) => T(D.target.value),
                   placeholder: "Kişi ara…",
-                  className: xa
+                  className: da
                 }
               )
             ] }),
@@ -4519,7 +4519,7 @@ function bn({
                   onClick: () => r("assigneeId", D.value),
                   className: `flex items-center gap-2.5 w-full px-2 py-[7px] rounded-[9px] text-left cursor-pointer ${G === D.value ? "bg-primary-subtle" : "hover:bg-surface-hover"}`,
                   children: [
-                    /* @__PURE__ */ e.jsx(ua, { name: D.label, size: 24 }),
+                    /* @__PURE__ */ e.jsx(xa, { name: D.label, size: 24 }),
                     /* @__PURE__ */ e.jsx("span", { className: "flex-1 text-[12.5px] font-semibold text-text-primary truncate", children: D.label }),
                     G === D.value && /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-check text-[10px] text-primary" })
                   ]
@@ -4595,8 +4595,8 @@ function bn({
           ) }),
           /* @__PURE__ */ e.jsx(Ae, { container: Re(z), children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", className: `${Tt} w-[184px]`, children: [
             /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Öncelik seç" }),
-            Cs.map((D) => {
-              const X = Ts[D], B = (i ?? t.priority) === D;
+            ws.map((D) => {
+              const X = ks[D], B = (i ?? t.priority) === D;
               return /* @__PURE__ */ e.jsx(Pe, { children: /* @__PURE__ */ e.jsxs(
                 "button",
                 {
@@ -4686,7 +4686,7 @@ function bn({
                   value: $,
                   onChange: (D) => M(D.target.value),
                   placeholder: "Proje ara…",
-                  className: xa
+                  className: da
                 }
               )
             ] }),
@@ -4747,22 +4747,22 @@ function bn({
         ] }) }),
         /* @__PURE__ */ e.jsx(we, { label: "Harcanan / tahmin", children: /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[9px] h-8", children: [
           /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-clock text-[13px] text-text-tertiary" }),
-          /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[13px] font-bold text-text-primary", children: ma(t.spentHours ?? 0) }),
+          /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[13px] font-bold text-text-primary", children: ua(t.spentHours ?? 0) }),
           /* @__PURE__ */ e.jsxs("span", { className: "text-[12px] text-text-tertiary", children: [
             "/ ",
-            t.estimatedHours != null ? ma(t.estimatedHours) : "—"
+            t.estimatedHours != null ? ua(t.estimatedHours) : "—"
           ] })
         ] }) })
       ] })
     }
   ) });
 }
-const yn = "z-popover w-[225px] rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto";
+const bn = "z-popover w-[225px] rounded-[13px] border border-default bg-surface-elevated p-1.5 shadow-float animate-fade-in-fast max-h-[var(--radix-popover-content-available-height)] overflow-y-auto";
 function _t({ entries: t = [], onPick: s, children: a }) {
   const [r, o] = p.useState(null), i = Re(r);
   return /* @__PURE__ */ e.jsx("span", { ref: o, className: "contents", children: /* @__PURE__ */ e.jsxs(Ie, { modal: !0, children: [
     /* @__PURE__ */ e.jsx(Fe, { asChild: !0, children: a }),
-    /* @__PURE__ */ e.jsx(Ae, { container: i, children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", collisionPadding: 12, className: yn, children: [
+    /* @__PURE__ */ e.jsx(Ae, { container: i, children: /* @__PURE__ */ e.jsxs(ze, { sideOffset: 6, align: "start", collisionPadding: 12, className: bn, children: [
       /* @__PURE__ */ e.jsx("div", { className: "px-[9px] pt-[5px] pb-[7px] text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary", children: "Özellik ekle" }),
       t.map((n) => /* @__PURE__ */ e.jsx(Mt, { asChild: !0, children: /* @__PURE__ */ e.jsxs(
         "button",
@@ -4785,7 +4785,7 @@ function _t({ entries: t = [], onPick: s, children: a }) {
     ] }) })
   ] }) });
 }
-function gn({
+function yn({
   activeTab: t,
   onTabChange: s,
   orderedTabs: a = [],
@@ -4811,7 +4811,7 @@ function gn({
             type: "button",
             draggable: !0,
             title: "Sürükleyerek sırayı değiştirin",
-            ...Ba(() => s(j.code)),
+            ...Ea(() => s(j.code)),
             onDragStart: (c) => {
               o(j.code);
               try {
@@ -4875,7 +4875,7 @@ function gn({
     ] })
   ] });
 }
-function vn({
+function gn({
   activeTab: t,
   onTabChange: s,
   orderedTabs: a = [],
@@ -4904,7 +4904,7 @@ function vn({
               type: "button",
               draggable: !0,
               title: "Sürükleyerek sırayı değiştirin",
-              ...Ba(() => s(x.code)),
+              ...Ea(() => s(x.code)),
               onDragStart: (j) => {
                 o(x.code);
                 try {
@@ -4977,7 +4977,7 @@ const ot = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(t)) : "—";
-function pa({ task: t = {}, nameById: s, compact: a = !1 }) {
+function ma({ task: t = {}, nameById: s, compact: a = !1 }) {
   const r = (n, l) => {
     var d;
     return n || l && ((d = s == null ? void 0 : s.get) == null ? void 0 : d.call(s, l)) || null;
@@ -5006,7 +5006,7 @@ function pa({ task: t = {}, nameById: s, compact: a = !1 }) {
     /* @__PURE__ */ e.jsx(Ee, { label: "İzleyenler", value: (t.watcherNames || []).join(", ") || "Kimse izlemiyor" })
   ] }) });
 }
-const fa = "flex flex-col rounded-2xl border border-subtle bg-surface-base p-[18px] shadow-xs";
+const pa = "flex flex-col rounded-2xl border border-subtle bg-surface-base p-[18px] shadow-xs";
 function Dt({ name: t, size: s = 32 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
@@ -5017,7 +5017,7 @@ function Dt({ name: t, size: s = 32 }) {
     }
   );
 }
-function ha({ open: t, onClick: s, label: a }) {
+function fa({ open: t, onClick: s, label: a }) {
   return /* @__PURE__ */ e.jsx(
     "button",
     {
@@ -5032,7 +5032,7 @@ function ha({ open: t, onClick: s, label: a }) {
   );
 }
 const Qe = (t) => [t == null ? void 0 : t.name, t == null ? void 0 : t.surname].filter(Boolean).join(" ") || (t == null ? void 0 : t.userName) || "", ht = "📎 ";
-function jn({ text: t, attachments: s }) {
+function vn({ text: t, attachments: s }) {
   const a = String(t ?? "").split(`
 `);
   return /* @__PURE__ */ e.jsx("p", { className: "m-0 text-[13px] leading-[1.65] text-text-secondary whitespace-pre-wrap", children: a.map((r, o) => {
@@ -5059,14 +5059,14 @@ function jn({ text: t, attachments: s }) {
     ] }, o);
   }) });
 }
-const ba = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
+const ha = (t) => t ? new Intl.DateTimeFormat("tr-TR", {
   day: "2-digit",
   month: "2-digit",
   year: "numeric",
   hour: "2-digit",
   minute: "2-digit"
 }).format(new Date(t)) : "";
-function Nn({
+function jn({
   task: t = {},
   onFieldChange: s = () => {
   },
@@ -5095,12 +5095,12 @@ function Nn({
     queryKey: ["task-users-lookup"],
     queryFn: () => {
       var v, k, E, K;
-      return Promise.resolve((K = (E = (k = (v = window == null ? void 0 : window.apya) == null ? void 0 : v.platform) == null ? void 0 : k.tasks) == null ? void 0 : E.task) == null ? void 0 : K.getUsersLookup()).then((ee) => (ee == null ? void 0 : ee.items) ?? []);
+      return Promise.resolve((K = (E = (k = (v = window == null ? void 0 : window.apya) == null ? void 0 : v.platform) == null ? void 0 : k.tasks) == null ? void 0 : E.task) == null ? void 0 : K.getUsersLookup()).then((te) => (te == null ? void 0 : te.items) ?? []);
     },
     enabled: Q,
     staleTime: 6e4,
     meta: { persist: !1 }
-  }), de = P.trim().toLocaleLowerCase("tr-TR"), te = (J ?? []).filter((v) => !de || `${Qe(v)} ${v.userName ?? ""}`.toLocaleLowerCase("tr-TR").includes(de)), oe = (v) => {
+  }), de = P.trim().toLocaleLowerCase("tr-TR"), ee = (J ?? []).filter((v) => !de || `${Qe(v)} ${v.userName ?? ""}`.toLocaleLowerCase("tr-TR").includes(de)), oe = (v) => {
     const k = Qe(v);
     $((E) => `${E && !/\s$/.test(E) ? `${E} ` : E}@${k} `), G((E) => E.some((K) => K.id === v.id) ? E : [...E, { id: v.id, label: k }]), Z(!1), L("");
   }, { data: D = [] } = H({
@@ -5146,14 +5146,14 @@ function Nn({
         k.includes("@") && (E = (await u.fetchQuery({
           queryKey: ["task-users-lookup"],
           queryFn: () => {
-            var ee, ve, st, Ye;
-            return Promise.resolve((Ye = (st = (ve = (ee = window == null ? void 0 : window.apya) == null ? void 0 : ee.platform) == null ? void 0 : ve.tasks) == null ? void 0 : st.task) == null ? void 0 : Ye.getUsersLookup()).then((Le) => (Le == null ? void 0 : Le.items) ?? []);
+            var te, ve, Ye, st;
+            return Promise.resolve((st = (Ye = (ve = (te = window == null ? void 0 : window.apya) == null ? void 0 : te.platform) == null ? void 0 : ve.tasks) == null ? void 0 : Ye.task) == null ? void 0 : st.getUsersLookup()).then((Le) => (Le == null ? void 0 : Le.items) ?? []);
           },
           staleTime: 6e4
-        }) ?? []).filter((ee) => {
-          const ve = Qe(ee);
+        }) ?? []).filter((te) => {
+          const ve = Qe(te);
           return ve && k.includes(`@${ve}`);
-        }).map((ee) => ee.id)), await Promise.resolve(window.apya.platform.tasks.task.replyToComment(v, k, E)), await ce(), U(""), z(null);
+        }).map((te) => te.id)), await Promise.resolve(window.apya.platform.tasks.task.replyToComment(v, k, E)), await ce(), U(""), z(null);
       } catch (E) {
         F(E, "Yanıt gönderilemedi.");
       }
@@ -5175,7 +5175,7 @@ function Nn({
                 /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: "Zengin metin · WYSIWYG" })
               ] }),
               /* @__PURE__ */ e.jsx(
-                Ea,
+                Pa,
                 {
                   value: a ?? t.description ?? "",
                   onChange: (v) => s("description", v),
@@ -5200,7 +5200,7 @@ function Nn({
                   className: "flex-1 min-w-0 h-full border-0 bg-transparent text-text-primary text-[12.5px] focus:outline-none"
                 }
               )
-            ] }) : /* @__PURE__ */ e.jsxs("section", { className: fa, children: [
+            ] }) : /* @__PURE__ */ e.jsxs("section", { className: pa, children: [
               /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3", children: [
                 /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
                   /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Kontrol listesi" }),
@@ -5210,7 +5210,7 @@ function Nn({
                     m.length
                   ] })
                 ] }),
-                /* @__PURE__ */ e.jsx(ha, { label: "Kontrol listesi", open: b, onClick: () => f((v) => !v) })
+                /* @__PURE__ */ e.jsx(fa, { label: "Kontrol listesi", open: b, onClick: () => f((v) => !v) })
               ] }),
               b && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1 mt-3.5", children: [
                 /* @__PURE__ */ e.jsx("div", { className: "h-1.5 mb-2 rounded-full bg-neutral-subtle overflow-hidden", children: /* @__PURE__ */ e.jsx(
@@ -5261,13 +5261,13 @@ function Nn({
             ] }),
             l
           ] }),
-          /* @__PURE__ */ e.jsx("div", { className: n ? "min-w-0 min-h-0 overflow-y-auto custom-scrollbar" : "contents", children: /* @__PURE__ */ e.jsxs("section", { className: fa, children: [
+          /* @__PURE__ */ e.jsx("div", { className: n ? "min-w-0 min-h-0 overflow-y-auto custom-scrollbar" : "contents", children: /* @__PURE__ */ e.jsxs("section", { className: pa, children: [
             /* @__PURE__ */ e.jsxs("div", { className: "flex items-center justify-between gap-3", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-2.5", children: [
                 /* @__PURE__ */ e.jsx("h2", { className: "text-[13.5px] font-bold text-text-primary", children: "Yorumlar & güncellemeler" }),
                 /* @__PURE__ */ e.jsx("span", { className: "flex items-center justify-center h-5 min-w-[20px] px-[7px] rounded-full bg-primary-subtle text-primary text-[11px] font-extrabold", children: D.length })
               ] }),
-              /* @__PURE__ */ e.jsx(ha, { label: "Yorumlar", open: c, onClick: () => g((v) => !v) })
+              /* @__PURE__ */ e.jsx(fa, { label: "Yorumlar", open: c, onClick: () => g((v) => !v) })
             ] }),
             c && /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[18px] mt-4", children: [
               /* @__PURE__ */ e.jsxs("div", { className: "relative flex gap-[11px] items-start", children: [
@@ -5376,7 +5376,7 @@ function Nn({
                           value: P,
                           onChange: (v) => L(v.target.value),
                           onKeyDown: (v) => {
-                            v.key === "Escape" && (v.preventDefault(), Z(!1)), v.key === "Enter" && te[0] && (v.preventDefault(), oe(te[0]));
+                            v.key === "Escape" && (v.preventDefault(), Z(!1)), v.key === "Enter" && ee[0] && (v.preventDefault(), oe(ee[0]));
                           },
                           placeholder: "Kişi ara…",
                           "aria-label": "Kişi ara",
@@ -5384,7 +5384,7 @@ function Nn({
                         }
                       ),
                       /* @__PURE__ */ e.jsxs("ul", { className: "m-0 max-h-56 list-none overflow-y-auto p-0", children: [
-                        te.map((v) => /* @__PURE__ */ e.jsx("li", { children: /* @__PURE__ */ e.jsxs(
+                        ee.map((v) => /* @__PURE__ */ e.jsx("li", { children: /* @__PURE__ */ e.jsxs(
                           "button",
                           {
                             type: "button",
@@ -5400,7 +5400,7 @@ function Nn({
                             ]
                           }
                         ) }, v.id)),
-                        !te.length && /* @__PURE__ */ e.jsx("li", { className: "px-2.5 py-2 text-[12px] text-text-tertiary", children: me ? "Eşleşen kişi yok" : "Yükleniyor…" })
+                        !ee.length && /* @__PURE__ */ e.jsx("li", { className: "px-2.5 py-2 text-[12px] text-text-tertiary", children: me ? "Eşleşen kişi yok" : "Yükleniyor…" })
                       ] })
                     ]
                   }
@@ -5411,9 +5411,9 @@ function Nn({
                 /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0 flex flex-col gap-1.5", children: [
                   /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2.5 flex-wrap", children: [
                     /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-bold text-text-primary", children: v.authorName }),
-                    /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10.5px] text-text-tertiary", children: ba(v.creationTime) })
+                    /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10.5px] text-text-tertiary", children: ha(v.creationTime) })
                   ] }),
-                  /* @__PURE__ */ e.jsx(jn, { text: v.text, attachments: X.attachments }),
+                  /* @__PURE__ */ e.jsx(vn, { text: v.text, attachments: X.attachments }),
                   /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-1.5 mt-[3px]", children: /* @__PURE__ */ e.jsxs(
                     "button",
                     {
@@ -5458,7 +5458,7 @@ function Nn({
                     /* @__PURE__ */ e.jsxs("div", { className: "min-w-0", children: [
                       /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2", children: [
                         /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: k.authorName }),
-                        /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: ba(k.creationTime) })
+                        /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: ha(k.creationTime) })
                       ] }),
                       /* @__PURE__ */ e.jsx("p", { className: "mt-[3px] mb-0 text-[12.5px] leading-[1.6] text-text-secondary whitespace-pre-wrap", children: k.text })
                     ] })
@@ -5472,7 +5472,7 @@ function Nn({
     )
   );
 }
-function wn({
+function Nn({
   lastSavedAt: t,
   isDirty: s,
   isSaving: a,
@@ -5527,7 +5527,7 @@ function wn({
     ] })
   ] });
 }
-const kn = Object.fromEntries(at.map((t) => [t.code, t])), Cn = {
+const wn = Object.fromEntries(at.map((t) => [t.code, t])), kn = {
   "subtask-table": { desc: "Alt görevlerin sıralanabilir tablosu", bg: "bg-neutral-subtle", fg: "text-text-secondary" },
   "subtask-board": { desc: "Alt görevleri duruma göre sütunlarda taşı", bg: "bg-primary-subtle", fg: "text-primary" },
   calendar: { desc: "Görev ve alt görev tarihleri aylık ızgarada", bg: "bg-primary-subtle", fg: "text-primary" },
@@ -5549,7 +5549,7 @@ const kn = Object.fromEntries(at.map((t) => [t.code, t])), Cn = {
   ai: { desc: "Akıllı görev analizi, özet ve öneriler", bg: "bg-ai-subtle", fg: "text-ai-500" },
   automations: { desc: "Durum ve eylem tetikleyici kurallar", bg: "bg-ai-subtle", fg: "text-ai-500" },
   "custom-fields": { desc: "Göreve özel form alanları tanımlayın", bg: "bg-success-subtle", fg: "text-success" }
-}, Tn = /* @__PURE__ */ new Set([
+}, Cn = /* @__PURE__ */ new Set([
   "risks",
   "dashboard",
   "comments",
@@ -5558,9 +5558,9 @@ const kn = Object.fromEntries(at.map((t) => [t.code, t])), Cn = {
   "approvals",
   "ai",
   "automations"
-]), Dn = (t) => Tn.has(t);
-function Sn(t) {
-  const s = kn[t], a = Cn[t];
+]), Tn = (t) => Cn.has(t);
+function Dn(t) {
+  const s = wn[t], a = kn[t];
   return s ? {
     code: t,
     title: s.title,
@@ -5571,8 +5571,8 @@ function Sn(t) {
   } : null;
 }
 at.filter((t) => !t.hidden).length;
-function ya({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature: r, canRemove: o = !0, canAdd: i = !0 }) {
-  const n = Sn(t) ?? { title: t, desc: "", icon: "fa-cube", bg: "bg-neutral-subtle", fg: "text-text-secondary" };
+function ba({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature: r, canRemove: o = !0, canAdd: i = !0 }) {
+  const n = Dn(t) ?? { title: t, desc: "", icon: "fa-cube", bg: "bg-neutral-subtle", fg: "text-text-secondary" };
   return /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col items-center gap-3 py-14 px-6 rounded-2xl border border-dashed border-strong bg-surface-base text-center", children: [
     /* @__PURE__ */ e.jsx("span", { className: `flex items-center justify-center h-14 w-14 rounded-2xl ${n.bg} ${n.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${n.icon} text-[22px]` }) }),
     /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-1.5 max-w-[420px]", children: [
@@ -5610,25 +5610,25 @@ function ya({ code: t, onRemoveFeature: s, pickerEntries: a = [], onPickFeature:
     ] })
   ] });
 }
-function Ha({ open: t, onClose: s, label: a, children: r }) {
+function Qa({ open: t, onClose: s, label: a, children: r }) {
   return /* @__PURE__ */ e.jsx(
-    $s,
+    Ss,
     {
       open: t,
       onOpenChange: (o) => {
         o || s == null || s();
       },
-      children: /* @__PURE__ */ e.jsxs(Ps, { children: [
-        /* @__PURE__ */ e.jsx(Es, { className: "fixed inset-0", style: { pointerEvents: "none" } }),
-        /* @__PURE__ */ e.jsx(Bs, { asChild: !0, "aria-describedby": void 0, children: /* @__PURE__ */ e.jsxs("div", { className: "fixed inset-0 z-modal", children: [
-          /* @__PURE__ */ e.jsx(Is, { className: "sr-only", children: a }),
+      children: /* @__PURE__ */ e.jsxs($s, { children: [
+        /* @__PURE__ */ e.jsx(Ps, { className: "fixed inset-0", style: { pointerEvents: "none" } }),
+        /* @__PURE__ */ e.jsx(Es, { asChild: !0, "aria-describedby": void 0, children: /* @__PURE__ */ e.jsxs("div", { className: "fixed inset-0 z-modal", children: [
+          /* @__PURE__ */ e.jsx(Bs, { className: "sr-only", children: a }),
           r
         ] }) })
       ] })
     }
   );
 }
-const $n = [
+const Sn = [
   { key: "subtasks", label: "Alt görevler", countKey: "subtasks", unit: "alt görev" },
   { key: "checklist", label: "Kontrol listesi", countKey: "checklist", unit: "madde" },
   { key: "comments", label: "Yorumlar", countKey: "comments", unit: "yorum" },
@@ -5636,7 +5636,7 @@ const $n = [
   { key: "keepAssignee", label: "Sorumluyu koru", desc: "Aksi halde atanmamış gelir" },
   { key: "keepLinks", label: "Bağımlılıkları koru", desc: "Öncül / ardıl bağlantılar" },
   { key: "shiftDates", label: "Tarihleri bugüne kaydır", desc: "Başlangıç ve son tarih ötelenir" }
-], ga = {
+], ya = {
   subtasks: !0,
   checklist: !0,
   comments: !1,
@@ -5645,7 +5645,7 @@ const $n = [
   keepLinks: !0,
   shiftDates: !1
 };
-function Pn({ on: t, onClick: s, label: a }) {
+function $n({ on: t, onClick: s, label: a }) {
   return /* @__PURE__ */ e.jsx(
     "button",
     {
@@ -5665,7 +5665,7 @@ function Pn({ on: t, onClick: s, label: a }) {
     }
   );
 }
-function En({
+function Pn({
   open: t,
   mode: s = "move",
   onClose: a,
@@ -5675,9 +5675,9 @@ function En({
   counts: n = {},
   onCreateProject: l
 }) {
-  const [d, u] = p.useState(s), [b, f] = p.useState([]), [x, h] = p.useState(""), [m, j] = p.useState(""), [y, N] = p.useState(ga), [c, g] = p.useState(!1);
+  const [d, u] = p.useState(s), [b, f] = p.useState([]), [x, h] = p.useState(""), [m, j] = p.useState(""), [y, N] = p.useState(ya), [c, g] = p.useState(!1);
   p.useEffect(() => {
-    t && (u(s), f([]), h(""), j(""), N(ga));
+    t && (u(s), f([]), h(""), j(""), N(ya));
   }, [t, s]);
   const T = p.useMemo(
     () => o.filter((P) => P.value && P.value !== i),
@@ -5710,7 +5710,7 @@ function En({
       }
     }
   }, z = d === "move", q = b.length, U = z ? q > 1 ? "Taşı ve kopyala" : "Taşı" : q > 1 ? `${q} projeye kopyala` : "Kopyala", _ = Object.values(y).filter(Boolean).length, G = b.map(I).filter(Boolean), Q = G.length ? `${G.length > 2 ? `${G.slice(0, 2).join(", ")} +${G.length - 2}` : G.join(", ")} · ${_} seçenek açık` : `Proje seçilmedi · ${_} seçenek açık`, Z = (P) => `flex items-center gap-[7px] h-[30px] px-[15px] rounded-lg border-0 text-[12.5px] font-bold cursor-pointer ${P ? "bg-surface-base text-primary shadow-xs" : "bg-transparent text-text-tertiary"}`;
-  return /* @__PURE__ */ e.jsx(Ha, { open: t, onClose: a, label: z ? "Başka projeye taşı" : "Başka projelere kopyala", children: /* @__PURE__ */ e.jsx(
+  return /* @__PURE__ */ e.jsx(Qa, { open: t, onClose: a, label: z ? "Başka projeye taşı" : "Başka projelere kopyala", children: /* @__PURE__ */ e.jsx(
     "div",
     {
       "data-apya-overlay": !0,
@@ -5843,13 +5843,13 @@ function En({
               ] }),
               /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col gap-[9px] min-w-0", children: [
                 /* @__PURE__ */ e.jsx("span", { className: "text-[10.5px] font-extrabold uppercase tracking-[.08em] text-text-tertiary", children: "Neler taşınsın?" }),
-                /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-0.5", children: $n.map((P) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3 px-2.5 py-[9px] rounded-[10px] hover:bg-surface-raised", children: [
+                /* @__PURE__ */ e.jsx("div", { className: "flex flex-col gap-0.5", children: Sn.map((P) => /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-3 px-2.5 py-[9px] rounded-[10px] hover:bg-surface-raised", children: [
                   /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0 flex flex-col gap-px", children: [
                     /* @__PURE__ */ e.jsx("span", { className: "text-[12.5px] font-semibold text-text-primary", children: P.label }),
                     /* @__PURE__ */ e.jsx("span", { className: "text-[11px] text-text-tertiary", children: P.countKey ? `${n[P.countKey] ?? 0} ${P.unit}` : P.desc })
                   ] }),
                   /* @__PURE__ */ e.jsx(
-                    Pn,
+                    $n,
                     {
                       on: y[P.key],
                       label: P.label,
@@ -5892,7 +5892,7 @@ function En({
     }
   ) });
 }
-const Bn = [
+const En = [
   { code: "general", title: "Genel", icon: "fa-circle-info" },
   { code: "checklist", title: "Kontrol", icon: "fa-square-check" },
   { code: "comments", title: "Yorumlar", icon: "fa-comments" },
@@ -5904,12 +5904,12 @@ const Bn = [
   code: { icon: "fa-file-code", bg: "bg-success-subtle", fg: "text-success" },
   other: { icon: "fa-file", bg: "bg-neutral-subtle", fg: "text-text-secondary" }
 };
-function In(t = "") {
+function Bn(t = "") {
   var a;
   const s = (a = t.split(".").pop()) == null ? void 0 : a.toLowerCase();
   return s === "pdf" ? He.pdf : ["png", "jpg", "jpeg", "gif", "webp", "svg"].includes(s) ? He.img : ["doc", "docx", "odt", "rtf"].includes(s) ? He.doc : ["json", "js", "ts", "cs", "xml", "yml", "yaml"].includes(s) ? He.code : He.other;
 }
-const Fn = (t) => t ? t < 1024 ? `${t} B` : t < 1024 * 1024 ? `${Math.round(t / 1024)} KB` : `${(t / 1024 / 1024).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : "—", An = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—", zn = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(new Date(t)) : "—";
+const In = (t) => t ? t < 1024 ? `${t} B` : t < 1024 * 1024 ? `${Math.round(t / 1024)} KB` : `${(t / 1024 / 1024).toLocaleString("tr-TR", { minimumFractionDigits: 1, maximumFractionDigits: 1 })} MB` : "—", Fn = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit" }).format(new Date(t)) : "—", An = (t) => t ? new Intl.DateTimeFormat("tr-TR", { day: "2-digit", month: "2-digit" }).format(new Date(t)) : "—";
 function St({ name: t, size: s = 22 }) {
   return /* @__PURE__ */ e.jsx(
     "span",
@@ -5926,7 +5926,7 @@ function ct({ label: t, children: s }) {
     s
   ] });
 }
-function Ln({
+function zn({
   subtaskId: t,
   parentCode: s,
   onClose: a,
@@ -5973,7 +5973,7 @@ function Ln({
         F(Y, "Madde eklenemedi.");
       }
     }
-  }, te = async () => {
+  }, ee = async () => {
     const C = y.trim();
     if (C) {
       N("");
@@ -5991,7 +5991,7 @@ function Ln({
         F(C, "Alt görev silinemedi.");
       }
   }, D = "flex items-center justify-center h-[30px] w-[30px] rounded-lg text-text-tertiary cursor-pointer";
-  return /* @__PURE__ */ e.jsxs(Ha, { open: !0, onClose: a, label: `${l.code} alt görev detayı`, children: [
+  return /* @__PURE__ */ e.jsxs(Qa, { open: !0, onClose: a, label: `${l.code} alt görev detayı`, children: [
     /* @__PURE__ */ e.jsx(
       "div",
       {
@@ -6103,7 +6103,7 @@ function Ln({
               ] }) }),
               /* @__PURE__ */ e.jsx(ct, { label: "Son tarih", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center gap-[7px] h-[22px] text-[12.5px] font-semibold text-text-primary", children: [
                 /* @__PURE__ */ e.jsx("i", { className: "fa-regular fa-calendar text-[11px] text-text-tertiary" }),
-                zn(l.dueDate)
+                An(l.dueDate)
               ] }) }),
               /* @__PURE__ */ e.jsx(ct, { label: "Süre", children: /* @__PURE__ */ e.jsxs("span", { className: "flex items-center h-[22px] font-mono text-[12.5px] font-bold text-text-primary", children: [
                 l.spentHours ?? 0,
@@ -6122,7 +6122,7 @@ function Ln({
               ] }) })
             ] })
           ] }),
-          /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-1 px-5 py-2.5 border-b border-subtle shrink-0 overflow-x-auto custom-scrollbar", children: Bn.map((C) => {
+          /* @__PURE__ */ e.jsx("div", { className: "flex items-center gap-1 px-5 py-2.5 border-b border-subtle shrink-0 overflow-x-auto custom-scrollbar", children: En.map((C) => {
             const Y = b === C.code, V = G[C.code] ?? 0;
             return /* @__PURE__ */ e.jsxs(
               "button",
@@ -6223,7 +6223,7 @@ function Ln({
                     value: y,
                     onChange: (C) => N(C.target.value),
                     onKeyDown: (C) => {
-                      C.key === "Enter" && !C.shiftKey && (C.preventDefault(), te());
+                      C.key === "Enter" && !C.shiftKey && (C.preventDefault(), ee());
                     },
                     placeholder: "Yorum yaz ve Enter'a bas…",
                     className: "flex-1 min-w-0 px-3 py-2.5 rounded-[11px] border border-default bg-surface-base text-text-primary text-[12.5px] leading-[1.6] resize-none focus:border-focus focus:shadow-focus focus:outline-none"
@@ -6233,7 +6233,7 @@ function Ln({
                   "button",
                   {
                     type: "button",
-                    onClick: te,
+                    onClick: ee,
                     "aria-label": "Yorumu gönder",
                     className: `flex shrink-0 items-center justify-center h-[34px] w-[34px] rounded-[10px] ${y.trim() ? "bg-primary text-white cursor-pointer hover:bg-primary-hover" : "bg-border-default text-text-tertiary cursor-not-allowed"}`,
                     children: /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-paper-plane text-[11px]" })
@@ -6248,7 +6248,7 @@ function Ln({
                 /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0", children: [
                   /* @__PURE__ */ e.jsxs("div", { className: "flex items-baseline gap-2 flex-wrap", children: [
                     /* @__PURE__ */ e.jsx("span", { className: "text-[12px] font-bold text-text-primary", children: C.authorName }),
-                    /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: An(C.creationTime) })
+                    /* @__PURE__ */ e.jsx("span", { className: "font-mono text-[10px] text-text-tertiary", children: Fn(C.creationTime) })
                   ] }),
                   /* @__PURE__ */ e.jsx("p", { className: "mt-1 mb-0 text-[12.5px] leading-[1.6] text-text-secondary whitespace-pre-wrap", children: C.text })
                 ] })
@@ -6285,13 +6285,13 @@ function Ln({
                 }
               ),
               _.map((C) => {
-                const Y = In(C.fileName);
+                const Y = Bn(C.fileName);
                 return /* @__PURE__ */ e.jsxs("div", { className: "flex items-center gap-[11px] px-3 py-[11px] rounded-xl border border-subtle bg-surface-base", children: [
                   /* @__PURE__ */ e.jsx("span", { className: `flex shrink-0 items-center justify-center h-[34px] w-[34px] rounded-[9px] ${Y.bg} ${Y.fg}`, children: /* @__PURE__ */ e.jsx("i", { className: `fa-solid ${Y.icon} text-[13px]` }) }),
                   /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-w-0", children: [
                     /* @__PURE__ */ e.jsx("div", { className: "text-[12.5px] font-bold text-text-primary truncate", children: C.fileName }),
                     /* @__PURE__ */ e.jsxs("div", { className: "font-mono text-[10.5px] text-text-tertiary", children: [
-                      Fn(C.fileSize),
+                      In(C.fileSize),
                       " · ",
                       C.uploaderName
                     ] })
@@ -6347,10 +6347,10 @@ function Ln({
     )
   ] });
 }
-const Wa = "apya.taskDetail.tabOrder", Kn = "taskdetail";
-function va() {
+const Ha = "apya.taskDetail.tabOrder", Ln = "taskdetail";
+function ga() {
   try {
-    const t = localStorage.getItem(Wa);
+    const t = localStorage.getItem(Ha);
     if (!t) return [];
     const s = JSON.parse(t);
     return Array.isArray(s) ? s.filter((a) => typeof a == "string") : [];
@@ -6358,13 +6358,13 @@ function va() {
     return [];
   }
 }
-function Mn(t) {
+function Kn(t) {
   try {
-    localStorage.setItem(Wa, JSON.stringify(t));
+    localStorage.setItem(Ha, JSON.stringify(t));
   } catch {
   }
 }
-function ja() {
+function va() {
   const t = document.querySelector("[data-tab-order]"), s = t == null ? void 0 : t.getAttribute("data-tab-order");
   if (!s) return null;
   try {
@@ -6374,7 +6374,7 @@ function ja() {
     return null;
   }
 }
-function Na(t) {
+function ja(t) {
   try {
     const s = (document.cookie.match(/XSRF-TOKEN=([^;]+)/) || [])[1];
     fetch("/api/app/shell/set-board-tabs", {
@@ -6385,7 +6385,7 @@ function Na(t) {
         RequestVerificationToken: s ? decodeURIComponent(s) : ""
       },
       body: JSON.stringify({
-        scope: Kn,
+        scope: Ln,
         tabs: t.map((a) => ({ kind: a, ref: "", title: "" }))
       })
     }).catch(() => {
@@ -6393,12 +6393,12 @@ function Na(t) {
   } catch {
   }
 }
-function Rn(t) {
-  const [s, a] = p.useState(() => ja() ?? va()), [r, o] = p.useState(null);
+function Mn(t) {
+  const [s, a] = p.useState(() => va() ?? ga()), [r, o] = p.useState(null);
   p.useEffect(() => {
-    if (ja() === null) {
-      const u = va();
-      u.length && Na(u);
+    if (va() === null) {
+      const u = ga();
+      u.length && ja(u);
     }
   }, []);
   const i = p.useMemo(() => {
@@ -6420,12 +6420,12 @@ function Rn(t) {
   }, [r, i]), l = p.useCallback((u) => o(u), []), d = p.useCallback(() => {
     o(null), a((u) => {
       const b = u.length ? u : i.map((f) => f.code);
-      return Mn(b), Na(b), b;
+      return Kn(b), ja(b), b;
     });
   }, [i]);
   return { orderedTabs: i, draggingCode: r, handleDragStart: l, handleDragEnd: d, reorderTo: n };
 }
-function qn(t) {
+function Rn(t) {
   const s = p.useRef(null);
   p.useEffect(() => {
     if (!(!t || typeof document > "u")) {
@@ -6437,7 +6437,7 @@ function qn(t) {
     }
   }, [t]);
 }
-function Gn() {
+function qn() {
   const [t, s] = p.useState(0), a = p.useRef(null), r = p.useCallback((o) => {
     var i;
     (i = a.current) == null || i.disconnect(), a.current = null, o && (s(o.getBoundingClientRect().width), !(typeof ResizeObserver > "u") && (a.current = new ResizeObserver((n) => {
@@ -6449,40 +6449,40 @@ function Gn() {
     return (o = a.current) == null ? void 0 : o.disconnect();
   }, []), [r, t];
 }
-const Yn = 780;
-function _n(t) {
-  return t > 0 && t < Yn;
+const Gn = 780;
+function Yn(t) {
+  return t > 0 && t < Gn;
 }
-function Un() {
+function _n() {
   var s, a, r;
   const t = (r = (a = (s = window == null ? void 0 : window.apya) == null ? void 0 : s.platform) == null ? void 0 : a.tasks) == null ? void 0 : r.task;
   return t ? Promise.resolve(t.getProjectsLookup()) : Promise.reject(new Error("ABP görev servisi yüklenmedi."));
 }
-function Vn() {
+function Un() {
   const t = H({
     queryKey: ["task-detail", "projects-lookup"],
-    queryFn: Un,
+    queryFn: _n,
     staleTime: 3e5,
     retry: !1
-  }), s = t.data ?? [], a = On(s), r = new Map(s.map((o) => [o.id, o.name]));
+  }), s = t.data ?? [], a = Vn(s), r = new Map(s.map((o) => [o.id, o.name]));
   return { options: a, nameById: r, isLoading: t.isLoading };
 }
-function On(t) {
+function Vn(t) {
   const s = /* @__PURE__ */ new Map();
   return t.forEach((a) => s.set(a.name, (s.get(a.name) ?? 0) + 1)), t.map((a) => ({
     value: a.id,
     label: s.get(a.name) > 1 && a.code ? `${a.name} · ${a.code}` : a.name
   }));
 }
-function Qn(t) {
+function On(t) {
   var a, r, o;
   const s = (o = (r = (a = window == null ? void 0 : window.apya) == null ? void 0 : a.platform) == null ? void 0 : r.projects) == null ? void 0 : o.boardColumn;
   return s ? Promise.resolve(s.getListByProject(t, { abpHandleError: !1 })) : Promise.resolve([]);
 }
-function Hn(t) {
+function Qn(t) {
   const s = H({
     queryKey: ["task-detail", "board-columns", t],
-    queryFn: () => Qn(t),
+    queryFn: () => On(t),
     enabled: !!t,
     staleTime: 6e4,
     retry: !1,
@@ -6492,7 +6492,7 @@ function Hn(t) {
   });
   return t ? s.data ?? [] : [];
 }
-const wa = "apya.taskDetail.fullscreen", ue = {
+const Na = "apya.taskDetail.fullscreen", ue = {
   ok: (t) => {
     var s, a, r;
     return (r = (a = (s = window == null ? void 0 : window.abp) == null ? void 0 : s.notify) == null ? void 0 : a.success) == null ? void 0 : r.call(a, t);
@@ -6506,32 +6506,32 @@ const wa = "apya.taskDetail.fullscreen", ue = {
     return (r = (a = (s = window == null ? void 0 : window.abp) == null ? void 0 : s.notify) == null ? void 0 : a.error) == null ? void 0 : r.call(a, t);
   }
 };
-function Wn(t) {
+function Hn(t) {
   return t.toLocaleUpperCase("tr-TR").replace(/[^A-Z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || `PRJ-${Date.now().toString().slice(-6)}`;
 }
-function ka() {
+function wa() {
   var a;
   const t = (a = window == null ? void 0 : window.abp) == null ? void 0 : a.currentUser;
   return [t == null ? void 0 : t.name, t == null ? void 0 : t.surName].filter((r) => r && String(r).trim()).join(" ").trim() || (t == null ? void 0 : t.userName) || "Ben";
 }
-function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r }) {
-  const [o, i] = p.useState(t), { data: n, isPending: l, isError: d, error: u, refetch: b } = Rt(o), f = ie(), x = $a(), h = za(n), m = La(), j = Vn(), y = Hn(
+function Wa({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r }) {
+  const [o, i] = p.useState(t), { data: n, isPending: l, isError: d, error: u, refetch: b } = Rt(o), f = ie(), x = Sa(), h = Aa(n), m = za(), j = Un(), y = Qn(
     n != null && n.projectId && h.values.projectId === n.projectId ? n.projectId : null
-  ), N = Ka(o), c = Yt(o), [g, T] = p.useState("general"), [$, M] = p.useState(!1), [se, I] = p.useState(!1), [O, R] = p.useState(!1), [z, q] = p.useState(null), [U, _] = p.useState(null), [G, Q] = p.useState(!1), [Z, P] = p.useState(!1), [L, J] = p.useState(() => {
+  ), N = La(o), c = Yt(o), [g, T] = p.useState("general"), [$, M] = p.useState(!1), [se, I] = p.useState(!1), [O, R] = p.useState(!1), [z, q] = p.useState(null), [U, _] = p.useState(null), [G, Q] = p.useState(!1), [Z, P] = p.useState(!1), [L, J] = p.useState(() => {
     try {
-      return localStorage.getItem(wa) === "true";
+      return localStorage.getItem(Na) === "true";
     } catch {
       return !1;
     }
   });
-  Fa(s === "page" ? null : o), qn(s === "page" ? n == null ? void 0 : n.title : null);
-  const [me, de] = Gn(), te = _n(de), [oe, D] = p.useState(null);
+  Ia(s === "page" ? null : o), Rn(s === "page" ? n == null ? void 0 : n.title : null);
+  const [me, de] = qn(), ee = Yn(de), [oe, D] = p.useState(null);
   n != null && n.id && n.id !== oe && (D(n.id), Q(!!n.isFavorite), P(!!n.isWatched)), p.useEffect(() => {
     h.isDirty ? x.markDirty() : x.markClean();
   }), p.useEffect(() => {
     const w = f.getQueryCache().subscribe((A) => {
       var le;
-      A.type === "updated" && ((le = A.action) == null ? void 0 : le.type) === "invalidate" && !Fs(A.query.queryKey) && W.markChanged();
+      A.type === "updated" && ((le = A.action) == null ? void 0 : le.type) === "invalidate" && !Is(A.query.queryKey) && W.markChanged();
     }), S = f.getMutationCache().subscribe((A) => {
       A.type === "added" && W.markChanged();
     });
@@ -6549,23 +6549,23 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     J((w) => {
       const S = !w;
       try {
-        localStorage.setItem(wa, String(S));
+        localStorage.setItem(Na, String(S));
       } catch {
       }
       return S;
     });
   }, []), Y = p.useMemo(
-    () => Va(N.assignedCodes),
+    () => Ua(N.assignedCodes),
     [N.assignedCodes]
-  ), V = Rn(Y), v = p.useMemo(
-    () => Oa(N.assignedCodes),
+  ), V = Mn(Y), v = p.useMemo(
+    () => Va(N.assignedCodes),
     [N.assignedCodes]
   ), k = (w, S) => {
     if (S) {
       T(w);
       return;
     }
-    ds(w);
+    os(w);
   }, E = p.useMemo(() => {
     var w, S, A, le, pe;
     return {
@@ -6575,15 +6575,15 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       comments: ((le = n == null ? void 0 : n.comments) == null ? void 0 : le.length) ?? 0,
       checklist: ((pe = c.items) == null ? void 0 : pe.length) ?? 0
     };
-  }, [n, c.items]), K = at.find((w) => w.code === g), ee = c.items ?? [], ve = ee.filter((w) => w.isDone).length, st = ee.length ? Math.round(ve / ee.length * 100) : 0, Ye = p.useRef(null), [Le, Xa] = p.useState(0), Ut = () => h.validate() ? !0 : (ue.err(xe("Tasks:Detail:Validation:Summary", "Kaydedilemedi: işaretli alanları düzeltin.")), Xa((w) => w + 1), !1);
+  }, [n, c.items]), K = at.find((w) => w.code === g), te = Cs(h.values.status, c.items ?? []), ve = p.useRef(null), [Ye, st] = p.useState(0), Le = () => h.validate() ? !0 : (ue.err(xe("Tasks:Detail:Validation:Summary", "Kaydedilemedi: işaretli alanları düzeltin.")), st((w) => w + 1), !1);
   p.useEffect(() => {
     var S, A;
-    if (!Le) return;
-    const w = (S = Ye.current) == null ? void 0 : S.querySelector('[aria-invalid="true"]');
+    if (!Ye) return;
+    const w = (S = ve.current) == null ? void 0 : S.querySelector('[aria-invalid="true"]');
     w == null || w.focus(), (A = w == null ? void 0 : w.scrollIntoView) == null || A.call(w, { block: "nearest" });
-  }, [Le]);
+  }, [Ye]);
   const rt = p.useCallback(async () => {
-    if (!Ut()) return !1;
+    if (!Le()) return !1;
     M(!0);
     try {
       const w = h.values, S = await Promise.resolve(window.apya.platform.tasks.task.update(o, h.toUpdateDto()));
@@ -6595,12 +6595,12 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     } finally {
       M(!1);
     }
-  }, [o, h, f]), es = () => {
+  }, [o, h, f]), Za = () => {
     R(!1), x.resolvePendingClose("stay");
-  }, ts = () => {
+  }, Xa = () => {
     R(!1), h.reset(), x.resolvePendingClose("discard");
-  }, as = async () => {
-    if (R(!1), !Ut()) {
+  }, es = async () => {
+    if (R(!1), !Le()) {
       x.resolvePendingClose("stay");
       return;
     }
@@ -6619,7 +6619,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
   const Se = () => {
     var w, S, A;
     return (A = (S = (w = window == null ? void 0 : window.apya) == null ? void 0 : w.platform) == null ? void 0 : S.tasks) == null ? void 0 : A.task;
-  }, ss = async () => {
+  }, ts = async () => {
     var S;
     const w = !G;
     Q(w), W.markChanged();
@@ -6628,11 +6628,11 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     } catch (A) {
       Q(!w), F(A, "Favori güncellenemedi.");
     }
-  }, rs = () => {
+  }, as = () => {
     if (!o) return;
     const w = document.createElement("a");
     w.href = `/Tasks/Detail/${o}?handler=Pdf`, w.rel = "noopener", document.body.appendChild(w), w.click(), w.remove();
-  }, ns = async () => {
+  }, ss = async () => {
     var S;
     const w = !Z;
     P(w), W.markChanged();
@@ -6641,7 +6641,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     } catch (A) {
       P(!w), F(A, "Takip durumu güncellenemedi.");
     }
-  }, is = async () => {
+  }, rs = async () => {
     var w, S;
     W.markChanged();
     try {
@@ -6657,7 +6657,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     } catch (A) {
       F(A, "Görev çoğaltılamadı.");
     }
-  }, ls = async (w, S, A, le) => {
+  }, ns = async (w, S, A, le) => {
     var pe, fe;
     W.markChanged();
     try {
@@ -6668,7 +6668,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     } catch (je) {
       F(je, A);
     }
-  }, os = async () => {
+  }, is = async () => {
     let w = null;
     if (window.Swal) {
       const S = await window.Swal.fire({
@@ -6684,7 +6684,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       if (!S.isConfirmed) return;
       w = (S.value || "").trim();
     }
-    await ls(
+    await ns(
       0,
       "Görev iptal edildi.",
       "Görev iptal edilemedi.",
@@ -6693,7 +6693,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         return (S = Se()) == null ? void 0 : S.cancel(o, w);
       }
     );
-  }, cs = async () => {
+  }, ls = async () => {
     var w;
     if (window.confirm("Bu görev ve tüm alt görevleri kalıcı olarak silinecek. Devam edilsin mi?")) {
       W.markChanged();
@@ -6703,29 +6703,29 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         F(S, "Görev silinemedi.");
       }
     }
-  }, ds = async (w) => {
+  }, os = async (w) => {
     try {
       await N.addFeature(w), T(w), ue.ok("Özellik başarıyla eklendi.");
     } catch (S) {
       F(S, "Özellik eklenemedi.");
     }
-  }, Vt = async (w) => {
+  }, Ut = async (w) => {
     try {
       await N.removeFeature(w), T("general"), ue.info("Özellik görevden kaldırıldı.");
     } catch (S) {
       F(S, "Özellik kaldırılamadı.");
     }
-  }, xs = async (w) => {
+  }, cs = async (w) => {
     var le, pe, fe, je, $e, nt, Ue;
     const S = ((je = (fe = (pe = (le = window == null ? void 0 : window.apya) == null ? void 0 : le.platform) == null ? void 0 : pe.application) == null ? void 0 : fe.projects) == null ? void 0 : je.project) ?? ((Ue = (nt = ($e = window == null ? void 0 : window.apya) == null ? void 0 : $e.platform) == null ? void 0 : nt.projects) == null ? void 0 : Ue.project);
     if (!(S != null && S.create)) throw new Error("Proje servisi yüklenmedi.");
     const A = await Promise.resolve(S.create({
       name: w,
-      code: Wn(w),
+      code: Hn(w),
       currency: "TRY"
     }));
     return await f.invalidateQueries({ queryKey: ["task-detail", "projects-lookup"] }), ue.ok(`“${w}” projesi oluşturuldu.`), (A == null ? void 0 : A.id) ?? A;
-  }, us = async ({ mode: w, targetProjectIds: S, include: A }) => {
+  }, ds = async ({ mode: w, targetProjectIds: S, include: A }) => {
     var le, pe;
     W.markChanged();
     try {
@@ -6737,32 +6737,32 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       await f.invalidateQueries({ queryKey: ["task-detail", o] }), w === "move" && h.setField("projectId", S[0]);
       const je = S.map((nt) => {
         var Ue;
-        return (Ue = j.options.find((hs) => hs.value === nt)) == null ? void 0 : Ue.label;
+        return (Ue = j.options.find((ps) => ps.value === nt)) == null ? void 0 : Ue.label;
       }).filter(Boolean), $e = ((pe = fe == null ? void 0 : fe.createdTaskIds) == null ? void 0 : pe.length) ?? 0;
       ue.ok(w === "move" ? $e ? `“${je[0]}” projesine taşındı, ${$e} projeye kopyalandı.` : `Görev “${je[0]}” projesine taşındı.` : $e > 1 ? `${$e} projeye kopyalandı.` : `Kopya “${je[0]}” projesinde oluşturuldu.`), q(null);
     } catch (fe) {
       F(fe, "Transfer tamamlanamadı.");
     }
-  }, { canEdit: he, canChangeStatus: ms, canDelete: ps } = Ze(n), fs = g === "general" ? /* @__PURE__ */ e.jsxs("div", { ref: me, className: te ? "grid gap-5 grid-cols-[minmax(0,1fr)]" : "h-full min-h-0", children: [
+  }, { canEdit: he, canChangeStatus: xs, canDelete: us } = Ze(n), ms = g === "general" ? /* @__PURE__ */ e.jsxs("div", { ref: me, className: ee ? "grid gap-5 grid-cols-[minmax(0,1fr)]" : "h-full min-h-0", children: [
     /* @__PURE__ */ e.jsx(
-      Nn,
+      jn,
       {
         task: n,
         onFieldChange: h.setField,
         descriptionValue: h.values.description,
         checklist: c,
         readOnly: !he,
-        currentUserName: ka(),
-        twoColumn: !te,
-        details: te ? null : /* @__PURE__ */ e.jsx(pa, { task: n, nameById: m.nameById, compact: !0 })
+        currentUserName: wa(),
+        twoColumn: !ee,
+        details: ee ? null : /* @__PURE__ */ e.jsx(ma, { task: n, nameById: m.nameById, compact: !0 })
       }
     ),
-    te && /* @__PURE__ */ e.jsx("div", { className: "w-full grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5", children: /* @__PURE__ */ e.jsx(pa, { task: n, nameById: m.nameById }) })
-  ] }) : Dn(g) ? /* @__PURE__ */ e.jsx(
-    ya,
+    ee && /* @__PURE__ */ e.jsx("div", { className: "w-full grid grid-cols-[repeat(auto-fit,minmax(280px,1fr))] gap-3.5", children: /* @__PURE__ */ e.jsx(ma, { task: n, nameById: m.nameById }) })
+  ] }) : Tn(g) ? /* @__PURE__ */ e.jsx(
+    ba,
     {
       code: g,
-      onRemoveFeature: Vt,
+      onRemoveFeature: Ut,
       pickerEntries: v,
       onPickFeature: k,
       canRemove: he && !(K != null && K.isCore),
@@ -6779,26 +6779,26 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
       readOnly: !he
     }
   ) : /* @__PURE__ */ e.jsx(
-    ya,
+    ba,
     {
       code: g,
-      onRemoveFeature: Vt,
+      onRemoveFeature: Ut,
       pickerEntries: v,
       onPickFeature: k,
       canRemove: he && !(K != null && K.isCore),
       canAdd: he
     }
-  ) }), _e = d && ((u == null ? void 0 : u.status) === 404 || (u == null ? void 0 : u.status) === 403) ? u.status : null, Ot = l ? /* @__PURE__ */ e.jsxs("div", { className: "p-8 space-y-4", children: [
+  ) }), _e = d && ((u == null ? void 0 : u.status) === 404 || (u == null ? void 0 : u.status) === 403) ? u.status : null, Vt = l ? /* @__PURE__ */ e.jsxs("div", { className: "p-8 space-y-4", children: [
     /* @__PURE__ */ e.jsx(Ce, { className: "h-8 w-1/3" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-20 w-full" }),
     /* @__PURE__ */ e.jsx(Ce, { className: "h-64 w-full" })
   ] }) : _e ? /* @__PURE__ */ e.jsx(
-    bs,
+    fs,
     {
       variant: _e === 404 ? "error" : "locked",
       icon: _e === 404 ? /* @__PURE__ */ e.jsx("i", { className: "fa fa-magnifying-glass" }) : void 0,
       title: _e === 404 ? xe("Tasks:Detail:NotFound:Title", "Bu görev bulunamadı") : xe("Tasks:Detail:Forbidden:Title", "Bu görevi görüntüleyemezsiniz"),
-      description: _e === 404 ? xe("Tasks:Detail:NotFound:Body", "Görev silinmiş ya da bağlantı eskimiş olabilir.") : ys(u),
+      description: _e === 404 ? xe("Tasks:Detail:NotFound:Body", "Görev silinmiş ya da bağlantı eskimiş olabilir.") : hs(u),
       action: s === "page" ? /* @__PURE__ */ e.jsx(re, { asChild: !0, size: "sm", children: /* @__PURE__ */ e.jsxs("a", { href: "/Tasks", children: [
         /* @__PURE__ */ e.jsx("i", { className: "fa fa-arrow-left", "aria-hidden": "true" }),
         xe("Tasks:Detail:BackToList", "Görevlere dön")
@@ -6811,11 +6811,11 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
     /* @__PURE__ */ e.jsxs("div", { className: "p-12 text-center flex flex-col items-center gap-3", children: [
       /* @__PURE__ */ e.jsx("i", { className: "fa-solid fa-triangle-exclamation text-3xl text-warning" }),
       /* @__PURE__ */ e.jsx("p", { className: "text-text-secondary font-medium", children: "Görev detayları yüklenemedi." }),
-      /* @__PURE__ */ e.jsx(gs, { onRetry: b })
+      /* @__PURE__ */ e.jsx(bs, { onRetry: b })
     ] })
-  ) : /* @__PURE__ */ e.jsxs("div", { ref: Ye, className: "flex flex-col flex-1 min-h-0 bg-surface-base", children: [
+  ) : /* @__PURE__ */ e.jsxs("div", { ref: ve, className: "flex flex-col flex-1 min-h-0 bg-surface-base", children: [
     /* @__PURE__ */ e.jsx(
-      hn,
+      fn,
       {
         task: n,
         presentation: s,
@@ -6830,22 +6830,22 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         titleError: h.errors.title,
         isPrivateValue: h.values.isPrivate,
         isFavorite: G,
-        onToggleFavorite: ss,
+        onToggleFavorite: ts,
         isWatched: Z,
-        onToggleWatch: ns,
-        onDuplicate: is,
-        onCancelTask: os,
-        onDelete: cs,
+        onToggleWatch: ss,
+        onDuplicate: rs,
+        onCancelTask: is,
+        onDelete: ls,
         onOpenTransfer: (w) => q({ mode: w }),
-        onExportPdf: rs,
+        onExportPdf: as,
         canEdit: he,
-        canChangeStatus: ms,
-        canDelete: ps
+        canChangeStatus: xs,
+        canDelete: us
       }
     ),
     /* @__PURE__ */ e.jsxs("div", { className: "flex-1 min-h-0 flex flex-col overflow-y-auto custom-scrollbar", children: [
       /* @__PURE__ */ e.jsx(
-        bn,
+        hn,
         {
           task: n,
           assigneeOptions: ne("Platform.Tasks.Assign") ? m.options : m.options.filter((w) => {
@@ -6863,15 +6863,15 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
           startDateError: h.errors.startDate,
           dueDateError: h.errors.dueDate,
           tagsValue: h.values.tagNames,
-          progressPercent: st,
-          progressNote: `${ve}/${ee.length} madde`,
+          progressPercent: te.percent,
+          progressNote: te.note,
           onOpenTransfer: (w) => q({ mode: w }),
           readOnly: !he
         }
       ),
       /* @__PURE__ */ e.jsxs("div", { className: "flex flex-1 min-h-[380px] items-stretch min-w-0", children: [
         s === "page" && /* @__PURE__ */ e.jsx(
-          vn,
+          gn,
           {
             activeTab: g,
             onTabChange: T,
@@ -6889,7 +6889,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         ),
         /* @__PURE__ */ e.jsxs("div", { className: "flex flex-col min-w-0 min-h-0 flex-1", children: [
           /* @__PURE__ */ e.jsx("div", { className: s === "page" ? "gte-861:hidden" : "", children: /* @__PURE__ */ e.jsx(
-            gn,
+            yn,
             {
               activeTab: g,
               onTabChange: T,
@@ -6906,12 +6906,12 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
               canAdd: he
             }
           ) }),
-          /* @__PURE__ */ e.jsx("div", { className: "flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 py-4 lt-860:px-4 bg-surface-raised", children: fs })
+          /* @__PURE__ */ e.jsx("div", { className: "flex-1 min-h-0 overflow-y-auto custom-scrollbar px-6 py-4 lt-860:px-4 bg-surface-raised", children: ms })
         ] })
       ] })
     ] }),
     /* @__PURE__ */ e.jsx(
-      wn,
+      Nn,
       {
         lastSavedAt: n == null ? void 0 : n.lastModificationTime,
         isDirty: h.isDirty,
@@ -6922,22 +6922,22 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         sticky: s === "page"
       }
     )
-  ] }), Qt = /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
+  ] }), Ot = /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     /* @__PURE__ */ e.jsx(
-      En,
+      Pn,
       {
         open: !!z,
         mode: (z == null ? void 0 : z.mode) ?? "move",
         onClose: () => q(null),
-        onConfirm: us,
+        onConfirm: ds,
         projectOptions: j.options,
         currentProjectId: h.values.projectId,
         counts: E,
-        onCreateProject: xs
+        onCreateProject: cs
       }
     ),
     U && /* @__PURE__ */ e.jsx(
-      Ln,
+      zn,
       {
         subtaskId: U,
         parentCode: n == null ? void 0 : n.code,
@@ -6946,7 +6946,7 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
           _(null), ce(w);
         },
         onDeleted: () => f.invalidateQueries({ queryKey: ["task-detail", o] }),
-        currentUserName: ka()
+        currentUserName: wa()
       }
     ),
     /* @__PURE__ */ e.jsx(
@@ -6955,15 +6955,15 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
         open: x.pendingClose,
         isSaving: $,
         errorText: O ? xe("Common:Unsaved:SaveFailed", "Kaydedilemedi. Düzenlemeye dönebilir ya da değişiklikleri atabilirsiniz.") : void 0,
-        onStay: es,
-        onDiscard: ts,
-        onSave: as
+        onStay: Za,
+        onDiscard: Xa,
+        onSave: es
       }
     )
   ] });
   return s === "page" ? /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
-    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col w-full min-h-[calc(100vh-54px)] border-y border-subtle bg-surface-base", children: Ot }),
-    Qt
+    /* @__PURE__ */ e.jsx("div", { className: "flex flex-col w-full min-h-[calc(100vh-54px)] border-y border-subtle bg-surface-base", children: Vt }),
+    Ot
   ] }) : /* @__PURE__ */ e.jsxs(e.Fragment, { children: [
     /* @__PURE__ */ e.jsx(zt, { open: !0, onOpenChange: (w) => {
       w || B();
@@ -6988,24 +6988,24 @@ function Ja({ taskId: t, presentation: s = "modal", onClose: a, switchToTask: r 
           }
           w.preventDefault(), B();
         },
-        children: Ot
+        children: Vt
       }
     ) }),
-    Qt
+    Ot
   ] });
 }
-function Jn(t) {
+function Wn(t) {
   window.location.assign("/Tasks/Detail/" + encodeURIComponent(t));
 }
-function Zn() {
+function Jn() {
   const t = p.useSyncExternalStore(
     W.subscribe,
     W.getSnapshot,
     () => null
   );
-  return t ? /* @__PURE__ */ e.jsx(vs, { name: "task-detail", fallback: (s) => /* @__PURE__ */ e.jsx(Xn, { ...s }), children: /* @__PURE__ */ e.jsx(ei, { taskId: t }) }) : null;
+  return t ? /* @__PURE__ */ e.jsx(ys, { name: "task-detail", fallback: (s) => /* @__PURE__ */ e.jsx(Zn, { ...s }), children: /* @__PURE__ */ e.jsx(Xn, { taskId: t }) }) : null;
 }
-function Xn(t) {
+function Zn(t) {
   const s = () => {
     var a;
     Gt(), W.close(), (a = window.apya) != null && a.taskDetailV3Enabled ? W.emitResultIfChanged() : W.emitResult();
@@ -7017,14 +7017,14 @@ function Xn(t) {
     {
       title: xe("Common:SectionError:Title", "Bu bölüm gösterilemedi"),
       className: "w-full max-w-[480px] h-auto tablet:min-h-0 justify-center p-6",
-      children: /* @__PURE__ */ e.jsx(js, { ...t, onClose: s })
+      children: /* @__PURE__ */ e.jsx(gs, { ...t, onClose: s })
     }
   ) });
 }
-function ei({ taskId: t }) {
+function Xn({ taskId: t }) {
   var s;
   return (s = window.apya) != null && s.taskDetailV3Enabled ? /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
-    Ja,
+    Wa,
     {
       taskId: t,
       presentation: "modal",
@@ -7034,7 +7034,7 @@ function ei({ taskId: t }) {
     },
     t
   ) }) : /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
-    Qa,
+    Oa,
     {
       taskId: t,
       presentation: "modal",
@@ -7045,7 +7045,7 @@ function ei({ taskId: t }) {
     t
   ) });
 }
-function Za() {
+function Ja() {
   var a;
   try {
     const r = new URLSearchParams(window.location.search).get("taskui");
@@ -7055,46 +7055,46 @@ function Za() {
   const t = document.getElementById("task-detail-island"), s = (a = t == null ? void 0 : t.dataset) == null ? void 0 : a.taskui;
   return s === "v1" || s === "v2" ? s : "v3";
 }
-function ti() {
-  return Za() === "v2";
+function ei() {
+  return Ja() === "v2";
 }
-function ai() {
-  return Za() === "v3";
+function ti() {
+  return Ja() === "v3";
 }
 window.apya = window.apya || {};
-window.apya.taskDetailV3Enabled = ai();
-window.apya.taskDetailV2Enabled = ti() && !window.apya.taskDetailV3Enabled;
-const Ca = {
+window.apya.taskDetailV3Enabled = ti();
+window.apya.taskDetailV2Enabled = ei() && !window.apya.taskDetailV3Enabled;
+const ka = {
   open: (t) => {
     W.open(t);
   },
   close: () => W.close(),
   onResult: (t) => W.onResult(t)
 };
-typeof window.apya._taskDetailFlush == "function" ? window.apya._taskDetailFlush(Ca) : window.apya.taskDetail = Ca;
-function Ta() {
+typeof window.apya._taskDetailFlush == "function" ? window.apya._taskDetailFlush(ka) : window.apya.taskDetail = ka;
+function Ca() {
   let t = document.getElementById("task-detail-island");
-  if (t || (t = document.createElement("div"), t.id = "task-detail-island", document.body.appendChild(t)), t._reactRoot || (t._reactRoot = Da(t, "task-detail", /* @__PURE__ */ e.jsx(Zn, {}))), window.apya.taskDetailV2Enabled || window.apya.taskDetailV3Enabled) {
-    const s = Ia();
+  if (t || (t = document.createElement("div"), t.id = "task-detail-island", document.body.appendChild(t)), t._reactRoot || (t._reactRoot = Ta(t, "task-detail", /* @__PURE__ */ e.jsx(Jn, {}))), window.apya.taskDetailV2Enabled || window.apya.taskDetailV3Enabled) {
+    const s = Ba();
     s && W.open(s);
   }
 }
-document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Ta) : Ta();
-function si({ taskId: t }) {
+document.readyState === "loading" ? document.addEventListener("DOMContentLoaded", Ca) : Ca();
+function ai({ taskId: t }) {
   var a;
   const s = () => {
     window.history.length > 1 ? window.history.back() : window.location.href = "/Tasks";
   };
   return (a = window.apya) != null && a.taskDetailV3Enabled ? /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
-    Ja,
+    Wa,
     {
       taskId: t,
       presentation: "page",
       onClose: s,
-      switchToTask: Jn
+      switchToTask: Wn
     }
   ) }) : /* @__PURE__ */ e.jsx(ut, { children: /* @__PURE__ */ e.jsx(
-    Qa,
+    Oa,
     {
       taskId: t,
       presentation: "page",
@@ -7105,5 +7105,5 @@ function si({ taskId: t }) {
 const $t = document.getElementById("task-detail-page-island");
 if ($t) {
   const t = $t.getAttribute("data-task-id");
-  t && Da($t, "task-detail-page", /* @__PURE__ */ e.jsx(si, { taskId: t }));
+  t && Ta($t, "task-detail-page", /* @__PURE__ */ e.jsx(ai, { taskId: t }));
 }

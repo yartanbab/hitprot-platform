@@ -13,6 +13,7 @@ import { TaskTransferDialogV3 } from './components/TaskTransferDialogV3';
 import { SubtaskSheetV3 } from './components/SubtaskSheetV3';
 import { getPickerEntries, getVisibleTabs, TASK_FEATURE_REGISTRY } from '../TaskFeatureRegistry';
 import { isUnbuilt } from './featureCatalogV3';
+import { taskProgress } from './taskMetaV3';
 import { useTabOrder } from './hooks/useTabOrder';
 import { useTaskDetail, isGranted } from '../hooks/useTaskDetail';
 import { getTaskPermissions } from '../taskPermissions';
@@ -186,10 +187,7 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
 
     const activeTabDef = TASK_FEATURE_REGISTRY.find((t) => t.code === activeTabCode);
 
-    /* ─── İlerleme (kontrol listesi tamamlanma oranı) ─── */
-    const clItems = checklist.items ?? [];
-    const clDone = clItems.filter((c) => c.isDone).length;
-    const progressPercent = clItems.length ? Math.round((clDone / clItems.length) * 100) : 0;
+    const progress = taskProgress(form.values.status, checklist.items ?? []);
 
     /* ─── Doğrulama ─── Hata ilgili alanın altında gösterilir (başlık, başlangıç, son tarih);
        odak hatalı ilk alana verilir — yalnız bildirim çıkınca neyin yanlış olduğu anlaşılmıyordu. */
@@ -616,8 +614,8 @@ export function TaskDetailRootV3({ taskId, presentation = 'modal', onClose, swit
                     startDateError={form.errors.startDate}
                     dueDateError={form.errors.dueDate}
                     tagsValue={form.values.tagNames}
-                    progressPercent={progressPercent}
-                    progressNote={`${clDone}/${clItems.length} madde`}
+                    progressPercent={progress.percent}
+                    progressNote={progress.note}
                     onOpenTransfer={(mode) => setTransfer({ mode })}
                     readOnly={!canEdit}
                 />
