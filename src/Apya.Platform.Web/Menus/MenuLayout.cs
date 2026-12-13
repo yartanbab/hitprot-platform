@@ -293,7 +293,10 @@ public class MenuLayout
         // "https://baska-site.example/x" sessizce "/x" olsaydı kısayol,
         // yazılandan bambaşka bir sayfaya giderdi. Açık yönlendirme değil ama
         // sessizce yanlış hedef; kullanıcıya "geçersiz" demek doğrusu.
-        if (Uri.TryCreate(url, UriKind.Absolute, out _)) { return string.Empty; }
+        //
+        // "/" ile başlayan metin buraya girmez: Linux'ta .NET "/Tasks"ı mutlak
+        // adres ("file:///Tasks") sayıyor. "//site" ve "/\site" aşağıda eleniyor.
+        if (!url.StartsWith('/') && Uri.TryCreate(url, UriKind.Absolute, out _)) { return string.Empty; }
 
         // 🔴 "/" ile başlamak YETMEZ. Tarayıcı özel şemalarda ters bölüyü eğik
         // çizgiye normalize ediyor: `/\evil.example` üç kontrolden de geçer
