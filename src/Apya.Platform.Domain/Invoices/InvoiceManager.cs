@@ -15,8 +15,9 @@ using Volo.Abp.Domain.Services;
 /// <summary>
 /// InvoiceManager — Fatura aggregate'i üzerindeki durum değiştiren işlemlerin TEK kapısı.
 /// <para>
-/// CreateAsync: Fatura + kalemleri oluşturur, fatura tahakkukunu (CustomerLedgerEntry) kaydeder.
-/// RecordPaymentAsync: Ödemeyi kaydeder, kasa hareketi ve cari tahakkukunu oluşturur,
+/// CreateAsync: Fatura + kalemleri oluşturur. Cari defterine (CustomerLedgerEntry) Faz 6a'dan
+/// (2026-12-04 kararı) beri YAZILMAZ; iptal ve ödeme geri almada eski kayıtlar yine temizlenir.
+/// RecordPaymentAsync: Ödemeyi kaydeder, kasa hareketini oluşturur,
 /// fatura durumunu (Sent/Paid) günceller.
 /// </para>
 /// <para>
@@ -52,7 +53,7 @@ public class InvoiceManager : DomainService
     // ======================== Commands ========================
 
     /// <summary>
-    /// Yeni fatura ve kalemleri oluşturur; müşteri varsa fatura tahakkukunu cari'ye yazar.
+    /// Yeni fatura ve kalemleri oluşturur.
     /// </summary>
     public async Task<Invoice> CreateAsync(
         Guid projectId,
@@ -94,31 +95,12 @@ public class InvoiceManager : DomainService
 
         await _invoiceRepository.InsertAsync(invoice, autoSave: true);
 
-        // APYA-142c: Fatura tahakkuku — Satış: Borç (müşteri bize borçlanır),
-        // Alış: Alacak (biz tedarikçiye borçlanırız).
-        if (customerId.HasValue && invoice.TotalAmount > 0)
-        {
-            var isSales = direction == InvoiceDirection.Sales;
-            await _customerLedgerRepository.InsertAsync(new CustomerLedgerEntry(
-                GuidGenerator.Create(),
-                customerId.Value,
-                isSales ? CustomerLedgerDirection.Debit : CustomerLedgerDirection.Credit,
-                invoice.TotalAmount,
-                invoice.InvoiceDate,
-                CustomerLedgerSource.Invoice,
-                invoice.Currency,
-                invoice.Id,
-                invoice.ProjectId,
-                (isSales ? "Satış faturası: " : "Alış faturası: ") + invoice.InvoiceNumber,
-                CurrentTenant.Id), autoSave: true);
-        }
-
         return invoice;
     }
 
     /// <summary>
-    /// Faturayı baştan yazar: başlık, kalemler, not ve bütçe kalemi. Fatura tahakkuku
-    /// (CustomerLedgerEntry) yeni tutar, tarih, yön ve cariyle hizalanır. Ödeme alınmış faturada
+    /// Faturayı baştan yazar: başlık, kalemler, not ve bütçe kalemi. Faz 6a öncesinden kalan
+    /// cari tahakkuku (CustomerLedgerEntry) artık hizalanmaz, olduğu gibi kalır. Ödeme alınmış faturada
     /// durum (Gönderildi/Ödendi) yeni tutara göre ödemelerden yeniden hesaplanır; kasa hareketleri
     /// gerçekten el değiştiren parayı gösterdiği için değişmez.
     /// </summary>
@@ -157,12 +139,11 @@ public class InvoiceManager : DomainService
         }
 
         await _invoiceRepository.UpdateAsync(invoice, autoSave: true);
-        await SyncInvoiceLedgerEntryAsync(invoice);
         return invoice;
     }
 
     /// <summary>
-    /// Fatura için ödeme kaydeder. İlgili kasa hareketi ve cari tahakkukunu oluşturur.
+    /// Fatura için ödeme kaydeder. İlgili kasa hareketini oluşturur.
     /// Fatura durumu toplam ödemeye göre güncellenir (Sent → Paid).
     /// <para>
     /// ARCH-009: Idempotent. Boş olmayan <paramref name="reference"/> ile retry geldiğinde
@@ -234,12 +215,6 @@ public class InvoiceManager : DomainService
             await CreateCashMovementAsync(invoice, payment, cashAccountId.Value, amount, isSales);
         }
 
-        // APYA-142c: Ödeme → cari tahakkuku (ters yön — borcu kapatır)
-        if (invoice.CustomerId.HasValue && amount > 0)
-        {
-            await CreateCustomerLedgerEntryAsync(invoice, payment, amount, isSales);
-        }
-
         var payments = await _paymentRepository.GetListAsync(p => p.InvoiceId == invoiceId);
         invoice.UpdateStatus(payments.Sum(p => p.Amount));
         await _invoiceRepository.UpdateAsync(invoice);
@@ -308,52 +283,6 @@ public class InvoiceManager : DomainService
 
     // ======================== Private Helpers ========================
 
-    /// <summary>
-    /// Fatura tahakkukunu faturayla hizalar (CreateAsync'teki kuralla aynı): cari ve pozitif tutar
-    /// varsa kayıt güncellenir ya da açılır, yoksa varolan kayıt silinir.
-    /// </summary>
-    private async Task SyncInvoiceLedgerEntryAsync(Invoice invoice)
-    {
-        var invoiceId = invoice.Id;
-        var existing = await _customerLedgerRepository.GetListAsync(
-            e => e.ReferenceId == invoiceId && e.Source == CustomerLedgerSource.Invoice);
-
-        if (!invoice.CustomerId.HasValue || invoice.TotalAmount <= 0)
-        {
-            await _customerLedgerRepository.DeleteManyAsync(existing, autoSave: true);
-            return;
-        }
-
-        var isSales = invoice.Direction == InvoiceDirection.Sales;
-        var direction = isSales ? CustomerLedgerDirection.Debit : CustomerLedgerDirection.Credit;
-        var description = (isSales ? "Satış faturası: " : "Alış faturası: ") + invoice.InvoiceNumber;
-
-        var entry = existing.FirstOrDefault();
-        if (entry == null)
-        {
-            await _customerLedgerRepository.InsertAsync(new CustomerLedgerEntry(
-                GuidGenerator.Create(),
-                invoice.CustomerId.Value,
-                direction,
-                invoice.TotalAmount,
-                invoice.InvoiceDate,
-                CustomerLedgerSource.Invoice,
-                invoice.Currency,
-                invoice.Id,
-                invoice.ProjectId,
-                description,
-                CurrentTenant.Id), autoSave: true);
-            return;
-        }
-
-        entry.CustomerId = invoice.CustomerId.Value;
-        entry.Direction = direction;
-        entry.SetAmount(invoice.TotalAmount);
-        entry.EntryDate = invoice.InvoiceDate;
-        entry.Description = description;
-        await _customerLedgerRepository.UpdateAsync(entry, autoSave: true);
-    }
-
     private async Task CreateCashMovementAsync(
         Invoice invoice,
         Payment payment,
@@ -383,26 +312,6 @@ public class InvoiceManager : DomainService
             (isSales ? "Fatura tahsilatı: " : "Tedarikçi ödemesi: ") + invoice.InvoiceNumber,
             CashMovementSource.Invoice,
             payment.Id,
-            CurrentTenant.Id), autoSave: true);
-    }
-
-    private async Task CreateCustomerLedgerEntryAsync(
-        Invoice invoice,
-        Payment payment,
-        decimal amount,
-        bool isSales)
-    {
-        await _customerLedgerRepository.InsertAsync(new CustomerLedgerEntry(
-            GuidGenerator.Create(),
-            invoice.CustomerId!.Value,
-            isSales ? CustomerLedgerDirection.Credit : CustomerLedgerDirection.Debit,
-            amount,
-            payment.PaymentDate,
-            CustomerLedgerSource.Payment,
-            invoice.Currency,
-            payment.Id,
-            invoice.ProjectId,
-            (isSales ? "Tahsilat: " : "Tedarikçi ödemesi: ") + invoice.InvoiceNumber,
             CurrentTenant.Id), autoSave: true);
     }
 

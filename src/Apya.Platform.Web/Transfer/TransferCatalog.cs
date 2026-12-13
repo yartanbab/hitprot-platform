@@ -43,8 +43,8 @@ public sealed record TransferScreen(
 /// Sistemdeki bütün veri aktarım uçlarının tek listesi. Yeni bir "Excel'e aktar" ya da "içe aktar"
 /// ucu buraya yazılmadan yayına çıkamaz (bkz. TransferCatalog_Tests): erişim kuralı ve çalışma alanı
 /// bu listeye bakar.
-/// <para>Kapsam dışı: yazdırma çıktıları (fatura/görev PDF'i, teslim paketi), takvim (.ics),
-/// yapay zekâyla belge okuma (görev taslağı, hibe çağrısı) ve arayüzden gizli Cari/Mizan raporları.</para>
+/// <para>Kapsam dışı: yazdırma çıktıları (fatura/görev PDF'i, teslim paketi), takvim (.ics)
+/// ve yapay zekâyla belge okuma (görev taslağı, hibe çağrısı).</para>
 /// </summary>
 public static class TransferCatalog
 {
@@ -178,10 +178,10 @@ public static class TransferCatalog
 
     /// <summary>
     /// Çalışma alanında listelenmeyen ama aynı erişim kuralına giren uçlar: arayüzden gizli
-    /// Cari ekstresinin ve kasa hareketlerinin Excel çıktısı (adresle hâlâ çağrılabilir).
+    /// kasa hareketlerinin Excel çıktısı (adresle hâlâ çağrılabilir).
     /// </summary>
     private static readonly TransferEndpoint[] Unlisted =
-        [Out("/Reports/CustomerStatement"), Out("/CashAccounts/Index", "MovementsExcel")];
+        [Out("/CashAccounts/Index", "MovementsExcel")];
 
     public static readonly IReadOnlyList<TransferEndpoint> Endpoints =
         [.. Screens.SelectMany(s => s.Endpoints), .. Unlisted];

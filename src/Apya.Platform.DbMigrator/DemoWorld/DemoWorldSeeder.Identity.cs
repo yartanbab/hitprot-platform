@@ -51,9 +51,6 @@ public partial class DemoWorldSeeder
         PlatformPermissions.Tasks.Edit, PlatformPermissions.Tasks.Delete,
         PlatformPermissions.Tasks.Assign, PlatformPermissions.Tasks.ChangeStatus,
 
-        PlatformPermissions.Customers.Default, PlatformPermissions.Customers.Create,
-        PlatformPermissions.Customers.Edit, PlatformPermissions.Customers.Delete,
-
         PlatformPermissions.CashAccounts.Default, PlatformPermissions.CashAccounts.Create,
         PlatformPermissions.CashAccounts.Edit, PlatformPermissions.CashAccounts.Delete,
 
@@ -107,9 +104,6 @@ public partial class DemoWorldSeeder
         PlatformPermissions.Tasks.Default, PlatformPermissions.Tasks.Create,
         PlatformPermissions.Tasks.Edit, PlatformPermissions.Tasks.Assign,
         PlatformPermissions.Tasks.ChangeStatus,
-
-        PlatformPermissions.Customers.Default, PlatformPermissions.Customers.Create,
-        PlatformPermissions.Customers.Edit,
 
         PlatformPermissions.CashAccounts.Default,
         PlatformPermissions.CashMovements.Default,

@@ -23,11 +23,11 @@ using Xunit;
 namespace Apya.Platform.Pages;
 
 /// <summary>
-/// Proje, cari ve görev adları ilgili görüntüleme izni olmayan kullanıcıya verilmez (ürün kararı,
+/// Proje ve görev adları ilgili görüntüleme izni olmayan kullanıcıya verilmez (ürün kararı,
 /// 2026-10-13). Fatura ekranının seçim listeleri yalnız fatura iznine, form seçenek kaynakları yalnız
 /// oturuma bakıyordu.
 ///
-/// <para>Barındırıcı proje, cari ve görev görme izinlerini reddedecek şekilde kurulur. İzinli
+/// <para>Barındırıcı proje ve görev görme izinlerini reddedecek şekilde kurulur (cari izni Faz 6a'da kalktı). İzinli
 /// kullanıcının listeyi almaya devam ettiği <c>FormChoiceSources_Tests</c> ve
 /// <c>FinancePanels_Tests</c>'te ölçülüyor.</para>
 /// </summary>
@@ -39,7 +39,6 @@ public class NameLookupPermission_Tests : PlatformWebTestBase
 
         var deny = new DenyPermissionsAuthorizationService(
             PlatformPermissions.Projects.Default,
-            PlatformPermissions.Customers.Default,
             PlatformPermissions.Tasks.Default);
         services.Replace(ServiceDescriptor.Singleton<IAuthorizationService>(deny));
         services.Replace(ServiceDescriptor.Singleton<IAbpAuthorizationService>(deny));
@@ -77,7 +76,6 @@ public class NameLookupPermission_Tests : PlatformWebTestBase
         using (SignedIn())
         {
             (await invoices.GetProjectLookupAsync()).Items.ShouldBeEmpty();
-            (await invoices.GetCustomerLookupAsync()).Items.ShouldBeEmpty();
         }
     }
 

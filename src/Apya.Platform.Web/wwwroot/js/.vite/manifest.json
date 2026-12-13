@@ -205,17 +205,6 @@
       "_permanentRejection-SvaBclz0.js"
     ]
   },
-  "src/customers.jsx": {
-    "file": "customers.js",
-    "name": "customers",
-    "src": "src/customers.jsx",
-    "isEntry": true,
-    "imports": [
-      "_react-vendor-D7YDiBbi.js",
-      "_index-DgpuJ91w.js",
-      "_Hint-BhMztyJX.js"
-    ]
-  },
   "src/dashboard.jsx": {
     "file": "dashboard.js",
     "name": "dashboard",

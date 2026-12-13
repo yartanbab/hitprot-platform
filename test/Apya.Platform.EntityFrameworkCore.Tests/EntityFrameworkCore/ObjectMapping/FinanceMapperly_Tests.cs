@@ -31,7 +31,6 @@ public class FinanceMapperly_Tests : PlatformEntityFrameworkCoreTestBase
     // Varlık, DTO, giriş DTO'su ve DTO'da olup varlıkta olmayan (servisin doldurduğu) alanlar.
     private static readonly Dictionary<string, (Type Entity, Type Dto, Type Input, string[] DtoOnly)> Pairs = new()
     {
-        ["Customer"] = (typeof(Customer), typeof(CustomerDto), typeof(CreateUpdateCustomerDto), new[] { "Balance" }),
         ["CashAccount"] = (typeof(CashAccount), typeof(CashAccountDto), typeof(CreateUpdateCashAccountDto), Array.Empty<string>()),
         ["ExchangeRate"] = (typeof(ExchangeRate), typeof(ExchangeRateDto), typeof(CreateUpdateExchangeRateDto), Array.Empty<string>()),
         ["CashMovement"] = (typeof(CashMovement), typeof(CashMovementDto), typeof(CreateUpdateCashMovementDto), new[] { "CashAccountName" }),

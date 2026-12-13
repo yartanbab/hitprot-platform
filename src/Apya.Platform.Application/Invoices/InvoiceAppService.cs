@@ -103,14 +103,14 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
     }
 
     // SEC-01: Sınıf seviyesi Invoices.Default yalnız GÖRÜNTÜLEME yetkisidir. Fatura açmak ve
-    // ödeme kaydetmek (kasa hareketi + cari tahakkuk yazar) mutasyondur; diğer tüm finans
+    // ödeme kaydetmek (kasa hareketi yazar) mutasyondur; diğer tüm finans
     // servisleri gibi alt izin ister. UI zaten bu izinlere göre gizleniyordu (Invoices/Index.cshtml:15,
     // Finance/_PanelInvoices.cshtml:24, Invoices/index.js:124) — sunucu şimdi o sözleşmeyle hizalandı.
     [Authorize(PlatformPermissions.Invoices.Create)]
     public async Task<InvoiceDto> CreateAsync(CreateInvoiceDto input)
     {
         // Proje ve cari çağırandan gelir ve hiç okunmuyordu: fatura başka kiracının projesini
-        // gösterebiliyor, cari tahakkuku da başka kiracının carisine yazılabiliyordu.
+        // ya da carisini gösterebiliyordu.
         await _projectRepository.GetAsync(input.ProjectId);
         if (input.CustomerId.HasValue)
         {
@@ -276,22 +276,6 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
             Name = p.Name,
             VatExemptionCertificateNo = p.VatExemptionCertificateNo,
             VatExemptionValidUntil = p.VatExemptionValidUntil
-        }).ToList());
-    }
-
-    public async Task<ListResultDto<CustomerLookupDto>> GetCustomerLookupAsync()
-    {
-        if (!await AuthorizationService.IsGrantedAsync(PlatformPermissions.Customers.Default))
-        {
-            return new ListResultDto<CustomerLookupDto>(new List<CustomerLookupDto>());
-        }
-
-        var q = await _customerRepository.GetQueryableAsync();
-        var customers = await AsyncExecuter.ToListAsync(q.OrderBy(c => c.Name).Take(1000));
-        return new ListResultDto<CustomerLookupDto>(customers.Select(c => new CustomerLookupDto
-        {
-            Id = c.Id,
-            Name = c.Name
         }).ToList());
     }
 

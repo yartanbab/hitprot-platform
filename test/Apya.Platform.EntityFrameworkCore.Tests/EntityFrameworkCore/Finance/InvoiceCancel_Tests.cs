@@ -61,15 +61,26 @@ public class InvoiceCancel_Tests : PlatformEntityFrameworkCoreTestBase
         => await GetRequiredService<IRepository<CustomerLedgerEntry, Guid>>()
             .GetListAsync(e => e.ReferenceId == referenceId && e.Source == source);
 
+    /// <summary>
+    /// Faz 6a'dan beri cari defterine yazılmıyor; Faz 6a öncesinden kalan kayıt ise iptal ve geri
+    /// almada yine temizlenmeli. Eski kaydı test kendisi açar.
+    /// </summary>
+    private Task LegacyLedgerAsync(InvoiceDto invoice, Guid referenceId, CustomerLedgerSource source)
+        => GetRequiredService<IRepository<CustomerLedgerEntry, Guid>>().InsertAsync(new CustomerLedgerEntry(
+            Guid.NewGuid(), invoice.CustomerId!.Value, CustomerLedgerDirection.Credit, 1000m, invoice.InvoiceDate,
+            source, invoice.Currency, referenceId, invoice.ProjectId), autoSave: true);
+
     [Fact]
     public async Task Odeme_geri_alininca_kasa_ve_cari_kaydi_da_kalkar_ayni_dekont_yeniden_girilebilir()
     {
         var (invoice, cashId) = await SeedAsync();
+        (await LedgerAsync(invoice.Id, CustomerLedgerSource.Invoice)).ShouldBeEmpty(); // Faz 6a: tahakkuk yazılmaz
         await _invoices.AddPaymentAsync(invoice.Id, 1000m, "Havale", "dk-1", cashId, new DateTime(2026, 10, 25));
         (await _invoices.GetAsync(invoice.Id)).Status.ShouldBe(InvoiceStatus.Paid);
         var payment = (await _invoices.GetPaymentsAsync(invoice.Id)).ShouldHaveSingleItem();
         (await MovementsAsync(cashId)).ShouldHaveSingleItem();
-        (await LedgerAsync(payment.Id, CustomerLedgerSource.Payment)).ShouldHaveSingleItem();
+        (await LedgerAsync(payment.Id, CustomerLedgerSource.Payment)).ShouldBeEmpty(); // Faz 6a: ödeme de yazılmaz
+        await LegacyLedgerAsync(invoice, payment.Id, CustomerLedgerSource.Payment);
 
         await _invoices.ReversePaymentAsync(payment.Id);
 
@@ -100,6 +111,7 @@ public class InvoiceCancel_Tests : PlatformEntityFrameworkCoreTestBase
         await Should.ThrowAsync<AbpValidationException>(() =>
             _invoices.CancelAsync(invoice.Id, new CancelInvoiceDto { Reason = "  " }));
 
+        await LegacyLedgerAsync(invoice, invoice.Id, CustomerLedgerSource.Invoice);
         var cancelled = await _invoices.CancelAsync(invoice.Id, new CancelInvoiceDto { Reason = "Yanlış kesildi" });
         cancelled.Status.ShouldBe(InvoiceStatus.Cancelled);
         cancelled.Notes.ShouldNotBeNull();

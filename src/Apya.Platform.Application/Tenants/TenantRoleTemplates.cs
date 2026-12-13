@@ -43,7 +43,6 @@ public static class TenantRoleTemplates
         PlatformPermissions.Expenses.Default,
         PlatformPermissions.Incomes.Default,
         PlatformPermissions.Invoices.Default,
-        PlatformPermissions.Customers.Default,
         PlatformPermissions.CashAccounts.Default,
         PlatformPermissions.CashMovements.Default,
         PlatformPermissions.ExchangeRates.Default,
@@ -77,7 +76,6 @@ public static class TenantRoleTemplates
                 PlatformPermissions.Expenses.Default,
                 PlatformPermissions.Incomes.Default,
                 PlatformPermissions.Invoices.Default,
-                PlatformPermissions.Customers.Default,
             }),
 
         // Finans kayıtlarının tamamı; projeleri, bütçeyi ve belgeleri görür, bütçe kalemlerini düzenler.
@@ -88,7 +86,6 @@ public static class TenantRoleTemplates
                 PlatformPermissions.Expenses.Default,
                 PlatformPermissions.Incomes.Default,
                 PlatformPermissions.Invoices.Default,
-                PlatformPermissions.Customers.Default,
                 PlatformPermissions.CashAccounts.Default,
                 PlatformPermissions.CashMovements.Default,
                 PlatformPermissions.ExchangeRates.Default,

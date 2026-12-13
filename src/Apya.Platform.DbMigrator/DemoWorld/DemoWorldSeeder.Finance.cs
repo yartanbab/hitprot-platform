@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.CashMovements;
-using Apya.Platform.CustomerLedger;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
@@ -14,19 +13,18 @@ namespace Apya.Platform.DbMigrator.DemoWorld;
 public partial class DemoWorldSeeder
 {
     /// <summary>
-    /// Tam mali zincir: satış/alış faturası → cari tahakkuk, tahsilat → kasa hareketi +
-    /// ters yön cari kaydı, gider/gelir → kasa hareketi, kasalar arası transfer.
+    /// Tam mali zincir: satış/alış faturası, tahsilat → kasa hareketi,
+    /// gider/gelir → kasa hareketi, kasalar arası transfer.
     ///
     /// <para>NOT: <c>InvoiceManager</c> yerine kayıtlar burada doğrudan kuruluyor.
     /// İki sebep: (1) manager tahsilat tarihini <c>Clock.Now</c>'dan alır, geriye dönük
     /// nakit akışı üretemez; (2) her çağrıda ayrı ayrı kaydeder — 150 projede tohumlama
     /// dakikalarca sürerdi. Üretilen satırlar manager'ın ürettiğiyle birebir aynı şekildedir.</para>
     /// </summary>
-    private async Task SeedFinanceAsync(Guid? tenantId, List<DemoProject> projects, Guid[] customerIds, Guid[] cashIds)
+    private async Task SeedFinanceAsync(Guid? tenantId, List<DemoProject> projects, Guid[] cashIds)
     {
         var invoices = new List<Invoice>();
         var payments = new List<Payment>();
-        var ledger = new List<CustomerLedgerEntry>();
         var movements = new List<CashMovement>();
         var expenses = new List<Expense>();
         var incomes = new List<IncomeEntry>();
@@ -65,7 +63,7 @@ public partial class DemoWorldSeeder
                     _guid.Create(), tenantId, project.Id,
                     $"FTR-{_today.Year}-{_invoiceNo:D4}",
                     Day(issueOffset), Day(dueOffset),
-                    20m, currency, InvoiceDirection.Sales, project.CustomerId, null);
+                    20m, currency, InvoiceDirection.Sales, null, null);
 
                 invoice.AddItem(_guid.Create(), $"{project.Name} - {s + 1}. hakedis", 1m, Math.Round(unit, 2));
                 if (Chance(35))
@@ -74,13 +72,6 @@ public partial class DemoWorldSeeder
                 }
 
                 invoices.Add(invoice);
-
-                // Fatura tahakkuku — satışta müşteri borçlanır.
-                ledger.Add(new CustomerLedgerEntry(
-                    _guid.Create(), project.CustomerId, CustomerLedgerDirection.Debit,
-                    invoice.TotalAmount, invoice.InvoiceDate, CustomerLedgerSource.Invoice,
-                    invoice.Currency, invoice.Id, project.Id,
-                    "Satis faturasi: " + invoice.InvoiceNumber, tenantId));
 
                 if (paidRatio > 0)
                 {
@@ -101,11 +92,6 @@ public partial class DemoWorldSeeder
                         "Fatura tahsilati: " + invoice.InvoiceNumber,
                         CashMovementSource.Invoice, payment.Id, tenantId));
 
-                    ledger.Add(new CustomerLedgerEntry(
-                        _guid.Create(), project.CustomerId, CustomerLedgerDirection.Credit,
-                        amount, payDate, CustomerLedgerSource.Payment, invoice.Currency,
-                        payment.Id, project.Id, "Tahsilat: " + invoice.InvoiceNumber, tenantId));
-
                     invoice.UpdateStatus(amount);
                 }
                 else
@@ -119,7 +105,6 @@ public partial class DemoWorldSeeder
             if (Chance(55))
             {
                 _purchaseNo++;
-                var supplierId = customerIds[Rand(0, 10)];
                 var issue = -Rand(20, 120);
                 var due = issue + Rand(20, 45);
                 var paid = due < 0 && Chance(60);
@@ -128,17 +113,10 @@ public partial class DemoWorldSeeder
                     _guid.Create(), tenantId, project.Id,
                     $"ALS-{_today.Year}-{_purchaseNo:D4}",
                     Day(issue), Day(due), 20m, "TRY",
-                    InvoiceDirection.Purchase, supplierId, null);
+                    InvoiceDirection.Purchase, null, null);
 
                 purchase.AddItem(_guid.Create(), "Tedarik / dis kaynak hizmeti", 1m, Math.Round(project.Budget / Rand(8, 20), 2));
                 invoices.Add(purchase);
-
-                // Alışta biz borçlanırız → cari Alacak.
-                ledger.Add(new CustomerLedgerEntry(
-                    _guid.Create(), supplierId, CustomerLedgerDirection.Credit,
-                    purchase.TotalAmount, purchase.InvoiceDate, CustomerLedgerSource.Invoice,
-                    "TRY", purchase.Id, project.Id,
-                    "Alis faturasi: " + purchase.InvoiceNumber, tenantId));
 
                 if (paid)
                 {
@@ -155,11 +133,6 @@ public partial class DemoWorldSeeder
                         _guid.Create(), tryCash, CashMovementDirection.Out, purchase.TotalAmount, payDate,
                         "Tedarikci odemesi: " + purchase.InvoiceNumber,
                         CashMovementSource.Invoice, payment.Id, tenantId));
-
-                    ledger.Add(new CustomerLedgerEntry(
-                        _guid.Create(), supplierId, CustomerLedgerDirection.Debit,
-                        purchase.TotalAmount, payDate, CustomerLedgerSource.Payment, "TRY",
-                        payment.Id, project.Id, "Tedarikci odemesi: " + purchase.InvoiceNumber, tenantId));
 
                     purchase.UpdateStatus(purchase.TotalAmount);
                 }
@@ -183,7 +156,6 @@ public partial class DemoWorldSeeder
                     _guid.Create(), spec.Title, amount, cashId, date,
                     (ExpenseCategory)spec.Category, "TRY",
                     projectId: project.Id,
-                    customerId: Chance(30) ? customerIds[Rand(0, 10)] : null,
                     description: null, taskId: null, tenantId: tenantId);
 
                 expenses.Add(expense);
@@ -211,7 +183,6 @@ public partial class DemoWorldSeeder
                     (IncomeCategory)spec.Category, "TRY",
                     cashAccountId: cashId,
                     projectId: project.Id,
-                    customerId: isGrantProject ? project.CustomerId : null,
                     description: null, taskId: null, tenantId: tenantId);
 
                 incomes.Add(income);
@@ -244,7 +215,6 @@ public partial class DemoWorldSeeder
 
         await Repo<Invoice>().InsertManyAsync(invoices, autoSave: true);
         await Repo<Payment>().InsertManyAsync(payments, autoSave: true);
-        await Repo<CustomerLedgerEntry>().InsertManyAsync(ledger, autoSave: true);
         await Repo<Expense>().InsertManyAsync(expenses, autoSave: true);
         await Repo<IncomeEntry>().InsertManyAsync(incomes, autoSave: true);
         await Repo<CashMovement>().InsertManyAsync(movements, autoSave: true);

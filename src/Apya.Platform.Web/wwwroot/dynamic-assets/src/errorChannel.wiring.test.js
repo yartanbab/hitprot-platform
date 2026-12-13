@@ -136,7 +136,6 @@ describe('tek kanal: pencere gösterildiyse ikinci bildirim yok (STA-10, CON-03,
     it.each([
         [['documents', 'DocumentsRoot.jsx'], 8],
         [['deliveries', 'DeliveriesRoot.jsx'], 7],
-        [['customers.jsx'], 1],
     ])('%s: işlem hatası bildirimi wasShown ile korunur', (p, expected) => {
         expect(count(read(src, ...p), 'if (!wasShown(e)) abpNotify(')).toBe(expected);
     });

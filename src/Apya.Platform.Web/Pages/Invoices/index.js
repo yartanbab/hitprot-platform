@@ -431,17 +431,6 @@ $(function () {
             window.location.href = abp.appPath + 'Invoices?' + params.toString();
         });
 
-    // Cariler'deki "+ Yeni Fatura" ile ?customerId=... üzerinden gelindiyse
-    // formu o cari ön-dolu şekilde otomatik aç.
-    // Yalniz /Invoices sayfasinda: Finans sekmesinde ?customerId yok, ama
-    // olsaydi bile orada fatura formunu kendiliginden acmak istemiyoruz.
-    var presetCustomerId = scopeProjectId
-        ? null
-        : new URLSearchParams(window.location.search).get('customerId');
-    if (presetCustomerId) {
-        createModal.open({ customerId: presetCustomerId });
-    }
-
     // FUX-05 · Finans Merkezi "Son İşlemler" satırı ?invoiceId=... ile gelir: liste ilk kez
     // yüklenince o fatura seçili açılır (süzgeçte değilse ya da görülemiyorsa sessizce geçilir).
     var focusInvoiceId = new URLSearchParams(window.location.search).get('invoiceId');

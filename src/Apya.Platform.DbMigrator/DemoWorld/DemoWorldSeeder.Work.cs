@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.CashAccounts;
-using Apya.Platform.Customers;
 using Apya.Platform.ExchangeRates;
 using Apya.Platform.Projects;
 using Apya.Platform.Tasks;
@@ -19,14 +18,13 @@ public partial class DemoWorldSeeder
         Guid Id,
         string Name,
         string Code,
-        Guid CustomerId,
         decimal Budget,
         DateTime Start,
         DateTime End,
         ProjectCategory Category);
 
     // ============================================================
-    //  Kur, kasa, cari, etiket
+    //  Kur, kasa, etiket
     // ============================================================
 
     private async Task SeedExchangeRatesAsync(Guid? tenantId)
@@ -68,35 +66,6 @@ public partial class DemoWorldSeeder
         return accounts.Select(a => a.Id).ToArray();
     }
 
-    private async Task<Guid[]> SeedCustomersAsync(Guid? tenantId)
-    {
-        var list = new List<Customer>();
-
-        foreach (var name in DemoWorldData.CustomerNames.Take(10))
-        {
-            list.Add(new Customer(_guid.Create(), name, tenantId)
-            {
-                TaxNumber = Rand(1000000000, 2000000000).ToString(),
-                TaxOffice = Pick(new[] { "Kadikoy", "Besiktas", "Cankaya", "Bornova", "Nilufer" }),
-                Email = "muhasebe@" + name.Split(' ')[0].ToLowerInvariant() + "-demo.com",
-                Phone = "0212 " + Rand(200, 900) + " " + Rand(10, 99) + " " + Rand(10, 99)
-            });
-        }
-
-        // Hibe kurumları da cari olarak tutulur (hibe projelerinin karşı tarafı).
-        foreach (var body in DemoWorldData.GrantBodies)
-        {
-            list.Add(new Customer(_guid.Create(), body, tenantId)
-            {
-                TaxOffice = "Ankara",
-                Email = "destek@" + body.Split(' ')[0].ToLowerInvariant() + "-demo.gov.tr"
-            });
-        }
-
-        await Repo<Customer>().InsertManyAsync(list, autoSave: true);
-        return list.Select(c => c.Id).ToArray();
-    }
-
     private async Task<Guid[]> SeedTagsAsync(Guid? tenantId)
     {
         var tags = DemoWorldData.TagNames
@@ -112,7 +81,7 @@ public partial class DemoWorldSeeder
     // ============================================================
 
     private async Task<List<DemoProject>> SeedProjectsAsync(
-        Guid? tenantId, string orgName, int count, Guid[] customerIds, DemoTeam team)
+        Guid? tenantId, string orgName, int count, DemoTeam team)
     {
         var projects = new List<Project>();
         var members = new List<ProjectMember>();
@@ -136,11 +105,6 @@ public partial class DemoWorldSeeder
             _projectSeq++;
             var name = category == ProjectCategory.Event ? $"{topic} {_today.Year}" : topic;
 
-            // Hibe projesi karşı tarafı hibe kurumu; diğerleri normal cari.
-            var customerId = category == ProjectCategory.GrantProject
-                ? customerIds[customerIds.Length - 1 - (i % DemoWorldData.GrantBodies.Length)]
-                : customerIds[i % 10];
-
             // Yaşam döngüsü: bir kısmı bitmiş, bir kısmı sürüyor, bir kısmı yeni başlamış.
             var start = Day(-Rand(30, 420));
             var end = start.AddDays(Rand(120, 400));
@@ -161,12 +125,11 @@ public partial class DemoWorldSeeder
                 activities: "Analiz, tasarim, gelistirme, test, devreye alma ve kapanis raporlamasi.",
                 startDate: start,
                 endDate: end,
-                customerId: customerId,
                 categoryId: ProjectCategoryConsts.IdFor(category));
 
             projects.Add(project);
 
-            result.Add(new DemoProject(project.Id, name, project.Code, customerId, budget, start, end, category));
+            result.Add(new DemoProject(project.Id, name, project.Code, budget, start, end, category));
 
             // Ekip: bir yönetici lead, çalışanlardan birkaçı üye, ara sıra stajyer gözlemci.
             var lead = team.ManagerIds[i % team.ManagerIds.Count];

@@ -22,7 +22,7 @@ import { t } from '../../lib/i18n';
  * tıklamasıyla açılır, çift tıklamanın ikinci tıkı onu sessizce kapatmamalı. Başlangıç
  * odağı en az yıkıcı eylemde ("Düzenlemeye devam et"): boş Enter veri kaybettirmez.
  *
- * HAFİF ADALARDA KULLANILMAZ (form-builder, forms, responses, customers, public-form):
+ * HAFİF ADALARDA KULLANILMAZ (form-builder, forms, responses, public-form):
  * Radix'i (ui-vendor) o adalara taşır — islandMount.wiring.test.js "karar 11".
  */
 export function UnsavedChangesDialog({

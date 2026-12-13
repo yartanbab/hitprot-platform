@@ -21,7 +21,6 @@ public interface IInvoiceAppService : IApplicationService
     Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null, DateTime? paymentDate = null);
     Task<List<PaymentDto>> GetPaymentsAsync(Guid invoiceId);
     Task<ListResultDto<ProjectLookupDto>> GetProjectLookupAsync();
-    Task<ListResultDto<CustomerLookupDto>> GetCustomerLookupAsync();
 
     /// <summary>
     /// FIN-05 · Alış faturasının karşılığı olan gider kaydı var mı? Satış faturasında ve gider
@@ -32,7 +31,7 @@ public interface IInvoiceAppService : IApplicationService
     /// <summary>Faturayı gerekçeyle iptal eder; ödemesi olan fatura iptal edilemez.</summary>
     Task<InvoiceDto> CancelAsync(Guid id, CancelInvoiceDto input);
 
-    /// <summary>Ödemeyi, kasa hareketi ve cari kaydıyla birlikte geri alır.</summary>
+    /// <summary>Ödemeyi, kasa hareketi ve varsa eski cari kaydıyla birlikte geri alır.</summary>
     Task ReversePaymentAsync(Guid paymentId);
 }
 

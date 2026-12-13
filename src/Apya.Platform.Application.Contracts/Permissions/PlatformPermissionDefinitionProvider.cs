@@ -103,12 +103,7 @@ public class PlatformPermissionDefinitionProvider : PermissionDefinitionProvider
         // CARİ & KASA
         // ============================================================
         var accountingGroup = context.AddGroup(PlatformPermissions.Groups.Accounting, L("Permission:Group:Accounting"));
-
-        var customersPermission = accountingGroup.AddPermission(PlatformPermissions.Customers.Default, L("Permission:Customers"));
-        customersPermission.RequireFeatures(PlatformFeatures.Finance);
-        customersPermission.AddChild(PlatformPermissions.Customers.Create, L("Permission:Customers.Create"));
-        customersPermission.AddChild(PlatformPermissions.Customers.Edit, L("Permission:Customers.Edit"));
-        customersPermission.AddChild(PlatformPermissions.Customers.Delete, L("Permission:Customers.Delete"));
+        // Cari izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
 
         var cashAccountsPermission = accountingGroup.AddPermission(PlatformPermissions.CashAccounts.Default, L("Permission:CashAccounts"));
         cashAccountsPermission.RequireFeatures(PlatformFeatures.Finance);

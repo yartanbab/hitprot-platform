@@ -11,7 +11,7 @@ public static class PlatformPermissions
         public const string Work       = GroupName + ".WorkGroup";       // Proje & Görev
         public const string Grants     = GroupName + ".GrantsGroup";     // Hibe
         public const string Finance    = GroupName + ".FinanceGroup";    // Finans & Muhasebe
-        public const string Accounting = GroupName + ".AccountingGroup"; // Cari & Kasa
+        public const string Accounting = GroupName + ".AccountingGroup"; // Kasa
         public const string Content    = GroupName + ".ContentGroup";    // İçerik & Doküman
         public const string System     = GroupName + ".SystemGroup";     // Sistem & Entegrasyon
     }
@@ -20,15 +20,6 @@ public static class PlatformPermissions
     public static class Incomes
     {
         public const string Default = GroupName + ".Incomes";
-        public const string Create = Default + ".Create";
-        public const string Edit = Default + ".Edit";
-        public const string Delete = Default + ".Delete";
-    }
-
-    // --- CARİ (MÜŞTERİ) YETKİLERİ ---
-    public static class Customers
-    {
-        public const string Default = GroupName + ".Customers";
         public const string Create = Default + ".Create";
         public const string Edit = Default + ".Edit";
         public const string Delete = Default + ".Delete";

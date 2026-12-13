@@ -29,8 +29,8 @@ public class InvoiceDto : FullAuditedEntityDto<Guid>
     /// <summary>
     /// FIN-10 · Vadesi geçmiş ve tamamı ödenmemiş (iptal edilmemiş) fatura. Saklanmaz, okunurken
     /// hesaplanır: "Gecikmiş" durumu hiçbir yerde atanmadığı için Faturalar ekranındaki süzgeç
-    /// boş kalıyordu. Kural cari ekstresindeki gecikmiş tutarla aynı: hiç ödeme almamış (hâlâ
-    /// Taslak görünen) fatura da sayılır.
+    /// boş kalıyordu. Hiç ödeme almamış (hâlâ Taslak görünen)
+    /// fatura da sayılır.
     /// </summary>
     public bool IsOverdue { get; set; }
     public string? Notes { get; set; }
@@ -130,12 +130,6 @@ public class ProjectLookupDto
     /// <summary>Yeni fatura penceresi bunlarla KDV istisnasını varsayılan olarak işaretler.</summary>
     public string? VatExemptionCertificateNo { get; set; }
     public DateTime? VatExemptionValidUntil { get; set; }
-}
-
-public class CustomerLookupDto
-{
-    public Guid Id { get; set; }
-    public string Name { get; set; } = string.Empty;
 }
 
 /// <summary>Fatura iptali: gerekçe zorunlu, faturanın notlarına eklenir.</summary>

@@ -37,7 +37,6 @@ public static class PackageFeatureGates
             PlatformPermissions.Invoices.Default,
             PlatformPermissions.ExchangeRates.Default,
             PlatformPermissions.Reports.Default,
-            PlatformPermissions.Customers.Default,
             PlatformPermissions.CashAccounts.Default,
             PlatformPermissions.CashMovements.Default,
         },

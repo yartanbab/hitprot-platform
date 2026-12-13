@@ -44,7 +44,6 @@ public class Smoke_Tests : PlatformWebTestBase
     // ── Ana sayfalar (anonimüs → 302 login redirect kabul edilir) ──────────
     [Theory]
     [InlineData("/")]
-    [InlineData("/Customers")]
     [InlineData("/Projects")]
     [InlineData("/Invoices")]
     [InlineData("/Expenses")]
@@ -70,7 +69,6 @@ public class Smoke_Tests : PlatformWebTestBase
     // AppService sınıflarının [Authorize] taşıdığı doğrulanır — gerçek host'ta
     // anonim isteğin 401 almasını sağlayan koşul budur.
     [Theory]
-    [InlineData(typeof(CustomerAppService))]
     [InlineData(typeof(ProjectAppService))]
     [InlineData(typeof(InvoiceAppService))]
     [InlineData(typeof(ExpenseAppService))]

@@ -195,13 +195,12 @@ public partial class DemoWorldSeeder : IDataSeedContributor, ITransientDependenc
     {
         var team = await SeedRolesAndUsersAsync(tenantId, slug, isPrimary);
         var cashIds = await SeedCashAccountsAsync(tenantId);
-        var customerIds = await SeedCustomersAsync(tenantId);
         var tagIds = await SeedTagsAsync(tenantId);
 
-        var projects = await SeedProjectsAsync(tenantId, orgName, projectCount, customerIds, team);
+        var projects = await SeedProjectsAsync(tenantId, orgName, projectCount, team);
 
         await SeedTasksAsync(tenantId, projects, team, tagIds, isPrimary);
-        await SeedFinanceAsync(tenantId, projects, customerIds, cashIds);
+        await SeedFinanceAsync(tenantId, projects, cashIds);
         await SeedGrantsAsync(tenantId, projects, isPrimary);
         await SeedDocumentsAsync(tenantId, projects);
         await SeedFormsAsync(tenantId, slug, team, isPrimary);

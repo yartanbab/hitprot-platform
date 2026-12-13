@@ -34,8 +34,8 @@ function sourceFiles(dir) {
 
 describe('her ada ortak açılış kapısından açılır (RES-11)', () => {
     it('vite.config.js girişleri okunabildi', () => {
-        expect(ENTRIES.length).toBeGreaterThanOrEqual(17);
-        expect(ENTRIES).toEqual(expect.arrayContaining(['calendar.jsx', 'customers.jsx', 'public-form.jsx', 'task-detail.jsx']));
+        expect(ENTRIES.length).toBeGreaterThanOrEqual(16);
+        expect(ENTRIES).toEqual(expect.arrayContaining(['calendar.jsx', 'public-form.jsx', 'task-detail.jsx']));
     });
 
     it.each(ENTRIES)('%s: mountIsland ile açılır, createRoot kullanmaz', (entry) => {
