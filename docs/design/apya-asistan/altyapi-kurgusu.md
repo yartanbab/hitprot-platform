@@ -189,7 +189,7 @@ Faz 1'de geri bildirim henüz kaydedilmez; yalnız "haber ver" çalışır. Öğ
 
 - İki karar kuralı eklendi: cümlede konu yok ama tanınmayan kelime varsa ("bugün hava nasıl") ve yalnız konu adı yazıldıysa ("görev") kesin cevap yerine adaylar sorulur. `deneme/` altındaki prototipte bu kurallar YOK; geçerli ölçüm `AssistantMatcher_Tests`.
 - C# ölçümü (doğrudan / adaylarla birlikte / kesin yanlış): düzgün yazılmış 168 cümle %93,5 / %99,4 / %0 · bir hata %88,6 / %97,1 / %0,2 · iki hata %83,9 / %93,6 / %0,1.
-- Sekiz canlı bilgi sorusu şimdilik bilginin durduğu ekrana götürür; rakam Faz 3'te.
+- Sekiz canlı bilgi sorusu Faz 1'de yalnız ekrana götürüyordu; Faz 3 ile rakamı söyler (`AssistantLiveAnswers`). Sayılar düğmenin açtığı ekranın servislerinden gelir ve yanında alındığı saat yazar.
 - Faz 1'de soru kaydedilmez; paneldeki not da bunu söyler. §7'deki "kaydedilir" metni Faz 2 ile gelir.
 
 ## 9. Verdiğim kararlar

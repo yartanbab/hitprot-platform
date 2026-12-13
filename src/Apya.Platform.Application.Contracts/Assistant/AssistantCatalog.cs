@@ -10,8 +10,8 @@ namespace Apya.Platform.Assistant;
 /// yanlış yazılmış bir izin cevabı herkese açardı); AssistantCatalog_Tests kırık adresi, eksik metni ve
 /// tanımsız izni yakalar.
 ///
-/// <para>Son sekiz soru canlı bilgi sorar ("geciken görevim var mı"). Şimdilik bilginin durduğu ekrana
-/// götürür; rakamı söylemesi Faz 3'tür.</para>
+/// <para>Son sekiz soru canlı bilgi sorar ("geciken görevim var mı"). Rakamı AssistantLiveAnswers söyler;
+/// düğme aynı rakamın durduğu ekranı açar.</para>
 /// </summary>
 public static class AssistantCatalog
 {
@@ -67,14 +67,14 @@ public static class AssistantCatalog
             "paketimi nasıl yükseltirim|abonelik yenile|paket değiştir",
             "GrantsFind"),
 
-        // --- Canlı bilgi (Faz 3'e kadar ekrana götürür) ---
+        // --- Canlı bilgi (AssistantLiveAnswers) ---
         Page("OverdueTasks", "/Tasks?overdue=1&mine=1", PlatformPermissions.Tasks.Default,
             "geciken görevim var mı|süresi geçmiş görevler|geciken",
             "WeekTasks", "MyTasks"),
-        Page("WeekTasks", "/Tasks?due7=1", PlatformPermissions.Tasks.Default,
+        Page("WeekTasks", "/Tasks?due7=1&mine=1", PlatformPermissions.Tasks.Default,
             "bu hafta ne bitmeli|bugün görevlerim|bu hafta görevlerim|bu hafta",
             "OverdueTasks", "Calendar"),
-        Page("MyTasks", "/Tasks?mine=1", PlatformPermissions.Tasks.Default,
+        Page("MyTasks", "/Tasks?mine=1&open=1", PlatformPermissions.Tasks.Default,
             "bana kaç görev atanmış|benim görevlerim|görev sayısı kaç",
             "OverdueTasks", "TaskAssign"),
         Page("ProjectsAtRisk", "/Projects", PlatformPermissions.Projects.Default,

@@ -32,11 +32,14 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
 
     private readonly IRecordSearchAppService _recordSearch;
     private readonly IAuditingManager _auditingManager;
+    private readonly AssistantLiveAnswers _liveAnswers;
 
-    public AssistantAppService(IRecordSearchAppService recordSearch, IAuditingManager auditingManager)
+    public AssistantAppService(
+        IRecordSearchAppService recordSearch, IAuditingManager auditingManager, AssistantLiveAnswers liveAnswers)
     {
         _recordSearch = recordSearch;
         _auditingManager = auditingManager;
+        _liveAnswers = liveAnswers;
     }
 
     public async Task<AssistantReplyDto> GetStartAsync(string? page)
@@ -103,11 +106,17 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
     {
         if (!await CanUseAsync(question.Permission)) { return Forbidden(question); }
 
+        // Canlı bilgi kurumundur; merkez bağlamında hazır metin kalır.
+        var live = CurrentTenant.Id.HasValue && CurrentUser.Id is { } userId
+            ? await _liveAnswers.FindAsync(question.Key, userId)
+            : null;
+
         return new AssistantReplyDto
         {
             Outcome = AssistantOutcome.Answer,
             Message = L[question.TitleKey],
-            Steps = L[question.AnswerKey].Value.Split('\n').ToList(),
+            Steps = live ?? L[question.AnswerKey].Value.Split('\n').ToList(),
+            IsLive = live != null,
             Action = new AssistantActionDto { Label = L[question.ActionKey], Url = question.Url, IsModal = question.IsModal },
             Options = await ToOptionsAsync(question.Related, MaxOptions),
             Context = ToContext(topics)
