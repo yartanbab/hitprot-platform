@@ -106,7 +106,7 @@ public class TenantAiSettings_Tests
         var s = Create();
         s.SetQuota(1000);
 
-        s.CanConsume(500).ShouldBeTrue();
+        s.CanConsume(500, PeriodStart).ShouldBeTrue();
     }
 
     [Fact]
@@ -116,7 +116,7 @@ public class TenantAiSettings_Tests
         s.SetQuota(1000);
         s.RecordUsage(900, new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc));
 
-        s.CanConsume(200).ShouldBeFalse();
+        s.CanConsume(200, PeriodStart).ShouldBeFalse();
     }
 
     [Fact]
@@ -125,7 +125,7 @@ public class TenantAiSettings_Tests
         var s = Create();
         s.Disable();
 
-        s.CanConsume(1).ShouldBeFalse();
+        s.CanConsume(1, PeriodStart).ShouldBeFalse();
         s.IsEnabled.ShouldBeFalse();
     }
 
@@ -137,7 +137,7 @@ public class TenantAiSettings_Tests
         s.Enable();
 
         s.IsEnabled.ShouldBeTrue();
-        s.CanConsume(1).ShouldBeTrue();
+        s.CanConsume(1, PeriodStart).ShouldBeTrue();
     }
 
     [Fact]
@@ -158,5 +158,37 @@ public class TenantAiSettings_Tests
         s.RecordUsage(150, new DateTime(2026, 5, 10, 0, 0, 0, DateTimeKind.Utc));
 
         s.RemainingTokens.ShouldBe(0);
+    }
+
+    [Fact]
+    public void Yeni_ayda_eski_kullanim_sayilmaz()
+    {
+        var s = Create();
+        s.SetQuota(1000);
+        s.RecordUsage(1000, PeriodStart.AddDays(20));
+
+        s.CanConsume(1, PeriodStart.AddMonths(1).AddSeconds(-1)).ShouldBeFalse();
+        s.CanConsume(1000, PeriodStart.AddMonths(1)).ShouldBeTrue();
+        s.RemainingTokensAt(PeriodStart.AddMonths(1)).ShouldBe(1000);
+    }
+
+    /// <summary>
+    /// Sıfırlama "eksi kullanım kaydet" diye yazılmıştı: ay değişmişse sayaç önce sıfırlanıyor, sonra
+    /// eski kullanım kadar eksiye düşüyor ve kurum kotasının iki katını kullanabiliyordu.
+    /// </summary>
+    [Theory]
+    [InlineData(5)]
+    [InlineData(6)]
+    public void ResetUsage_sayaci_eksiye_dusurmez(int month)
+    {
+        var s = Create();
+        s.SetQuota(1000);
+        s.RecordUsage(1000, PeriodStart.AddDays(20));
+
+        s.ResetUsage(new DateTime(2026, month, 25, 0, 0, 0, DateTimeKind.Utc));
+
+        s.TokensUsedThisMonth.ShouldBe(0);
+        s.RemainingTokens.ShouldBe(1000);
+        s.QuotaPeriodStart.ShouldBe(new DateTime(2026, month, 1, 0, 0, 0, DateTimeKind.Utc));
     }
 }

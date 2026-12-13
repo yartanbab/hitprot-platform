@@ -56,6 +56,9 @@ public class TenantAiSettingsAppService : ApplicationService, ITenantAiSettingsA
                     if (entity == null) throw;
                 }
             }
+
+            // Yeni ayda henüz kullanım yokken ekran geçen ayın dolu sayacını gösteriyordu.
+            entity.StartNewPeriodIfDue(_clock.Now);
             return ObjectMapper.Map<TenantAiSettings, TenantAiSettingsDto>(entity);
         }
     }
@@ -102,7 +105,7 @@ public class TenantAiSettingsAppService : ApplicationService, ITenantAiSettingsA
         {
             var entity = await _repository.FirstOrDefaultAsync(x => x.TenantId == tenantId)
                 ?? throw new UserFriendlyException("Bu tenant için AI ayarı bulunamadı.");
-            entity.RecordUsage(-entity.TokensUsedThisMonth, _clock.Now);
+            entity.ResetUsage(_clock.Now);
             await _repository.UpdateAsync(entity, autoSave: true);
         }
     }
