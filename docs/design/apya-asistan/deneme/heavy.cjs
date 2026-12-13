@@ -1,0 +1,4 @@
+// her kelimesi bozuk, elle yazılmış (ayar öncesi)
+module.exports=[['fatura-ekle','fatra nasl eklrim'],['gider-ekle','masrf nerden grilir'],['gider-ekle','gidr ekliycem'],['fis-foto','fs fotgrafi yuklme'],['gorev-ekle','yni grev olustrma'],['gorev-ata','grevi birne atma'],['takvim','tkvim nrde'],['geciken-gorev','gecken gorvlerim'],
+['hafta-gorev','bu hfta bitmli gorevlr'],['bana-gorev','bna ait gorvler kac'],['proje-ekle','yeni prje acmk'],['proje-butce','prjenin butcsi'],['riskli-proje','rsikli projler'],['hibe-gor','hbe cagrlari nerde'],['hibe-ilgi','hibye ilgi bildrmek'],['uyum-puani','uym puni ne demk'],
+['uygun-hibe','bze uygn hibe'],['basvuru-durum','basvrum ne drumda'],['son-basvuru','son bsvuru tarhi'],['kurum-doldur','krum bilgleri doldrma'],['eksik-bilgi','eksk bilgilrim'],['belge-yukle','dosya yklemek istyorm'],['bildirim-tercih','bilidrimleri kaptma'],['paket-yukselt','pakt yukseltm']];
