@@ -11,7 +11,7 @@ public partial class IncomeEntryToIncomeEntryDtoMapper : MapperBase<IncomeEntry,
 {
     [MapperIgnoreSource(nameof(IncomeEntry.ExtraProperties))]
     [MapperIgnoreSource(nameof(IncomeEntry.ConcurrencyStamp))]
-    [MapperIgnoreTarget(nameof(IncomeEntryDto.CashAccountName))]
+    [MapperIgnoreSource(nameof(IncomeEntry.CashAccountId))]
     [MapperIgnoreTarget(nameof(IncomeEntryDto.Documents))]
     [NamedMapping("IncomeEntryToIncomeEntryDto")]
     public override partial IncomeEntryDto Map(IncomeEntry source);
@@ -35,6 +35,7 @@ public partial class CreateUpdateIncomeEntryDtoToIncomeEntryMapper : MapperBase<
     [MapperIgnoreTarget(nameof(IncomeEntry.DeleterId))]
     [MapperIgnoreTarget(nameof(IncomeEntry.DeletionTime))]
     [MapperIgnoreTarget(nameof(IncomeEntry.ConcurrencyStamp))]
+    [MapperIgnoreTarget(nameof(IncomeEntry.CashAccountId))]
     [MapperIgnoreTarget(nameof(IncomeEntry.BookAmount))]
     [MapperIgnoreTarget(nameof(IncomeEntry.BookRate))]
     [MapperIgnoreTarget(nameof(IncomeEntry.DonorAmount))]

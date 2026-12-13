@@ -6,10 +6,8 @@ using Volo.Abp.MultiTenancy;
 namespace Apya.Platform.Expenses;
 
 /// <summary>
-/// Gider/Masraf (APYA-135). Kasa, proje ve cari opsiyonel.
-/// Kasa seçilirse ilgili kasaya otomatik bir çıkış (Out) CashMovement üretilir
-/// (ExpenseAppService, Source=Expense, ReferenceId=Expense.Id); kasasız gider
-/// hiçbir kasanın bakiyesine dokunmaz (kullanıcı kararı 2026-11-14, gelirdeki kural).
+/// Gider/Masraf (APYA-135). Proje opsiyonel. Faz 6a'dan (2026-12-04 kararı) beri kasa ve cari
+/// bağı kurulmaz, kasa hareketi üretilmez; eski kaydın bağı kolonlarda durur.
 /// </summary>
 public class Expense : FullAuditedAggregateRoot<Guid>, IMultiTenant
 {
@@ -21,7 +19,7 @@ public class Expense : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public DateTime ExpenseDate { get; set; }
     public ExpenseCategory Category { get; set; } = ExpenseCategory.Other;
 
-    /// <summary>Hangi kasadan ödendi — opsiyonel (boşsa kasaya işlenmez).</summary>
+    /// <summary>Hangi kasadan ödendi. Faz 6a'dan beri doldurulmaz; kolon 6b'de düşer.</summary>
     public Guid? CashAccountId { get; set; }
 
     /// <summary>Opsiyonel proje ilişkisi (proje bütçesine yansıtmak için).</summary>

@@ -254,7 +254,7 @@ public class PlatformWebModule : AbpModule
         // GAP-012 + ARCH-010: Audit Logging Selectors.
         // Tasks + DynamicAssets'e ek olarak FİNANSAL aggregate root'lar audit'lenmeli —
         // KVKK / vergi audit / iç inceleme için "kim, ne zaman, ne değiştirdi" zorunlu.
-        // CashAccount + ExchangeRate config-ish; transactional değil → şu an dışarıda.
+        // ExchangeRate config-ish; transactional değil → şu an dışarıda.
         // FxRevaluationSnapshot append-only/snapshot → modify edilmez, gereksiz.
         Configure<Volo.Abp.Auditing.AbpAuditingOptions>(options =>
         {

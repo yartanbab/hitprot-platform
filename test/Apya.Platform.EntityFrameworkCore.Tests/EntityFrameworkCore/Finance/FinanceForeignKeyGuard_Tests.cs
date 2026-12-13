@@ -1,8 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Customers;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
@@ -18,7 +16,7 @@ using Xunit;
 namespace Apya.Platform.EntityFrameworkCore.Finance;
 
 /// <summary>
-/// Finans yazma yollarında çağırandan gelen proje, kasa ve cari kimliği hiç okunmuyordu.
+/// Finans yazma yollarında çağırandan gelen proje ve cari kimliği hiç okunmuyordu.
 /// Kayıt başka kiracının (ya da var olmayan) bir kaydını gösterebiliyordu. Kiracı kendi
 /// ekranında yabancı kaydı görmüyordu (okuma süzgeçli), ama host'un kiracılar üstü bütçe
 /// özeti o satırları yabancı projenin toplamına sayıyordu.
@@ -30,12 +28,9 @@ public class FinanceForeignKeyGuard_Tests : PlatformEntityFrameworkCoreTestBase
 
     private readonly IExpenseAppService _expenseAppService;
     private readonly IIncomeEntryAppService _incomeAppService;
-    private readonly ICashMovementAppService _cashMovementAppService;
     private readonly IInvoiceAppService _invoiceAppService;
     private readonly IRepository<Expense, Guid> _expenseRepository;
     private readonly IRepository<IncomeEntry, Guid> _incomeRepository;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepository;
-    private readonly IRepository<CashMovement, Guid> _cashMovementRepository;
     private readonly IRepository<Invoice, Guid> _invoiceRepository;
     private readonly IRepository<Customer, Guid> _customerRepository;
     private readonly IRepository<Project, Guid> _projectRepository;
@@ -45,12 +40,9 @@ public class FinanceForeignKeyGuard_Tests : PlatformEntityFrameworkCoreTestBase
     {
         _expenseAppService = GetRequiredService<IExpenseAppService>();
         _incomeAppService = GetRequiredService<IIncomeEntryAppService>();
-        _cashMovementAppService = GetRequiredService<ICashMovementAppService>();
         _invoiceAppService = GetRequiredService<IInvoiceAppService>();
         _expenseRepository = GetRequiredService<IRepository<Expense, Guid>>();
         _incomeRepository = GetRequiredService<IRepository<IncomeEntry, Guid>>();
-        _cashAccountRepository = GetRequiredService<IRepository<CashAccount, Guid>>();
-        _cashMovementRepository = GetRequiredService<IRepository<CashMovement, Guid>>();
         _invoiceRepository = GetRequiredService<IRepository<Invoice, Guid>>();
         _customerRepository = GetRequiredService<IRepository<Customer, Guid>>();
         _projectRepository = GetRequiredService<IRepository<Project, Guid>>();
@@ -69,24 +61,12 @@ public class FinanceForeignKeyGuard_Tests : PlatformEntityFrameworkCoreTestBase
         }
     }
 
-    private async Task<Guid> CashAccountAsync(Guid? tenantId)
-    {
-        using (_currentTenant.Change(tenantId))
-        {
-            // TenantId kurucuda ATANIR; CurrentTenant.Change kapsamı tek başına yetmez.
-            var account = new CashAccount(Guid.NewGuid(), "Kasa", currency: "TRY", tenantId: tenantId);
-            await _cashAccountRepository.InsertAsync(account, autoSave: true);
-            return account.Id;
-        }
-    }
-
-    private CreateUpdateExpenseDto ExpenseInput(Guid cashAccountId, Guid? projectId) => new()
+    private CreateUpdateExpenseDto ExpenseInput(Guid? projectId) => new()
     {
         Title = "Yabancı anahtar gideri",
         Amount = 100m,
         Currency = "TRY",
         ExpenseDate = new DateTime(2026, 10, 12),
-        CashAccountId = cashAccountId,
         ProjectId = projectId
     };
 
@@ -108,27 +88,23 @@ public class FinanceForeignKeyGuard_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Baska_kiracinin_projesine_gider_yazilamaz()
     {
-        var account = await CashAccountAsync(null);
         var foreignProject = await ProjectAsync(OtherTenant);
 
         await Should.ThrowAsync<EntityNotFoundException>(
-            () => _expenseAppService.CreateAsync(ExpenseInput(account, foreignProject)));
+            () => _expenseAppService.CreateAsync(ExpenseInput(foreignProject)));
 
         (await _expenseRepository.GetListAsync(e => e.ProjectId == foreignProject)).ShouldBeEmpty();
-        // Reddedilen gider kasaya da işlenmedi.
-        (await _cashMovementRepository.GetListAsync(m => m.CashAccountId == account)).ShouldBeEmpty();
     }
 
     [Fact]
     public async Task Guncellemede_gider_baska_kiracinin_projesine_alinamaz()
     {
-        var account = await CashAccountAsync(null);
         var ownProject = await ProjectAsync(null);
         var foreignProject = await ProjectAsync(OtherTenant);
-        var expense = await _expenseAppService.CreateAsync(ExpenseInput(account, ownProject));
+        var expense = await _expenseAppService.CreateAsync(ExpenseInput(ownProject));
 
         await Should.ThrowAsync<EntityNotFoundException>(
-            () => _expenseAppService.UpdateAsync(expense.Id, ExpenseInput(account, foreignProject)));
+            () => _expenseAppService.UpdateAsync(expense.Id, ExpenseInput(foreignProject)));
 
         (await _expenseRepository.GetAsync(expense.Id)).ProjectId.ShouldBe(ownProject);
     }
@@ -137,12 +113,11 @@ public class FinanceForeignKeyGuard_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Projesi_degismeyen_gider_guncellenir()
     {
-        var account = await CashAccountAsync(null);
         var project = await ProjectAsync(null);
-        var expense = await _expenseAppService.CreateAsync(ExpenseInput(account, project));
+        var expense = await _expenseAppService.CreateAsync(ExpenseInput(project));
         await _projectRepository.DeleteAsync(project, autoSave: true);
 
-        var input = ExpenseInput(account, project);
+        var input = ExpenseInput(project);
         input.Title = "Yeni başlık";
         var dto = await _expenseAppService.UpdateAsync(expense.Id, input);
 
@@ -164,50 +139,6 @@ public class FinanceForeignKeyGuard_Tests : PlatformEntityFrameworkCoreTestBase
         }));
 
         (await _incomeRepository.GetListAsync(e => e.ProjectId == foreignProject)).ShouldBeEmpty();
-    }
-
-    /* ═══════════════ Kasa hareketi ═══════════════ */
-
-    [Fact]
-    public async Task Baska_kiracinin_kasasina_hareket_yazilamaz()
-    {
-        var foreignAccount = await CashAccountAsync(OtherTenant);
-
-        await Should.ThrowAsync<EntityNotFoundException>(() => _cashMovementAppService.CreateAsync(
-            new CreateUpdateCashMovementDto
-            {
-                CashAccountId = foreignAccount,
-                Direction = CashMovementDirection.In,
-                Amount = 100m,
-                MovementDate = new DateTime(2026, 10, 12)
-            }));
-
-        (await _cashMovementRepository.GetListAsync(m => m.CashAccountId == foreignAccount)).ShouldBeEmpty();
-    }
-
-    [Fact]
-    public async Task Guncellemede_hareket_baska_kiracinin_kasasina_alinamaz()
-    {
-        var ownAccount = await CashAccountAsync(null);
-        var foreignAccount = await CashAccountAsync(OtherTenant);
-        var movement = await _cashMovementAppService.CreateAsync(new CreateUpdateCashMovementDto
-        {
-            CashAccountId = ownAccount,
-            Direction = CashMovementDirection.In,
-            Amount = 100m,
-            MovementDate = new DateTime(2026, 10, 12)
-        });
-
-        await Should.ThrowAsync<EntityNotFoundException>(() => _cashMovementAppService.UpdateAsync(
-            movement.Id, new CreateUpdateCashMovementDto
-            {
-                CashAccountId = foreignAccount,
-                Direction = CashMovementDirection.In,
-                Amount = 100m,
-                MovementDate = new DateTime(2026, 10, 12)
-            }));
-
-        (await _cashMovementRepository.GetAsync(movement.Id)).CashAccountId.ShouldBe(ownAccount);
     }
 
     /* ═══════════════ Fatura ═══════════════ */

@@ -747,27 +747,23 @@ public class PlatformNavigationResolver : IScopedDependency
         var finance = new ApplicationMenuItem("Apya.Finance", l["Menu:Finance"], icon: "fa fa-coins", order: 5);
 
         // ── FİNANS MERKEZİ'NE TAŞINDI (2026-10-14, kullanıcı kararı) ─────────
-        // Kasa & Banka, Kurlar ve Raporlar > Proje Bütçesi menüden kaldırıldı:
+        // Kurlar ve Raporlar > Proje Bütçesi menüden kaldırıldı:
         // içerikleri Finans Merkezi'nde (/Finance) toplandı, çatıda tek giriş o.
         //
         // SAYFALAR, İZİNLER VE VERİ AYNEN DURUYOR — yalnız menü kaydı yok
-        // (Cariler ve muhasebe raporlarıyla aynı desen, aşağı bak). Finans
-        // Merkezi'ndeki bağlantılar (/CashAccounts, /ExchangeRates) çalışmaya
-        // devam eder. Geri açmak için ilgili satırı yorumdan çıkarmak yeterli.
+        // (/ExchangeRates adresle açılır). Kasa & Banka Faz 6a'da (2026-12-04 kararı)
+        // sayfasıyla birlikte tümden silindi.
         //
         // "Apya.Finance.CashAccounts" ShellPins VARSAYILANINDAN da çıkarıldı
         // (PlatformSettings) — yerini Finans Merkezi'nin adı aldı. Kayıtlı
         // düzende ya da elle konmuş iğnede bu adlar geçmeye devam ederse
         // havuzda karşılığı olmadığı için sessizce elenir.
-        //
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.CashAccounts.Default))
-        //     finance.AddItem(new ApplicationMenuItem("Apya.Finance.CashAccounts", l["Menu:CashAccounts"], icon: "fa fa-cash-register", url: "/CashAccounts", order: 1));
         // Para Hareketleri hub'ı (Faz 2): Gelir + Gider + Fatura tek listede toplandı.
         // Ayrı Giderler/Gelirler/Faturalar menü öğeleri kaldırıldı (sayfalar hub'dan erişilebilir).
         //
         // 🔴 FUX-06: Kapı, sayfanın KENDİ kapısıdır (FinanceContext.PageAnyOfPermissions).
         // Eskiden gelir | gider | fatura izniydi — sayfa kapısının alt kümesi: yalnız bütçe
-        // görme (ya da yalnız kasa) izni olan kullanıcı /Finance'ı açabiliyor, sekmelerini
+        // görme izni olan kullanıcı /Finance'ı açabiliyor, sekmelerini
         // görebiliyor ama menüde sayfayı bulamıyordu. İzinler burada elle YAZILMAZ; iki kapı
         // tek listeden okunur ki bir daha ayrışmasın.
         if (await IsGrantedAnyAsync(Apya.Platform.Web.Pages.Finance.FinanceContext.PageAnyOfPermissions))

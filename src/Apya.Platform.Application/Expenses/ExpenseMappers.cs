@@ -11,7 +11,7 @@ public partial class ExpenseToExpenseDtoMapper : MapperBase<Expense, ExpenseDto>
 {
     [MapperIgnoreSource(nameof(Expense.ExtraProperties))]
     [MapperIgnoreSource(nameof(Expense.ConcurrencyStamp))]
-    [MapperIgnoreTarget(nameof(ExpenseDto.CashAccountName))]
+    [MapperIgnoreSource(nameof(Expense.CashAccountId))]
     [MapperIgnoreTarget(nameof(ExpenseDto.Documents))]
     [NamedMapping("ExpenseToExpenseDto")]
     public override partial ExpenseDto Map(Expense source);
@@ -35,6 +35,7 @@ public partial class CreateUpdateExpenseDtoToExpenseMapper : MapperBase<CreateUp
     [MapperIgnoreTarget(nameof(Expense.DeleterId))]
     [MapperIgnoreTarget(nameof(Expense.DeletionTime))]
     [MapperIgnoreTarget(nameof(Expense.ConcurrencyStamp))]
+    [MapperIgnoreTarget(nameof(Expense.CashAccountId))]
     [MapperIgnoreTarget(nameof(Expense.BookAmount))]
     [MapperIgnoreTarget(nameof(Expense.BookRate))]
     [MapperIgnoreTarget(nameof(Expense.DonorAmount))]

@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
@@ -13,27 +12,19 @@ namespace Apya.Platform.DbMigrator.DemoWorld;
 public partial class DemoWorldSeeder
 {
     /// <summary>
-    /// Tam mali zincir: satış/alış faturası, tahsilat → kasa hareketi,
-    /// gider/gelir → kasa hareketi, kasalar arası transfer.
+    /// Tam mali zincir: satış/alış faturası ve tahsilatı, gider, gelir.
     ///
     /// <para>NOT: <c>InvoiceManager</c> yerine kayıtlar burada doğrudan kuruluyor.
     /// İki sebep: (1) manager tahsilat tarihini <c>Clock.Now</c>'dan alır, geriye dönük
     /// nakit akışı üretemez; (2) her çağrıda ayrı ayrı kaydeder — 150 projede tohumlama
     /// dakikalarca sürerdi. Üretilen satırlar manager'ın ürettiğiyle birebir aynı şekildedir.</para>
     /// </summary>
-    private async Task SeedFinanceAsync(Guid? tenantId, List<DemoProject> projects, Guid[] cashIds)
+    private async Task SeedFinanceAsync(Guid? tenantId, List<DemoProject> projects)
     {
         var invoices = new List<Invoice>();
         var payments = new List<Payment>();
-        var movements = new List<CashMovement>();
         var expenses = new List<Expense>();
         var incomes = new List<IncomeEntry>();
-
-        var tryCash = cashIds[1];   // Ziraat - Vadesiz TL
-        var pettyCash = cashIds[0]; // Merkez Nakit Kasa
-        var usdCash = cashIds[2];   // Garanti - USD
-        var cardCash = cashIds[3];  // Kredi kartı
-
 
         foreach (var project in projects)
         {
@@ -77,20 +68,13 @@ public partial class DemoWorldSeeder
                 {
                     var amount = Math.Round(invoice.TotalAmount * paidRatio, 2);
                     var payDate = Day(dueOffset + Rand(-8, 4));
-                    var cashId = isForeign ? usdCash : tryCash;
 
                     var payment = new Payment(_guid.Create(), invoice.Id, amount, payDate, "Havale")
                     {
                         TenantId = tenantId,
-                        ReferenceNumber = $"DEMO-{invoice.InvoiceNumber}",
-                        CashAccountId = cashId
+                        ReferenceNumber = $"DEMO-{invoice.InvoiceNumber}"
                     };
                     payments.Add(payment);
-
-                    movements.Add(new CashMovement(
-                        _guid.Create(), cashId, CashMovementDirection.In, amount, payDate,
-                        "Fatura tahsilati: " + invoice.InvoiceNumber,
-                        CashMovementSource.Invoice, payment.Id, tenantId));
 
                     invoice.UpdateStatus(amount);
                 }
@@ -124,15 +108,9 @@ public partial class DemoWorldSeeder
                     var payment = new Payment(_guid.Create(), purchase.Id, purchase.TotalAmount, payDate, "EFT")
                     {
                         TenantId = tenantId,
-                        ReferenceNumber = $"DEMO-{purchase.InvoiceNumber}",
-                        CashAccountId = tryCash
+                        ReferenceNumber = $"DEMO-{purchase.InvoiceNumber}"
                     };
                     payments.Add(payment);
-
-                    movements.Add(new CashMovement(
-                        _guid.Create(), tryCash, CashMovementDirection.Out, purchase.TotalAmount, payDate,
-                        "Tedarikci odemesi: " + purchase.InvoiceNumber,
-                        CashMovementSource.Invoice, payment.Id, tenantId));
 
                     purchase.UpdateStatus(purchase.TotalAmount);
                 }
@@ -148,22 +126,15 @@ public partial class DemoWorldSeeder
             {
                 var spec = Pick(DemoWorldData.ExpenseTitles);
                 var date = Day(-Rand(2, 150));
-                // Küçük tutarlar nakit/karttan, büyük tutarlar bankadan çıkar.
                 var amount = Math.Round(project.Budget / Rand(15, 60), 2);
-                var cashId = amount < 60_000m ? (Chance(50) ? pettyCash : cardCash) : tryCash;
 
                 var expense = new Expense(
-                    _guid.Create(), spec.Title, amount, cashId, date,
+                    _guid.Create(), spec.Title, amount, null, date,
                     (ExpenseCategory)spec.Category, "TRY",
                     projectId: project.Id,
                     description: null, taskId: null, tenantId: tenantId);
 
                 expenses.Add(expense);
-
-                // ExpenseAppService ile ayni yan etki: kasadan otomatik cikis.
-                movements.Add(new CashMovement(
-                    _guid.Create(), cashId, CashMovementDirection.Out, amount, date,
-                    "Gider: " + spec.Title, CashMovementSource.Expense, expense.Id, tenantId));
             }
 
             // ---------- GELİRLER ----------
@@ -176,47 +147,20 @@ public partial class DemoWorldSeeder
 
                 var date = Day(-Rand(5, 160));
                 var amount = Math.Round(project.Budget / Rand(3, 8), 2);
-                var cashId = amount < 80_000m ? pettyCash : tryCash;
 
                 var income = new IncomeEntry(
                     _guid.Create(), spec.Title, amount, date,
                     (IncomeCategory)spec.Category, "TRY",
-                    cashAccountId: cashId,
                     projectId: project.Id,
                     description: null, taskId: null, tenantId: tenantId);
 
                 incomes.Add(income);
-
-                // IncomeEntryAppService ile ayni yan etki: kasaya otomatik giris.
-                movements.Add(new CashMovement(
-                    _guid.Create(), cashId, CashMovementDirection.In, amount, date,
-                    "Gelir: " + spec.Title, CashMovementSource.Income, income.Id, tenantId));
             }
-        }
-
-        // ---------- KASALAR ARASI TRANSFER ----------
-        // Bankadan nakit kasaya iki ayrı besleme — transfer ekranı boş kalmasın.
-        foreach (var offset in new[] { -75, -25 })
-        {
-            const decimal transferAmount = 150_000m;
-            var date = Day(offset);
-            var reference = _guid.Create();
-
-            movements.Add(new CashMovement(
-                _guid.Create(), tryCash, CashMovementDirection.Out, transferAmount, date,
-                "Kasalar arasi transfer: nakit kasaya besleme",
-                CashMovementSource.Transfer, reference, tenantId));
-
-            movements.Add(new CashMovement(
-                _guid.Create(), pettyCash, CashMovementDirection.In, transferAmount, date,
-                "Kasalar arasi transfer: bankadan gelen",
-                CashMovementSource.Transfer, reference, tenantId));
         }
 
         await Repo<Invoice>().InsertManyAsync(invoices, autoSave: true);
         await Repo<Payment>().InsertManyAsync(payments, autoSave: true);
         await Repo<Expense>().InsertManyAsync(expenses, autoSave: true);
         await Repo<IncomeEntry>().InsertManyAsync(incomes, autoSave: true);
-        await Repo<CashMovement>().InsertManyAsync(movements, autoSave: true);
     }
 }

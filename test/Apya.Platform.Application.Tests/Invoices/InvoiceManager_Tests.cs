@@ -13,10 +13,8 @@ using Volo.Abp.Guids;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
 using Xunit;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.CashMovements;
 using Apya.Platform.CustomerLedger;
-using Apya.Platform.ExchangeRates;
 using Apya.Platform.Invoices;
 using Apya.Platform.ProjectBudgets;
 using Apya.Platform.Projects;
@@ -35,9 +33,7 @@ public class InvoiceManager_Tests
 {
     private readonly IRepository<Invoice, Guid> _invoiceRepo;
     private readonly IRepository<Payment, Guid> _paymentRepo;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepo;
     private readonly IRepository<CashMovement, Guid> _cashMovementRepo;
-    private readonly IRepository<ExchangeRate, Guid> _exchangeRateRepo;
     private readonly IRepository<CustomerLedgerEntry, Guid> _customerLedgerRepo;
     private readonly InvoiceManager _sut;
 
@@ -45,15 +41,12 @@ public class InvoiceManager_Tests
     {
         _invoiceRepo = Substitute.For<IRepository<Invoice, Guid>>();
         _paymentRepo = Substitute.For<IRepository<Payment, Guid>>();
-        _cashAccountRepo = Substitute.For<IRepository<CashAccount, Guid>>();
         _cashMovementRepo = Substitute.For<IRepository<CashMovement, Guid>>();
-        _exchangeRateRepo = Substitute.For<IRepository<ExchangeRate, Guid>>();
         _customerLedgerRepo = Substitute.For<IRepository<CustomerLedgerEntry, Guid>>();
 
         _sut = new InvoiceManager(
-            _invoiceRepo, _paymentRepo, _cashAccountRepo,
+            _invoiceRepo, _paymentRepo,
             _cashMovementRepo,
-            new FxRateResolver(_exchangeRateRepo, Substitute.For<IRepository<FundingTranche, Guid>>()),
             _customerLedgerRepo);
 
         var services = new ServiceCollection();
@@ -108,8 +101,7 @@ public class InvoiceManager_Tests
             invoiceId: invoiceId,
             amount: 1200m,
             paymentMethod: "Havale",
-            reference: "REF-DUP",
-            cashAccountId: null);
+            reference: "REF-DUP");
 
         // Assert — duplicate yakalandı, hiçbir side-effect çalışmamalı
         await _paymentRepo.DidNotReceive().InsertAsync(
@@ -155,8 +147,7 @@ public class InvoiceManager_Tests
             invoiceId: invoiceId,
             amount: 500m,
             paymentMethod: "Nakit",
-            reference: "",
-            cashAccountId: null);
+            reference: "");
 
         // Assert — pre-check tamamen atlandığı için GetListAsync yalnızca 1 kez çağırılmalı
         // (status güncelleme için). Pre-check'ten kaynaklanan ikinci çağrı OLMAMALI.
@@ -182,8 +173,7 @@ public class InvoiceManager_Tests
             invoiceId: invoiceId,
             amount: amount,
             paymentMethod: "Nakit",
-            reference: "",
-            cashAccountId: null));
+            reference: ""));
 
         await _paymentRepo.DidNotReceive().InsertAsync(
             Arg.Any<Payment>(), Arg.Any<bool>(), Arg.Any<CancellationToken>());

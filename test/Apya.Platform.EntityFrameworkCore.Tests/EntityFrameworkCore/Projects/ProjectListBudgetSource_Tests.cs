@@ -1,7 +1,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.ProjectBudgets;
 using Apya.Platform.ProjectBudgets.Dtos;
@@ -28,7 +27,6 @@ public class ProjectListBudgetSource_Tests : PlatformEntityFrameworkCoreTestBase
     private readonly IProjectBudgetAppService _budget;
     private readonly IExpenseAppService _expenses;
     private readonly IRepository<Project, Guid> _projectRepository;
-    private readonly IRepository<CashAccount, Guid> _accountRepository;
 
     public ProjectListBudgetSource_Tests()
     {
@@ -36,7 +34,6 @@ public class ProjectListBudgetSource_Tests : PlatformEntityFrameworkCoreTestBase
         _budget = GetRequiredService<IProjectBudgetAppService>();
         _expenses = GetRequiredService<IExpenseAppService>();
         _projectRepository = GetRequiredService<IRepository<Project, Guid>>();
-        _accountRepository = GetRequiredService<IRepository<CashAccount, Guid>>();
     }
 
     private async Task<Guid> ProjectWithExpensesAsync(params decimal[] amounts)
@@ -47,9 +44,6 @@ public class ProjectListBudgetSource_Tests : PlatformEntityFrameworkCoreTestBase
             1_000_000m, 250m, "TRY");
         await _projectRepository.InsertAsync(project, autoSave: true);
 
-        var account = new CashAccount(Guid.NewGuid(), "Liste kasası", currency: "TRY");
-        await _accountRepository.InsertAsync(account, autoSave: true);
-
         foreach (var amount in amounts)
         {
             await _expenses.CreateAsync(new CreateUpdateExpenseDto
@@ -58,7 +52,6 @@ public class ProjectListBudgetSource_Tests : PlatformEntityFrameworkCoreTestBase
                 Amount = amount,
                 Currency = "TRY",
                 ExpenseDate = new DateTime(2026, 10, 13),
-                CashAccountId = account.Id,
                 ProjectId = project.Id
             });
         }

@@ -467,9 +467,6 @@ function H(t) {
     currency: t.currency || "TRY",
     expenseDate: t.date,
     category: Ce(t.category),
-    /* Form kasa sormaz (2026-12-12); yalnız eski çevrimdışı kuyruktaki kayıtta dolu gelebilir.
-       Boş değer "" değil null gider — "" Guid?'e bağlanamaz. */
-    cashAccountId: t.cashAccountId || null,
     projectId: t.projectId || null,
     budgetLineId: t.budgetLineId || null,
     description: t.description || t.note || null

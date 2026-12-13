@@ -5,7 +5,6 @@ using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.CashMovements;
 using Apya.Platform.Permissions;
 using Apya.Platform.ProjectBudgets;
@@ -25,26 +24,22 @@ public class ExpenseAppService :
     IExpenseAppService
 {
     private readonly IRepository<CashMovement, Guid> _cashMovementRepository;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepository;
     private readonly IRepository<TaskItem, Guid> _taskRepository;
     private readonly IRepository<Project, Guid> _projectRepository;
     private readonly ProjectBudgetManager _budgetManager;
     private readonly FxLedgerStamper _fxStamper;
     private readonly BudgetRiskEvaluator _budgetRiskEvaluator;
-    private readonly CashMovementAmountResolver _cashAmountResolver;
     private readonly IRepository<Apya.Platform.Documents.DocumentExpenseMatch, Guid> _matchRepository;
     private readonly IRepository<Apya.Platform.Documents.DocumentFile, Guid> _documentFileRepository;
 
     public ExpenseAppService(
         IRepository<Expense, Guid> repository,
         IRepository<CashMovement, Guid> cashMovementRepository,
-        IRepository<CashAccount, Guid> cashAccountRepository,
         IRepository<TaskItem, Guid> taskRepository,
         IRepository<Project, Guid> projectRepository,
         ProjectBudgetManager budgetManager,
         FxLedgerStamper fxStamper,
         BudgetRiskEvaluator budgetRiskEvaluator,
-        CashMovementAmountResolver cashAmountResolver,
         IRepository<Apya.Platform.Documents.DocumentExpenseMatch, Guid> matchRepository,
         IRepository<Apya.Platform.Documents.DocumentFile, Guid> documentFileRepository)
         : base(repository)
@@ -52,13 +47,11 @@ public class ExpenseAppService :
         _matchRepository = matchRepository;
         _documentFileRepository = documentFileRepository;
         _cashMovementRepository = cashMovementRepository;
-        _cashAccountRepository = cashAccountRepository;
         _taskRepository = taskRepository;
         _projectRepository = projectRepository;
         _budgetManager = budgetManager;
         _fxStamper = fxStamper;
         _budgetRiskEvaluator = budgetRiskEvaluator;
-        _cashAmountResolver = cashAmountResolver;
         GetPolicyName = PlatformPermissions.Expenses.Default;
         GetListPolicyName = PlatformPermissions.Expenses.Default;
         CreatePolicyName = PlatformPermissions.Expenses.Create;
@@ -78,8 +71,6 @@ public class ExpenseAppService :
         }
         if (input.Category.HasValue)
             query = query.Where(x => x.Category == input.Category.Value);
-        if (input.CashAccountId.HasValue)
-            query = query.Where(x => x.CashAccountId == input.CashAccountId.Value);
         if (input.ProjectId.HasValue)
             query = query.Where(x => x.ProjectId == input.ProjectId.Value);
         if (input.TaskId.HasValue)
@@ -189,29 +180,6 @@ public class ExpenseAppService :
 
         var dto = await base.CreateAsync(input);
 
-        // Kasa isteğe bağlı (kullanıcı kararı 2026-11-14): kasasız gider kasa hareketi
-        // üretmez — gelirdeki kural. Bütçe ve raporlar gider kaydından toplanır, etkilenmez.
-        if (input.CashAccountId.HasValue)
-        {
-            // FIN-01: Kasa hareketinde para birimi alanı yok; tutar kasanın para biriminde
-            // sayılır. Kaydın para birimi farklıysa ham tutar yazmak bakiyeyi bozardı.
-            // Kasasız giderde çözümleme HİÇ çalışmaz — kur aranmaz.
-            var cashAmount = await _cashAmountResolver.ResolveAsync(
-                input.CashAccountId.Value, input.Currency, input.Amount, input.ExpenseDate);
-
-            // Otomatik kasa çıkış hareketi
-            await _cashMovementRepository.InsertAsync(new CashMovement(
-                GuidGenerator.Create(),
-                input.CashAccountId.Value,
-                CashMovementDirection.Out,
-                cashAmount.Amount,
-                input.ExpenseDate,
-                "Gider: " + input.Title + cashAmount.DescribeRate(input.Currency),
-                CashMovementSource.Expense,
-                dto.Id,
-                CurrentTenant.Id), autoSave: true);
-        }
-
         await EvaluateBudgetRiskAsync(input);
 
         return dto;
@@ -228,37 +196,6 @@ public class ExpenseAppService :
             await ResolveEffectiveProjectIdAsync(input), input.BudgetLineId);
 
         var dto = await base.UpdateAsync(id, input);
-
-        // Bağlı kasa hareketini senkronla: kasa sonradan seçildiyse hareket açılır,
-        // kaldırıldıysa silinir (gelirdeki kural).
-        var linked = await _cashMovementRepository.FirstOrDefaultAsync(
-            x => x.ReferenceId == id && x.Source == CashMovementSource.Expense);
-        if (input.CashAccountId.HasValue)
-        {
-            var cashAmount = await _cashAmountResolver.ResolveAsync(
-                input.CashAccountId.Value, input.Currency, input.Amount, input.ExpenseDate);
-            var description = "Gider: " + input.Title + cashAmount.DescribeRate(input.Currency);
-
-            if (linked == null)
-            {
-                await _cashMovementRepository.InsertAsync(new CashMovement(
-                    GuidGenerator.Create(), input.CashAccountId.Value, CashMovementDirection.Out,
-                    cashAmount.Amount, input.ExpenseDate, description,
-                    CashMovementSource.Expense, id, CurrentTenant.Id), autoSave: true);
-            }
-            else
-            {
-                linked.CashAccountId = input.CashAccountId.Value;
-                linked.SetAmount(cashAmount.Amount);
-                linked.MovementDate = input.ExpenseDate;
-                linked.Description = description;
-                await _cashMovementRepository.UpdateAsync(linked, autoSave: true);
-            }
-        }
-        else if (linked != null)
-        {
-            await _cashMovementRepository.DeleteAsync(linked);
-        }
 
         await EvaluateBudgetRiskAsync(input);
 
@@ -287,7 +224,8 @@ public class ExpenseAppService :
     public override async Task DeleteAsync(Guid id)
     {
         await EnsureProjectOpenAsync((await Repository.GetAsync(id)).ProjectId); // Faz 3
-        // ARCH-014: Önceki kod tüm linked CashMovement'leri belleğe yüklüyor sonra
+        // Kasa Faz 6a'da (2026-12-04 kararı) kalktı, yeni hareket yazılmaz; eski giderin hareketi
+        // sahipsiz kalmasın diye giderle birlikte silinir. ARCH-014: Önceki kod tüm linked CashMovement'leri belleğe yüklüyor sonra
         // foreach ile siliyor. Predicate overload'u tek aksiyonda halleder; audit
         // history korunur (change tracker üzerinden, DeleteDirectAsync DEĞİL).
         await _cashMovementRepository.DeleteAsync(
@@ -300,7 +238,7 @@ public class ExpenseAppService :
     /// "İlişkiyi değiştir…" — kaydın kapsamını taşır (görev / yalnız proje /
     /// bağımsız). Tam-DTO UpdateAsync yerine granüler uç: round-trip'te düşen
     /// bir alan kaydı sessizce silerdi (bkz. görev-form DTO tuzağı) ve taşıma
-    /// tutar/kasa alanlarına hiç dokunmamalı.
+    /// tutar alanlarına hiç dokunmamalı.
     ///
     /// Yetki (handoff matrisi): taşıma bütçe toplamlarını değiştirir → finans
     /// yetkisi (Expenses.Edit) TEK BAŞINA yetmez, Tasks.Edit de aranır.
@@ -375,16 +313,6 @@ public class ExpenseAppService :
         var check = LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Invoices.FinanceCrossCheck>();
         result.ShouldWarn = await check.ExpenseLacksInvoiceAsync(expense);
         return result;
-    }
-
-    public async Task<ListResultDto<CashAccountLookupDto>> GetCashAccountLookupAsync()
-    {
-        var q = await _cashAccountRepository.GetQueryableAsync();
-        var accounts = await AsyncExecuter.ToListAsync(q
-            .Where(a => a.IsActive)
-            .OrderBy(a => a.Name)
-            .Select(a => new CashAccountLookupDto { Id = a.Id, Name = a.Name, Currency = a.Currency }));
-        return new ListResultDto<CashAccountLookupDto>(accounts);
     }
 
     public async Task<ExpenseProjectGroupsDto> GetProjectGroupedAsync(GetExpensesInput input)
@@ -496,18 +424,6 @@ public class ExpenseAppService :
     public override async Task<PagedResultDto<ExpenseDto>> GetListAsync(GetExpensesInput input)
     {
         var result = await base.GetListAsync(input);
-
-        var accountIds = result.Items
-            .Where(x => x.CashAccountId.HasValue)
-            .Select(x => x.CashAccountId!.Value).Distinct().ToList();
-        if (accountIds.Count > 0)
-        {
-            var accounts = await _cashAccountRepository.GetListAsync(a => accountIds.Contains(a.Id));
-            var nameMap = accounts.ToDictionary(a => a.Id, a => a.Name);
-            foreach (var dto in result.Items)
-                if (dto.CashAccountId.HasValue && nameMap.TryGetValue(dto.CashAccountId.Value, out var name))
-                    dto.CashAccountName = name;
-        }
 
         // DOC-12 · Finans Merkezi'nin Gelir-Gider tablosunda gider satırından belgeye
         // gidilemiyordu. Belge yalnız DÖNEN satırlar için okunur (görünürlük listeden miras

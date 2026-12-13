@@ -176,15 +176,8 @@ public static class TransferCatalog
             ExportUrl: "/Admin/Feedback?handler=Excel"),
     ];
 
-    /// <summary>
-    /// Çalışma alanında listelenmeyen ama aynı erişim kuralına giren uçlar: arayüzden gizli
-    /// kasa hareketlerinin Excel çıktısı (adresle hâlâ çağrılabilir).
-    /// </summary>
-    private static readonly TransferEndpoint[] Unlisted =
-        [Out("/CashAccounts/Index", "MovementsExcel")];
-
     public static readonly IReadOnlyList<TransferEndpoint> Endpoints =
-        [.. Screens.SelectMany(s => s.Endpoints), .. Unlisted];
+        [.. Screens.SelectMany(s => s.Endpoints)];
 
     private static readonly Dictionary<string, TransferEndpoint> ByEndpoint =
         Endpoints.ToDictionary(e => EndpointKey(e.Page, e.Handler));

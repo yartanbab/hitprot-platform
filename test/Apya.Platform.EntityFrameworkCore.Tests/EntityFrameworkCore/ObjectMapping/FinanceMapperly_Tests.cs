@@ -3,8 +3,6 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Linq;
 using System.Reflection;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Customers;
 using Apya.Platform.ExchangeRates;
 using Apya.Platform.Expenses;
@@ -20,7 +18,7 @@ using Xunit;
 namespace Apya.Platform.EntityFrameworkCore.ObjectMapping;
 
 /// <summary>
-/// SÖZLEŞME: finans kümesinin 12 eşlemesi AutoMapper'dan değil Mapperly'den gelir ve eski
+/// SÖZLEŞME: finans kümesinin eşlemeleri AutoMapper'dan değil Mapperly'den gelir ve eski
 /// AutoMapper davranışını korur — aynı adlı her üye kopyalanır; giriş DTO'su var olan varlığa
 /// eşlenirken kimlik, kiracı, denetim alanları, eşzamanlılık damgası, ek özellikler ve DTO'da
 /// karşılığı olmayan her alan olduğu gibi kalır.
@@ -31,11 +29,9 @@ public class FinanceMapperly_Tests : PlatformEntityFrameworkCoreTestBase
     // Varlık, DTO, giriş DTO'su ve DTO'da olup varlıkta olmayan (servisin doldurduğu) alanlar.
     private static readonly Dictionary<string, (Type Entity, Type Dto, Type Input, string[] DtoOnly)> Pairs = new()
     {
-        ["CashAccount"] = (typeof(CashAccount), typeof(CashAccountDto), typeof(CreateUpdateCashAccountDto), Array.Empty<string>()),
         ["ExchangeRate"] = (typeof(ExchangeRate), typeof(ExchangeRateDto), typeof(CreateUpdateExchangeRateDto), Array.Empty<string>()),
-        ["CashMovement"] = (typeof(CashMovement), typeof(CashMovementDto), typeof(CreateUpdateCashMovementDto), new[] { "CashAccountName" }),
-        ["Expense"] = (typeof(Expense), typeof(ExpenseDto), typeof(CreateUpdateExpenseDto), new[] { "CashAccountName", "Documents" }),
-        ["IncomeEntry"] = (typeof(IncomeEntry), typeof(IncomeEntryDto), typeof(CreateUpdateIncomeEntryDto), new[] { "CashAccountName", "Documents" }),
+        ["Expense"] = (typeof(Expense), typeof(ExpenseDto), typeof(CreateUpdateExpenseDto), new[] { "Documents" }),
+        ["IncomeEntry"] = (typeof(IncomeEntry), typeof(IncomeEntryDto), typeof(CreateUpdateIncomeEntryDto), new[] { "Documents" }),
     };
 
     public static TheoryData<string> PairNames => new(Pairs.Keys);

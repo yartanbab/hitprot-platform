@@ -6,7 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Volo.Abp.Application.Dtos;
 using Volo.Abp.Application.Services;
 using Volo.Abp.Domain.Repositories;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.CashMovements;
 using Apya.Platform.Permissions;
 using Apya.Platform.ProjectBudgets;
@@ -26,31 +25,25 @@ public class IncomeEntryAppService :
     IIncomeEntryAppService
 {
     private readonly IRepository<CashMovement, Guid> _cashMovementRepository;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepository;
     private readonly IRepository<TaskItem, Guid> _taskRepository;
     private readonly IRepository<Project, Guid> _projectRepository;
     private readonly ProjectBudgetManager _budgetManager;
     private readonly FxLedgerStamper _fxStamper;
-    private readonly CashMovementAmountResolver _cashAmountResolver;
 
     public IncomeEntryAppService(
         IRepository<IncomeEntry, Guid> repository,
         IRepository<CashMovement, Guid> cashMovementRepository,
-        IRepository<CashAccount, Guid> cashAccountRepository,
         IRepository<TaskItem, Guid> taskRepository,
         IRepository<Project, Guid> projectRepository,
         ProjectBudgetManager budgetManager,
-        FxLedgerStamper fxStamper,
-        CashMovementAmountResolver cashAmountResolver)
+        FxLedgerStamper fxStamper)
         : base(repository)
     {
         _cashMovementRepository = cashMovementRepository;
-        _cashAccountRepository = cashAccountRepository;
         _taskRepository = taskRepository;
         _projectRepository = projectRepository;
         _budgetManager = budgetManager;
         _fxStamper = fxStamper;
-        _cashAmountResolver = cashAmountResolver;
         GetPolicyName = PlatformPermissions.Incomes.Default;
         GetListPolicyName = PlatformPermissions.Incomes.Default;
         CreatePolicyName = PlatformPermissions.Incomes.Create;
@@ -70,8 +63,6 @@ public class IncomeEntryAppService :
         }
         if (input.Category.HasValue)
             query = query.Where(x => x.Category == input.Category.Value);
-        if (input.CashAccountId.HasValue)
-            query = query.Where(x => x.CashAccountId == input.CashAccountId.Value);
         if (input.ProjectId.HasValue)
             query = query.Where(x => x.ProjectId == input.ProjectId.Value);
         if (input.TaskId.HasValue)
@@ -160,28 +151,7 @@ public class IncomeEntryAppService :
         await _budgetManager.EnsureBudgetLineIsValidAsync(
             await ResolveEffectiveProjectIdAsync(input), input.BudgetLineId);
 
-        var dto = await base.CreateAsync(input);
-
-        if (input.CashAccountId.HasValue)
-        {
-            // FIN-01: Kasa hareketinde para birimi alanı yok; tutar kasanın para biriminde
-            // sayılır. Kasasız gelirde çözümleme HİÇ çalışmaz — kur aranmaz, kilit doğmaz.
-            var cashAmount = await _cashAmountResolver.ResolveAsync(
-                input.CashAccountId.Value, input.Currency, input.Amount, input.IncomeDate);
-
-            await _cashMovementRepository.InsertAsync(new CashMovement(
-                GuidGenerator.Create(),
-                input.CashAccountId.Value,
-                CashMovementDirection.In,
-                cashAmount.Amount,
-                input.IncomeDate,
-                "Gelir: " + input.Title + cashAmount.DescribeRate(input.Currency),
-                CashMovementSource.Income,
-                dto.Id,
-                CurrentTenant.Id), autoSave: true);
-        }
-
-        return dto;
+        return await base.CreateAsync(input);
     }
 
     public override async Task<IncomeEntryDto> UpdateAsync(Guid id, CreateUpdateIncomeEntryDto input)
@@ -199,45 +169,13 @@ public class IncomeEntryAppService :
         // "aynı projenin geliri" kuralıyla kurulmuştu, taşıma onu sessizce bozardı.
         await _budgetManager.EnsureIncomeEntryCanMoveToProjectAsync(id, effectiveProjectId);
 
-        var dto = await base.UpdateAsync(id, input);
-
-        var linked = await _cashMovementRepository.FirstOrDefaultAsync(
-            x => x.ReferenceId == id && x.Source == CashMovementSource.Income);
-
-        if (input.CashAccountId.HasValue)
-        {
-            var cashAmount = await _cashAmountResolver.ResolveAsync(
-                input.CashAccountId.Value, input.Currency, input.Amount, input.IncomeDate);
-            var description = "Gelir: " + input.Title + cashAmount.DescribeRate(input.Currency);
-
-            if (linked == null)
-            {
-                await _cashMovementRepository.InsertAsync(new CashMovement(
-                    GuidGenerator.Create(), input.CashAccountId.Value, CashMovementDirection.In,
-                    cashAmount.Amount, input.IncomeDate, description,
-                    CashMovementSource.Income, id, CurrentTenant.Id), autoSave: true);
-            }
-            else
-            {
-                linked.CashAccountId = input.CashAccountId.Value;
-                linked.SetAmount(cashAmount.Amount);
-                linked.MovementDate = input.IncomeDate;
-                linked.Description = description;
-                await _cashMovementRepository.UpdateAsync(linked, autoSave: true);
-            }
-        }
-        else if (linked != null)
-        {
-            await _cashMovementRepository.DeleteAsync(linked);
-        }
-
-        return dto;
+        return await base.UpdateAsync(id, input);
     }
 
     public override async Task DeleteAsync(Guid id)
     {
         await EnsureProjectOpenAsync((await Repository.GetAsync(id)).ProjectId); // Faz 3
-        // FIN-06: kasa hareketine dokunmadan ÖNCE doğrula. Silme reddedilecekse hiçbir
+        // FIN-06: eski kasa hareketine dokunmadan ÖNCE doğrula. Silme reddedilecekse hiçbir
         // şey silinmemiş olmalı (ABP denetimi istisnada da SaveChanges çağırır).
         await _budgetManager.EnsureIncomeEntryCanBeDeletedAsync(id);
 
@@ -376,16 +314,6 @@ public class IncomeEntryAppService :
             l => l.IncomeEntryId == id && l.DocumentFileId == documentFileId, autoSave: true);
     }
 
-    public async Task<ListResultDto<CashAccountLookupDto>> GetCashAccountLookupAsync()
-    {
-        var q = await _cashAccountRepository.GetQueryableAsync();
-        var accounts = await AsyncExecuter.ToListAsync(q
-            .Where(a => a.IsActive)
-            .OrderBy(a => a.Name)
-            .Select(a => new CashAccountLookupDto { Id = a.Id, Name = a.Name, Currency = a.Currency }));
-        return new ListResultDto<CashAccountLookupDto>(accounts);
-    }
-
     public override async Task<PagedResultDto<IncomeEntryDto>> GetListAsync(GetIncomeEntriesInput input)
     {
         var result = await base.GetListAsync(input);
@@ -417,18 +345,6 @@ public class IncomeEntryAppService :
                     })
                     .ToList();
             }
-        }
-
-        var accountIds = result.Items
-            .Where(x => x.CashAccountId.HasValue)
-            .Select(x => x.CashAccountId!.Value).Distinct().ToList();
-        if (accountIds.Count > 0)
-        {
-            var accounts = await _cashAccountRepository.GetListAsync(a => accountIds.Contains(a.Id));
-            var nameMap = accounts.ToDictionary(a => a.Id, a => a.Name);
-            foreach (var dto in result.Items)
-                if (dto.CashAccountId.HasValue && nameMap.TryGetValue(dto.CashAccountId.Value, out var name))
-                    dto.CashAccountName = name;
         }
 
         return result;

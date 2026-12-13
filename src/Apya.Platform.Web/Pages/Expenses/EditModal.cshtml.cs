@@ -66,7 +66,6 @@ public class EditModalModel : AbpPageModel
         Expense.Currency = dto.Currency;
         Expense.ExpenseDate = dto.ExpenseDate;
         Expense.Category = dto.Category;
-        Expense.CashAccountId = dto.CashAccountId;
         Expense.ProjectId = dto.ProjectId;
         Expense.BudgetLineId = dto.BudgetLineId;
         // TaskId BURAYA HİÇ KOPYALANMIYORDU: form da basmadığı için düzenleme

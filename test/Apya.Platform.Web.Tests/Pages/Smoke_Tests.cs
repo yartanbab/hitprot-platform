@@ -6,8 +6,6 @@ using Microsoft.AspNetCore.Authorization;
 using Shouldly;
 using Xunit;
 using Apya.Platform.Application.Projects;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Customers;
 using Apya.Platform.Expenses;
 using Apya.Platform.Grants;
@@ -47,7 +45,6 @@ public class Smoke_Tests : PlatformWebTestBase
     [InlineData("/Projects")]
     [InlineData("/Invoices")]
     [InlineData("/Expenses")]
-    [InlineData("/CashMovements")]
     [InlineData("/ExchangeRates")]
     [InlineData("/Tasks")]
     [InlineData("/Grants")]
@@ -72,8 +69,6 @@ public class Smoke_Tests : PlatformWebTestBase
     [InlineData(typeof(ProjectAppService))]
     [InlineData(typeof(InvoiceAppService))]
     [InlineData(typeof(ExpenseAppService))]
-    [InlineData(typeof(CashMovementAppService))]
-    [InlineData(typeof(CashAccountAppService))]
     public void AppService_RequiresAuthorization(Type appServiceType)
     {
         appServiceType.IsDefined(typeof(AuthorizeAttribute), inherit: true)
@@ -81,7 +76,7 @@ public class Smoke_Tests : PlatformWebTestBase
     }
 
     // ── Finansal mutasyonlar alt izin ister (SEC-01, SEC-02) ───────────────
-    // Sınıf seviyesi [Authorize] yalnız GÖRÜNTÜLEME yetkisi verir; kasa/cari defterine
+    // Sınıf seviyesi [Authorize] yalnız GÖRÜNTÜLEME yetkisi verir; finans kaydı
     // yazan uçlar ayrıca Create/Edit ister. Bu ayrım yapılmazsa "yalnız görsün" diye
     // yetkilendirilen kullanıcı otomatik API'den finansal kayıt üretebilir.
     [Theory]

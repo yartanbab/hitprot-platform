@@ -7,8 +7,8 @@ namespace Apya.Platform.Incomes;
 
 /// <summary>
 /// Faturasız gelir/fon kaydı (APYA-142d). Hibe, bağış, faturasız nakit gelir.
-/// Kasa seçilirse otomatik giriş (In) CashMovement üretilir (Source=Income).
-/// Proje/cari opsiyonel — proje K/Z ve cari için etiketlenebilir.
+/// Proje opsiyonel. Faz 6a'dan (2026-12-04 kararı) beri kasa ve cari bağı kurulmaz,
+/// kasa hareketi üretilmez; eski kaydın bağı kolonlarda durur.
 /// </summary>
 public class IncomeEntry : FullAuditedAggregateRoot<Guid>, IMultiTenant
 {
@@ -20,7 +20,7 @@ public class IncomeEntry : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public DateTime IncomeDate { get; set; }
     public IncomeCategory Category { get; set; } = IncomeCategory.Other;
 
-    /// <summary>Hangi kasaya girdi — opsiyonel (boşsa tahsil edilmemiş/beklenen).</summary>
+    /// <summary>Hangi kasaya girdi. Faz 6a'dan beri doldurulmaz; kolon 6b'de düşer.</summary>
     public Guid? CashAccountId { get; set; }
 
     public Guid? ProjectId { get; set; }

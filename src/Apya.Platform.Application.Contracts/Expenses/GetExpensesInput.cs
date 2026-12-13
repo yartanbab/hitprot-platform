@@ -7,7 +7,6 @@ public class GetExpensesInput : PagedAndSortedResultRequestDto
 {
     public string? Filter { get; set; }
     public ExpenseCategory? Category { get; set; }
-    public Guid? CashAccountId { get; set; }
     public Guid? ProjectId { get; set; }
     public Guid? TaskId { get; set; }
     public Guid? CustomerId { get; set; }

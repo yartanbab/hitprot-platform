@@ -54,8 +54,6 @@ public static class PlatformDomainErrorCodes
     public const string CashAccountNameRequired = "Platform:CashAccount:NameRequired";
     public const string CashAccountFieldTooLong = "Platform:CashAccount:FieldTooLong";
     public const string CashAccountCurrencyInvalid = "Platform:CashAccount:CurrencyInvalid";
-    public const string CashAccountInUse = "Platform:CashAccount:InUse";
-    public const string CashAccountCurrencyLocked = "Platform:CashAccount:CurrencyLocked";
 
     // --- Kur (ExchangeRate) Modülü — APYA-137 ---
     public const string ExchangeRateCurrencyInvalid = "Platform:ExchangeRate:CurrencyInvalid";
@@ -65,17 +63,11 @@ public static class PlatformDomainErrorCodes
     // --- Kasa Hareketi (CashMovement) Modülü — APYA-134 ---
     public const string CashMovementAccountRequired = "Platform:CashMovement:AccountRequired";
     public const string CashMovementAmountInvalid = "Platform:CashMovement:AmountInvalid";
-    public const string CashMovementTransferSameAccount = "Platform:CashMovement:TransferSameAccount";
-    public const string CashMovementTransferAccountInactive = "Platform:CashMovement:TransferAccountInactive";
-    public const string CashMovementTransferRateMissing = "Platform:CashMovement:TransferRateMissing";
-    public const string CashMovementSourceRateMissing = "Platform:CashMovement:SourceRateMissing";
-    public const string CashMovementNotManual = "Platform:CashMovement:NotManual";
 
     // --- Gider (Expense) Modülü — APYA-135 ---
     public const string ExpenseTitleRequired = "Platform:Expense:TitleRequired";
     public const string ExpenseFieldTooLong = "Platform:Expense:FieldTooLong";
     public const string ExpenseAmountInvalid = "Platform:Expense:AmountInvalid";
-    public const string ExpenseCashAccountRequired = "Platform:Expense:CashAccountRequired";
     public const string IncomeDocumentProjectMismatch = "Platform:Income:DocumentProjectMismatch";
 
     // --- Fatura (Invoice) Modülü ---
@@ -90,7 +82,6 @@ public static class PlatformDomainErrorCodes
     public const string InvoiceHasPayments = "Platform:Invoice:HasPayments";
 
     // --- Fatura Tahsilatı → Kasa (APYA-136) ---
-    public const string PaymentExchangeRateMissing = "Platform:Payment:ExchangeRateMissing";
     public const string PaymentAmountInvalid = "Platform:Payment:AmountInvalid";
     public const string PaymentDateInFuture = "Platform:Payment:DateInFuture";
 

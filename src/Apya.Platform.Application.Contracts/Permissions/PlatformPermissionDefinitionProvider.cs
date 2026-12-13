@@ -99,23 +99,7 @@ public class PlatformPermissionDefinitionProvider : PermissionDefinitionProvider
         var reportsPermission = financeGroup.AddPermission(PlatformPermissions.Reports.Default, L("Permission:Reports"));
         reportsPermission.RequireFeatures(PlatformFeatures.Finance);
 
-        // ============================================================
-        // CARİ & KASA
-        // ============================================================
-        var accountingGroup = context.AddGroup(PlatformPermissions.Groups.Accounting, L("Permission:Group:Accounting"));
-        // Cari izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
-
-        var cashAccountsPermission = accountingGroup.AddPermission(PlatformPermissions.CashAccounts.Default, L("Permission:CashAccounts"));
-        cashAccountsPermission.RequireFeatures(PlatformFeatures.Finance);
-        cashAccountsPermission.AddChild(PlatformPermissions.CashAccounts.Create, L("Permission:CashAccounts.Create"));
-        cashAccountsPermission.AddChild(PlatformPermissions.CashAccounts.Edit, L("Permission:CashAccounts.Edit"));
-        cashAccountsPermission.AddChild(PlatformPermissions.CashAccounts.Delete, L("Permission:CashAccounts.Delete"));
-
-        var cashMovementsPermission = accountingGroup.AddPermission(PlatformPermissions.CashMovements.Default, L("Permission:CashMovements"));
-        cashMovementsPermission.RequireFeatures(PlatformFeatures.Finance);
-        cashMovementsPermission.AddChild(PlatformPermissions.CashMovements.Create, L("Permission:CashMovements.Create"));
-        cashMovementsPermission.AddChild(PlatformPermissions.CashMovements.Edit, L("Permission:CashMovements.Edit"));
-        cashMovementsPermission.AddChild(PlatformPermissions.CashMovements.Delete, L("Permission:CashMovements.Delete"));
+        // Cari ve kasa izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
 
         // ============================================================
         // İÇERİK & DOKÜMAN
