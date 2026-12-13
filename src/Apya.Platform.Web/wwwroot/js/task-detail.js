@@ -833,7 +833,7 @@ function sr({ taskId: t, task: s, onOpenSubtask: a }) {
   }, x = async (h, m) => {
     h.stopPropagation();
     try {
-      await Promise.resolve(window.apya.platform.tasks.task.updateStatus(m.id, m.status === 4 ? 1 : 4)), await b();
+      await Promise.resolve(window.apya.platform.tasks.task.updateStatus(m.id, m.status === 4 ? 2 : 4)), await b();
     } catch (j) {
       F(j, "Alt görev durumu güncellenemedi.");
     }

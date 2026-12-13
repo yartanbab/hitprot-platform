@@ -41,11 +41,11 @@ export function SubtasksTab({ taskId, task, onOpenSubtask }) {
         }
     };
 
-    /** Checkbox: Tamamlandı(4) ↔ Yapılacak(1). Satır tıklamasını tetiklemez. */
+    /** Checkbox: Tamamlandı(4) ↔ Sürüyor(2) (Faz 3 durum matrisi). Satır tıklamasını tetiklemez. */
     const toggleDone = async (e, sub) => {
         e.stopPropagation();
         try {
-            await Promise.resolve(window.apya.platform.tasks.task.updateStatus(sub.id, sub.status === 4 ? 1 : 4));
+            await Promise.resolve(window.apya.platform.tasks.task.updateStatus(sub.id, sub.status === 4 ? 2 : 4));
             await invalidateParent();
         } catch (err) {
             notifyError(err, 'Alt görev durumu güncellenemedi.');

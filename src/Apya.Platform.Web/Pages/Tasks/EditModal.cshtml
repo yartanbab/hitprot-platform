@@ -649,7 +649,7 @@
                 $('#NewCommentText').val('');
             },
             error: function (xhr) {
-                abp.notify.error('Yorum gönderilemedi!');
+                apya.ajaxErrors.notify(xhr, 'Yorum gönderilemedi!');
                 console.error("Yorum gönderme hatası", xhr);
             }
         });
@@ -745,7 +745,7 @@
                     bumpCommentCount(1);
                     abp.notify.success('Yanıt eklendi!');
                 },
-                error: function () { $send.prop('disabled', false); abp.notify.error('Yanıt eklenemedi!'); }
+                error: function (xhr) { $send.prop('disabled', false); apya.ajaxErrors.notify(xhr, 'Yanıt eklenemedi!'); }
             });
         }
         $send.on('click', submitReply);
