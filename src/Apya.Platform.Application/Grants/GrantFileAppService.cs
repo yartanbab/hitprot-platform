@@ -451,6 +451,9 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
                 .ToLookup(r => r.GrantApplicationId);
             var documents = (await _docRepo.GetListAsync(d => ids.Contains(d.GrantApplicationId)))
                 .ToLookup(d => d.GrantApplicationId);
+            var accepted = (await _activityRepo.GetListAsync(a =>
+                    ids.Contains(a.GrantApplicationId) && a.Kind == GrantActivityKind.DecisionAccepted))
+                .Select(a => a.GrantApplicationId).ToHashSet();
 
             return applications.ToDictionary(a => a.Id, application =>
             {
@@ -468,6 +471,7 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
                     HasApplication = true,
                     SubmittedAt = application.SubmittedAt,
                     Decision = decisions[application.Id].FirstOrDefault(),
+                    HadPositiveDecision = accepted.Contains(application.Id),
                     HasProject = application.ProjectId.HasValue,
                     IsProjectClosed = project?.Status == ProjectStatus.Closed,
                     ProjectEndDate = project?.EndDate,

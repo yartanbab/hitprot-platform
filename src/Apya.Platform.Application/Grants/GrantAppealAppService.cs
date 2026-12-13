@@ -13,13 +13,15 @@ using Volo.Abp.MultiTenancy;
 using Volo.Abp.Users;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
+using Apya.Platform.Tenants;
 
 namespace Apya.Platform.Grants;
 
 /// <summary>
 /// 6b · Red &amp; İtiraz.
 ///
-/// <para>İKİ TARAF, TEK SERVİS: firma kararı ve görüşleri OKUR, danışman yazar.
+/// <para>İKİ TARAF, TEK SERVİS: kararı iki taraf da girer; firmanın girdiğini danışman sonradan
+/// onaylar ya da düzeltir (bkz. <see cref="GrantDecisionReview"/>). Görüşleri yalnız danışman yazar.
 /// Rol <see cref="ICurrentTenant"/>'tan türetilir; istemciden gelmez.</para>
 ///
 /// <para>🔴 İstatistik GERÇEK kararlardan hesaplanır ve örneklem küçükse
@@ -41,6 +43,9 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
     private readonly IDataFilter<IMultiTenant> _mtFilter;
     private readonly GrantNotificationDispatcher _notifyDispatcher;
     private readonly GrantApplicationStepAligner _stepAligner;
+    private readonly IRepository<GrantApplicationActivity, Guid> _activityRepo;
+    private readonly GrantActivityRecorder _activity;
+    private readonly TenantDisplayNameResolver _displayNames;
 
     public GrantAppealAppService(
         IRepository<GrantApplication, Guid> appRepo,
@@ -51,7 +56,10 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         ICurrentTenant currentTenant,
         IDataFilter<IMultiTenant> mtFilter,
         GrantNotificationDispatcher notifyDispatcher,
-        GrantApplicationStepAligner stepAligner)
+        GrantApplicationStepAligner stepAligner,
+        IRepository<GrantApplicationActivity, Guid> activityRepo,
+        GrantActivityRecorder activity,
+        TenantDisplayNameResolver displayNames)
     {
         _appRepo = appRepo;
         _decisionRepo = decisionRepo;
@@ -62,6 +70,9 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         _mtFilter = mtFilter;
         _notifyDispatcher = notifyDispatcher;
         _stepAligner = stepAligner;
+        _activityRepo = activityRepo;
+        _activity = activity;
+        _displayNames = displayNames;
     }
 
     private bool IsConsultant => _currentTenant.Id == null;
@@ -80,19 +91,26 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
     public async Task<GrantAppealConsoleDto> SaveDecisionAsync(SaveGrantDecisionInput input)
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
-        EnsureConsultant();
         var application = await GetApplicationAsync(input.ApplicationId);
 
         var decision = await FindDecisionAsync(application.Id);
+        var review = await GetReviewAsync(application.Id);
+        if (!CanEditDecision(application, decision, review))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantDecisionLocked);
+        }
+
         var previousOutcome = decision?.Outcome;
-        bool notify;
+        bool notify, changed;
         if (decision == null)
         {
+            // Kararı girilmiş eski kaydın gönderim tarihi boş olabilir; o kayıt düzeltilebilir kalır.
+            application.EnsureCanReceiveDecision();
             decision = new GrantDecision(
                 GuidGenerator.Create(), application.TenantId, application.Id,
                 input.Outcome, input.DecidedOn, input.ReferenceNo, input.AppealDeadline);
             await _decisionRepo.InsertAsync(decision, autoSave: true);
-            notify = true;
+            notify = changed = true;
         }
         else
         {
@@ -100,11 +118,19 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
             // e-postalı) göndermez; yalnız firmanın hakkını değiştiren alanlar bildirilir.
             notify = decision.Outcome != input.Outcome
                      || decision.AppealDeadline?.Date != input.AppealDeadline?.Date;
+            changed = notify || decision.DecidedOn.Date != input.DecidedOn.Date
+                             || decision.ReferenceNo != input.ReferenceNo;
             decision.Update(input.Outcome, input.DecidedOn, input.ReferenceNo, input.AppealDeadline);
             await _decisionRepo.UpdateAsync(decision, autoSave: true);
         }
 
-        await AdvanceStageForDecisionAsync(application, decision.Outcome);
+        var amountChanged = await ApplyDecisionAsync(application, decision.Outcome, input.ApprovedAmount);
+
+        // Danışmanın kaydetmesi onay yerine de geçer; firmanın aynı bilgiyi yeniden kaydetmesi iz bırakmaz.
+        if (changed || amountChanged || (IsConsultant && !IsConfirmed(decision, review)))
+        {
+            await RecordDecisionAsync(application, decision.Outcome);
+        }
 
         // Öneri modeli verisi (Faz 6): sonucun kendisi ya da değişimi öğrenilir; no/tarih düzeltmesi değil.
         if (previousOutcome != decision.Outcome)
@@ -118,8 +144,101 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         {
             await NotifyDecisionAsync(application, decision);
         }
+        if (!IsConsultant && (notify || amountChanged))
+        {
+            await NotifyConsultantAsync(application, decision);
+        }
 
         return await BuildAsync(application);
+    }
+
+    public async Task<GrantAppealConsoleDto> ConfirmDecisionAsync(Guid applicationId)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        EnsureConsultant();
+        var application = await GetApplicationAsync(applicationId);
+        var decision = await FindDecisionAsync(application.Id)
+                       ?? throw new BusinessException(PlatformDomainErrorCodes.GrantDecisionNotFound);
+
+        if (!IsConfirmed(decision, await GetReviewAsync(application.Id)))
+        {
+            await _activity.RecordAsync(application.TenantId, application.Id,
+                GrantActivityKind.DecisionConfirmed, OutcomeText(decision.Outcome));
+        }
+
+        return await BuildAsync(application);
+    }
+
+    public async Task<GrantAppealConsoleDto> RequestDecisionConfirmationAsync(Guid applicationId)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        if (IsConsultant) { throw new AbpAuthorizationException(); }
+        var application = await GetApplicationAsync(applicationId);
+        var decision = await FindDecisionAsync(application.Id)
+                       ?? throw new BusinessException(PlatformDomainErrorCodes.GrantDecisionNotFound);
+
+        var review = await GetReviewAsync(application.Id);
+        if (!IsConfirmed(decision, review) && review.Request == null)
+        {
+            await _activity.RecordAsync(application.TenantId, application.Id,
+                GrantActivityKind.DecisionConfirmationRequested, OutcomeText(decision.Outcome), GrantPartyRole.Firma);
+            await NotifyConsultantAsync(application, decision);
+        }
+
+        return await BuildAsync(application);
+    }
+
+    /// <summary>İtirazın sonucunu yalnız danışman işler; sonuçlanmış itirazın kararı onaylı sayılır.</summary>
+    private static bool IsConfirmed(GrantDecision decision, GrantDecisionReview review)
+        => review.IsConfirmed || decision.AppealAccepted.HasValue;
+
+    /// <summary>
+    /// Firma kararı girer ve danışman onaylayana kadar düzeltir. Gönderilmiş itirazın kararını
+    /// değiştiremez: itirazın sonucu ayrı işlenir. Projeye dönüşmüş başvurunun bütçesi karardaki tutara dayanır.
+    /// </summary>
+    private bool CanEditDecision(GrantApplication application, GrantDecision? decision, GrantDecisionReview review)
+        => IsConsultant || decision == null
+           || (!IsConfirmed(decision, review) && decision.AppealSubmittedAt == null && application.ProjectId == null);
+
+    private async Task<GrantDecisionReview> GetReviewAsync(Guid applicationId)
+    {
+        using (IsConsultant ? _mtFilter.Disable() : null)
+        {
+            return GrantDecisionReview.From(
+                await _activityRepo.GetListAsync(a => a.GrantApplicationId == applicationId));
+        }
+    }
+
+    private string OutcomeText(GrantDecisionOutcome outcome) => L["Grants:Decision:Outcome:" + outcome].Value;
+
+    private Task RecordDecisionAsync(GrantApplication application, GrantDecisionOutcome outcome)
+        => _activity.RecordAsync(application.TenantId, application.Id,
+            outcome == GrantDecisionOutcome.Reddedildi
+                ? GrantActivityKind.DecisionRejected
+                : GrantActivityKind.DecisionAccepted,
+            OutcomeText(outcome),
+            IsConsultant ? GrantPartyRole.Danisman : GrantPartyRole.Firma);
+
+    /// <summary>Firmanın girdiği karar danışmana haber verilir; aşama bunu beklemez.</summary>
+    private async Task NotifyConsultantAsync(GrantApplication application, GrantDecision decision)
+        => await _notifyDispatcher.DispatchToPartyAsync(application, GrantPartyRole.Danisman,
+            GrantNotificationTrigger.DecisionRecorded,
+            new Dictionary<string, string?>
+            {
+                ["{firma_adı}"] = application.TenantId is { } tid ? await _displayNames.GetAsync(tid) : null,
+                ["{çağrı_adı}"] = await GetGrantNameAsync(application.GrantCallId),
+                ["{karar}"] = L[$"Grants:Notify:Decision:{decision.Outcome}"].Value
+            });
+
+    private async Task<string?> GetGrantNameAsync(Guid callId)
+    {
+        using (_mtFilter.Disable())
+        {
+            var call = await _callRepo.FirstOrDefaultAsync(c => c.Id == callId && c.TenantId == null);
+            return call == null
+                ? null
+                : (await _grantRepo.FirstOrDefaultAsync(g => g.Id == call.GrantId && g.TenantId == null))?.Name;
+        }
     }
 
     /// <summary>
@@ -133,16 +252,29 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
     /// değeri yok ve uydurmak enum'u okuyan 16 yeri (huni, pano, rozetler, JS sözlüğü)
     /// sessizce bozardı. Ret zaten kararın kendisinde duruyor ve ekranlar oradan okuyor.</para>
     /// </summary>
-    private async Task AdvanceStageForDecisionAsync(GrantApplication application, GrantDecisionOutcome outcome)
+    /// <returns>Onaylanan tutar değiştiyse <c>true</c>.</returns>
+    private async Task<bool> ApplyDecisionAsync(
+        GrantApplication application, GrantDecisionOutcome outcome, decimal? approvedAmount)
     {
-        if (outcome == GrantDecisionOutcome.Reddedildi || application.Stage >= GrantApplicationStage.Onay)
+        var previousAmount = application.ApprovedAmount;
+        if (outcome == GrantDecisionOutcome.Reddedildi)
         {
-            return;
+            application.ClearApprovedAmountOnRejection();
         }
-
-        application.AdvanceStage(GrantApplicationStage.Onay);
-        await _stepAligner.AlignToStageAsync(application);
+        else
+        {
+            var entersApproval = application.Stage < GrantApplicationStage.Onay;
+            application.AdvanceStage(entersApproval ? GrantApplicationStage.Onay : application.Stage, approvedAmount);
+            if (entersApproval) { await _stepAligner.AlignToStageAsync(application); }
+        }
         await _appRepo.UpdateAsync(application, autoSave: true);
+
+        if (application.ApprovedAmount == previousAmount) { return false; }
+
+        await _activity.RecordAsync(application.TenantId, application.Id, GrantActivityKind.ApprovedAmountChanged,
+            $"{GrantActivityRecorder.Money(previousAmount)} → {GrantActivityRecorder.Money(application.ApprovedAmount)}",
+            IsConsultant ? GrantPartyRole.Danisman : GrantPartyRole.Firma);
+        return true;
     }
 
     /// <summary>
@@ -152,15 +284,7 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
     /// </summary>
     private async Task NotifyDecisionAsync(GrantApplication application, GrantDecision decision)
     {
-        string? grantName;
-        using (_mtFilter.Disable())
-        {
-            var call = await _callRepo.FirstOrDefaultAsync(
-                c => c.Id == application.GrantCallId && c.TenantId == null);
-            grantName = call == null
-                ? null
-                : (await _grantRepo.FirstOrDefaultAsync(g => g.Id == call.GrantId && g.TenantId == null))?.Name;
-        }
+        var grantName = await GetGrantNameAsync(application.GrantCallId);
 
         // İtiraz penceresi TEK cümle olarak taşınır: onay kararında pencere yoktur ve
         // ayrı tarih/gün değişkenleri kalsaydı gövde yarım cümleyle giderdi.
@@ -258,11 +382,8 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         decision.Update(input.Outcome, decision.DecidedOn, decision.ReferenceNo, decision.AppealDeadline);
         await _decisionRepo.UpdateAsync(decision, autoSave: true);
 
-        // Aşama yalnız İLERİ taşınır (bkz. AdvanceStageForDecisionAsync); tutar verildiyse yazılır.
-        var stage = application.Stage >= GrantApplicationStage.Onay ? application.Stage : GrantApplicationStage.Onay;
-        application.AdvanceStage(stage, input.ApprovedAmount);
-        await _stepAligner.AlignToStageAsync(application);
-        await _appRepo.UpdateAsync(application, autoSave: true);
+        await ApplyDecisionAsync(application, input.Outcome, input.ApprovedAmount);
+        await RecordDecisionAsync(application, input.Outcome);
 
         if (previous != true)
         {
@@ -295,6 +416,7 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         if (decision.Outcome != GrantDecisionOutcome.Reddedildi)
         {
             decision.Update(GrantDecisionOutcome.Reddedildi, decision.DecidedOn, decision.ReferenceNo, decision.AppealDeadline);
+            await RecordDecisionAsync(application, GrantDecisionOutcome.Reddedildi);
         }
         await _decisionRepo.UpdateAsync(decision, autoSave: true);
 
@@ -310,15 +432,7 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
 
     private async Task NotifyAppealResolvedAsync(GrantApplication application, bool accepted)
     {
-        string? grantName;
-        using (_mtFilter.Disable())
-        {
-            var call = await _callRepo.FirstOrDefaultAsync(
-                c => c.Id == application.GrantCallId && c.TenantId == null);
-            grantName = call == null
-                ? null
-                : (await _grantRepo.FirstOrDefaultAsync(g => g.Id == call.GrantId && g.TenantId == null))?.Name;
-        }
+        var grantName = await GetGrantNameAsync(application.GrantCallId);
 
         await _notifyDispatcher.DispatchToTenantAsync(
             GrantNotificationTrigger.AppealResolved,
@@ -337,7 +451,7 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
     {
         if (!IsConsultant)
         {
-            // Karar ve görüş yazmak danışmanın işi; firma yalnız okur ve itirazı gönderir.
+            // Görüş yazmak, kararı onaylamak ve itirazın sonucunu işlemek danışmanın işi.
             throw new AbpAuthorizationException();
         }
     }
@@ -411,7 +525,10 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
             CanWrite = canWrite,
             // Danışman olmak yetmez: yazma izni olmayan danışman görüş kalemini, madde eklemeyi,
             // sonuç kutusunu ve karar girişi bağlantısını görmez.
-            CanEditOpinion = IsConsultant && canWrite
+            CanEditOpinion = IsConsultant && canWrite,
+            CanEditDecision = canWrite && application.SubmittedAt.HasValue,
+            SubmittedAt = application.SubmittedAt,
+            ApprovedAmount = application.ApprovedAmount
         };
 
         GrantCall call;
@@ -451,6 +568,19 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
             dto.Stats = await BuildStatsAsync(grant.Id);
             return dto;
         }
+
+        var review = await GetReviewAsync(application.Id);
+        var confirmed = IsConfirmed(decision, review);
+        dto.RecordedByName = review.Record?.ActorName;
+        dto.RecordedByRole = review.Record?.ActorRole;
+        dto.RecordedAt = review.Record?.CreationTime;
+        dto.IsConfirmed = confirmed;
+        dto.ConfirmedByName = review.Confirmation?.ActorName;
+        dto.ConfirmedAt = review.Confirmation?.CreationTime;
+        dto.ConfirmationRequestedAt = review.Request?.CreationTime;
+        dto.CanEditDecision = canWrite && CanEditDecision(application, decision, review);
+        dto.CanConfirmDecision = canWrite && IsConsultant && !confirmed;
+        dto.CanRequestConfirmation = canWrite && !IsConsultant && !confirmed && review.Request == null;
 
         dto.DecisionId = decision.Id;
         dto.Outcome = decision.Outcome;

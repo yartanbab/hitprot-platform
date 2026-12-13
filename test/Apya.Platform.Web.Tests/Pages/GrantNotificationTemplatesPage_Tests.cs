@@ -252,6 +252,7 @@ public class GrantNotificationTemplatesPage_Tests : PlatformWebTestBase
     {
         var (tenantId, applicationId, _) = await SetupTenantApplicationAsync();
         await MuteGrantNotificationsAsync(tenantId);
+        await SubmitAsync(tenantId, applicationId);
 
         await _appeal.SaveDecisionAsync(new SaveGrantDecisionInput
         {
@@ -392,6 +393,20 @@ public class GrantNotificationTemplatesPage_Tests : PlatformWebTestBase
         // Kontrol listesi ilk okumada şablondan türetilir.
         var console = await _documents.GetAsync(applicationId);
         return (tenantId, applicationId, console.Documents.First().Id);
+    }
+
+    /// <summary>Karar yalnız kuruma gönderilmiş başvuruya girilir.</summary>
+    private async Task SubmitAsync(Guid tenantId, Guid applicationId)
+    {
+        using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+        using (_currentTenant.Change(tenantId))
+        {
+            var repo = GetRequiredService<IRepository<GrantApplication, Guid>>();
+            var application = await repo.GetAsync(applicationId);
+            application.Submit(DateTime.Now);
+            await repo.UpdateAsync(application, autoSave: true);
+        }
+        await uow.CompleteAsync();
     }
 
     /// <summary>Kiracının tüm kullanıcıları için Hibe kategorisini sessize alır.</summary>

@@ -117,6 +117,49 @@ $(function () {
         }).always(function () { $btn.prop('disabled', false); });
     });
 
+    // ---------- Kurum kararı ----------
+    var decisionModal = window.apyaGrantDecision(appId, function (dto) { model = dto; paint(); });
+    $('#EnterDecisionBtn, #EditDecisionBtn').on('click', function () { decisionModal.open(model); });
+
+    function review($btn, call, message) {
+        $btn.prop('disabled', true);
+        call(appId).then(function (dto) {
+            model = dto; paint();
+            abp.notify.success(l(message));
+        }).always(function () { $btn.prop('disabled', false); });
+    }
+    $('#ConfirmDecisionBtn').on('click', function () {
+        review($(this), service.confirmDecision, 'Grants:Decision:Confirmed');
+    });
+    $('#RequestConfirmationBtn').on('click', function () {
+        review($(this), service.requestDecisionConfirmation, 'Grants:Decision:ConfirmationRequested');
+    });
+
+    // Akışta izi olmayan eski kararı danışman girmiştir; kimin girdiği bilinmediği için satır boştur.
+    function reviewText() {
+        if (model.confirmedByName) {
+            return l('Grants:Decision:Review:Confirmed', model.confirmedByName, date(model.confirmedAt));
+        }
+        if (!model.recordedByName) { return ''; }
+        if (apyaGrantFile.keys.party[model.recordedByRole] === 'Danisman') {
+            return l('Grants:Decision:Review:ByConsultant', model.recordedByName, date(model.recordedAt));
+        }
+        // Firmanın girdiği, ayrıca onaylanmadan itirazı sonuçlanmış karar onay beklemez.
+        if (model.isConfirmed) { return ''; }
+        return model.confirmationRequestedAt
+            ? l('Grants:Decision:Review:Requested', model.recordedByName, date(model.confirmationRequestedAt))
+            : l('Grants:Decision:Review:Waiting', model.recordedByName, date(model.recordedAt));
+    }
+
+    function paintReview() {
+        var text = reviewText();
+        $('#ReviewText').text(text);
+        $('#EditDecisionBtn').toggleClass('d-none', !model.canEditDecision);
+        $('#ConfirmDecisionBtn').toggleClass('d-none', !model.canConfirmDecision);
+        $('#RequestConfirmationBtn').toggleClass('d-none', !model.canRequestConfirmation);
+        $('#ReviewRow').toggleClass('d-none', !text && !model.canEditDecision);
+    }
+
     // ---------- İtirazı gönder ----------
     $('#SubmitAppealBtn').on('click', function () {
         var $btn = $(this).prop('disabled', true);
@@ -196,19 +239,25 @@ $(function () {
         var hasDecision = model.decisionId != null;
         $('#DecisionBar').toggleClass('d-none', !hasDecision);
         $('#NoDecision').toggleClass('d-none', hasDecision);
-        $('#NoDecisionHint').text(model.canEditOpinion
-            ? l('Grants:Appeal:NoDecisionHostHint')
-            : l('Grants:Appeal:NoDecisionTenantHint'));
+        $('#NoDecisionHint').text(l(!model.submittedAt ? 'Grants:Decision:NeedsSubmission'
+            : model.canEditOpinion ? 'Grants:Appeal:NoDecisionHostHint' : 'Grants:Appeal:NoDecisionTenantHint'));
+        $('#RecordLink').toggleClass('d-none', !!model.submittedAt);
+        $('#AppealLayout').toggleClass('d-none',
+            !hasDecision || (outcomeKeys[model.outcome] !== 'Reddedildi' && !(model.items || []).length));
         $('#AddItemBtn').toggleClass('d-none', !hasDecision || !model.canEditOpinion);
-        $('#EnterDecisionLink').toggleClass('d-none', hasDecision || !model.canEditOpinion);
+        $('#EnterDecisionBtn').toggleClass('d-none', hasDecision || !model.canEditDecision);
 
         if (hasDecision) {
             var outcome = outcomeKeys[model.outcome];
+            $('#DecisionBar').toggleClass('is-rejected', outcome === 'Reddedildi');
             $('#DecisionBadge').attr('class', 'apya-ap-badge is-' + outcomeTone[model.outcome]);
             $('#DecisionIcon').attr('class', 'fa ' + outcomeIcon[outcome]);
             $('#DecisionTitle').text(l('Grants:Appeal:Outcome:' + outcome, date(model.decidedOn)));
             $('#DecisionMeta').text([model.grantName, model.period,
-                model.referenceNo ? l('Grants:Appeal:Reference', model.referenceNo) : null]
+                model.referenceNo ? l('Grants:Appeal:Reference', model.referenceNo) : null,
+                outcome !== 'Reddedildi' && model.approvedAmount != null
+                    ? l('Grants:Decision:Meta:ApprovedAmount',
+                        model.approvedAmount.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ₺') : null]
                 .filter(Boolean).join(' · '));
 
             $('#WindowBox').toggleClass('d-none', outcome !== 'Reddedildi');
@@ -227,6 +276,7 @@ $(function () {
                 !model.isAppealWindowOpen || model.appealedCount === 0 || model.canWrite === false);
         }
 
+        paintReview();
         paintItems();
         paintSide();
     }

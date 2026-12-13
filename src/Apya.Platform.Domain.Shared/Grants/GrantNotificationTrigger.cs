@@ -128,5 +128,11 @@ public enum GrantNotificationTrigger
     /// Faz 3 · Yönetici özeti: her iş günü 08:00'de ekipte bekleyen işler. Firma yöneticisine kendi firmasının,
     /// host yöneticisine danışman tarafının işleri gider. Bekleyen iş yoksa gönderilmez.
     /// </summary>
-    ManagerDigest = 24
+    ManagerDigest = 24,
+
+    /// <summary>
+    /// Firma kurum kararını kaydetti ya da onay istedi. Atanan danışmana (yoksa host ekibine) gider;
+    /// aşama onayı beklemez, danışman kararı sonradan onaylar ya da düzeltir.
+    /// </summary>
+    DecisionRecorded = 25
 }

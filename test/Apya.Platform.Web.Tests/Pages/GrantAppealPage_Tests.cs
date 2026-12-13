@@ -50,6 +50,7 @@ public class GrantAppealPage_Tests : PlatformWebTestBase
             var appRepo = GetRequiredService<IRepository<GrantApplication, Guid>>();
             var call = (await callRepo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
             var application = new GrantApplication(Guid.NewGuid(), tenantId, call.Id);
+            application.Submit(DateTime.Now); // karar yalnız gönderilmiş başvuruya girilir
             await appRepo.InsertAsync(application, autoSave: true);
             applicationId = application.Id;
             await uow.CompleteAsync();
@@ -132,7 +133,7 @@ public class GrantAppealPage_Tests : PlatformWebTestBase
 
         var html = await GetResponseAsStringAsync($"/Grants/Appeal?id={id}");
 
-        html.ShouldContain($"/Grants/DetailHost?id={id}#decision");
+        html.ShouldContain("DecisionModal", Case.Sensitive, "karar, dosyanın Karar bölümünde girilir");
         html.ShouldContain("ResolveBox");
         html.ShouldContain("Kurum itirazı nasıl sonuçlandırdı?");
     }
@@ -330,6 +331,8 @@ public class GrantAppealPage_Tests : PlatformWebTestBase
             var dto = await _appeal.GetAsync(id);
             dto.Outcome.ShouldBe(GrantDecisionOutcome.Reddedildi);
             dto.CanEditOpinion.ShouldBeFalse("görüş yazmak danışmanın işi");
+            dto.CanEditDecision.ShouldBeFalse("danışmanın girdiği kararı firma değiştiremez");
+            dto.IsConfirmed.ShouldBeTrue();
 
             await Should.ThrowAsync<Volo.Abp.Authorization.AbpAuthorizationException>(async () =>
                 await _appeal.AddItemAsync(new AddGrantAppealItemInput

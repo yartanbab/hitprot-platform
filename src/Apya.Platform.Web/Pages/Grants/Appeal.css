@@ -25,7 +25,10 @@
 
 /* Red barı: ekranın ilk okunan şeyi olmalı, ama panik yaratmamalı —
    zemin negatif tint, metin normal renkte. */
-.apya-ap-head { border-color: var(--apya-negative-500); }
+.apya-ap-head.is-rejected { border-color: var(--apya-negative-500); }
+
+/* Genel a.btn kuralı metni dikeyde ortalamıyor. */
+#RecordLink:not(.d-none) { display: inline-flex; align-items: center; }
 
 .apya-ap-badge {
     display: inline-flex;

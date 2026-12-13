@@ -1,0 +1,63 @@
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@* Kurum kararı penceresi: Karar bölümü ve danışmanın Özet'i kullanır (GrantDecisionModal.js). *@
+<div class="modal fade apya-grant-scope" id="DecisionModal" tabindex="-1" aria-hidden="true" aria-labelledby="DecisionModalTitle">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <form id="DecisionForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="DecisionModalTitle">@L["Grants:Decision:Title"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="@L["Grants:Sources:Cancel"]"></button>
+                </div>
+                <div class="modal-body d-flex flex-column gap-3">
+                    @* Varsayılan seçim YOK: yanlışlıkla "Reddedildi" kaydetmek firmaya kapatılamayan bir bildirim gönderir. *@
+                    <div>
+                        <label class="form-label" for="DecisionOutcome">@L["Grants:Decision:Outcome"]</label>
+                        <select class="form-select" id="DecisionOutcome" required>
+                            <option value="" disabled selected>@L["Grants:Decision:OutcomePlaceholder"]</option>
+                            <option value="1">@L["Grants:Decision:Outcome:Onaylandi"]</option>
+                            <option value="2">@L["Grants:Decision:Outcome:KismiOnay"]</option>
+                            <option value="0">@L["Grants:Decision:Outcome:Reddedildi"]</option>
+                        </select>
+                    </div>
+                    <div class="row g-3">
+                        @* abp-data-datepicker="false" ŞART: ABP başlatıcısı type=date'i metne çevirip değeri tr biçimine sokar. *@
+                        <div class="col-sm-6">
+                            <label class="form-label" for="DecisionDecidedOn">@L["Grants:Decision:DecidedOn"]</label>
+                            <input type="date" abp-data-datepicker="false" class="form-control" id="DecisionDecidedOn" required />
+                        </div>
+                        <div class="col-sm-6">
+                            <label class="form-label" for="DecisionReference">@L["Grants:Decision:ReferenceNo"]</label>
+                            <input type="text" class="form-control" id="DecisionReference" maxlength="64"
+                                   aria-describedby="DecisionReferenceHint" />
+                            <div class="form-text" id="DecisionReferenceHint">@L["Grants:Decision:ReferenceNoHint"]</div>
+                        </div>
+                    </div>
+                    <div class="d-none" id="DecisionAmountField">
+                        <label class="form-label" for="DecisionAmount">@L["Grants:Decision:ApprovedAmount"]</label>
+                        <input type="number" step="0.01" class="form-control apya-numeric" id="DecisionAmount" data-money-input="true"
+                               aria-describedby="DecisionAmountHint" />
+                        <div class="form-text" id="DecisionAmountHint">@L["Grants:Decision:ApprovedAmountHint"]</div>
+                    </div>
+                    <div class="d-none" id="DecisionAppealField">
+                        <label class="form-label" for="DecisionAppealDeadline">@L["Grants:Decision:AppealDeadline"]</label>
+                        <input type="date" abp-data-datepicker="false" class="form-control" id="DecisionAppealDeadline"
+                               aria-describedby="DecisionAppealHint" />
+                        <div class="form-text" id="DecisionAppealHint">@L["Grants:Decision:AppealDeadlineHint"]</div>
+                    </div>
+                    <div class="apya-side-note">
+                        <i class="fa fa-bell mt-1"></i>
+                        <span>@L["Grants:Decision:NotifyNote"]</span>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">@L["Grants:Sources:Cancel"]</button>
+                    <button type="submit" class="btn btn-primary" id="DecisionSaveBtn">
+                        <i class="fa fa-save me-1"></i>@L["Grants:Decision:Save"]
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

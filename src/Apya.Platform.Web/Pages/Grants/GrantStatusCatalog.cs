@@ -148,7 +148,11 @@ public static class GrantStatusCatalog
         [GrantActivityKind.TrancheAmountChanged]  = "warning",
         [GrantActivityKind.TrancheRemoved]        = "negative",
         [GrantActivityKind.TranchePaid]           = "positive",
-        [GrantActivityKind.ConvertedToProject]    = "positive"
+        [GrantActivityKind.ConvertedToProject]    = "positive",
+        [GrantActivityKind.DecisionAccepted]      = "positive",
+        [GrantActivityKind.DecisionRejected]      = "negative",
+        [GrantActivityKind.DecisionConfirmationRequested] = "warning",
+        [GrantActivityKind.DecisionConfirmed]     = "positive"
     };
 
     // ── Başvuru detayı bölüm durumu ───────────────────────────────────────────

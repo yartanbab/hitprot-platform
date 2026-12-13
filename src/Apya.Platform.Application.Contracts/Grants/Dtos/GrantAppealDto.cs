@@ -23,6 +23,29 @@ public class GrantAppealConsoleDto
     public string? ReferenceNo { get; set; }
     public DateTime? AppealDeadline { get; set; }
 
+    /// <summary>Kuruma gönderim tarihi; boşsa karar girilemez.</summary>
+    public DateTime? SubmittedAt { get; set; }
+
+    public decimal? ApprovedAmount { get; set; }
+
+    /// <summary>Kararı son kaydeden ya da düzelten; akışta izi olmayan eski kararda null.</summary>
+    public string? RecordedByName { get; set; }
+    public GrantPartyRole? RecordedByRole { get; set; }
+    public DateTime? RecordedAt { get; set; }
+
+    /// <summary>Danışman kararı kendisi girdi ya da firmanın girdiğini onayladı. Aşama onayı beklemez.</summary>
+    public bool IsConfirmed { get; set; }
+    public string? ConfirmedByName { get; set; }
+    public DateTime? ConfirmedAt { get; set; }
+
+    /// <summary>Firmanın onay istediği an; istenmediyse null.</summary>
+    public DateTime? ConfirmationRequestedAt { get; set; }
+
+    /// <summary>Görüntüleyen kararı girebilir ya da düzeltebilir.</summary>
+    public bool CanEditDecision { get; set; }
+    public bool CanConfirmDecision { get; set; }
+    public bool CanRequestConfirmation { get; set; }
+
     /// <summary>İtiraz penceresine kalan gün; pencere kapalıysa null.</summary>
     public int? AppealDaysLeft { get; set; }
 
@@ -96,6 +119,10 @@ public class SaveGrantDecisionInput
     public string? ReferenceNo { get; set; }
 
     public DateTime? AppealDeadline { get; set; }
+
+    /// <summary>Onaylanan destek tutarı. Verilmezse kayıtlı tutar korunur; ret kararında yok sayılır.</summary>
+    [Range(0, 999999999999, ErrorMessage = "Onaylanan tutar eksi olamaz.")]
+    public decimal? ApprovedAmount { get; set; }
 }
 
 /// <summary>

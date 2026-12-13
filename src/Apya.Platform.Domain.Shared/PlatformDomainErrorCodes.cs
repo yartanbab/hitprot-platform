@@ -150,6 +150,10 @@ public static class PlatformDomainErrorCodes
     public const string GrantFileSectionNotEnabled = "Platform:Grant:FileSectionNotEnabled";
     public const string GrantSubmissionDateInFuture = "Platform:Grant:SubmissionDateInFuture";
     public const string GrantSubmissionAfterDeadline = "Platform:Grant:SubmissionAfterDeadline";
+    /// <summary>Kuruma gönderim tarihi yokken karar girilemez.</summary>
+    public const string GrantDecisionBeforeSubmission = "Platform:Grant:DecisionBeforeSubmission";
+    /// <summary>Danışmanın girdiği ya da onayladığı, yahut itirazı gönderilmiş kararı firma değiştiremez.</summary>
+    public const string GrantDecisionLocked = "Platform:Grant:DecisionLocked";
 
     // 2b · Evrak takibi
     public const string GrantDocumentNotUploaded = "Platform:Grant:DocumentNotUploaded";

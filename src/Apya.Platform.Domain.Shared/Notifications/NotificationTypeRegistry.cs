@@ -268,6 +268,11 @@ public static class NotificationTypeRegistry
                 NotificationCategory.Projects, NotificationSeverity.High,
                 "fa fa-bullseye", "/Projects/ProjectDetails/{0}?view=indicators", GroupSimilar: false),
 
+            // Danışman kararı dosyanın Karar bölümünde onaylar ya da düzeltir.
+            [NotificationType.GrantDecisionRecorded] = new(
+                NotificationCategory.Grants, NotificationSeverity.High,
+                "fa fa-gavel", "/Grants/Appeal?id={0}", GroupSimilar: false),
+
             [NotificationType.GrantAppealResolved] = new(
                 NotificationCategory.Grants, NotificationSeverity.High,
                 "fa fa-scale-balanced", "/Grants/Appeal?id={0}", GroupSimilar: false),

@@ -39,7 +39,8 @@ public static class GrantNotificationTriggerRegistry
             [GrantNotificationTrigger.HandedOver]                = NotificationType.GrantHandedOver,
             [GrantNotificationTrigger.DocumentUploaded]          = NotificationType.GrantDocumentUploaded,
             [GrantNotificationTrigger.DocumentApproved]          = NotificationType.GrantDocumentApproved,
-            [GrantNotificationTrigger.ManagerDigest]             = NotificationType.GrantManagerDigest
+            [GrantNotificationTrigger.ManagerDigest]             = NotificationType.GrantManagerDigest,
+            [GrantNotificationTrigger.DecisionRecorded]          = NotificationType.GrantDecisionRecorded
         };
 
     /// <summary>
@@ -143,7 +144,10 @@ public static class GrantNotificationTriggerRegistry
 
             // {özet} iş türü (host'ta danışman) başına sayı, {liste} en uzun bekleyen işler; ikisi de tek paragraf.
             [GrantNotificationTrigger.ManagerDigest] =
-                ["{toplam}", "{en_eski_gün}", "{özet}", "{liste}"]
+                ["{toplam}", "{en_eski_gün}", "{özet}", "{liste}"],
+
+            [GrantNotificationTrigger.DecisionRecorded] =
+                ["{firma_adı}", "{çağrı_adı}", "{karar}"]
         };
 
     /// <summary>Yalnız HOST'a (danışman ekibine) giden tetikleyiciler.</summary>
@@ -153,7 +157,8 @@ public static class GrantNotificationTriggerRegistry
         GrantNotificationTrigger.ApplicationSubmitted,
         GrantNotificationTrigger.MeetingProposed,
         GrantNotificationTrigger.ConversionPending,
-        GrantNotificationTrigger.IdeaShared
+        GrantNotificationTrigger.IdeaShared,
+        GrantNotificationTrigger.DecisionRecorded
     ];
 
     /// <summary>İki tarafa da (firma ve danışman) gidebilen tetikleyiciler; kalanı yalnız firmaya gider.</summary>

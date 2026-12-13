@@ -193,5 +193,14 @@ public class GrantEscalation_Tests : PlatformEntityFrameworkCoreTestBase
         action.ActingSide.ShouldBe(GrantPartyRole.Danisman);
         action.Since.ShouldBe(Now.AddDays(-3));
         action.Values["{çağrı_adı}"].ShouldBe("Yükseltme Programı");
+
+        // Karar "aşama taşındı" kaydı yazmaz; hatırlatma kararın kendisini görüp durur.
+        await WithUnitOfWorkAsync(() => GetRequiredService<IRepository<GrantDecision, Guid>>().InsertAsync(
+            new GrantDecision(Guid.NewGuid(), a.Tenant, a.ApplicationId, GrantDecisionOutcome.Onaylandi, Now, null, null),
+            autoSave: true));
+
+        (await WithUnitOfWorkAsync(() => _manager.FindPendingAsync(
+            new Dictionary<GrantNotificationTrigger, int> { [GrantNotificationTrigger.ApplicationSubmitted] = 2 }, Now)))
+            .ShouldNotContain(p => p.EntityId == a.ApplicationId);
     }
 }
