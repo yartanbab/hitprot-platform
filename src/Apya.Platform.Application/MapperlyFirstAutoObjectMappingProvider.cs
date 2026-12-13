@@ -1,4 +1,5 @@
 using System;
+using Microsoft.Extensions.DependencyInjection;
 using Volo.Abp.AutoMapper;
 using Volo.Abp.Mapperly;
 using Volo.Abp.ObjectMapping;
@@ -31,6 +32,11 @@ public class MapperlyFirstAutoObjectMappingProvider : IAutoObjectMappingProvider
 
     public TDestination Map<TSource, TDestination>(object source)
     {
+        if (FindListMapper<TSource, TDestination>() is { } listMapper)
+        {
+            return listMapper.Map((TSource)source);
+        }
+
         return HasMapperlyMapper<TSource, TDestination>()
             ? _mapperly.Map<TSource, TDestination>(source)
             : _autoMapper.Map<TSource, TDestination>(source);
@@ -38,9 +44,24 @@ public class MapperlyFirstAutoObjectMappingProvider : IAutoObjectMappingProvider
 
     public TDestination Map<TSource, TDestination>(TSource source, TDestination destination)
     {
+        if (FindListMapper<TSource, TDestination>() is { } listMapper)
+        {
+            listMapper.Map(source, destination);
+            return destination;
+        }
+
         return HasMapperlyMapper<TSource, TDestination>()
             ? _mapperly.Map(source, destination)
             : _autoMapper.Map(source, destination);
+    }
+
+    // Listenin KENDİSİNE yazılmış eşleyici (ör. List<TaskItem> → List<TaskDto>) varsa o kullanılır. ABP'nin
+    // Mapperly sağlayıcısı onu görmez: öğe eşleyicisi bulduğu anda listeyi öğe öğe, ayrı çağrılarla eşler.
+    private IAbpMapperlyMapper<TSource, TDestination>? FindListMapper<TSource, TDestination>()
+    {
+        return ObjectMappingHelper.IsCollectionGenericType<TSource, TDestination>(out _, out _, out _)
+            ? _serviceProvider.GetService<IAbpMapperlyMapper<TSource, TDestination>>()
+            : null;
     }
 
     // Liste eşlemesinde (List<S> → List<D>) Mapperly sağlayıcısı öğe eşleyicisini kullanır; karar da öğe türüne bakar.

@@ -531,8 +531,8 @@ public class ProjectAppService :
 
             ApplyCategory(dto, await _categoryStore.GetMapAsync());
 
-            // FN-001: Assignee navigasyonu include edilmeden map'lenirse AutoMapper AssigneeName'i
-            // null bırakır (bkz. PlatformApplicationAutoMapperProfile: AssigneeName ← Assignee.UserName)
+            // FN-001: Assignee navigasyonu include edilmeden map'lenirse AssigneeName
+            // null kalır (bkz. TaskItemToTaskDtoMapper: AssigneeName ← Assignee)
             // → Proje Detay'daki "Atanan" filtresi hep boş kalıyordu. Include ile düzeltildi.
             var taskItems = await AsyncExecuter.ToListAsync(
                 (await _taskRepository.GetQueryableAsync())

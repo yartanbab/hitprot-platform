@@ -3,7 +3,6 @@ using Apya.Platform.Projects;
 using Apya.Platform.Projects.Dtos;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
-// Tasks namespace'ini using olarak eklemiyorum ki aşağıda elle yazalım, karışmasın.
 
 namespace Apya.Platform
 {
@@ -73,38 +72,7 @@ namespace Apya.Platform
             // (BUG-001) Eski ProjectTask eşlemeleri kaldırıldı — Artık yalnızca Tasks.TaskItem kullanılıyor.
 
 
-            // --- YENİ GÖREV (TASKS) MODÜLÜ ---
-
-            // 1. TaskItem -> Yeni TaskDto
-            // Başına Apya.Platform.Tasks yazarak yenisini kastettiğimizi belirttik.
-            CreateMap<Apya.Platform.Tasks.TaskItem, Apya.Platform.Tasks.TaskDto>()
-                // Sorumlu adı ad+soyad olarak gösterilir; ikisi de boşsa kullanıcı adına düşülür.
-                // Daha önce doğrudan UserName'e eşleniyordu, bu yüzden görev LİSTESİNDE "pm1"
-                // görünürken görev DETAYINDA (TaskAppService, ad+soyad kurar) "Mehmet Demir"
-                // yazıyordu. Tek kaynak burası olsun diye eşleme buraya taşındı.
-                // İfade EF Core'a çevrilebilir biçimde tutuldu (ProjectTo kullanımına hazır).
-                .ForMember(dest => dest.AssigneeName, opt => opt.MapFrom(src =>
-                    src.Assignee == null
-                        ? null
-                        : (src.Assignee.Name == null || src.Assignee.Name == "")
-                            ? src.Assignee.UserName
-                            : (src.Assignee.Surname == null || src.Assignee.Surname == "")
-                                ? src.Assignee.Name
-                                : src.Assignee.Name + " " + src.Assignee.Surname))
-                .ForMember(dest => dest.ParentTaskTitle, opt => opt.MapFrom(src => src.ParentTask != null ? src.ParentTask.Title : null))
-                .ForMember(dest => dest.IsFavorite, opt => opt.Ignore()) // TaskFavorite join'inden AppService'te doldurulur
-                // Alt görev sayaçları gizlilik (APYA-22) süzgecinden geçmek zorunda,
-                // bu yüzden navigasyondan otomatik türetilmez; AppService doldurur.
-                .ForMember(dest => dest.SubTaskCount, opt => opt.Ignore())
-                .ForMember(dest => dest.CompletedSubTaskCount, opt => opt.Ignore());
-
-            // 2. CreateUpdateTaskDto -> TaskItem
-            CreateMap<Apya.Platform.Tasks.CreateUpdateTaskDto, Apya.Platform.Tasks.TaskItem>();
-
-            // 3. Comments and Attachments
-            CreateMap<Apya.Platform.Tasks.TaskComment, Apya.Platform.Tasks.TaskCommentDto>();
-            CreateMap<Apya.Platform.Tasks.TaskAttachment, Apya.Platform.Tasks.TaskAttachmentDto>();
-            CreateMap<Apya.Platform.Tasks.TaskChecklistItem, Apya.Platform.Tasks.TaskChecklistItemDto>();
+            // Görev, yorum, ek ve kontrol listesi eşlemeleri Mapperly'de: Tasks/TaskMappers.cs
 
             // --- WIKI / DOKÜMAN (DOCUMENTS) MODÜLÜ ---
             CreateMap<Apya.Platform.Documents.Document, Apya.Platform.Documents.DocumentDto>();
