@@ -100,6 +100,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
     {
         EnsureConsultant();
         var application = await GetApplicationAsync(input.ApplicationId);
+        EnsureReportsEnabled(application);
 
         if (input.ReportId.HasValue)
         {
@@ -126,6 +127,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         EnsureConsultant();
         var report = await GetReportAsync(input.ReportId);
         var application = await GetApplicationAsync(report.GrantApplicationId);
+        EnsureReportsEnabled(application);
 
         report.SetStatus(input.Status, input.Note);
         await _reportRepo.UpdateAsync(report, autoSave: true);
@@ -139,6 +141,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         EnsureConsultant();
         var report = await GetReportAsync(input.ReportId);
         var application = await GetApplicationAsync(report.GrantApplicationId);
+        EnsureReportsEnabled(application);
 
         var sections = await GetSectionsAsync(new List<Guid> { report.Id });
         await _sectionRepo.InsertAsync(new GrantReportSection(
@@ -156,6 +159,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         var section = await GetSectionAsync(input.SectionId);
         var report = await GetReportAsync(section.ReportId);
         var application = await GetApplicationAsync(report.GrantApplicationId);
+        EnsureReportsEnabled(application);
 
         section.SetStatus(input.Status, input.Note);
         await _sectionRepo.UpdateAsync(section, autoSave: true);
@@ -186,6 +190,26 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
     }
 
     // ------------------------------------------------------------------ yardımcılar
+
+    /// <summary>
+    /// Raporlar bölümünde müdahale proje başlayınca açılır; ekran düğmeleri gizler, kural burada da
+    /// uygulanır. Dilimi "ödendi" yapmak ayrı kapıdadır (<see cref="GrantTrancheManager"/>).
+    /// </summary>
+    private void EnsureReportsEnabled(GrantApplication application)
+    {
+        if (!IsReportsEnabled(application))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantFileSectionNotEnabled);
+        }
+    }
+
+    private bool IsReportsEnabled(GrantApplication application) =>
+        GrantFileSectionResolver.IsEnabled(GrantFileSection.Raporlar, new GrantFileFacts
+        {
+            Today = Clock.Now.Date,
+            HasApplication = true,
+            HasProject = application.ProjectId.HasValue
+        });
 
     private void EnsureConsultant()
     {
@@ -292,6 +316,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
             // SEC-02: Yazma uçları artık Grants.Edit istiyor. Bayrak yalnız danışman
             // bağlamına baksaydı, izinsiz host kullanıcısı düğmeleri görüp 403 alırdı.
             CanManage = IsConsultant
+                        && IsReportsEnabled(application)
                         && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit),
             HasProject = application.ProjectId.HasValue,
             ProjectId = application.ProjectId

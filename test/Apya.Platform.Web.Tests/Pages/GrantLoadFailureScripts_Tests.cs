@@ -96,6 +96,7 @@ public class GrantLoadFailureScripts_Tests
     [InlineData("NotificationTemplates.js", "function load()", "service.get({ abpHandleError: false })", "Grants:Notify:LoadFailed", "js-nt-retry")]
     [InlineData("StageTemplates.js", "function load()", "service.getList({ abpHandleError: false })", "Grants:StageTemplates:LoadFailed", "js-tpl-retry")]
     [InlineData("Applications.js", "function loadList()", "hostSvc.getList({ abpHandleError: false })", "Grants:Applications:LoadFailed", "js-apps-retry")]
+    [InlineData("GrantFileHeader.js", "function load()", "service.getHeader(fileKey, { abpHandleError: false })", "Grants:File:LoadFailed", "js-grant-file-retry")]
     [InlineData("MatchWeights.js", "function load()", "service.get(grantId, { abpHandleError: false })", "Grants:Weights:LoadFailed", "js-weights-retry")]
     [InlineData("MatchWeights.js", "function loadCampaign()", "service.getMissingData({ abpHandleError: false })", "Grants:Weights:Campaign:LoadFailed", "js-weights-campaign-retry")]
     public void Yukleme_hatasi_sessiz_istek_kart_ve_Tekrar_dene_tasir(
@@ -115,6 +116,7 @@ public class GrantLoadFailureScripts_Tests
     }
 
     [Theory]
+    [InlineData("Grants:File:LoadFailed")]
     [InlineData("Grants:Today:LoadFailed")]
     [InlineData("Grants:Catalog:LoadFailed")]
     [InlineData("Grants:Impl:LoadFailed")]
@@ -169,6 +171,7 @@ public class GrantLoadFailureScripts_Tests
     [InlineData("Index.js", "function load()", "nextLoad")]
     [InlineData("StageTemplates.js", "function load()", "nextLoad")]
     [InlineData("Applications.js", "function loadList()", "nextList")]
+    [InlineData("GrantFileHeader.js", "function load()", "nextLoad")]
     public void Yeniden_girilen_yukleme_bayat_yaniti_yutar(string file, string declaration, string ticket)
     {
         var script = Grants(file);

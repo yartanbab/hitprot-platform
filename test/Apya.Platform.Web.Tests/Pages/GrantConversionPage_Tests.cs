@@ -32,7 +32,9 @@ public class GrantConversionPage_Tests : PlatformWebTestBase
     }
 
     /// <summary>Kiracı + onaylanmış başvuru + bütçe + milestone + dilim kurar.</summary>
-    private async Task<(Guid ApplicationId, Guid TenantId)> SetupAsync(decimal? approvedAmount = 1_000_000m)
+    private async Task<(Guid ApplicationId, Guid TenantId)> SetupAsync(
+        decimal? approvedAmount = 1_000_000m,
+        GrantDecisionOutcome? decision = GrantDecisionOutcome.Onaylandi)
     {
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         var tenantManager = GetRequiredService<ITenantManager>();
@@ -80,6 +82,14 @@ public class GrantConversionPage_Tests : PlatformWebTestBase
             }
             await appRepo.InsertAsync(application, autoSave: true);
             applicationId = application.Id;
+
+            if (decision.HasValue)
+            {
+                await GetRequiredService<IRepository<GrantDecision, Guid>>().InsertAsync(
+                    new GrantDecision(Guid.NewGuid(), tenantId, application.Id, decision.Value,
+                        DateTime.Now.Date, referenceNo: null, appealDeadline: null),
+                    autoSave: true);
+            }
 
             var line = new GrantApplicationBudgetLine(
                 Guid.NewGuid(), tenantId, application.Id, GrantCostItemKind.Personel);
@@ -213,26 +223,24 @@ public class GrantConversionPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Reddedilmis_Basvuru_Donusturulemez()
     {
-        var (id, tenantId) = await SetupAsync();
-
-        var uowManager = GetRequiredService<IUnitOfWorkManager>();
-        var currentTenant = GetRequiredService<ICurrentTenant>();
-        using (var uow = uowManager.Begin(requiresNew: true))
-        using (currentTenant.Change(tenantId))
-        {
-            var decisionRepo = GetRequiredService<IRepository<GrantDecision, Guid>>();
-            await decisionRepo.InsertAsync(
-                new GrantDecision(Guid.NewGuid(), tenantId, id,
-                    GrantDecisionOutcome.Reddedildi, DateTime.Now.Date, referenceNo: null,
-                    appealDeadline: null),
-                autoSave: true);
-            await uow.CompleteAsync();
-        }
+        var (id, _) = await SetupAsync(decision: GrantDecisionOutcome.Reddedildi);
 
         var ex = await Should.ThrowAsync<BusinessException>(
             async () => await _conversion.ConvertAsync(Input(id)));
 
         ex.Code.ShouldBe(PlatformDomainErrorCodes.GrantConversionRejected);
+    }
+
+    /// <summary>Proje planı kabul kararıyla açılır: tutar girilmiş olsa da kararı olmayan başvuru dönüşmez.</summary>
+    [Fact]
+    public async Task Karari_Girilmemis_Basvuru_Donusturulemez()
+    {
+        var (id, _) = await SetupAsync(decision: null);
+
+        (await _conversion.GetPreviewAsync(id)).CanConvert.ShouldBeFalse();
+        var ex = await Should.ThrowAsync<BusinessException>(() => _conversion.ConvertAsync(Input(id)));
+
+        ex.Code.ShouldBe(PlatformDomainErrorCodes.GrantConversionDecisionMissing);
     }
 
     /// <summary>

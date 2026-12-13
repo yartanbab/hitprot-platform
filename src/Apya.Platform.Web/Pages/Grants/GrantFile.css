@@ -1,0 +1,208 @@
+/* Hibe dosyasının ortak başlığı, sekmeleri ve /Grants/File bölümleri. */
+.apya-page:has(> .apya-gf) {
+    display: flex;
+    flex-direction: column;
+    gap: var(--apya-space-5);
+}
+
+.apya-page:has(> .apya-gf) > * { flex: none; }
+
+/* Boş hata kabı flex boşluğu bırakmasın. */
+#GfLoadState:empty { display: none; }
+
+.apya-gf {
+    display: flex;
+    flex-direction: column;
+    gap: var(--apya-space-3);
+}
+
+.apya-gf-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: var(--apya-space-3);
+}
+
+.apya-gf-title-box { flex: 1 1 260px; min-width: 0; }
+
+.apya-gf-title {
+    font-size: var(--apya-fs-lg);
+    font-weight: var(--apya-weight-bold);
+    color: var(--apya-text-primary);
+    overflow-wrap: anywhere;
+}
+
+.apya-gf-meta { font-size: var(--apya-fs-xs); color: var(--apya-text-secondary); }
+
+/* --- Altı aşama --- */
+.apya-gf-steps {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.apya-gf-step {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 6px;
+    font-size: var(--apya-fs-xs);
+    color: var(--apya-text-secondary);
+    text-align: center;
+}
+
+/* Bağlantı çizgisi: noktanın solundan bir önceki noktaya. */
+.apya-gf-step + .apya-gf-step::before {
+    content: "";
+    position: absolute;
+    top: 13px;
+    right: calc(50% + 18px);
+    left: calc(-50% + 18px);
+    height: 2px;
+    background: var(--apya-border-default);
+}
+
+.apya-gf-step.is-done + .apya-gf-step::before { background: var(--apya-positive-500); }
+
+.apya-gf-step-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 28px;
+    height: 28px;
+    border: 2px solid var(--apya-border-strong);
+    border-radius: var(--apya-radius-full);
+    background: var(--apya-surface-base);
+    font-weight: var(--apya-weight-semibold);
+}
+
+.apya-gf-step.is-done .apya-gf-step-dot {
+    border-color: var(--apya-positive-600);
+    color: var(--apya-positive-700);
+}
+
+.apya-gf-step.is-current { color: var(--apya-text-primary); font-weight: var(--apya-weight-semibold); }
+
+.apya-gf-step.is-current .apya-gf-step-dot {
+    border-color: var(--apya-accent-500);
+    background: var(--apya-accent-500);
+    color: #fff;
+}
+
+/* --- Sıradaki iş --- */
+.apya-gf-next {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 140px 120px;
+    gap: var(--apya-space-3);
+    padding: var(--apya-space-3);
+    border-radius: var(--apya-radius-lg);
+    background: var(--apya-surface-sunken);
+    font-size: var(--apya-fs-sm);
+    color: var(--apya-text-primary);
+}
+
+.apya-gf-next.is-first .apya-gf-next-what > span:last-child { font-weight: var(--apya-weight-semibold); }
+.apya-gf-next-cell { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.apya-gf-more > .apya-gf-next { margin-top: var(--apya-space-2); }
+
+.apya-gf-more > summary {
+    padding: var(--apya-space-2) 0 0;
+    font-size: var(--apya-fs-xs);
+    color: var(--apya-text-secondary);
+    cursor: pointer;
+}
+
+/* --- Aşama bilgisi --- */
+.apya-gf-guide {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--apya-space-2) var(--apya-space-3);
+    font-size: var(--apya-fs-sm);
+    color: var(--apya-text-secondary);
+}
+
+.apya-gf-guide-text { flex: 1 1 280px; min-width: 0; }
+.apya-gf-guide-panel { flex: 1 0 100%; }
+.apya-gf-guide-panel ol { margin: 0; padding-inline-start: 1.25rem; line-height: 1.7; color: var(--apya-text-primary); }
+
+/* --- Sekmeler --- */
+.apya-gf-tabs,
+.apya-gf-subtabs {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--apya-space-1);
+}
+
+.apya-gf-tabs { border-bottom: 1px solid var(--apya-border-default); }
+
+.apya-gf-tab,
+.apya-gf-subtab {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 0 var(--apya-space-3);
+    font-size: var(--apya-fs-sm);
+    color: var(--apya-text-primary);
+    text-decoration: none;
+}
+
+.apya-gf-tab { margin-bottom: -1px; border-bottom: 2px solid transparent; }
+.apya-gf-subtab { border: 1px solid var(--apya-border-default); border-radius: var(--apya-radius-full); }
+.apya-gf-tab:hover,
+.apya-gf-subtab:hover { background: var(--apya-surface-hover); color: var(--apya-text-primary); }
+
+.apya-gf-tab.is-inactive,
+.apya-gf-subtab.is-inactive { color: var(--apya-text-tertiary); }
+
+.apya-gf-tab.is-active { border-bottom-color: var(--apya-accent-500); font-weight: var(--apya-weight-semibold); }
+.apya-gf-subtab.is-active {
+    border-color: var(--apya-accent-500);
+    background: var(--apya-accent-soft);
+    font-weight: var(--apya-weight-semibold);
+}
+
+.apya-gf-tab-state { font-size: 12px; }
+
+/* --- /Grants/File bölümleri --- */
+.apya-gf-answers { display: grid; gap: var(--apya-space-4); margin: 0; }
+.apya-gf-answers dt { font-size: var(--apya-fs-xs); font-weight: var(--apya-weight-medium); color: var(--apya-text-secondary); }
+.apya-gf-answers dd { margin: 2px 0 0; white-space: pre-line; overflow-wrap: anywhere; color: var(--apya-text-primary); }
+.apya-gf-answers dd.is-empty { color: var(--apya-text-tertiary); }
+
+.apya-gf-row {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: var(--apya-space-2) var(--apya-space-3);
+    padding: var(--apya-space-3) 0;
+    border-bottom: 1px solid var(--apya-border-subtle);
+    font-size: var(--apya-fs-sm);
+    color: var(--apya-text-primary);
+}
+
+.apya-gf-row:last-child { border-bottom: 0; }
+.apya-gf-row > :first-child { flex: 1 1 220px; min-width: 0; }
+.apya-gf-hint { font-size: var(--apya-fs-xs); line-height: 1.5; color: var(--apya-text-secondary); }
+
+@media (max-width: 640px) {
+    /* Dar ekranda yalnız bulunulan aşamanın adı yazılır; altı ad yan yana sığmaz. */
+    .apya-gf-step:not(.is-current) .apya-gf-step-name { display: none; }
+    .apya-gf-step.is-current .apya-gf-step-name { white-space: nowrap; }
+    .apya-gf-next { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+    .apya-gf-next-what { grid-column: 1 / -1; }
+    .apya-gf-tabs { flex-wrap: nowrap; overflow-x: auto; }
+    .apya-gf-tab { flex: none; }
+}
+
+/* Ortak koyu tema kuralı yalnız .modal içindeki alanları kapsıyor. */
+[data-theme="dark"] #DeclareForm .form-control {
+    background-color: var(--apya-surface-base);
+    color: var(--apya-text-primary);
+    color-scheme: dark;
+}

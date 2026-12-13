@@ -1,0 +1,133 @@
+@page
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Apya.Platform.Web.Pages.Grants
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.FileModel
+@{
+    ViewBag.Title = L["Grants:File:Title"].Value;
+    var header = new GrantFileHeaderViewModel(Model.Header.ApplicationId, Model.Header.InterestId, Model.Section);
+    var isConsultant = Model.Header.IsConsultant;
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Grants/GrantFileHeader.js" />
+    <abp-script src="/Pages/Grants/File.js" />
+}
+
+<div data-page-description="@L["Grants:File:Description"]" class="apya-page apya-grant-scope">
+
+    <partial name="_GrantFileHeader" model="header" />
+
+    @switch (Model.Section)
+    {
+        case GrantFileSection.Ozet:
+            <section class="card mb-0">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-2">@L["Grants:File:Summary:Sections"]</h2>
+                    @foreach (var section in Model.Header.Sections.Where(s => s.Section != GrantFileSection.Ozet))
+                    {
+                        <div class="apya-gf-row">
+                            <span>
+                                <a href="@GrantFileHeaderViewModel.UrlOf(section.Section, header.ApplicationId, header.InterestId, false)">@L["Grants:File:Section:" + section.Section]</a>
+                                <span class="d-block apya-gf-hint">@L["Grants:File:Section:" + section.Section + ":Hint"]</span>
+                            </span>
+                            @if (section.IsEnabled)
+                            {
+                                <span class="apya-chip apya-chip-positive">@L["Grants:File:Active"]</span>
+                            }
+                            else
+                            {
+                                <span class="apya-gf-hint">@L["Grants:File:Unlock:" + section.UnlockEvent]</span>
+                            }
+                        </div>
+                    }
+                </div>
+            </section>
+            break;
+
+        case GrantFileSection.FikirVeGorusme:
+            <partial name="_GrantFileIdea" model="Model" />
+            break;
+
+        case GrantFileSection.BasvuruKaydi when Model.IsSectionEnabled:
+            <partial name="_GrantFileRecord" model="Model" />
+            break;
+
+        case GrantFileSection.Belgeler:
+            <section class="card mb-0">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-1">@L["Grants:File:Requirements:Title"]</h2>
+                    <p class="apya-gf-hint mb-2">@L["Grants:File:Requirements:Hint"]</p>
+                    @if (Model.Requirements!.Count == 0)
+                    {
+                        <div class="apya-src-empty">@L["Grants:File:Requirements:Empty"]</div>
+                    }
+                    @foreach (var requirement in Model.Requirements!)
+                    {
+                        <div class="apya-gf-row">
+                            <span>@requirement.Name</span>
+                            <span class="apya-chip apya-chip-neutral">@L["Grants:Obligation:" + requirement.Obligation]</span>
+                            <span class="apya-gf-hint">@L["Grants:File:Requirements:Uploader", L["Grants:Party:" + requirement.UploaderParty].Value]</span>
+                        </div>
+                    }
+                </div>
+            </section>
+            break;
+
+        case GrantFileSection.ProjePlani when Model.Header.ProjectId.HasValue:
+            <section class="card mb-0">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-2">@L["Grants:File:Plan:Title"]</h2>
+                    <div class="apya-gf-row">
+                        <span>@L["Grants:File:Plan:Project"]
+                            <span class="d-block apya-gf-hint">@L["Grants:File:Plan:Project:Hint"]</span></span>
+                        <a class="btn btn-sm btn-outline-secondary" href="/Projects/ProjectDetails/@Model.Header.ProjectId">@L["Grants:File:Plan:OpenProject"]</a>
+                    </div>
+                    <div class="apya-gf-row">
+                        <span>@L["Grants:File:Plan:Budget"]
+                            <span class="d-block apya-gf-hint">@L["Grants:File:Plan:Budget:Hint"]</span></span>
+                        <a class="btn btn-sm btn-outline-secondary" href="/Grants/Implementation?id=@header.ApplicationId">@L["Grants:File:Plan:OpenBudget"]</a>
+                    </div>
+                </div>
+            </section>
+            break;
+
+        case GrantFileSection.ProjePlani when Model.IsSectionEnabled && isConsultant && Model.Header.CanWrite:
+            <section class="card mb-0">
+                <div class="card-body d-flex flex-column gap-3 align-items-start">
+                    <div>
+                        <h2 class="apya-overline mb-1">@L["Grants:File:Plan:Title"]</h2>
+                        <p class="mb-0">@L["Grants:File:Plan:Ready"]</p>
+                    </div>
+                    <a class="btn btn-sm btn-primary" href="/Grants/Convert?id=@header.ApplicationId">@L["Grants:Conversion:Title"]</a>
+                </div>
+            </section>
+            break;
+
+        case GrantFileSection.ProjePlani when Model.IsSectionEnabled:
+            <section class="card mb-0">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-1">@L["Grants:File:Plan:Title"]</h2>
+                    <p class="mb-0">@L["Grants:File:Plan:Waiting"]</p>
+                </div>
+            </section>
+            break;
+
+        default:
+            @* Etkin olmayan bölümün ön izlemesi: burada ne olacağı; ne zaman açılacağını üstteki not söyler. *@
+            <section class="card mb-0">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-1">@L["Grants:File:Section:" + Model.Section]</h2>
+                    <p class="mb-0">@L["Grants:File:Preview:" + Model.Section]</p>
+                </div>
+            </section>
+            break;
+    }
+</div>

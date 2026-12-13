@@ -102,9 +102,9 @@ public class PlatformApplicationModule : AbpModule
             options.AddMaps<PlatformApplicationModule>();
 
             // CVE-2026-32933: AutoMapper iç içe nesne grafiğini derinlik sınırı olmadan eşler;
-            // yeterince derin grafik yığını taşırır ve süreç çöker (14.x'e yama yok). Bizde gerçek
-            // yüzey görev ağacı: TaskItem.SubTasks → TaskDto.SubTasks kullanıcı verisiyle derinleşir,
-            // görev oluşturmada derinlik sınırı yok (100 bin düzeyli zincir süreci çökertti, ölçüldü).
+            // yeterince derin grafik yığını taşırır ve süreç çöker (14.x'e yama yok). Gerçek yüzey olan
+            // görev ağacı (TaskItem.SubTasks → TaskDto.SubTasks) artık Mapperly'de ve kendi sınırını
+            // taşıyor (TaskItemToTaskDtoMapper.MaxDepth); buradaki sınır kalan AutoMapper eşlemeleri için.
             // Sınırı olmayan her eşlemeye 64 konur: ABP >= 10.2'nin DefaultMaxDepth'i ile aynı,
             // ona çıkınca bu blok silinir. AutoMapperMaxDepth_Tests korur; bkz. Directory.Build.props.
             options.Configurators.Add(context =>

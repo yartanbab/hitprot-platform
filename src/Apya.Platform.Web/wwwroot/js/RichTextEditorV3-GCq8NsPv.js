@@ -1,4 +1,4 @@
-import { r as u, j as i } from "./react-vendor-D7YDiBbi.js";
+import { r as u, j as s } from "./react-vendor-D7YDiBbi.js";
 import { R, T as v, P as N, C } from "./ui-vendor-UYevF8mE.js";
 const d = {
   0: { label: "İptal", icon: "fa-ban", bg: "bg-neutral-subtle", fg: "text-text-secondary", dot: "bg-neutral-400" },
@@ -21,7 +21,7 @@ const d = {
   dark: "bg-neutral-400"
 };
 function q(e) {
-  return e != null && e.length ? e.slice().sort((t, n) => t.order - n.order).map((t) => ({
+  return e != null && e.length ? e.slice().sort((t, r) => t.order - r.order).map((t) => ({
     key: t.id,
     status: t.statusValue ?? 2,
     boardColumnId: t.isSystem ? null : t.id,
@@ -35,8 +35,8 @@ function q(e) {
     dot: d[t].dot
   }));
 }
-function J(e, t, n) {
-  return t === 0 ? null : n && e.find((a) => a.boardColumnId === n) || e.find((a) => !a.boardColumnId && a.status === t) || null;
+function J(e, t, r) {
+  return t === 0 ? null : r && e.find((a) => a.boardColumnId === r) || e.find((a) => !a.boardColumnId && a.status === t) || null;
 }
 const X = (e) => h[e] ?? h[2];
 function Z(e) {
@@ -47,12 +47,19 @@ function Z(e) {
 function tt(e) {
   return e ? "var(--apya-brand-500)" : "var(--apya-neutral-500)";
 }
-function et(e, t = /* @__PURE__ */ new Date(), n = null) {
-  if (!e || n === 4 || n === 0) return { tone: "text-text-tertiary", hint: "" };
+function et(e, t = []) {
+  const r = t.length, a = t.filter((i) => i.isDone).length, o = e === 4;
+  return {
+    percent: o ? 100 : r ? Math.round(a / r * 100) : 0,
+    note: o && !r ? d[4].label : `${a}/${r} madde`
+  };
+}
+function rt(e, t = /* @__PURE__ */ new Date(), r = null) {
+  if (!e || r === 4 || r === 0) return { tone: "text-text-tertiary", hint: "" };
   const a = new Date(e);
   if (Number.isNaN(a.getTime())) return { tone: "text-text-tertiary", hint: "" };
-  const s = Math.ceil((a.setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
-  return s < 0 ? { tone: "text-negative", hint: `${Math.abs(s)} gün gecikti` } : s === 0 ? { tone: "text-warning", hint: "Bugün" } : s <= 3 ? { tone: "text-warning", hint: `${s} gün kaldı` } : { tone: "text-text-tertiary", hint: `${s} gün kaldı` };
+  const o = Math.ceil((a.setHours(0, 0, 0, 0) - new Date(t).setHours(0, 0, 0, 0)) / 864e5);
+  return o < 0 ? { tone: "text-negative", hint: `${Math.abs(o)} gün gecikti` } : o === 0 ? { tone: "text-warning", hint: "Bugün" } : o <= 3 ? { tone: "text-warning", hint: `${o} gün kaldı` } : { tone: "text-text-tertiary", hint: `${o} gün kaldı` };
 }
 function H(e) {
   return (e == null ? void 0 : e.closest('[role="dialog"]')) ?? void 0;
@@ -145,31 +152,31 @@ const P = /* @__PURE__ */ new Set([
 ]), U = /^(https?:|mailto:|tel:|#|\/(?!\/))/i, _ = /^(https?:|data:image\/(png|jpe?g|gif|webp);base64,|\/(?!\/))/i;
 function F(e) {
   return String(e).split(";").map((t) => t.trim()).filter(Boolean).filter((t) => {
-    const n = t.indexOf(":");
-    if (n < 0) return !1;
-    const a = t.slice(0, n).trim().toLowerCase(), s = t.slice(n + 1).toLowerCase();
-    return j.has(a) && !/url\(|expression|javascript:|@import/.test(s);
+    const r = t.indexOf(":");
+    if (r < 0) return !1;
+    const a = t.slice(0, r).trim().toLowerCase(), o = t.slice(r + 1).toLowerCase();
+    return j.has(a) && !/url\(|expression|javascript:|@import/.test(o);
   }).join("; ");
 }
 function K(e) {
   const t = /* @__PURE__ */ new Set([...y["*"], ...y[e.tagName] || []]);
-  for (const n of [...e.attributes]) {
-    const a = n.name.toLowerCase(), s = n.value.trim();
+  for (const r of [...e.attributes]) {
+    const a = r.name.toLowerCase(), o = r.value.trim();
     if (!t.has(a) || a.startsWith("on")) {
-      e.removeAttribute(n.name);
+      e.removeAttribute(r.name);
       continue;
     }
-    if (a === "href" && !U.test(s)) {
-      e.removeAttribute(n.name);
+    if (a === "href" && !U.test(o)) {
+      e.removeAttribute(r.name);
       continue;
     }
-    if (a === "src" && !_.test(s)) {
-      e.removeAttribute(n.name);
+    if (a === "src" && !_.test(o)) {
+      e.removeAttribute(r.name);
       continue;
     }
     if (a === "style") {
-      const l = F(s);
-      l ? e.setAttribute("style", l) : e.removeAttribute("style");
+      const i = F(o);
+      i ? e.setAttribute("style", i) : e.removeAttribute("style");
     }
   }
   e.tagName === "A" && e.getAttribute("target") && (e.setAttribute("target", "_blank"), e.setAttribute("rel", "noopener noreferrer"));
@@ -182,12 +189,12 @@ function E(e) {
     }
     if (t.nodeType !== 1)
       continue;
-    const n = t.tagName.toUpperCase();
-    if (P.has(n)) {
+    const r = t.tagName.toUpperCase();
+    if (P.has(r)) {
       t.remove();
       continue;
     }
-    if (E(t), !D.has(n)) {
+    if (E(t), !D.has(r)) {
       t.replaceWith(...t.childNodes);
       continue;
     }
@@ -220,29 +227,29 @@ const G = [
 function z(e) {
   return e ? /<[a-z][\s\S]*>/i.test(e) ? $(e) : `<p>${e.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/\n/g, "<br>")}</p>` : "";
 }
-function rt({ value: e, onChange: t, placeholder: n, readOnly: a = !1, ariaLabel: s = "Görev açıklaması" }) {
-  const l = u.useRef(null), A = u.useRef(z(e)), [S, g] = u.useState(!1), [b, p] = u.useState("https://"), m = u.useRef(null), f = (r, o) => {
+function nt({ value: e, onChange: t, placeholder: r, readOnly: a = !1, ariaLabel: o = "Görev açıklaması" }) {
+  const i = u.useRef(null), A = u.useRef(z(e)), [S, g] = u.useState(!1), [b, p] = u.useState("https://"), m = u.useRef(null), f = (n, l) => {
     var c, T;
-    (c = l.current) == null || c.focus();
+    (c = i.current) == null || c.focus();
     try {
-      document.execCommand(r, !1, o);
+      document.execCommand(n, !1, l);
     } catch {
     }
-    t == null || t(((T = l.current) == null ? void 0 : T.innerHTML) ?? "");
+    t == null || t(((T = i.current) == null ? void 0 : T.innerHTML) ?? "");
   }, k = () => {
-    const r = window.getSelection();
-    m.current = r && r.rangeCount ? r.getRangeAt(0).cloneRange() : null;
+    const n = window.getSelection();
+    m.current = n && n.rangeCount ? n.getRangeAt(0).cloneRange() : null;
   }, w = () => {
-    const r = m.current;
-    if (!r) return;
-    const o = window.getSelection();
-    o.removeAllRanges(), o.addRange(r);
+    const n = m.current;
+    if (!n) return;
+    const l = window.getSelection();
+    l.removeAllRanges(), l.addRange(n);
   }, x = () => {
-    var o;
-    const r = b.trim();
-    g(!1), !(!r || r === "https://") && ((o = l.current) == null || o.focus(), w(), f("createLink", r), p("https://"));
-  }, L = (r) => {
-    switch (r.cmd) {
+    var l;
+    const n = b.trim();
+    g(!1), !(!n || n === "https://") && ((l = i.current) == null || l.focus(), w(), f("createLink", n), p("https://"));
+  }, L = (n) => {
+    switch (n.cmd) {
       case "link":
         k();
         return;
@@ -250,36 +257,36 @@ function rt({ value: e, onChange: t, placeholder: n, readOnly: a = !1, ariaLabel
         f("insertHTML", V);
         return;
       default:
-        f(r.cmd, r.arg);
+        f(n.cmd, n.arg);
     }
   }, O = "flex shrink-0 items-center justify-center h-7 w-7 rounded-[7px] border-0 bg-transparent text-text-secondary cursor-pointer hover:bg-surface-base hover:text-primary hover:shadow-xs";
-  return /* @__PURE__ */ i.jsxs("div", { className: "rounded-[14px] border border-default bg-surface-base overflow-hidden shadow-xs", children: [
-    !a && /* @__PURE__ */ i.jsx("div", { className: "flex items-center gap-0.5 px-2 py-1.5 border-b border-subtle bg-neutral-subtle overflow-x-auto custom-scrollbar", children: G.map((r) => {
-      const o = /* @__PURE__ */ i.jsx(
+  return /* @__PURE__ */ s.jsxs("div", { className: "rounded-[14px] border border-default bg-surface-base overflow-hidden shadow-xs", children: [
+    !a && /* @__PURE__ */ s.jsx("div", { className: "flex items-center gap-0.5 px-2 py-1.5 border-b border-subtle bg-neutral-subtle overflow-x-auto custom-scrollbar", children: G.map((n) => {
+      const l = /* @__PURE__ */ s.jsx(
         "button",
         {
           type: "button",
-          title: r.title,
+          title: n.title,
           onMouseDown: (c) => {
-            c.preventDefault(), L(r);
+            c.preventDefault(), L(n);
           },
-          className: `${O} ${r.gap ? "ml-1.5" : ""}`,
-          children: /* @__PURE__ */ i.jsx("i", { className: `fa-${r.regular ? "regular" : "solid"} ${r.icon} text-[12px]` })
+          className: `${O} ${n.gap ? "ml-1.5" : ""}`,
+          children: /* @__PURE__ */ s.jsx("i", { className: `fa-${n.regular ? "regular" : "solid"} ${n.icon} text-[12px]` })
         },
-        r.cmd + r.icon
+        n.cmd + n.icon
       );
-      return r.cmd !== "link" ? o : /* @__PURE__ */ i.jsxs(R, { modal: !0, open: S, onOpenChange: g, children: [
-        /* @__PURE__ */ i.jsx(v, { asChild: !0, children: o }),
-        /* @__PURE__ */ i.jsx(N, { container: H(l.current), children: /* @__PURE__ */ i.jsxs(
+      return n.cmd !== "link" ? l : /* @__PURE__ */ s.jsxs(R, { modal: !0, open: S, onOpenChange: g, children: [
+        /* @__PURE__ */ s.jsx(v, { asChild: !0, children: l }),
+        /* @__PURE__ */ s.jsx(N, { container: H(i.current), children: /* @__PURE__ */ s.jsxs(
           C,
           {
             sideOffset: 6,
             align: "start",
             className: "z-popover w-[290px] rounded-[13px] border border-default bg-surface-elevated p-3 shadow-float animate-fade-in-fast",
             children: [
-              /* @__PURE__ */ i.jsx("div", { className: "text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary mb-2", children: "Bağlantı adresi" }),
-              /* @__PURE__ */ i.jsxs("div", { className: "flex gap-2", children: [
-                /* @__PURE__ */ i.jsx(
+              /* @__PURE__ */ s.jsx("div", { className: "text-[10px] font-bold uppercase tracking-[.08em] text-text-tertiary mb-2", children: "Bağlantı adresi" }),
+              /* @__PURE__ */ s.jsxs("div", { className: "flex gap-2", children: [
+                /* @__PURE__ */ s.jsx(
                   "input",
                   {
                     autoFocus: !0,
@@ -292,7 +299,7 @@ function rt({ value: e, onChange: t, placeholder: n, readOnly: a = !1, ariaLabel
                     className: "flex-1 min-w-0 h-[34px] px-3 rounded-[9px] border border-default bg-neutral-subtle text-text-primary text-[12.5px] focus:border-focus focus:bg-surface-base focus:shadow-focus focus:outline-none"
                   }
                 ),
-                /* @__PURE__ */ i.jsx(
+                /* @__PURE__ */ s.jsx(
                   "button",
                   {
                     type: "button",
@@ -307,18 +314,18 @@ function rt({ value: e, onChange: t, placeholder: n, readOnly: a = !1, ariaLabel
         ) })
       ] }, "link");
     }) }),
-    /* @__PURE__ */ i.jsx(
+    /* @__PURE__ */ s.jsx(
       "div",
       {
-        ref: l,
+        ref: i,
         contentEditable: !a,
         suppressContentEditableWarning: !0,
         role: "textbox",
         "aria-multiline": "true",
         "aria-readonly": a || void 0,
-        "aria-label": s,
-        "data-ph": a ? "Açıklama eklenmemiş." : n ?? "Bu görevin detayları nelerdir?",
-        onInput: (r) => t == null ? void 0 : t(r.currentTarget.innerHTML),
+        "aria-label": o,
+        "data-ph": a ? "Açıklama eklenmemiş." : r ?? "Bu görevin detayları nelerdir?",
+        onInput: (n) => t == null ? void 0 : t(n.currentTarget.innerHTML),
         className: "apya-rte-surface min-h-[150px] p-4 text-[13.5px] leading-[1.7] text-text-primary bg-surface-base focus:outline-none",
         dangerouslySetInnerHTML: { __html: A.current }
       }
@@ -327,16 +334,17 @@ function rt({ value: e, onChange: t, placeholder: n, readOnly: a = !1, ariaLabel
 }
 export {
   h as P,
-  rt as R,
+  nt as R,
   d as S,
   tt as a,
   I as b,
   H as c,
-  et as d,
+  rt as d,
   q as e,
   J as f,
   Q as g,
   Z as i,
   X as p,
-  M as s
+  M as s,
+  et as t
 };

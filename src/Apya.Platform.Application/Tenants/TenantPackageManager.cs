@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Features;
 using Apya.Platform.Permissions;
+using Apya.Platform.Settings;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
@@ -14,6 +15,7 @@ using Volo.Abp.Identity;
 using Volo.Abp.Linq;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.PermissionManagement;
+using Volo.Abp.SettingManagement;
 
 namespace Apya.Platform.Tenants;
 
@@ -35,6 +37,7 @@ public class TenantPackageManager : ITransientDependency
     private readonly ICurrentTenant _currentTenant;
     private readonly IPermissionDataSeeder _permissionDataSeeder;
     private readonly IIdentityRoleRepository _roleRepository;
+    private readonly ISettingManager _settingManager;
 
     public TenantPackageManager(
         IFeatureManager featureManager,
@@ -46,7 +49,8 @@ public class TenantPackageManager : ITransientDependency
         IFeatureChecker featureChecker,
         ICurrentTenant currentTenant,
         IPermissionDataSeeder permissionDataSeeder,
-        IIdentityRoleRepository roleRepository)
+        IIdentityRoleRepository roleRepository,
+        ISettingManager settingManager)
     {
         _featureManager = featureManager;
         _packageRepository = packageRepository;
@@ -58,6 +62,7 @@ public class TenantPackageManager : ITransientDependency
         _currentTenant = currentTenant;
         _permissionDataSeeder = permissionDataSeeder;
         _roleRepository = roleRepository;
+        _settingManager = settingManager;
     }
 
     public async Task ApplyPackageAsync(Guid tenantId, PackageCode packageCode)
@@ -265,9 +270,19 @@ public class TenantPackageManager : ITransientDependency
     /// <para>Telafi bilerek DAR: yalnız <see cref="LateAddedPermissions"/> listesindeki adlar ve
     /// yalnız SATIRI HİÇ OLMAYAN feature'lar işlenir. Kör bir "eksikleri tamamla" taraması
     /// host'un ekrandan bilinçli olarak kaldırdığı izinleri de geri getirirdi.</para>
+    ///
+    /// <para>🔴 Her izin BİR KEZ taşınır (<see cref="PlatformSettings.Backfills.PackageLateAddedPermissions"/>).
+    /// Bu metot yalnız yayında değil, paket ekranı her açıldığında da koşar; işaret olmadan host'un
+    /// kaldırdığı geç eklenen izin ekran yenilenince geri geliyordu.</para>
     /// </summary>
     private async Task BackfillLateAdditionsAsync(IEnumerable<PlatformPackage> packages)
     {
+        var carried = (await _settingManager.GetOrNullGlobalAsync(PlatformSettings.Backfills.PackageLateAddedPermissions)
+                       ?? string.Empty)
+            .Split(',', StringSplitOptions.RemoveEmptyEntries)
+            .ToHashSet(StringComparer.Ordinal);
+        var pending = LateAddedPermissions.Where(name => !carried.Contains(name)).ToList();
+
         foreach (var pkg in packages)
         {
             var changed = false;
@@ -283,7 +298,7 @@ public class TenantPackageManager : ITransientDependency
 
             // 2) Sonradan tanımlanan izinler — paketin varsayılanı içeriyorsa tavana eklenir.
             var havePermissions = pkg.ToPermissionNames().ToHashSet(StringComparer.Ordinal);
-            var missing = LateAddedPermissions
+            var missing = pending
                 .Where(name => !havePermissions.Contains(name)
                                && PackagePermissionDefaults.IsIncluded(pkg.Code, name))
                 .ToList();
@@ -299,12 +314,19 @@ public class TenantPackageManager : ITransientDependency
             await _packageRepository.UpdateAsync(pkg, autoSave: true);
             await _ceilingStore.InvalidatePackageAsync(pkg.Code);
         }
+
+        // Yeni kurulumda da yazılır: ilk tohum bu izinleri zaten içerir.
+        if (pending.Any())
+        {
+            await _settingManager.SetGlobalAsync(
+                PlatformSettings.Backfills.PackageLateAddedPermissions, string.Join(',', LateAddedPermissions));
+        }
     }
 
     /// <summary>
     /// İlk paket tohumundan SONRA tanımlanan izinler. Sürüm sürüm büyür; bir ad buraya
     /// eklendiğinde <see cref="BackfillLateAdditionsAsync"/> onu mevcut paketlerin tavanına
-    /// taşır. Buraya yazılmayan yeni izin, kurulu sistemlerde hiçbir tenant'ta açılamaz.
+    /// BİR KEZ taşır. Buraya yazılmayan yeni izin, kurulu sistemlerde hiçbir tenant'ta açılamaz.
     /// </summary>
     internal static readonly string[] LateAddedPermissions =
     {

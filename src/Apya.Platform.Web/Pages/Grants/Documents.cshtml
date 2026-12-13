@@ -9,6 +9,7 @@
 
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
     <abp-style src="/Pages/Grants/Tenant.css" />
     <abp-style src="/Pages/Grants/Docs.css" />
 }
@@ -16,10 +17,13 @@
 @section scripts {
     @* Durum rozetlerinin tek kaynağı — sayfa JS'i apyaGrantStatus olarak okur. *@
     <partial name="_StatusMap" />
+    <abp-script src="/Pages/Grants/GrantFileHeader.js" />
     <abp-script src="/Pages/Grants/Documents.js" />
 }
 
 <div data-page-description="@L["Grants:Documents:Description"]" class="apya-page apya-grant-scope" data-application-id="@Model.Id">
+
+    <partial name="_GrantFileHeader" model="new Apya.Platform.Web.Pages.Grants.GrantFileHeaderViewModel(Model.Id, null, Apya.Platform.Grants.GrantFileSection.Belgeler)" />
 
     @* ---------- Beşli sayaç (tasarım 2b) ---------- *@
     <div class="apya-doc-kpis">
