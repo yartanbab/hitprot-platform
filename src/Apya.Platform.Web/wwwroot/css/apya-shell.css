@@ -9336,3 +9336,134 @@ tr.apya-budget-parent > td { background-color: var(--bs-tertiary-bg); }
 /* Menü satır sınıfları display:flex veriyor; [hidden]'ın display:none'ını açıkça geri al. */
 [data-act="install-app"][hidden],
 #mobile-user-menu-group .apya-mshell-row--install[hidden] { display: none; }
+
+/* ── Apya Asistan paneli (apya-assistant.js) ─────────────────────────────
+   Kipsiz: arka plan örtülmez, Bootstrap pencerelerinin altında kalır. */
+.lpx-topbar-content > .apya-asst-trigger { order: 93; }
+.apya-asst-trigger {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: var(--apya-radius-lg);
+    background: transparent;
+}
+.apya-asst-trigger:hover,
+.apya-asst-trigger[aria-expanded="true"] { background: var(--apya-surface-hover); }
+.apya-asst-trigger:focus-visible { outline: none; box-shadow: var(--apya-shadow-focus); }
+
+.apya-asst {
+    position: fixed;
+    inset: 0 0 0 auto;
+    z-index: calc(var(--apya-z-modal-backdrop) - 1);
+    width: min(400px, 100vw);
+    display: flex;
+    flex-direction: column;
+    background: var(--apya-surface-base);
+    border-left: 1px solid var(--apya-border-default);
+    box-shadow: var(--apya-shadow-lg);
+    color: var(--apya-text-primary);
+    font-size: var(--apya-fs-md);
+    line-height: 1.5;
+    animation: apyaSlide var(--apya-motion-slow) var(--apya-easing-standard) both;
+}
+.apya-asst[hidden] { display: none; }
+.apya-asst p { margin: 0; }
+.apya-asst-head {
+    flex: none;
+    display: flex;
+    align-items: center;
+    gap: var(--apya-space-2);
+    padding: var(--apya-space-3) var(--apya-space-3) var(--apya-space-3) var(--apya-space-5);
+    border-bottom: 1px solid var(--apya-border-default);
+}
+.apya-asst-head h2 {
+    flex: 1 1 auto;
+    margin: 0;
+    font-size: var(--apya-fs-lg);
+    font-weight: var(--apya-weight-semibold);
+    outline: none;
+}
+.apya-asst-icon {
+    flex: none;
+    width: 34px;
+    height: 34px;
+    border: 0;
+    border-radius: var(--apya-radius-lg);
+    background: transparent;
+    color: var(--apya-text-secondary);
+}
+.apya-asst-icon:hover { background: var(--apya-surface-hover); color: var(--apya-text-primary); }
+.apya-asst-icon:focus-visible,
+.apya-asst-option:focus-visible { outline: none; box-shadow: var(--apya-shadow-focus); }
+
+.apya-asst-log {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: var(--apya-space-5);
+}
+.apya-asst-log:focus-visible { outline: 2px solid var(--apya-accent-500); outline-offset: -2px; }
+.apya-asst-turn + .apya-asst-turn { margin-top: var(--apya-space-6); }
+/* Son cevap panelin üstünde başlayabilsin (betik turun başına kaydırır). */
+.apya-asst-turn:last-child { min-height: 100%; }
+.apya-asst-q {
+    width: fit-content;
+    max-width: 85%;
+    margin: 0 0 var(--apya-space-4) auto !important;
+    padding: var(--apya-space-2) var(--apya-space-3);
+    border-radius: var(--apya-radius-xl);
+    background: var(--apya-surface-sunken);
+    overflow-wrap: anywhere;
+}
+.apya-asst-a { display: flex; flex-direction: column; align-items: flex-start; gap: var(--apya-space-3); }
+.apya-asst-title { margin: 0; font-size: var(--apya-fs-lg); font-weight: var(--apya-weight-semibold); }
+.apya-asst-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--apya-space-2); }
+.apya-asst-sub { color: var(--apya-text-secondary); font-size: var(--apya-fs-sm); }
+.apya-asst-title + .apya-asst-steps { margin-top: calc(-1 * var(--apya-space-1)); }
+.apya-asst-options { display: grid; gap: var(--apya-space-2); width: 100%; }
+.apya-asst-option {
+    padding: var(--apya-space-2) var(--apya-space-3);
+    border: 1px solid var(--apya-border-default);
+    border-radius: var(--apya-radius-lg);
+    background: var(--apya-surface-base);
+    color: var(--apya-text-primary);
+    text-align: left;
+}
+.apya-asst-option:hover { background: var(--apya-surface-hover); border-color: var(--apya-border-strong); }
+.apya-asst-link { padding-inline: 0; text-align: left; }
+.apya-asst-note { color: var(--apya-text-secondary); font-size: var(--apya-fs-sm); }
+.apya-asst-records { list-style: none; margin: 0; padding: 0; width: 100%; }
+.apya-asst-records a { display: block; padding: var(--apya-space-2) 0; overflow-wrap: anywhere; }
+.apya-asst-records span { display: block; color: var(--apya-text-secondary); font-size: var(--apya-fs-sm); }
+
+.apya-asst-form {
+    flex: none;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: var(--apya-space-2);
+    padding: var(--apya-space-3) var(--apya-space-5) calc(var(--apya-space-3) + env(safe-area-inset-bottom, 0px));
+    border-top: 1px solid var(--apya-border-default);
+}
+.apya-asst-form .apya-asst-note { grid-column: 1 / -1; }
+/* Temanın alan zemini koyu temada açık kalıyor. */
+.apya-asst-form .form-control {
+    border: 1px solid var(--apya-border-strong) !important;
+    background: var(--apya-surface-base) !important;
+    color: var(--apya-text-primary) !important;
+}
+.apya-asst-form .form-control::placeholder { color: var(--apya-text-secondary); }
+
+@media (max-width: 767.98px), (pointer: coarse) {
+    .apya-asst-icon { width: 44px; height: 44px; }
+    .apya-asst-option, .apya-asst .btn { min-height: 44px; }
+    .apya-asst .btn { display: inline-flex; align-items: center; }
+    .apya-asst-form .form-control { font-size: 16px; } /* iOS 16px altında odaklanınca yakınlaştırır */
+}
+@media (max-width: 767.98px) {
+    .apya-asst { width: 100%; border-left: 0; padding-top: env(safe-area-inset-top, 0px); }
+}
+@media (prefers-reduced-motion: reduce) { .apya-asst { animation: none; } }

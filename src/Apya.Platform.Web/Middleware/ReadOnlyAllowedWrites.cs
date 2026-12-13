@@ -32,6 +32,7 @@ public static class ReadOnlyAllowedWrites
         "shell",               // sabitlemeler, pano görünümü
         "dashboard",           // Genel Bakış düzeni
         "macro-screen",        // Makro kullanım sayacı
+        "assistant",           // Apya Asistan: soru sorma (kayıt değiştirmez)
         "feedback",            // geri bildirim gönderme
         "consent",             // onay kaydı
         "telemetry",           // istemci hata kaydı

@@ -614,6 +614,7 @@ public class PlatformWebModule : AbpModule
                     bundle.AddFiles("/js/apya-modal-a11y.js"); // Bootstrap modalı: başlıkla adlandırma + kapanınca odak açan düğmeye (RSP-05)
                     bundle.AddFiles("/js/apya-hint.js"); // bilgi ipucu (ⓘ) — body'ye delege tooltip init
                     bundle.AddFiles("/js/apya-mark.js"); // APYA işareti SVG üreticisi (apya.mark) — Razor karşılığı <apya-mark>
+                    bundle.AddFiles("/js/apya-assistant.js"); // Apya Asistan paneli (apya.mark'tan SONRA)
                     // Veri-değişti köprüsü — Yeni Görev modalı ve görev konsolları yayınlar; modal AJAX ile yüklendiği için global.
                     bundle.AddFiles("/js/apya-data-changed.js");
                     // Yeni Görev modalı (hızlı giriş ayrıştırıcısı + meta çipleri). Modal AJAX ile
@@ -693,6 +694,7 @@ public class PlatformWebModule : AbpModule
             // Komut paleti tetikleyici EN SOLDA (sayfa başlığına en yakın), sonra
             // tema toggle, sonra bildirim zili → header ikon kümesi bu sırayla.
             options.Contributors.Add(new Apya.Platform.Web.Theme.CommandPaletteToggleToolbarContributor());
+            options.Contributors.Add(new Apya.Platform.Web.Theme.AssistantToggleToolbarContributor());
             options.Contributors.Add(new Apya.Platform.Web.Theme.ThemeToggleToolbarContributor());
             options.Contributors.Add(new Apya.Platform.Web.Theme.DensityToggleToolbarContributor());
             options.Contributors.Add(new Apya.Platform.Web.Theme.SidebarModeToolbarContributor());

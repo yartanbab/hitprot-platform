@@ -1,0 +1,110 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text.Json;
+using System.Threading.Tasks;
+using Shouldly;
+using Volo.Abp.Authorization.Permissions;
+using Xunit;
+
+namespace Apya.Platform.Assistant;
+
+/// <summary>
+/// Asistan kataloğunun derleyicinin görmediği bağları: adres, izin, metin ve ilgili soru anahtarları.
+/// Bir sayfa taşınınca asistan sessizce olmayan adrese yollamasın.
+/// </summary>
+public class AssistantCatalog_Tests : PlatformWebTestBase
+{
+    [Fact]
+    public void Anahtarlar_tekil_ve_ilgili_sorular_gercek()
+    {
+        AssistantCatalog.All.Select(q => q.Key).ShouldBeUnique();
+
+        foreach (var question in AssistantCatalog.All)
+        {
+            question.Related.ShouldNotBeEmpty(question.Key);
+            question.Related.ShouldNotContain(question.Key);
+            question.Related.ShouldAllBe(key => AssistantCatalog.Find(key) != null, question.Key);
+        }
+
+        AssistantCatalog.Starters.ShouldAllBe(key => AssistantCatalog.Find(key) != null);
+    }
+
+    [Fact]
+    public void Her_adresin_sayfasi_var()
+    {
+        var urls = AssistantCatalog.All.Select(q => q.Url).Concat(AssistantTopic.All.Select(t => t.Url)).Distinct();
+
+        urls.Where(url => !PageExists(url.Split('?')[0])).ShouldBeEmpty();
+    }
+
+    [Fact]
+    public void Her_konunun_sayfasi_tanimli()
+    {
+        // AssistantTopic.Of bulamazsa patlar: yeni konu sözlüğe girip tabloya girmezse "konu kartı" 500 verirdi.
+        foreach (var concept in Enum.GetValues<AssistantConcept>().Where(AssistantVocabulary.IsTopic))
+        {
+            AssistantTopic.All.ShouldContain(t => t.Concept == concept, concept.ToString());
+        }
+    }
+
+    [Fact]
+    public async Task Her_izin_tanimli()
+    {
+        var definitions = GetRequiredService<IPermissionDefinitionManager>();
+        var permissions = AssistantCatalog.All.Select(q => q.Permission)
+            .Concat(AssistantTopic.All.Select(t => t.Permission)).OfType<string>().Distinct();
+
+        foreach (var permission in permissions)
+        {
+            (await definitions.GetOrNullAsync(permission)).ShouldNotBeNull(permission);
+        }
+    }
+
+    [Theory]
+    [InlineData("tr")]
+    [InlineData("en")]
+    public void Her_sorunun_metni_var(string language)
+    {
+        var texts = Texts(language);
+        var keys = AssistantCatalog.All.SelectMany(q => new[] { q.TitleKey, q.AnswerKey, q.ActionKey })
+            .Concat(AssistantTopic.All.Select(t => t.TitleKey));
+
+        keys.Where(key => !texts.TryGetValue(key, out var text) || string.IsNullOrWhiteSpace(text)).ShouldBeEmpty();
+    }
+
+    /// <summary>Kataloğdan çıkan sorunun metni dosyada öksüz kalmasın.</summary>
+    [Fact]
+    public void Katalogda_olmayan_sorunun_metni_kalmaz()
+    {
+        var known = AssistantCatalog.All.SelectMany(q => new[] { q.TitleKey, q.AnswerKey, q.ActionKey }).ToHashSet();
+        string[] prefixes = { AssistantQuestion.TitlePrefix, AssistantQuestion.AnswerPrefix, AssistantQuestion.ActionPrefix };
+
+        Texts("tr").Keys.Where(k => prefixes.Any(p => k.StartsWith(p, StringComparison.Ordinal)) && !known.Contains(k)).ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData("/Grants/MyApplications", AssistantConcept.Application)]
+    [InlineData("/grants/detail", AssistantConcept.Grant)]
+    [InlineData("/Expenses/Capture", AssistantConcept.Receipt)]
+    [InlineData("/Expenses", AssistantConcept.Expense)]
+    [InlineData("/ExpensesReport", null)]
+    [InlineData("/", null)]
+    [InlineData(null, null)]
+    public void Sayfanin_konusu_en_uzun_yoldan_bulunur(string? page, AssistantConcept? expected)
+        => (AssistantTopic.OfPage(page)?.Concept).ShouldBe(expected);
+
+    private static Dictionary<string, string> Texts(string language)
+    {
+        var path = Path.Combine(WebSourceFiles.RepoRoot(), "src", "Apya.Platform.Domain.Shared", "Localization", "Platform", language + ".json");
+        using var doc = JsonDocument.Parse(File.ReadAllText(path));
+        return doc.RootElement.GetProperty("texts").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString() ?? "");
+    }
+
+    private static bool PageExists(string path)
+    {
+        var file = Path.Combine(WebSourceFiles.RepoRoot(), "src", "Apya.Platform.Web", "Pages", path.Trim('/').Replace('/', Path.DirectorySeparatorChar));
+        return File.Exists(file + ".cshtml") || File.Exists(Path.Combine(file, "Index.cshtml"));
+    }
+}

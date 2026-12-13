@@ -87,6 +87,7 @@ public class ReadOnlyAllowedWrites_Tests
     [Theory]
     [InlineData("/api/app/grant-interest/express", true)]
     [InlineData("/api/app/firm-data", true)]
+    [InlineData("/api/app/assistant/ask", true)]
     [InlineData("/api/app/firm-data-extraction/extract", false)]
     [InlineData("/CompanyProfile/Data", true)]
     [InlineData("/CompanyProfile/DataImport", false)]
