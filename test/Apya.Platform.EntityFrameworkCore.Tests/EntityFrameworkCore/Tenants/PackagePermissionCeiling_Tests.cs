@@ -80,7 +80,7 @@ public class PackagePermissionCeiling_Tests : PlatformEntityFrameworkCoreTestBas
 
             // Basic'te açık olanlar (Finance = true).
             basicNodes[PlatformPermissions.Incomes.Default].ShouldBeTrue();
-            basicNodes[PlatformPermissions.CashAccounts.Default].ShouldBeTrue();
+            basicNodes[PlatformPermissions.ExchangeRates.Default].ShouldBeTrue();
             basicNodes[PlatformPermissions.Projects.Default].ShouldBeTrue();
             basicNodes[PlatformPermissions.Tasks.Create].ShouldBeTrue();
 

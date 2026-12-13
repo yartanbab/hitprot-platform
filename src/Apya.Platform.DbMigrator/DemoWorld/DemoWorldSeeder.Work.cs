@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.ExchangeRates;
 using Apya.Platform.Projects;
 using Apya.Platform.Tasks;
@@ -24,7 +23,7 @@ public partial class DemoWorldSeeder
         ProjectCategory Category);
 
     // ============================================================
-    //  Kur, kasa, etiket
+    //  Kur, etiket
     // ============================================================
 
     private async Task SeedExchangeRatesAsync(Guid? tenantId)
@@ -39,31 +38,6 @@ public partial class DemoWorldSeeder
         }
 
         await Repo<ExchangeRate>().InsertManyAsync(rates, autoSave: true);
-    }
-
-    private async Task<Guid[]> SeedCashAccountsAsync(Guid? tenantId)
-    {
-        var accounts = new[]
-        {
-            new CashAccount(_guid.Create(), "Merkez Nakit Kasa", CashAccountType.Cash, "TRY", 450_000m, tenantId),
-            new CashAccount(_guid.Create(), "Ziraat Bankasi - Vadesiz TL", CashAccountType.Bank, "TRY", 3_200_000m, tenantId)
-            {
-                BankName = "Ziraat Bankasi",
-                Iban = "TR33 0001 0012 3456 7890 1234 56"
-            },
-            new CashAccount(_guid.Create(), "Garanti BBVA - USD Hesap", CashAccountType.Bank, "USD", 120_000m, tenantId)
-            {
-                BankName = "Garanti BBVA",
-                Iban = "TR91 0006 2000 1112 3456 7890 12"
-            },
-            new CashAccount(_guid.Create(), "Sirket Kredi Karti", CashAccountType.CreditCard, "TRY", 0m, tenantId)
-            {
-                BankName = "Yapi Kredi"
-            },
-        };
-
-        await Repo<CashAccount>().InsertManyAsync(accounts, autoSave: true);
-        return accounts.Select(a => a.Id).ToArray();
     }
 
     private async Task<Guid[]> SeedTagsAsync(Guid? tenantId)

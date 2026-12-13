@@ -5,13 +5,14 @@ import { api } from '../../lib/api/httpClient';
 describe('createExpense', () => {
     afterEach(() => vi.restoreAllMocks());
 
-    it('kasa seçilmediyse cashAccountId null gider — "" sunucuda Guid?\'e bağlanamaz', async () => {
+    it('eski çevrimdışı kuyruktaki kasa sunucuya gönderilmez (kasa Faz 6a\'da kalktı)', async () => {
         const post = vi.spyOn(api, 'post').mockResolvedValue({ id: 'g1' });
 
-        await createExpense({ vendor: 'Shell', amount: 250, currency: 'TRY', date: '2026-11-11', cashAccountId: '' });
+        await createExpense({ vendor: 'Shell', amount: 250, currency: 'TRY', date: '2026-11-11', cashAccountId: 'k1' });
 
         expect(post).toHaveBeenCalledWith('/api/app/expense',
-            expect.objectContaining({ title: 'Shell', cashAccountId: null }));
+            expect.objectContaining({ title: 'Shell' }));
+        expect(post.mock.calls[0][1]).not.toHaveProperty('cashAccountId');
     });
 });
 

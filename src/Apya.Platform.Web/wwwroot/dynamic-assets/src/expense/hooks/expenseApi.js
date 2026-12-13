@@ -54,9 +54,6 @@ export function createExpense(payload) {
         currency: payload.currency || 'TRY',
         expenseDate: payload.date,
         category: toCategory(payload.category),
-        /* Form kasa sormaz (2026-12-12); yalnız eski çevrimdışı kuyruktaki kayıtta dolu gelebilir.
-           Boş değer "" değil null gider — "" Guid?'e bağlanamaz. */
-        cashAccountId: payload.cashAccountId || null,
         projectId: payload.projectId || null,
         budgetLineId: payload.budgetLineId || null,
         description: payload.description || payload.note || null,

@@ -38,7 +38,6 @@ public class FxReconciliationRowDto
     public DateTime Date { get; set; }
     public bool IsInflow { get; set; }
     public string Title { get; set; } = string.Empty;
-    public string? CashAccountName { get; set; }
 
     public string Currency { get; set; } = "TRY";
     public decimal Amount { get; set; }

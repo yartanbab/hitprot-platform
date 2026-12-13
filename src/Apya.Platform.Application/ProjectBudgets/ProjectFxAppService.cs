@@ -2,7 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
 using Apya.Platform.Permissions;
@@ -27,20 +26,17 @@ public class ProjectFxAppService : ApplicationService, IProjectFxAppService
     private readonly IRepository<Project, Guid> _projectRepository;
     private readonly IRepository<Expense, Guid> _expenseRepository;
     private readonly IRepository<IncomeEntry, Guid> _incomeRepository;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepository;
     private readonly FxLedgerStamper _stamper;
 
     public ProjectFxAppService(
         IRepository<Project, Guid> projectRepository,
         IRepository<Expense, Guid> expenseRepository,
         IRepository<IncomeEntry, Guid> incomeRepository,
-        IRepository<CashAccount, Guid> cashAccountRepository,
         FxLedgerStamper stamper)
     {
         _projectRepository = projectRepository;
         _expenseRepository = expenseRepository;
         _incomeRepository = incomeRepository;
-        _cashAccountRepository = cashAccountRepository;
         _stamper = stamper;
     }
 
@@ -77,13 +73,6 @@ public class ProjectFxAppService : ApplicationService, IProjectFxAppService
         var expenses = await _expenseRepository.GetListAsync(x => x.ProjectId == projectId);
         var incomes = await _incomeRepository.GetListAsync(x => x.ProjectId == projectId);
 
-        var accountNames = new Dictionary<Guid, string>();
-        var accounts = await _cashAccountRepository.GetListAsync();
-        foreach (var a in accounts)
-        {
-            accountNames[a.Id] = $"{a.Name} ({a.Currency})";
-        }
-
         var dto = new ProjectFxBridgeDto
         {
             Policy = MapPolicy(project),
@@ -113,7 +102,6 @@ public class ProjectFxAppService : ApplicationService, IProjectFxAppService
             Date = x.IncomeDate,
             IsInflow = true,
             Title = x.Title,
-            CashAccountName = x.CashAccountId.HasValue ? accountNames.GetValueOrDefault(x.CashAccountId.Value) : null,
             Currency = x.Currency,
             Amount = x.Amount,
             BookAmount = x.BookAmount,
@@ -127,7 +115,6 @@ public class ProjectFxAppService : ApplicationService, IProjectFxAppService
             Date = x.ExpenseDate,
             IsInflow = false,
             Title = x.Title,
-            CashAccountName = x.CashAccountId.HasValue ? accountNames.GetValueOrDefault(x.CashAccountId.Value) : null,
             Currency = x.Currency,
             Amount = x.Amount,
             BookAmount = x.BookAmount,

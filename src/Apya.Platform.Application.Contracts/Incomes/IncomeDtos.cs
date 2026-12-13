@@ -12,8 +12,6 @@ public class IncomeEntryDto : FullAuditedEntityDto<Guid>
     public string Currency { get; set; } = "TRY";
     public DateTime IncomeDate { get; set; }
     public IncomeCategory Category { get; set; }
-    public Guid? CashAccountId { get; set; }
-    public string? CashAccountName { get; set; }
     public Guid? ProjectId { get; set; }
     public Guid? TaskId { get; set; }
     public Guid? BudgetLineId { get; set; }
@@ -47,7 +45,6 @@ public class CreateUpdateIncomeEntryDto
 
     public IncomeCategory Category { get; set; } = IncomeCategory.Other;
 
-    public Guid? CashAccountId { get; set; }
     public Guid? ProjectId { get; set; }
     public Guid? TaskId { get; set; }
 
@@ -67,7 +64,6 @@ public class GetIncomeEntriesInput : PagedAndSortedResultRequestDto
 {
     public string? Filter { get; set; }
     public IncomeCategory? Category { get; set; }
-    public Guid? CashAccountId { get; set; }
     public Guid? ProjectId { get; set; }
     public Guid? TaskId { get; set; }
     public Guid? CustomerId { get; set; }

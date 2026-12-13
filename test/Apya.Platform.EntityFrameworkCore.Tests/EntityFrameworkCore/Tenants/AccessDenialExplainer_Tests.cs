@@ -169,9 +169,9 @@ public class AccessDenialExplainer_Tests : PlatformEntityFrameworkCoreTestBase
         (await ExplainInTenantAsync(tenantId, PlatformPermissions.Projects.Default)).Reason
             .ShouldBe(AccessDenialReason.Unknown);
 
-        var mixed = await ExplainInTenantAsync(tenantId, PlatformPermissions.Projects.Default, PlatformPermissions.CashAccounts.Default);
+        var mixed = await ExplainInTenantAsync(tenantId, PlatformPermissions.Projects.Default, PlatformPermissions.ExchangeRates.Default);
         mixed.Reason.ShouldBe(AccessDenialReason.NotGranted);
-        mixed.PermissionName.ShouldBe(PlatformPermissions.CashAccounts.Default);
+        mixed.PermissionName.ShouldBe(PlatformPermissions.ExchangeRates.Default);
     }
 
     /// <summary>SIRA KİLİDİ: kiracıda state de kapalı olduğu halde sebep paket DEĞİL, taraf.</summary>
@@ -236,7 +236,7 @@ public class AccessDenialExplainer_Tests : PlatformEntityFrameworkCoreTestBase
         var names = new[]
         {
             PlatformPermissions.Projects.Default,
-            PlatformPermissions.CashAccounts.Default,
+            PlatformPermissions.ExchangeRates.Default,
             PlatformPermissions.Tasks.Default,
             PlatformPermissions.Tasks.Create,
             PlatformPermissions.Incomes.Default,

@@ -96,7 +96,7 @@ tr:hover .apya-row-actions,
        .btn-group içindekilere UYGULANMAZ: bitişik butonlarda büyüyen hit
        alanları çakışıp yanlış butona basılmasına yol açar. */
     /* .apya-row-actions bazı yerlerde SARMALAYICI (satır aksiyon grubu), bazı
-       yerlerde (CashAccounts/Index.js) doğrudan BUTONUN kendi class'ı — ikisi
+       yerlerde doğrudan BUTONUN kendi class'ı — ikisi
        de yakalanmalı. */
     .apya-row-actions .btn:not(.btn-group .btn),
     .btn.apya-row-actions:not(.btn-group .btn),
@@ -445,16 +445,6 @@ h1, h2, h3, h4, h5, h6 {
 .apya-dropzone.is-dragover {
     border-color: var(--apya-accent-500);
     background: var(--apya-accent-soft);
-}
-
-/* Seçilebilir hesap kartı (Kasa & Banka) — <button class="card apya-account-card">. */
-.apya-account-card {
-    cursor: pointer;
-    transition: border-color var(--apya-motion-fast) ease, box-shadow var(--apya-motion-fast) ease;
-}
-.apya-account-card.selected {
-    border: 1px solid var(--apya-accent-500) !important;
-    box-shadow: 0 0 0 1px var(--apya-accent-500) !important;
 }
 
 /* KPI kartı ikon kutusu — _KpiCard partial'ı kullanır. */
@@ -897,12 +887,10 @@ body.apya-command-palette-lock {
 /* ----------------------------------------------------------------------------
    13) MASTER-DETAIL — Razor tarafı ortak deseni (HANDOFF: "sol liste + sağ
    detay paneli"; seçili satır accent-soft + sol kenarlık). İlk kullanıcılar:
-   AiCenter/Prompts, AiCenter/Workflows. React tarafındaki karşılığı
-   customers.jsx (Tailwind ile aynı görsel dil).
+   AiCenter/Prompts, AiCenter/Workflows.
 /* ----------------------------------------------------------------------------
    11) MASTER-DETAIL — Razor tarafı ortak deseni ("sol liste + sağ detay
-   paneli"; seçili satır accent-soft + sol kenarlık). Kullanıcılar: Faturalar,
-   Kasa & Banka.
+   paneli"; seçili satır accent-soft + sol kenarlık). Kullanıcı: Faturalar.
    <992px: tek sütun — kök .apya-md'ye JS `has-selection` class'ı verir,
    liste ↔ detay geçişi buradaki media query ile çözülür.
    ---------------------------------------------------------------------------- */

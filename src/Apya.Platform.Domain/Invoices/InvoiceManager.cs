@@ -4,10 +4,8 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.CashMovements;
 using Apya.Platform.CustomerLedger;
-using Apya.Platform.ProjectBudgets;
 using Volo.Abp;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Domain.Services;
@@ -15,10 +13,10 @@ using Volo.Abp.Domain.Services;
 /// <summary>
 /// InvoiceManager — Fatura aggregate'i üzerindeki durum değiştiren işlemlerin TEK kapısı.
 /// <para>
-/// CreateAsync: Fatura + kalemleri oluşturur. Cari defterine (CustomerLedgerEntry) Faz 6a'dan
-/// (2026-12-04 kararı) beri YAZILMAZ; iptal ve ödeme geri almada eski kayıtlar yine temizlenir.
-/// RecordPaymentAsync: Ödemeyi kaydeder, kasa hareketini oluşturur,
-/// fatura durumunu (Sent/Paid) günceller.
+/// CreateAsync: Fatura + kalemleri oluşturur.
+/// RecordPaymentAsync: Ödemeyi kaydeder, fatura durumunu (Sent/Paid) günceller.
+/// Cari defterine (CustomerLedgerEntry) ve kasaya (CashMovement) Faz 6a'dan (2026-12-04 kararı)
+/// beri YAZILMAZ; iptal ve ödeme geri almada eski kayıtlar yine temizlenir.
 /// </para>
 /// <para>
 /// Bu sınıf domain service olarak tüm cross-aggregate koordinasyonu üstlenir;
@@ -29,24 +27,18 @@ public class InvoiceManager : DomainService
 {
     private readonly IRepository<Invoice, Guid> _invoiceRepository;
     private readonly IRepository<Payment, Guid> _paymentRepository;
-    private readonly IRepository<CashAccount, Guid> _cashAccountRepository;
     private readonly IRepository<CashMovement, Guid> _cashMovementRepository;
-    private readonly FxRateResolver _fxRateResolver;
     private readonly IRepository<CustomerLedgerEntry, Guid> _customerLedgerRepository;
 
     public InvoiceManager(
         IRepository<Invoice, Guid> invoiceRepository,
         IRepository<Payment, Guid> paymentRepository,
-        IRepository<CashAccount, Guid> cashAccountRepository,
         IRepository<CashMovement, Guid> cashMovementRepository,
-        FxRateResolver fxRateResolver,
         IRepository<CustomerLedgerEntry, Guid> customerLedgerRepository)
     {
         _invoiceRepository = invoiceRepository;
         _paymentRepository = paymentRepository;
-        _cashAccountRepository = cashAccountRepository;
         _cashMovementRepository = cashMovementRepository;
-        _fxRateResolver = fxRateResolver;
         _customerLedgerRepository = customerLedgerRepository;
     }
 
@@ -101,8 +93,7 @@ public class InvoiceManager : DomainService
     /// <summary>
     /// Faturayı baştan yazar: başlık, kalemler, not ve bütçe kalemi. Faz 6a öncesinden kalan
     /// cari tahakkuku (CustomerLedgerEntry) artık hizalanmaz, olduğu gibi kalır. Ödeme alınmış faturada
-    /// durum (Gönderildi/Ödendi) yeni tutara göre ödemelerden yeniden hesaplanır; kasa hareketleri
-    /// gerçekten el değiştiren parayı gösterdiği için değişmez.
+    /// durum (Gönderildi/Ödendi) yeni tutara göre ödemelerden yeniden hesaplanır.
     /// </summary>
     public async Task<Invoice> UpdateAsync(
         Guid invoiceId,
@@ -143,7 +134,7 @@ public class InvoiceManager : DomainService
     }
 
     /// <summary>
-    /// Fatura için ödeme kaydeder. İlgili kasa hareketini oluşturur.
+    /// Fatura için ödeme kaydeder.
     /// Fatura durumu toplam ödemeye göre güncellenir (Sent → Paid).
     /// <para>
     /// ARCH-009: Idempotent. Boş olmayan <paramref name="reference"/> ile retry geldiğinde
@@ -158,11 +149,10 @@ public class InvoiceManager : DomainService
         decimal amount,
         string paymentMethod,
         string reference,
-        Guid? cashAccountId,
         DateTime? paymentDate = null)
     {
-        // S03: tarih eskiden hep Clock.Now'dı — geçmiş tarihli tahsilat bugüne yazılıyor, kasa
-        // hareketi ve kur da yanlış güne düşüyordu. Boş gelirse (eski çağıranlar) yine "şimdi".
+        // S03: tarih eskiden hep Clock.Now'dı — geçmiş tarihli tahsilat bugüne yazılıyordu.
+        // Boş gelirse (eski çağıranlar) yine "şimdi".
         if (paymentDate.HasValue && paymentDate.Value.Date > Clock.Now.Date)
         {
             throw new BusinessException(PlatformDomainErrorCodes.PaymentDateInFuture);
@@ -178,18 +168,16 @@ public class InvoiceManager : DomainService
 
         var invoice = await _invoiceRepository.GetAsync(invoiceId);
         await EnsureProjectOpenAsync(invoice.ProjectId); // Faz 3
-        var isSales = invoice.Direction == InvoiceDirection.Sales;
 
-        // İptal faturada UpdateStatus sessizce dönüyordu ama ödeme, kasa ve cari kaydı yine yazılıyordu.
+        // İptal faturada UpdateStatus sessizce dönüyordu ama ödeme yine yazılıyordu.
         if (invoice.Status == InvoiceStatus.Cancelled)
         {
             throw new BusinessException(PlatformDomainErrorCodes.InvoiceNotEditable)
                 .WithData("Status", invoice.Status);
         }
 
-        // Idempotency pre-check. Original successful call'un side-effect'leri (CashMovement,
-        // CustomerLedgerEntry, Invoice.Status) zaten persist edilmiş — sessizce return ile
-        // caller'a aynı sonucu sunuyoruz. Boş reference = manuel giriş, idempotency dışı.
+        // Idempotency pre-check. Original successful call'un side-effect'i (Invoice.Status) zaten persist
+        // edilmiş — sessizce return ile caller'a aynı sonucu sunuyoruz. Boş reference = manuel giriş, idempotency dışı.
         // (GetListAsync kullanılır çünkü FirstOrDefaultAsync(predicate) bir extension method
         //  ve unit testlerde mock edilemiyor. Unique index sayesinde en fazla 1 row döner.)
         if (!string.IsNullOrWhiteSpace(reference))
@@ -204,16 +192,9 @@ public class InvoiceManager : DomainService
 
         var payment = new Payment(GuidGenerator.Create(), invoiceId, amount, paymentDate ?? Clock.Now, paymentMethod)
         {
-            ReferenceNumber = reference,
-            CashAccountId = cashAccountId
+            ReferenceNumber = reference
         };
         await _paymentRepository.InsertAsync(payment, autoSave: true);
-
-        // APYA-136: Kasa hareketi
-        if (cashAccountId.HasValue && amount > 0)
-        {
-            await CreateCashMovementAsync(invoice, payment, cashAccountId.Value, amount, isSales);
-        }
 
         var payments = await _paymentRepository.GetListAsync(p => p.InvoiceId == invoiceId);
         invoice.UpdateStatus(payments.Sum(p => p.Amount));
@@ -222,8 +203,8 @@ public class InvoiceManager : DomainService
 
     /// <summary>
     /// Faturayı iptal eder. Ödemesi olan fatura iptal edilemez: önce ödemeler
-    /// <see cref="ReversePaymentAsync"/> ile geri alınır (kasa ve cari kayıtları ödemeyle birlikte
-    /// gitsin diye). Faturanın cari tahakkuku silinir.
+    /// <see cref="ReversePaymentAsync"/> ile geri alınır (eski kasa ve cari kayıtları ödemeyle
+    /// birlikte gitsin diye). Faturanın cari tahakkuku silinir.
     /// </summary>
     public async Task<Invoice> CancelAsync(Guid invoiceId, string reason)
     {
@@ -246,8 +227,8 @@ public class InvoiceManager : DomainService
     }
 
     /// <summary>
-    /// Yanlış girilen ödemeyi geri alır: ödeme, onun kasa hareketi ve cari kaydı birlikte
-    /// (yumuşak) silinir — gider silmedeki kuralla aynı; kimin/ne zaman sildiği denetim
+    /// Yanlış girilen ödemeyi geri alır: ödeme, varsa Faz 6a öncesinden kalan kasa hareketi
+    /// ve cari kaydı birlikte (yumuşak) silinir — gider silmedeki kuralla aynı; kimin/ne zaman sildiği denetim
     /// alanlarında kalır. Fatura durumu kalan ödemelerden yeniden hesaplanır.
     /// <para>
     /// 🔑 Tekil indeks (TenantId, InvoiceId, ReferenceNumber) silinmiş satırları da sayar; referans
@@ -282,38 +263,6 @@ public class InvoiceManager : DomainService
     }
 
     // ======================== Private Helpers ========================
-
-    private async Task CreateCashMovementAsync(
-        Invoice invoice,
-        Payment payment,
-        Guid cashAccountId,
-        decimal amount,
-        bool isSales)
-    {
-        var cash = await _cashAccountRepository.GetAsync(cashAccountId);
-
-        decimal? rate = null;
-        if (!string.Equals(invoice.Currency.Trim(), cash.Currency.Trim(), StringComparison.OrdinalIgnoreCase))
-        {
-            // FIN-03: kur, gider/gelir kasa yoluyla AYNI kapıdan çözülür — ödeme gününe kadarki
-            // en güncel kur, yoksa ters yönde girilmiş kur. Eskiden tarihe bakılmıyor ve ters
-            // kur aranmıyordu.
-            rate = await _fxRateResolver.ResolveByDateAsync(invoice.Currency, cash.Currency, payment.PaymentDate);
-        }
-
-        var cashAmount = PaymentCashConverter.ToCashCurrency(amount, invoice.Currency, cash.Currency, rate);
-
-        await _cashMovementRepository.InsertAsync(new CashMovement(
-            GuidGenerator.Create(),
-            cashAccountId,
-            isSales ? CashMovementDirection.In : CashMovementDirection.Out,
-            cashAmount,
-            payment.PaymentDate,
-            (isSales ? "Fatura tahsilatı: " : "Tedarikçi ödemesi: ") + invoice.InvoiceNumber,
-            CashMovementSource.Invoice,
-            payment.Id,
-            CurrentTenant.Id), autoSave: true);
-    }
 
     private Task EnsureProjectOpenAsync(Guid projectId)
         => LazyServiceProvider.LazyGetRequiredService<Apya.Platform.Projects.ProjectManager>().EnsureOpenAsync(projectId);

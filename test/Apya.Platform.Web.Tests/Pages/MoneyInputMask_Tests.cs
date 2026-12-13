@@ -25,7 +25,6 @@ public class MoneyInputMask_Tests : PlatformWebTestBase
     [Theory]
     [InlineData("/Expenses/CreateModal", "Expense.Amount")]
     [InlineData("/Incomes/CreateModal", "Income.Amount")]
-    [InlineData("/CashMovements/CreateModal", "Movement.Amount")]
     [InlineData("/Grants/CreateModal", "Grant.MaxAmount")]
     public async Task Tutar_alani_maskeye_baglanir(string url, string fieldName)
     {

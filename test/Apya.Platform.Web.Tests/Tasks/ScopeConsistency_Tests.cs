@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.ProjectBudgets;
 using Apya.Platform.Projects;
@@ -34,12 +33,12 @@ public class ScopeConsistency_Tests : PlatformWebTestBase
         _budgetAppService = GetRequiredService<IProjectBudgetAppService>();
     }
 
-    private sealed record Seeded(Guid P1, Guid P2, Guid Task, Guid CashAccount);
+    private sealed record Seeded(Guid P1, Guid P2, Guid Task);
 
     private async Task<Seeded> SeedAsync(string code)
     {
         var p1 = Guid.NewGuid(); var p2 = Guid.NewGuid();
-        var taskId = Guid.NewGuid(); var cashId = Guid.NewGuid();
+        var taskId = Guid.NewGuid();
 
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         using (var uow = uowManager.Begin(requiresNew: true))
@@ -52,13 +51,10 @@ public class ScopeConsistency_Tests : PlatformWebTestBase
             await tasks.InsertAsync(
                 new TaskItem(taskId, "Kapsam görevi", projectId: p1, startDate: DateTime.Today), autoSave: true);
 
-            var accounts = GetRequiredService<IRepository<CashAccount, Guid>>();
-            await accounts.InsertAsync(new CashAccount(cashId, "Kasa " + code), autoSave: true);
-
             await uow.CompleteAsync();
         }
 
-        return new Seeded(p1, p2, taskId, cashId);
+        return new Seeded(p1, p2, taskId);
     }
 
     private static CreateUpdateExpenseDto ExpenseInput(Seeded s, Guid? taskId, Guid? projectId, decimal amount = 100m)
@@ -68,7 +64,6 @@ public class ScopeConsistency_Tests : PlatformWebTestBase
             Amount = amount,
             Currency = "TRY",
             ExpenseDate = DateTime.Today,
-            CashAccountId = s.CashAccount,
             TaskId = taskId,
             ProjectId = projectId
         };

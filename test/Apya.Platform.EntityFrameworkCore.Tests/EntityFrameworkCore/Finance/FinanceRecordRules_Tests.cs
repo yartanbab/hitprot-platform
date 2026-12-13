@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.ExchangeRates;
 using Apya.Platform.Invoices;
 using Apya.Platform.Invoices.Dtos;
@@ -16,77 +14,25 @@ using Xunit;
 namespace Apya.Platform.EntityFrameworkCore.Finance;
 
 /// <summary>
-/// Ürün kararları (2026-10-13): hareketi olan kasanın para birimi değişmez; fatura kalemi sıfır ya da
+/// Ürün kararları (2026-10-13): fatura kalemi sıfır ya da
 /// eksi olamaz; elle güncellenen kur kaydı "elle" kaynaklı olur.
 /// </summary>
 [Collection(PlatformTestConsts.CollectionDefinitionName)]
 public class FinanceRecordRules_Tests : PlatformEntityFrameworkCoreTestBase
 {
-    private readonly ICashAccountAppService _cashAccounts;
     private readonly IInvoiceAppService _invoices;
     private readonly IExchangeRateAppService _rates;
-    private readonly IRepository<CashAccount, Guid> _accountRepository;
-    private readonly IRepository<CashMovement, Guid> _movementRepository;
     private readonly IRepository<ExchangeRate, Guid> _rateRepository;
     private readonly IRepository<Invoice, Guid> _invoiceRepository;
     private readonly IRepository<Project, Guid> _projectRepository;
 
     public FinanceRecordRules_Tests()
     {
-        _cashAccounts = GetRequiredService<ICashAccountAppService>();
         _invoices = GetRequiredService<IInvoiceAppService>();
         _rates = GetRequiredService<IExchangeRateAppService>();
-        _accountRepository = GetRequiredService<IRepository<CashAccount, Guid>>();
-        _movementRepository = GetRequiredService<IRepository<CashMovement, Guid>>();
         _rateRepository = GetRequiredService<IRepository<ExchangeRate, Guid>>();
         _invoiceRepository = GetRequiredService<IRepository<Invoice, Guid>>();
         _projectRepository = GetRequiredService<IRepository<Project, Guid>>();
-    }
-
-    private async Task<Guid> AccountAsync(bool withMovement)
-    {
-        var account = new CashAccount(Guid.NewGuid(), "Kural kasası", currency: "TRY");
-        await _accountRepository.InsertAsync(account, autoSave: true);
-        if (withMovement)
-        {
-            await _movementRepository.InsertAsync(
-                new CashMovement(Guid.NewGuid(), account.Id, CashMovementDirection.In, 100m, new DateTime(2026, 10, 13)),
-                autoSave: true);
-        }
-        return account.Id;
-    }
-
-    private static CreateUpdateCashAccountDto AccountInput(string currency) => new()
-    {
-        Name = "Kural kasası",
-        Type = CashAccountType.Cash,
-        Currency = currency
-    };
-
-    /* ═══════════════ Kasa para birimi ═══════════════ */
-
-    [Fact]
-    public async Task Hareketi_olan_kasanin_para_birimi_degistirilemez()
-    {
-        var id = await AccountAsync(withMovement: true);
-
-        var ex = await Should.ThrowAsync<BusinessException>(() => _cashAccounts.UpdateAsync(id, AccountInput("USD")));
-
-        ex.Code.ShouldBe(PlatformDomainErrorCodes.CashAccountCurrencyLocked);
-        (await _accountRepository.GetAsync(id)).Currency.ShouldBe("TRY");
-    }
-
-    /// <summary>Karşı yön: para birimine dokunmadan düzenlenir; hareketi olmayan kasada değişir.</summary>
-    [Fact]
-    public async Task Kasa_para_birimi_disinda_duzenlenir_hareketsiz_kasada_degisir()
-    {
-        var withMovement = await AccountAsync(withMovement: true);
-        var renamed = AccountInput("try");
-        renamed.Name = "Yeni ad";
-        (await _cashAccounts.UpdateAsync(withMovement, renamed)).Name.ShouldBe("Yeni ad");
-
-        var empty = await AccountAsync(withMovement: false);
-        (await _cashAccounts.UpdateAsync(empty, AccountInput("USD"))).Currency.ShouldBe("USD");
     }
 
     /* ═══════════════ Fatura kalemi ═══════════════ */

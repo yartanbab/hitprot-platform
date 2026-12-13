@@ -78,7 +78,7 @@ public class PaymentModalModel : AbpPageModel
         try
         {
             await _invoiceAppService.AddPaymentAsync(
-                InvoiceId, Amount, Method, Reference ?? string.Empty, cashAccountId: null, PaymentDate);
+                InvoiceId, Amount, Method, Reference ?? string.Empty, PaymentDate);
             foreach (var upload in uploads)
             {
                 await _financeDocuments.AttachToInvoiceAsync(

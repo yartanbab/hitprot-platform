@@ -66,7 +66,6 @@ public class EditModalModel : AbpPageModel
         Income.Currency = dto.Currency;
         Income.IncomeDate = dto.IncomeDate;
         Income.Category = dto.Category;
-        Income.CashAccountId = dto.CashAccountId;
         Income.ProjectId = dto.ProjectId;
         Income.BudgetLineId = dto.BudgetLineId;
         // Giderdeki ile aynı sessiz kayıp buradaydı: TaskId kopyalanmadığı için
