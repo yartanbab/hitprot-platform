@@ -100,5 +100,28 @@ public enum GrantNextAction
     InProject = 4,
 
     /// <summary>Kapandı; yapılacak iş yok.</summary>
-    Done = 5
+    Done = 5,
+
+    // --- Hibe dosyası başlığındaki liste (GrantFileActionDto); yukarıdaki tekil cevap bunları üretmez. ---
+
+    /// <summary>İlgi iletildi — danışman inceleyip süreci açacak.</summary>
+    ReviewInterest = 6,
+
+    /// <summary>Başvuru kuruma gönderildiğinde "Kuruma gönderdim" beyanı girilecek.</summary>
+    DeclareSubmission = 7,
+
+    /// <summary>Kurumun kararı geldiğinde kaydedilecek.</summary>
+    RecordDecision = 8,
+
+    /// <summary>İtiraz süresi açık.</summary>
+    SubmitAppeal = 9,
+
+    /// <summary>Kabul edildi — proje planı hazırlanacak.</summary>
+    PrepareProjectPlan = 10,
+
+    /// <summary>Sıradaki rapor hazırlanıp gönderilecek.</summary>
+    SubmitReport = 11,
+
+    /// <summary>Raporların tümü kabul edildi — dosya kapatılacak.</summary>
+    CloseFile = 12
 }

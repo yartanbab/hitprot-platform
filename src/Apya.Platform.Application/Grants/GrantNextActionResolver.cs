@@ -53,4 +53,80 @@ internal static class GrantNextActionResolver
 
         return (GrantNextAction.WaitingOnConsultant, 0);
     }
+
+    /// <summary>
+    /// Hibe dosyasının açık işleri, önce yapılacak olan başta. Aşama <see cref="GrantFilePhaseResolver"/>
+    /// ile aynı olgulardan gelir; böylece aşama çubuğu ile sıradaki iş çelişmez. Liste hiç boş dönmez:
+    /// yapılacak iş yoksa kimin beklendiği ya da dosyanın bittiği yazılır.
+    /// </summary>
+    public static List<GrantFileActionDto> ResolveAll(GrantFileFacts facts)
+    {
+        var (_, detail) = GrantFilePhaseResolver.Resolve(facts);
+
+        return detail switch
+        {
+            GrantFilePhaseDetail.IlgiIletildi or GrantFilePhaseDetail.IlgiInceleniyor
+                => [Item(GrantNextAction.ReviewInterest, GrantPartyRole.Danisman)],
+            GrantFilePhaseDetail.Hazirlaniyor => ResolvePreparation(facts),
+            GrantFilePhaseDetail.KararBekleniyor =>
+            [
+                Item(GrantNextAction.WaitingOnInstitution, GrantPartyRole.Kurum),
+                Item(GrantNextAction.RecordDecision, GrantPartyRole.Firma)
+            ],
+            // İtiraz maddelerine görüşü danışman yazar, dosyayı iki taraf da gönderebilir.
+            GrantFilePhaseDetail.ItirazEdilebilir
+                => [Item(GrantNextAction.SubmitAppeal, GrantPartyRole.Ortak, facts.Decision!.AppealDeadline)],
+            GrantFilePhaseDetail.ItirazIncelemede
+                => [Item(GrantNextAction.WaitingOnInstitution, GrantPartyRole.Kurum)],
+            GrantFilePhaseDetail.SozlesmeBekleniyor
+                => [Item(GrantNextAction.PrepareProjectPlan, GrantPartyRole.Danisman)],
+            GrantFilePhaseDetail.Yurutuluyor => ResolveReports(facts, isFinal: false),
+            GrantFilePhaseDetail.NihaiRaporBekleniyor => ResolveReports(facts, isFinal: true),
+            GrantFilePhaseDetail.KapatilmayiBekliyor
+                => [Item(GrantNextAction.CloseFile, GrantPartyRole.Ortak)],
+            _ => [Item(GrantNextAction.Done, GrantPartyRole.Ortak)]
+        };
+    }
+
+    private static List<GrantFileActionDto> ResolvePreparation(GrantFileFacts facts)
+    {
+        var items = new List<GrantFileActionDto>();
+        if (facts.MissingFirmDocuments > 0)
+        {
+            items.Add(Item(GrantNextAction.UploadDocuments, GrantPartyRole.Firma,
+                facts.CallDeadline, facts.MissingFirmDocuments));
+        }
+        if (facts.MissingConsultantDocuments > 0)
+        {
+            items.Add(Item(GrantNextAction.WaitingOnConsultant, GrantPartyRole.Danisman,
+                facts.CallDeadline, facts.MissingConsultantDocuments));
+        }
+
+        // Eksik evrak beyanı engellemez (K26): beyan, kurumun sisteminde zaten olmuş bir şeyi kaydeder.
+        items.Add(Item(GrantNextAction.DeclareSubmission, GrantPartyRole.Firma, facts.CallDeadline));
+        return items;
+    }
+
+    private static List<GrantFileActionDto> ResolveReports(GrantFileFacts facts, bool isFinal)
+    {
+        var items = facts.Reports
+            .Where(r => r.Status != GrantReportStatus.Onaylandi)
+            .OrderBy(r => r.DueDate ?? DateTime.MaxValue).ThenBy(r => r.Order)
+            .Select(r => r.Status == GrantReportStatus.Gonderildi
+                ? Item(GrantNextAction.WaitingOnInstitution, GrantPartyRole.Kurum, subject: r.Title)
+                : Item(GrantNextAction.SubmitReport, GrantPartyRole.Firma, r.DueDate, subject: r.Title))
+            .ToList();
+
+        if (items.Count == 0)
+        {
+            items.Add(isFinal
+                ? Item(GrantNextAction.SubmitReport, GrantPartyRole.Firma)
+                : Item(GrantNextAction.InProject, GrantPartyRole.Firma));
+        }
+        return items;
+    }
+
+    private static GrantFileActionDto Item(
+        GrantNextAction action, GrantPartyRole party, DateTime? dueDate = null, int value = 0, string? subject = null)
+        => new() { Action = action, Party = party, DueDate = dueDate, Value = value, Subject = subject };
 }
