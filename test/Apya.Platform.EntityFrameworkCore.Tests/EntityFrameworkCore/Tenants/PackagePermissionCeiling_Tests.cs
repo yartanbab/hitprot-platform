@@ -4,11 +4,13 @@ using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Features;
 using Apya.Platform.Permissions;
+using Apya.Platform.Settings;
 using Apya.Platform.Tenants;
 using Shouldly;
 using Volo.Abp.Authorization.Permissions;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.SettingManagement;
 using Volo.Abp.SimpleStateChecking;
 using Volo.Abp.TenantManagement;
 using Xunit;
@@ -223,6 +225,70 @@ public class PackagePermissionCeiling_Tests : PlatformEntityFrameworkCoreTestBas
                 (await IsPermissionEnabledAsync(PlatformPermissions.Projects.Default)).ShouldBeTrue();
             }
         });
+    }
+
+    /// <summary>
+    /// APL-1208: geç eklenen izin telafisi her yayında ve paket ekranı her açıldığında koşar; host'un
+    /// kaldırdığı izni geri getiriyordu.
+    /// </summary>
+    [Fact]
+    public async Task Host_Removed_Late_Added_Permission_Should_Not_Come_Back()
+    {
+        const string removed = PlatformPermissions.Tasks.ShareExternally;
+
+        await WithUnitOfWorkAsync(() => _packageManager.EnsureDefaultPackagesAsync());
+        (await IncludedAsync()).ShouldContain(removed, "ön koşul: izin varsayılan tavanda olmalı");
+
+        var kept = (await IncludedAsync()).Where(name => name != removed).ToList();
+        await WithUnitOfWorkAsync(() => _packageAppService.UpdatePermissionsAsync(new UpdatePackagePermissionsDto
+        {
+            Code = PackageCode.Standard,
+            PermissionNames = kept
+        }));
+
+        // Yayın tohumu + ekranın yeniden açılması (GetPermissionsAsync telafiyi de çağırır).
+        await WithUnitOfWorkAsync(() => _packageManager.EnsureDefaultPackagesAsync());
+        (await IncludedAsync()).ShouldBe(kept, ignoreOrder: true);
+
+        Task<List<string>> IncludedAsync() => WithUnitOfWorkAsync(async () =>
+            (await _packageAppService.GetPermissionsAsync(PackageCode.Standard)).Groups
+                .SelectMany(g => g.Permissions).Where(p => p.IsIncluded).Select(p => p.Name).ToList());
+    }
+
+    /// <summary>İşaret izin başınadır: listeye yeni giren izin taşınır, eskiden kaldırılmış olan dönmez.</summary>
+    [Fact]
+    public async Task Newly_Listed_Permission_Should_Be_Carried_Without_Reviving_Removed_Ones()
+    {
+        const string removed = PlatformPermissions.Tasks.ShareExternally;
+        const string newlyListed = PlatformPermissions.Projects.ManageBudget;
+
+        await WithUnitOfWorkAsync(async () =>
+        {
+            await _packageManager.EnsureDefaultPackagesAsync();
+            var tree = await _packageAppService.GetPermissionsAsync(PackageCode.Standard);
+            await _packageAppService.UpdatePermissionsAsync(new UpdatePackagePermissionsDto
+            {
+                Code = PackageCode.Standard,
+                PermissionNames = tree.Groups.SelectMany(g => g.Permissions)
+                    .Where(p => p.IsIncluded && p.Name != removed && p.Name != newlyListed)
+                    .Select(p => p.Name).ToList()
+            });
+            // Önceki sürüm newlyListed iznini henüz tanımıyordu.
+            var settings = GetRequiredService<ISettingManager>();
+            var carried = await settings.GetOrNullGlobalAsync(PlatformSettings.Backfills.PackageLateAddedPermissions);
+            carried.ShouldNotBeNull();
+            await settings.SetGlobalAsync(
+                PlatformSettings.Backfills.PackageLateAddedPermissions,
+                string.Join(',', carried!.Split(',').Where(n => n != newlyListed)));
+        });
+
+        await WithUnitOfWorkAsync(() => _packageManager.EnsureDefaultPackagesAsync());
+
+        var included = await WithUnitOfWorkAsync(async () =>
+            (await _packageAppService.GetPermissionsAsync(PackageCode.Standard)).Groups
+                .SelectMany(g => g.Permissions).Where(p => p.IsIncluded).Select(p => p.Name).ToList());
+        included.ShouldContain(newlyListed);
+        included.ShouldNotContain(removed);
     }
 
     [Fact]
