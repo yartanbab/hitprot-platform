@@ -197,6 +197,27 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
         PackageCreatedAt = now;
     }
 
+    /// <summary>Kurum, kendisine gönderilmemiş başvuruya karar veremez.</summary>
+    public void EnsureCanReceiveDecision()
+    {
+        if (!SubmittedAt.HasValue)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantDecisionBeforeSubmission);
+        }
+    }
+
+    /// <summary>
+    /// Ret kararında onaylanan tutar kalmaz (ör. yanlış girilmiş kabul düzeltildi). Projeye dönüşmüş
+    /// başvurunun tutarına dokunulmaz: bütçe ve dilimler ona dayanır.
+    /// </summary>
+    public void ClearApprovedAmountOnRejection()
+    {
+        if (!ProjectId.HasValue)
+        {
+            ApprovedAmount = null;
+        }
+    }
+
     /// <summary>Kuruma gönderim. İkinci kez gönderilemez.</summary>
     public void Submit(DateTime now)
     {

@@ -50,7 +50,7 @@ public class GrantDecisionEntry_Tests : PlatformWebTestBase
         _emails.ReceivedCalls().Count(c => c.GetMethodInfo().Name == method);
 
     /// <summary>Kiracı + e-posta tercihini açmış tek kullanıcı + o kiracının bir başvurusu.</summary>
-    private async Task<(Guid TenantId, Guid UserId, Guid ApplicationId)> ArrangeAsync()
+    private async Task<(Guid TenantId, Guid UserId, Guid ApplicationId)> ArrangeAsync(bool submitted = true)
     {
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         Guid tenantId, userId, applicationId;
@@ -79,6 +79,7 @@ public class GrantDecisionEntry_Tests : PlatformWebTestBase
             var call = (await GetRequiredService<IRepository<GrantCall, Guid>>()
                 .GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
             var application = new GrantApplication(Guid.NewGuid(), tenantId, call.Id);
+            if (submitted) { application.Submit(DateTime.Now); } // karar yalnız gönderilmiş başvuruya girilir
             await GetRequiredService<IRepository<GrantApplication, Guid>>().InsertAsync(application, autoSave: true);
             applicationId = application.Id;
 
@@ -366,4 +367,154 @@ public class GrantDecisionEntry_Tests : PlatformWebTestBase
         application.Stage.ShouldBe(stageBefore);
     }
 
+    /* ═══════════════ Kararı firma girer, danışman sonradan onaylar ═══════════════ */
+
+    private async Task<GrantAppealConsoleDto> AsFirmAsync(Guid tenantId, Func<Task<GrantAppealConsoleDto>> act)
+    {
+        using (_currentTenant.Change(tenantId)) { return await act(); }
+    }
+
+    private Task<GrantAppealConsoleDto> SaveAcceptedAsync(Guid applicationId, decimal? amount)
+        => _appeal.SaveDecisionAsync(new SaveGrantDecisionInput
+        {
+            ApplicationId = applicationId,
+            Outcome = GrantDecisionOutcome.Onaylandi,
+            DecidedOn = DateTime.Today,
+            ApprovedAmount = amount
+        });
+
+    private Task<GrantFileHeaderDto> HeaderAsync(Guid applicationId)
+        => GetRequiredService<IGrantFileAppService>().GetHeaderAsync(new GrantFileKeyInput { ApplicationId = applicationId });
+
+    private async Task<int> ConsultantNotificationCountAsync(Guid applicationId)
+    {
+        using (_currentTenant.Change(null))
+        {
+            return (await GetRequiredService<IRepository<Notification, Guid>>()
+                    .GetListAsync(n => n.Type == NotificationType.GrantDecisionRecorded && n.EntityId == applicationId))
+                .GroupBy(n => n.UserId).Select(g => g.Count()).DefaultIfEmpty(0).Max();
+        }
+    }
+
+    [Fact]
+    public async Task Firma_Karari_Girince_Asama_Danismani_Beklemez()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync();
+
+        var dto = await AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, 750_000m));
+
+        dto.ApprovedAmount.ShouldBe(750_000m);
+        dto.RecordedByRole.ShouldBe(GrantPartyRole.Firma);
+        dto.IsConfirmed.ShouldBeFalse();
+        dto.CanEditDecision.ShouldBeTrue("danışman onaylayana kadar firma düzeltebilir");
+        dto.CanConfirmDecision.ShouldBeFalse();
+        (await HeaderAsync(applicationId)).Phase.ShouldBe(GrantFilePhase.Sozlesme);
+        (await ReadAsync(applicationId)).Application.Stage.ShouldBe(GrantApplicationStage.Onay);
+        (await ConsultantNotificationCountAsync(applicationId)).ShouldBe(1);
+    }
+
+    [Fact]
+    public async Task Gonderilmemis_Basvuruya_Iki_Taraf_Da_Karar_Giremez()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync(submitted: false);
+
+        (await _appeal.GetAsync(applicationId)).CanEditDecision.ShouldBeFalse();
+        (await Should.ThrowAsync<Volo.Abp.BusinessException>(() => SaveAcceptedAsync(applicationId, null)))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantDecisionBeforeSubmission);
+        (await Should.ThrowAsync<Volo.Abp.BusinessException>(
+                () => AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, null))))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantDecisionBeforeSubmission);
+    }
+
+    [Fact]
+    public async Task Danisman_Onaylayinca_Firma_Degistiremez_Danisman_Duzeltir()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync();
+        await AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, 750_000m));
+
+        var confirmed = await _appeal.ConfirmDecisionAsync(applicationId);
+        confirmed.IsConfirmed.ShouldBeTrue();
+        confirmed.ConfirmedAt.ShouldNotBeNull();
+        confirmed.CanConfirmDecision.ShouldBeFalse();
+
+        (await AsFirmAsync(tenantId, () => _appeal.GetAsync(applicationId))).CanEditDecision.ShouldBeFalse();
+        (await Should.ThrowAsync<Volo.Abp.BusinessException>(
+                () => AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, 900_000m))))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantDecisionLocked);
+
+        var corrected = await SaveAcceptedAsync(applicationId, 800_000m);
+        corrected.ApprovedAmount.ShouldBe(800_000m);
+        corrected.IsConfirmed.ShouldBeTrue();
+        corrected.RecordedByRole.ShouldBe(GrantPartyRole.Danisman);
+    }
+
+    /// <summary>Proje bütçesi karardaki tutara dayanır; proje oluşunca firma onaylanmamış kararı da değiştiremez.</summary>
+    [Fact]
+    public async Task Proje_Olusunca_Firma_Karari_Degistiremez()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync();
+        await AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, 750_000m));
+
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        using (GetRequiredService<Volo.Abp.Data.IDataFilter<IMultiTenant>>().Disable())
+        {
+            var repo = GetRequiredService<IRepository<GrantApplication, Guid>>();
+            var application = await repo.GetAsync(applicationId);
+            application.LinkToProject(Guid.NewGuid());
+            await repo.UpdateAsync(application);
+            await uow.CompleteAsync();
+        }
+
+        (await Should.ThrowAsync<Volo.Abp.BusinessException>(
+                () => AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, 900_000m))))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantDecisionLocked);
+        (await _appeal.GetAsync(applicationId)).CanConfirmDecision.ShouldBeTrue();
+    }
+
+    [Fact]
+    public async Task Firma_Onay_Ister_Danismana_Bir_Kez_Gider_Onayi_Yalniz_Danisman_Verir()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync();
+        await AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, null));
+
+        var requested = await AsFirmAsync(tenantId, () => _appeal.RequestDecisionConfirmationAsync(applicationId));
+        requested.ConfirmationRequestedAt.ShouldNotBeNull();
+        requested.CanRequestConfirmation.ShouldBeFalse();
+        await AsFirmAsync(tenantId, () => _appeal.RequestDecisionConfirmationAsync(applicationId));
+        (await ConsultantNotificationCountAsync(applicationId)).ShouldBe(2, "bir kayıt, bir istek; ikinci istek gitmez");
+
+        await Should.ThrowAsync<Volo.Abp.Authorization.AbpAuthorizationException>(
+            () => AsFirmAsync(tenantId, () => _appeal.ConfirmDecisionAsync(applicationId)));
+    }
+
+    /// <summary>Yanlış girilmiş kabul düzeltilince aşama geri döner, açılmış bölüm kapanmaz, tutar kalmaz.</summary>
+    [Fact]
+    public async Task Kabul_Rete_Duzeltilince_Asama_Doner_Acilan_Bolum_Kapanmaz()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync();
+        await AsFirmAsync(tenantId, () => SaveAcceptedAsync(applicationId, 750_000m));
+
+        await SaveAsync(applicationId, GrantDecisionOutcome.Reddedildi);
+
+        var header = await HeaderAsync(applicationId);
+        header.Phase.ShouldBe(GrantFilePhase.Degerlendirme);
+        header.Sections.Single(x => x.Section == GrantFileSection.ProjePlani).IsEnabled.ShouldBeTrue();
+        (await ReadAsync(applicationId)).Application.ApprovedAmount.ShouldBeNull();
+    }
+
+    /// <summary>Kabul edilen itirazın sonucunu danışman işler; firmanın girdiği ret kararı onay beklemez.</summary>
+    [Fact]
+    public async Task Sonuclanan_Itirazin_Karari_Onay_Beklemez()
+    {
+        var (tenantId, _, applicationId) = await ArrangeAsync();
+        await AsFirmAsync(tenantId, () => SaveAsync(applicationId, GrantDecisionOutcome.Reddedildi));
+        var item = (await _appeal.AddItemAsync(new AddGrantAppealItemInput { ApplicationId = applicationId, Title = "Bütçe" }))
+            .Items.Single();
+        await _appeal.SaveOpinionAsync(new SaveGrantAppealOpinionInput { ItemId = item.Id, Stance = GrantAppealStance.Itiraz });
+
+        var submitted = await AsFirmAsync(tenantId, () => _appeal.SubmitAppealAsync(applicationId));
+        submitted.CanEditDecision.ShouldBeFalse("gönderilmiş itirazın kararı formdan değiştirilemez");
+
+        (await _appeal.ResolveAppealAsync(applicationId, accepted: false)).IsConfirmed.ShouldBeTrue();
+    }
 }

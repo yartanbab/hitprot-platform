@@ -124,5 +124,8 @@ public enum NotificationType
     TrialEnded                  = 66, // Deneme süresi doldu; hesap salt okunur (kurum yöneticilerine)
 
     // Hibe tam otomasyon 5. adım: günlük kaynak taraması sessiz çalışıyordu; ekip ancak konsolu açınca görüyordu.
-    GrantScrapeDigest           = 67  // Günlük hibe taraması özeti (HOST'a, Grants.Edit izniyle)
+    GrantScrapeDigest           = 67, // Günlük hibe taraması özeti (HOST'a, Grants.Edit izniyle)
+
+    // Kurum kararını artık firma da giriyor; danışman ancak dosyayı açarsa görürdü.
+    GrantDecisionRecorded       = 68  // Firma kurum kararını kaydetti, onayınız bekleniyor (danışmana)
 }

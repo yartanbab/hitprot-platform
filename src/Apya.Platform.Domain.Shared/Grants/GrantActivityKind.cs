@@ -34,5 +34,15 @@ public enum GrantActivityKind
     /// 🔴 NTF-02: Başvuru projeye dönüştürüldü. Dönüşüm bugüne kadar hiçbir iz
     /// bırakmıyordu; zaman çizelgesi başvurunun projeye döndüğü anı hiç göstermiyordu.
     /// </summary>
-    ConvertedToProject = 9
+    ConvertedToProject = 9,
+
+    // ── Kurum kararı: olayı firma da danışman da girer, danışman sonradan onaylar ──
+    /// <summary>Kabul kararı (tam ya da kısmi) kaydedildi. Sonradan düzeltilse de kabul geçmişi buradan okunur.</summary>
+    DecisionAccepted = 10,
+    /// <summary>Ret kararı kaydedildi.</summary>
+    DecisionRejected = 11,
+    /// <summary>Firma, girdiği karar için danışman onayı istedi.</summary>
+    DecisionConfirmationRequested = 12,
+    /// <summary>Danışman, firmanın girdiği kararı onayladı.</summary>
+    DecisionConfirmed = 13
 }

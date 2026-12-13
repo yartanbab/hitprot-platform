@@ -18,6 +18,7 @@
     <partial name="_StatusMap" />
     <abp-script src="/Pages/Grants/GrantFileText.js" />
     <abp-script src="/Pages/Grants/GrantFileHeader.js" />
+    <abp-script src="/Pages/Grants/GrantDecisionModal.js" />
     <abp-script src="/Pages/Grants/Appeal.js" />
 }
 
@@ -53,19 +54,37 @@
                 <i class="fa fa-gavel me-1"></i>@L["Grants:Appeal:Submit"]
             </button>
         </div>
+        @* Kararı firma girer, danışman sonradan onaylar ya da düzeltir; aşama onayı beklemez. *@
+        <div class="card-body border-top py-2 d-flex align-items-center gap-2 flex-wrap d-none" id="ReviewRow">
+            <span class="apya-ap-hint flex-fill" id="ReviewText" style="min-width:0"></span>
+            <button type="button" class="btn btn-sm btn-outline-secondary" id="EditDecisionBtn">
+                <i class="fa fa-pen me-1"></i>@L["Grants:Decision:Edit"]
+            </button>
+            <button type="button" class="btn btn-sm btn-outline-primary" id="RequestConfirmationBtn">
+                <i class="fa fa-paper-plane me-1"></i>@L["Grants:Decision:RequestConfirmation"]
+            </button>
+            <button type="button" class="btn btn-sm btn-primary" id="ConfirmDecisionBtn">
+                <i class="fa fa-check me-1"></i>@L["Grants:Decision:Confirm"]
+            </button>
+        </div>
     </div>
 
     @* Karar henüz girilmemişse ekran boş kalmaz: ne yapılacağını söyler. *@
     <div class="apya-src-empty d-none" id="NoDecision">
         <div class="fw-semibold">@L["Grants:Appeal:NoDecision"]</div>
         <div class="small" id="NoDecisionHint"></div>
-        @* Karar girişinin tek yeri başvuru detayı; buradan oraya, pencere açık gelir. *@
-        <a class="btn btn-sm btn-primary mt-2 d-none" id="EnterDecisionLink" href="/Grants/DetailHost?id=@Model.Id#decision">
-            <i class="fa fa-gavel me-1"></i>@L["Grants:Appeal:EnterDecision"]
+        <button type="button" class="btn btn-sm btn-primary mt-2 d-none" id="EnterDecisionBtn">
+            <i class="fa fa-gavel me-1"></i>@L["Grants:Decision:Enter"]
+        </button>
+        @* Gönderim tarihi girilmeden karar girilemez. *@
+        <a class="btn btn-sm btn-outline-primary mt-2 d-none" id="RecordLink"
+           href="@Apya.Platform.Web.Pages.Grants.GrantFileHeaderViewModel.UrlOf(Apya.Platform.Grants.GrantFileSection.BasvuruKaydi, Model.Id, null, false)">
+            @L["Grants:Decision:GoToRecord"]
         </a>
     </div>
 
-    <div class="apya-ap-layout">
+    @* Gerekçeler ve itiraz yalnız ret kararında (ya da itirazla dönmüş kararda) gösterilir. *@
+    <div class="apya-ap-layout" id="AppealLayout">
         <section class="card mb-0">
             <div class="card-body d-flex flex-column gap-3">
                 <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">
@@ -119,6 +138,8 @@
             </div>
         </aside>
     </div>
+
+    <partial name="_GrantDecisionModal" />
 
     @* LIF-12 · Danışman görüşü tek pencerede. İki ardışık istem kutusuydu (karar, sonra
        gerekçe): ikincisinde vazgeçilince ilk seçim de kayboluyor, gerekçe tek satıra

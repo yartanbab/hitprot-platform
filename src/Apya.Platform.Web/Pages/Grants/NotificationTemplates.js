@@ -12,7 +12,7 @@ $(function () {
                        'IdeaLinked', 'IdeaInvited', 'ApplicationSubmitted',
                        'ConvertedToProject', 'ConversionPending', 'SubmissionDeadlineNear', 'IdeaShared',
                        'AppealResolved', 'MessageReceived', 'HandedOver', 'DocumentUploaded', 'DocumentApproved',
-                       'ManagerDigest'];
+                       'ManagerDigest', 'DecisionRecorded'];
 
     // Enum sırası sunucudakiyle birebir (GrantNotificationAudience).
     var audienceKeys = ['Genel', 'FirmaKullanicisi', 'FirmaYoneticisi', 'Danisman', 'HostYoneticisi'];
