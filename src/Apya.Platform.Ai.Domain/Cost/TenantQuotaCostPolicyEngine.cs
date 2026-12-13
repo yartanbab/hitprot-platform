@@ -41,15 +41,18 @@ public class TenantQuotaCostPolicyEngine : ICostPolicyEngine, ITransientDependen
             return CostDecision.Allow(remaining: int.MaxValue);
         }
 
+        var now = _clock.Now;
+        var remaining = settings.RemainingTokensAt(now);
+
         if (!settings.IsEnabled)
-            return CostDecision.Deny("AI features disabled for this tenant.", settings.RemainingTokens);
+            return CostDecision.Deny("AI features disabled for this tenant.", remaining);
 
-        if (!settings.CanConsume(estimatedTokens))
+        if (!settings.CanConsume(estimatedTokens, now))
             return CostDecision.Deny(
-                $"Monthly token quota exceeded. Estimated: {estimatedTokens}, Remaining: {settings.RemainingTokens}.",
-                settings.RemainingTokens);
+                $"Monthly token quota exceeded. Estimated: {estimatedTokens}, Remaining: {remaining}.",
+                remaining);
 
-        return CostDecision.Allow(settings.RemainingTokens);
+        return CostDecision.Allow(remaining);
     }
 
     public async Task RecordUsageAsync(
