@@ -66,6 +66,61 @@ public class GrantFileActionDto
 
     /// <summary>İşin konusu (ör. rapor adı); yoksa null.</summary>
     public string? Subject { get; set; }
+
+    /// <summary>İşin yapıldığı bölüm; Özet'teki satır buraya bağlanır.</summary>
+    public GrantFileSection Section { get; set; }
+}
+
+/// <summary>
+/// Özet bölümü: program koşulları, dosyanın tarihleri ve son hareketler.
+/// 🔴 Başlıkla aynı kural: danışmanlık saati, başarı primi, tahmini gelir ve iç not buraya KONMAZ.
+/// </summary>
+public class GrantFileSummaryDto
+{
+    public int? SupportRatePercent { get; set; }
+    public bool SupportRateUnspecified { get; set; }
+
+    /// <summary>Programın azami desteği; 0 "üst sınır girilmemiş" demektir (katalog sözleşmesi).</summary>
+    public decimal MaxAmount { get; set; }
+    public string Currency { get; set; } = null!;
+
+    public int? ProjectDurationMonths { get; set; }
+    public bool ProjectDurationUnspecified { get; set; }
+
+    public DateTime? InterestSentAt { get; set; }
+    public DateTime? SubmittedAt { get; set; }
+    public GrantDecisionOutcome? DecisionOutcome { get; set; }
+    public DateTime? DecidedOn { get; set; }
+    public decimal? ApprovedAmount { get; set; }
+
+    public List<GrantFileDateDto> Dates { get; set; } = new();
+    public List<GrantDetailActivityDto> Activities { get; set; } = new();
+
+    /// <summary>Yazışma başvuru kaydına bağlıdır; süreç açılmadan mesaj yazılamaz.</summary>
+    public bool CanSendMessage { get; set; }
+}
+
+public enum GrantFileDateKind
+{
+    CallDeadline = 0,
+    Meeting = 1,
+    AppealDeadline = 2,
+    Milestone = 3,
+    Report = 4,
+    Payment = 5,
+    ProjectEnd = 6
+}
+
+/// <summary>Dosyada hâlâ açık olan bir tarih. Tamamlanan iş listeye girmez.</summary>
+public class GrantFileDateDto
+{
+    public GrantFileDateKind Kind { get; set; }
+    public DateTime Date { get; set; }
+
+    /// <summary>Kilometre taşı ya da rapor adı, ödemede sıra numarası; diğerlerinde null.</summary>
+    public string? Subject { get; set; }
+
+    public bool IsOverdue { get; set; }
 }
 
 /// <summary>

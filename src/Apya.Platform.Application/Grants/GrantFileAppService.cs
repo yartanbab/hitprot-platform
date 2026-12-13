@@ -24,6 +24,9 @@ namespace Apya.Platform.Grants;
 [Authorize(PlatformPermissions.Grants.Default)]
 public class GrantFileAppService : PlatformAppService, IGrantFileAppService
 {
+    /// <summary>Özet'teki son hareket sayısı.</summary>
+    private const int MaxActivityCount = 30;
+
     private readonly IRepository<GrantApplication, Guid> _appRepo;
     private readonly IRepository<GrantInterest, Guid> _interestRepo;
     private readonly IRepository<GrantMeetingProposal, Guid> _meetingRepo;
@@ -34,6 +37,11 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
     private readonly IRepository<GrantCall, Guid> _callRepo;
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly IRepository<Project, Guid> _projectRepo;
+    private readonly IRepository<GrantMilestone, Guid> _milestoneRepo;
+    private readonly IRepository<GrantDisbursementTranche, Guid> _trancheRepo;
+    private readonly IRepository<GrantApplicationDocumentVersion, Guid> _versionRepo;
+    private readonly IRepository<GrantApplicationMessage, Guid> _messageRepo;
+    private readonly IRepository<GrantApplicationActivity, Guid> _activityRepo;
     private readonly TenantDisplayNameResolver _displayNames;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
 
@@ -48,6 +56,11 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
         IRepository<GrantCall, Guid> callRepo,
         IRepository<Grant, Guid> grantRepo,
         IRepository<Project, Guid> projectRepo,
+        IRepository<GrantMilestone, Guid> milestoneRepo,
+        IRepository<GrantDisbursementTranche, Guid> trancheRepo,
+        IRepository<GrantApplicationDocumentVersion, Guid> versionRepo,
+        IRepository<GrantApplicationMessage, Guid> messageRepo,
+        IRepository<GrantApplicationActivity, Guid> activityRepo,
         TenantDisplayNameResolver displayNames,
         IDataFilter<IMultiTenant> mtFilter)
     {
@@ -61,6 +74,11 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
         _callRepo = callRepo;
         _grantRepo = grantRepo;
         _projectRepo = projectRepo;
+        _milestoneRepo = milestoneRepo;
+        _trancheRepo = trancheRepo;
+        _versionRepo = versionRepo;
+        _messageRepo = messageRepo;
+        _activityRepo = activityRepo;
         _displayNames = displayNames;
         _mtFilter = mtFilter;
     }
@@ -99,6 +117,34 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
             }).ToList(),
             Actions = GrantNextActionResolver.ResolveAll(facts)
         };
+    }
+
+    public async Task<GrantFileSummaryDto> GetSummaryAsync(GrantFileKeyInput input)
+    {
+        var (application, interest) = await GetFileAsync(input);
+        var (call, grant) = await GetCatalogAsync(application, interest);
+        var facts = await GetFactsAsync(application, interest, call);
+
+        var dto = new GrantFileSummaryDto
+        {
+            SupportRatePercent = grant.SupportRatePercent,
+            SupportRateUnspecified = grant.SupportRateUnspecified,
+            MaxAmount = grant.MaxAmount ?? 0m,
+            Currency = grant.Currency,
+            ProjectDurationMonths = grant.ProjectDurationMonths,
+            ProjectDurationUnspecified = grant.ProjectDurationUnspecified,
+            InterestSentAt = interest?.CreationTime,
+            SubmittedAt = application?.SubmittedAt,
+            DecisionOutcome = facts.Decision?.Outcome,
+            DecidedOn = facts.Decision?.DecidedOn,
+            ApprovedAmount = application?.ApprovedAmount,
+            Dates = await GetDatesAsync(application, interest, facts)
+        };
+        if (application == null) { return dto; }
+
+        dto.Activities = await GetActivitiesAsync(application.Id);
+        dto.CanSendMessage = await GrantWritePermission.IsGrantedAsync(AuthorizationService, CurrentTenant);
+        return dto;
     }
 
     public async Task<GrantFileIdeaDto> GetIdeaAsync(GrantFileKeyInput input)
@@ -166,6 +212,81 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
     }
 
     // ------------------------------------------------------------------ yardımcılar
+
+    /// <summary>Dosyada hâlâ açık olan tarihler, en yakını başta. Geçmiş olan gizlenmez, "gecikti" yazılır.</summary>
+    private async Task<List<GrantFileDateDto>> GetDatesAsync(
+        GrantApplication? application, GrantInterest? interest, GrantFileFacts facts)
+    {
+        var (_, detail) = GrantFilePhaseResolver.Resolve(facts);
+        var dates = new List<GrantFileDateDto>();
+        void Add(GrantFileDateKind kind, DateTime? date, string? subject = null)
+        {
+            if (date == null) { return; }
+            dates.Add(new GrantFileDateDto
+            {
+                Kind = kind, Date = date.Value, Subject = subject, IsOverdue = date.Value.Date < facts.Today
+            });
+        }
+
+        if (detail is GrantFilePhaseDetail.IlgiIletildi or GrantFilePhaseDetail.IlgiInceleniyor
+            or GrantFilePhaseDetail.Hazirlaniyor)
+        {
+            Add(GrantFileDateKind.CallDeadline, facts.CallDeadline);
+        }
+        if (detail == GrantFilePhaseDetail.ItirazEdilebilir)
+        {
+            Add(GrantFileDateKind.AppealDeadline, facts.Decision!.AppealDeadline);
+        }
+
+        using (ConsultantScope())
+        {
+            if (interest != null)
+            {
+                // Yapılmış görüşme açık bir iş değildir; yalnız ilerideki saat yazılır.
+                var slot = (await _meetingRepo.GetListAsync(m => m.GrantInterestId == interest.Id))
+                    .OrderByDescending(m => m.CreationTime).FirstOrDefault()?.ConfirmedSlot;
+                if (slot >= facts.Today) { Add(GrantFileDateKind.Meeting, slot); }
+            }
+
+            // Reddedilmiş ya da kapanmış dosyanın planı artık iş değildir.
+            if (application != null && detail is not (GrantFilePhaseDetail.Reddedildi or GrantFilePhaseDetail.Kapandi))
+            {
+                foreach (var m in await _milestoneRepo.GetListAsync(m => m.GrantApplicationId == application.Id && !m.IsCompleted))
+                {
+                    Add(GrantFileDateKind.Milestone, m.DueDate, m.Title);
+                }
+                foreach (var t in await _trancheRepo.GetListAsync(t => t.GrantApplicationId == application.Id
+                                                                       && t.Status != GrantDisbursementTrancheStatus.Odendi))
+                {
+                    Add(GrantFileDateKind.Payment, t.DueDate, t.SequenceNo.ToString());
+                }
+                foreach (var r in facts.Reports.Where(r => r.Status is not (GrantReportStatus.Gonderildi or GrantReportStatus.Onaylandi)))
+                {
+                    Add(GrantFileDateKind.Report, r.DueDate, r.Title);
+                }
+                if (facts.HasProject) { Add(GrantFileDateKind.ProjectEnd, facts.ProjectEndDate); }
+            }
+        }
+        return dates.OrderBy(d => d.Date).ToList();
+    }
+
+    private async Task<List<GrantDetailActivityDto>> GetActivitiesAsync(Guid applicationId)
+    {
+        using (ConsultantScope())
+        {
+            var documents = await _docRepo.GetListAsync(d => d.GrantApplicationId == applicationId);
+            var documentIds = documents.Select(d => d.Id).ToList();
+            var versions = await _versionRepo.GetListAsync(v => documentIds.Contains(v.DocumentId));
+            var messages = await _messageRepo.GetListAsync(m => m.GrantApplicationId == applicationId);
+            var activities = await _activityRepo.GetListAsync(a => a.GrantApplicationId == applicationId);
+
+            // Danışman ataması danışmanlık ofisinin iç işidir; firmaya gösterilmez.
+            if (!IsConsultant) { activities.RemoveAll(a => a.Kind == GrantActivityKind.AssignmentChanged); }
+
+            return GrantActivityFeed.Build(documents, versions, messages, activities)
+                .Take(MaxActivityCount).ToList();
+        }
+    }
 
     private async Task<(GrantApplication? Application, GrantInterest? Interest)> GetFileAsync(GrantFileKeyInput input)
     {

@@ -13,6 +13,8 @@ public interface IGrantFileAppService : IApplicationService
 {
     Task<GrantFileHeaderDto> GetHeaderAsync(GrantFileKeyInput input);
 
+    Task<GrantFileSummaryDto> GetSummaryAsync(GrantFileKeyInput input);
+
     Task<GrantFileIdeaDto> GetIdeaAsync(GrantFileKeyInput input);
 
     Task<GrantFileRecordDto> GetRecordAsync(GrantFileKeyInput input);

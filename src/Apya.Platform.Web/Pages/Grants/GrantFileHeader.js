@@ -141,6 +141,8 @@ $(function () {
         if (isWrite && /\/api\/app\/grant|[?&]handler=/i.test(options.url || '')) { load(); }
     });
 
-    window.apyaGrantFile = { model: null, key: fileKey, keys: keys };
+    window.apyaGrantFile = {
+        model: null, key: fileKey, keys: keys, actionText: actionText, partyText: partyText
+    };
     load();
 });

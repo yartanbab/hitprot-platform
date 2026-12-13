@@ -28,28 +28,7 @@
     @switch (Model.Section)
     {
         case GrantFileSection.Ozet:
-            <section class="card mb-0">
-                <div class="card-body">
-                    <h2 class="apya-overline mb-2">@L["Grants:File:Summary:Sections"]</h2>
-                    @foreach (var section in Model.Header.Sections.Where(s => s.Section != GrantFileSection.Ozet))
-                    {
-                        <div class="apya-gf-row">
-                            <span>
-                                <a href="@GrantFileHeaderViewModel.UrlOf(section.Section, header.ApplicationId, header.InterestId, false)">@L["Grants:File:Section:" + section.Section]</a>
-                                <span class="d-block apya-gf-hint">@L["Grants:File:Section:" + section.Section + ":Hint"]</span>
-                            </span>
-                            @if (section.IsEnabled)
-                            {
-                                <span class="apya-chip apya-chip-positive">@L["Grants:File:Active"]</span>
-                            }
-                            else
-                            {
-                                <span class="apya-gf-hint">@L["Grants:File:Unlock:" + section.UnlockEvent]</span>
-                            }
-                        </div>
-                    }
-                </div>
-            </section>
+            <partial name="_GrantFileSummary" model="Model" />
             break;
 
         case GrantFileSection.FikirVeGorusme:
