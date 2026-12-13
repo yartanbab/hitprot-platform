@@ -36,6 +36,7 @@ public class FileModel : PlatformPageModel
     public GrantFileSection Section { get; set; }
 
     public GrantFileHeaderDto Header { get; private set; } = null!;
+    public GrantFileSummaryDto? Summary { get; private set; }
     public GrantFileIdeaDto? Idea { get; private set; }
     public GrantFileRecordDto? Record { get; private set; }
     public List<GrantFileRequirementDto>? Requirements { get; private set; }
@@ -70,6 +71,11 @@ public class FileModel : PlatformPageModel
 
         switch (Section)
         {
+            case GrantFileSection.Ozet:
+                Summary = await _files.GetSummaryAsync(key);
+                // Süreç açılmadan önce dosyadaki tek hareket görüşme ve danışmanın yanıtıdır.
+                if (Header.ApplicationId == null) { Idea = await _files.GetIdeaAsync(key); }
+                break;
             case GrantFileSection.FikirVeGorusme:
                 Idea = await _files.GetIdeaAsync(key);
                 break;

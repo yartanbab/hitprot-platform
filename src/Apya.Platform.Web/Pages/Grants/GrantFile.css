@@ -188,7 +188,38 @@
 
 .apya-gf-row:last-child { border-bottom: 0; }
 .apya-gf-row > :first-child { flex: 1 1 220px; min-width: 0; }
+/* Bağlantı olan küçük düğmede yazı, asgari yükseklik yüzünden üste kaçıyordu. */
+.apya-gf-layout a.btn { display: inline-flex; align-items: center; }
 .apya-gf-hint { font-size: var(--apya-fs-xs); line-height: 1.5; color: var(--apya-text-secondary); }
+
+/* --- Özet --- */
+.apya-gf-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1.7fr) minmax(0, 1fr);
+    gap: var(--apya-space-5);
+    align-items: start;
+}
+.apya-gf-column { display: flex; flex-direction: column; gap: var(--apya-space-5); min-width: 0; }
+
+.apya-gf-fact {
+    display: flex;
+    justify-content: space-between;
+    gap: var(--apya-space-3);
+    padding: var(--apya-space-2) 0;
+    font-size: var(--apya-fs-sm);
+    color: var(--apya-text-primary);
+}
+.apya-gf-fact > :first-child { color: var(--apya-text-secondary); overflow-wrap: anywhere; }
+.apya-gf-fact > :last-child { flex: none; max-width: 60%; text-align: right; }
+
+.apya-gf-feed { display: flex; flex-direction: column; gap: var(--apya-space-3); max-height: 420px; overflow-y: auto; }
+.apya-gf-activity { font-size: var(--apya-fs-sm); color: var(--apya-text-primary); }
+.apya-gf-activity-head { display: flex; align-items: center; gap: var(--apya-space-2); flex-wrap: wrap; }
+.apya-gf-activity-text { line-height: 1.5; overflow-wrap: anywhere; }
+
+@media (max-width: 1279.98px) {
+    .apya-gf-layout { grid-template-columns: minmax(0, 1fr); }
+}
 
 @media (max-width: 640px) {
     /* Dar ekranda yalnız bulunulan aşamanın adı yazılır; altı ad yan yana sığmaz. */
@@ -196,11 +227,12 @@
     .apya-gf-step.is-current .apya-gf-step-name { white-space: nowrap; }
     .apya-gf-next { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .apya-gf-next-what { grid-column: 1 / -1; }
-    .apya-gf-tabs { flex-wrap: nowrap; overflow-x: auto; }
+    .apya-gf-tabs { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; }
     .apya-gf-tab { flex: none; }
 }
 
 /* Ortak koyu tema kuralı yalnız .modal içindeki alanları kapsıyor. */
+[data-theme="dark"] #GfMessageForm .form-control,
 [data-theme="dark"] #DeclareForm .form-control {
     background-color: var(--apya-surface-base);
     color: var(--apya-text-primary);

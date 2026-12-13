@@ -128,5 +128,23 @@ internal static class GrantNextActionResolver
 
     private static GrantFileActionDto Item(
         GrantNextAction action, GrantPartyRole party, DateTime? dueDate = null, int value = 0, string? subject = null)
-        => new() { Action = action, Party = party, DueDate = dueDate, Value = value, Subject = subject };
+        => new()
+        {
+            Action = action, Party = party, DueDate = dueDate, Value = value, Subject = subject,
+            Section = SectionOf(action, subject)
+        };
+
+    /// <summary>İşin yapıldığı bölüm. Kurum beklenirken konusu olan iş rapor, olmayan iş karardır.</summary>
+    private static GrantFileSection SectionOf(GrantNextAction action, string? subject) => action switch
+    {
+        GrantNextAction.ReviewInterest => GrantFileSection.FikirVeGorusme,
+        GrantNextAction.UploadDocuments or GrantNextAction.WaitingOnConsultant => GrantFileSection.Belgeler,
+        GrantNextAction.DeclareSubmission => GrantFileSection.BasvuruKaydi,
+        GrantNextAction.RecordDecision or GrantNextAction.SubmitAppeal => GrantFileSection.Karar,
+        GrantNextAction.WaitingOnInstitution => subject == null ? GrantFileSection.Karar : GrantFileSection.Raporlar,
+        GrantNextAction.SubmitReport => GrantFileSection.Raporlar,
+        GrantNextAction.PrepareProjectPlan or GrantNextAction.InProject or GrantNextAction.CloseFile
+            => GrantFileSection.ProjePlani,
+        _ => GrantFileSection.Ozet
+    };
 }

@@ -1,0 +1,128 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@* Değişkene alınan metin buradan okunur: IHtmlLocalizer .Value değerleri yerine koymaz, "{0}" ekranda kalır. *@
+@inject Microsoft.Extensions.Localization.IStringLocalizer<PlatformResource> S
+@model Apya.Platform.Web.Pages.Grants.FileModel
+@* Özet: yapılacaklar (File.js, başlığın verisinden), dosya özeti, açık tarihler, son hareketler. *@
+@{
+    var summary = Model.Summary!;
+    var notEntered = S["Grants:File:Summary:NotEntered"].Value;
+    var notInAnnouncement = S["Grants:Parameters:NotInAnnouncement"].Value;
+    string Day(DateTime value) => value.ToString("dd.MM.yyyy");
+    string Money(decimal value, string currency) =>
+        value.ToString("N0") + " " + (GrantCurrencies.IsTry(currency) ? "₺" : currency);
+
+    var rows = new List<(string Key, string Value)>
+    {
+        ("Rate", summary.SupportRatePercent.HasValue ? "%" + summary.SupportRatePercent
+            : summary.SupportRateUnspecified ? notInAnnouncement : notEntered),
+        ("MaxAmount", summary.MaxAmount > 0 ? Money(summary.MaxAmount, summary.Currency) : notEntered),
+        ("Duration", summary.ProjectDurationMonths.HasValue
+            ? S["Grants:File:Summary:Months", summary.ProjectDurationMonths.Value].Value
+            : summary.ProjectDurationUnspecified ? notInAnnouncement : notEntered)
+    };
+    if (summary.InterestSentAt.HasValue) { rows.Add(("InterestSentAt", Day(summary.InterestSentAt.Value))); }
+    if (summary.SubmittedAt.HasValue) { rows.Add(("SubmittedAt", Day(summary.SubmittedAt.Value))); }
+    if (summary.DecisionOutcome.HasValue)
+    {
+        rows.Add(("Decision", S["Grants:Decision:Outcome:" + summary.DecisionOutcome].Value + " · " + Day(summary.DecidedOn!.Value)));
+    }
+    if (summary.ApprovedAmount.HasValue) { rows.Add(("ApprovedAmount", Money(summary.ApprovedAmount.Value, GrantCurrencies.Try))); }
+
+    string ActivityText(GrantDetailActivityDto a) => a.Channel switch
+    {
+        GrantDetailActivityChannel.Message => a.Text ?? string.Empty,
+        GrantDetailActivityChannel.Document => S["Grants:DetailHost:Activity:Version", a.DocumentName ?? string.Empty, a.VersionNo ?? 0].Value
+                                               + (string.IsNullOrWhiteSpace(a.Text) ? string.Empty : " · " + a.Text),
+        _ => S["Grants:DetailHost:Activity:" + a.Kind, a.Text ?? string.Empty].Value
+    };
+}
+<div class="apya-gf-layout">
+    <div class="apya-gf-column">
+        <section class="card mb-0">
+            <div class="card-body">
+                <h2 class="apya-overline mb-2">@L["Grants:File:Summary:Tasks"]</h2>
+                <div id="GfTasks"></div>
+            </div>
+        </section>
+
+        @if (Model.Idea != null)
+        {
+            <partial name="_GrantFileMeeting" model="Model" />
+        }
+        else
+        {
+            <section class="card mb-0">
+                <div class="card-body d-flex flex-column gap-3">
+                    <h2 class="apya-overline mb-0">@L["Grants:File:Summary:Feed"]</h2>
+                    <div class="apya-gf-feed">
+                        @if (summary.Activities.Count == 0)
+                        {
+                            <p class="apya-gf-hint mb-0">@L["Grants:File:Summary:Feed:Empty"]</p>
+                        }
+                        @foreach (var activity in summary.Activities)
+                        {
+                            <div class="apya-gf-activity">
+                                <div class="apya-gf-activity-head">
+                                    <span class="fw-semibold">@activity.ActorName</span>
+                                    <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + activity.ActorRole]</span>
+                                    <span class="apya-gf-hint apya-numeric">@activity.At.ToString("dd.MM.yyyy HH:mm")</span>
+                                </div>
+                                <div class="apya-gf-activity-text">@ActivityText(activity)</div>
+                            </div>
+                        }
+                    </div>
+                    @if (summary.CanSendMessage)
+                    {
+                        var placeholder = S[Model.Header.IsConsultant ? "Grants:DetailHost:MessagePlaceholder" : "Grants:File:Summary:MessagePlaceholder"].Value;
+                        <form class="d-flex gap-2" id="GfMessageForm" data-application-id="@Model.Header.ApplicationId">
+                            <input type="text" class="form-control" id="GfMessageBody" maxlength="1000" required
+                                   placeholder="@placeholder" aria-label="@placeholder" />
+                            <button type="submit" class="btn btn-outline-primary text-nowrap" id="GfMessageSend">@L["Grants:DetailHost:Send"]</button>
+                        </form>
+                    }
+                </div>
+            </section>
+        }
+    </div>
+
+    <div class="apya-gf-column">
+        <section class="card mb-0">
+            <div class="card-body">
+                <h2 class="apya-overline mb-2">@L["Grants:File:Summary:Dates"]</h2>
+                @if (summary.Dates.Count == 0)
+                {
+                    <p class="apya-gf-hint mb-0">@L["Grants:File:Summary:Dates:Empty"]</p>
+                }
+                @foreach (var date in summary.Dates)
+                {
+                    <div class="apya-gf-fact">
+                        <span>@L["Grants:File:Date:" + date.Kind, date.Subject ?? string.Empty]
+                            @if (date.IsOverdue)
+                            {
+                                <span class="apya-chip apya-chip-warning">@L["Grants:File:Date:Overdue"]</span>
+                            }
+                        </span>
+                        <span class="apya-numeric">@(date.Kind == GrantFileDateKind.Meeting ? date.Date.ToString("dd.MM.yyyy HH:mm") : Day(date.Date))</span>
+                    </div>
+                }
+            </div>
+        </section>
+
+        <section class="card mb-0">
+            <div class="card-body">
+                <h2 class="apya-overline mb-2">@L["Grants:File:Summary:Facts"]</h2>
+                @foreach (var (key, value) in rows)
+                {
+                    <div class="apya-gf-fact">
+                        <span>@L["Grants:File:Summary:" + key]</span>
+                        <span class="fw-medium">@value</span>
+                    </div>
+                }
+            </div>
+        </section>
+    </div>
+</div>

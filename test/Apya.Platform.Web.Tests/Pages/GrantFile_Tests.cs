@@ -114,6 +114,8 @@ public class GrantFile_Tests : PlatformWebTestBase
         {
             await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetHeaderAsync(App(applicationId)));
             await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetHeaderAsync(Interest(interestId)));
+            await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetSummaryAsync(App(applicationId)));
+            await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetSummaryAsync(Interest(interestId)));
             await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetIdeaAsync(App(applicationId)));
             await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetRecordAsync(App(applicationId)));
             await Should.ThrowAsync<EntityNotFoundException>(() => _files.GetRequirementsAsync(App(applicationId)));
@@ -128,7 +130,7 @@ public class GrantFile_Tests : PlatformWebTestBase
     {
         var (tenantId, interestId, _) = await SetupAsync();
 
-        var names = new[] { typeof(GrantFileHeaderDto), typeof(GrantFileIdeaDto), typeof(GrantFileRecordDto), typeof(GrantMeetingDto) }
+        var names = new[] { typeof(GrantFileHeaderDto), typeof(GrantFileSummaryDto), typeof(GrantFileIdeaDto), typeof(GrantFileRecordDto), typeof(GrantMeetingDto) }
             .SelectMany(t => t.GetProperties().Select(p => p.Name)).ToList();
         foreach (var forbidden in new[] { "ConsultantNote", "SuccessFee", "Hours", "Revenue", "MatchScore" })
         {
@@ -141,6 +143,109 @@ public class GrantFile_Tests : PlatformWebTestBase
             idea.Note.ShouldBe("Akıllı sera fikri");
             JsonSerializer.Serialize(idea).ShouldNotContain("GIZLI-IC-NOT");
         }
+    }
+
+    // ── Özet ─────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Ozet_Firmaya_Acik_Tarihleri_Ve_Hareketleri_Verir_Ic_Atamayi_Vermez()
+    {
+        var (tenantId, _, id) = await SetupAsync(deadlineInDays: 10);
+        var today = DateTime.Now.Date;
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            var milestones = GetRequiredService<IRepository<GrantMilestone, Guid>>();
+            await milestones.InsertAsync(new GrantMilestone(Guid.NewGuid(), tenantId, id!.Value, "Geciken iş", today.AddDays(-3)));
+            var done = new GrantMilestone(Guid.NewGuid(), tenantId, id.Value, "Biten iş", today.AddDays(5));
+            done.Update(done.Title, done.DueDate, isCompleted: true);
+            await milestones.InsertAsync(done);
+            await GetRequiredService<IRepository<GrantDisbursementTranche, Guid>>()
+                .InsertAsync(new GrantDisbursementTranche(Guid.NewGuid(), tenantId, id.Value, 1, 1000, today.AddDays(40)));
+
+            var activities = GetRequiredService<IRepository<GrantApplicationActivity, Guid>>();
+            foreach (var kind in new[] { GrantActivityKind.AssignmentChanged, GrantActivityKind.StageMoved })
+            {
+                await activities.InsertAsync(new GrantApplicationActivity(
+                    Guid.NewGuid(), tenantId, id.Value, kind, Guid.NewGuid(), "Danışman", GrantPartyRole.Danisman, "x"));
+            }
+            await GetRequiredService<IRepository<GrantApplicationMessage, Guid>>().InsertAsync(new GrantApplicationMessage(
+                Guid.NewGuid(), tenantId, id.Value, Guid.NewGuid(), "Danışman", GrantPartyRole.Danisman, "Merhaba"));
+            await uow.CompleteAsync();
+        }
+
+        (await _files.GetSummaryAsync(App(id))).Activities
+            .ShouldContain(a => a.Kind == GrantActivityKind.AssignmentChanged, "danışman kendi atamasını görür");
+
+        using (_currentTenant.Change(tenantId))
+        {
+            var summary = await _files.GetSummaryAsync(App(id));
+
+            summary.Dates.Select(d => (d.Kind, d.IsOverdue)).ShouldBe([
+                (GrantFileDateKind.Milestone, true), (GrantFileDateKind.CallDeadline, false), (GrantFileDateKind.Payment, false)]);
+            summary.Activities.ShouldContain(a => a.Text == "Merhaba");
+            summary.Activities.ShouldContain(a => a.Kind == GrantActivityKind.StageMoved);
+            summary.Activities.ShouldNotContain(a => a.Kind == GrantActivityKind.AssignmentChanged);
+        }
+    }
+
+    [Fact]
+    public async Task Ozet_Sayfasi_Surec_Acilmadan_Gorusmeyi_Acilinca_Mesaji_Gosterir()
+    {
+        var (_, interestId, _) = await SetupAsync(withApplication: false);
+        var html = await GetResponseAsStringAsync($"/Grants/File?interestId={interestId}&section=Ozet");
+        html.ShouldContain("GfTasks");
+        html.ShouldContain("/Grants/InterestReview?id=" + interestId);
+        html.ShouldNotContain("GfMessageForm");
+
+        var (_, _, id) = await SetupAsync();
+        // Düzenleme izni olan danışman kendi Özet'ine yönlenir; firma sayfası kiracı başlığıyla açılır.
+        (await GetResponseAsync($"/Grants/File?id={id}&section=Ozet", HttpStatusCode.Redirect))
+            .Headers.Location!.ToString().ShouldContain("/Grants/DetailHost");
+    }
+
+    /// <summary>Sayfa firma gözüyle çizilir; değer alan metinlerde "{0}" ham kalmaz.</summary>
+    [Fact]
+    public async Task Ozet_Sayfasi_Firmaya_Acilir_Ve_Metinlerin_Degeri_Yerine_Konur()
+    {
+        var (tenantId, _, id) = await SetupAsync();
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            GrantApplication application;
+            using (_currentTenant.Change(tenantId))
+            {
+                application = await GetRequiredService<IRepository<GrantApplication, Guid>>().GetAsync(id!.Value);
+            }
+            var call = await GetRequiredService<IRepository<GrantCall, Guid>>().GetAsync(application.GrantCallId);
+            var grants = GetRequiredService<IRepository<Grant, Guid>>();
+            var grant = await grants.GetAsync(call.GrantId);
+            grant.ProjectDurationMonths = 18;
+            await grants.UpdateAsync(grant);
+
+            var document = new GrantApplicationDocument(Guid.NewGuid(), tenantId, id.Value, null,
+                "Vergi levhasi", GrantDocumentObligation.Zorunlu, GrantPartyRole.Firma, false, 1);
+            await GetRequiredService<IRepository<GrantApplicationDocument, Guid>>().InsertAsync(document);
+            await GetRequiredService<IRepository<GrantApplicationDocumentVersion, Guid>>().InsertAsync(
+                new GrantApplicationDocumentVersion(Guid.NewGuid(), tenantId, document.Id, 3, "x.pdf", "x.pdf", 10,
+                    Guid.NewGuid(), "Firma", GrantPartyRole.Firma, null));
+            await uow.CompleteAsync();
+        }
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            var response = await client.GetAsync($"/Grants/File?id={id}");
+            response.StatusCode.ShouldBe(HttpStatusCode.OK);
+            var doc = new HtmlAgilityPack.HtmlDocument();
+            doc.LoadHtml(await response.Content.ReadAsStringAsync());
+            var layout = doc.DocumentNode.SelectSingleNode("//div[@class='apya-gf-layout']")!;
+
+            var text = HtmlAgilityPack.HtmlEntity.DeEntitize(layout.InnerText);
+
+            layout.InnerHtml.ShouldContain("GfMessageForm");
+            text.ShouldContain("Vergi levhasi · v3");
+            text.ShouldContain("18 ");
+            text.ShouldNotContain("{0}");
+            text.ShouldNotContain("Grants:");
+        });
     }
 
     // ── Gönderim beyanı ──────────────────────────────────────────────────────
@@ -295,7 +400,7 @@ public class GrantFile_Tests : PlatformWebTestBase
         keys.AddRange(Enum.GetNames<GrantFileUnlockEvent>().Select(n => "Unlock:" + n));
         keys.AddRange(Enum.GetNames<GrantPartyRole>().Append("Siz").Select(n => "Party:" + n));
         keys.AddRange(Enum.GetNames<GrantFileSection>().Select(n => "Section:" + n));
-        keys.AddRange(Enum.GetNames<GrantFileSection>().Where(n => n != "Ozet").Select(n => "Section:" + n + ":Hint"));
+        keys.AddRange(Enum.GetNames<GrantFileDateKind>().Select(n => "Date:" + n));
         foreach (var phase in Enum.GetNames<GrantFilePhase>())
         {
             keys.Add("Phase:" + phase);

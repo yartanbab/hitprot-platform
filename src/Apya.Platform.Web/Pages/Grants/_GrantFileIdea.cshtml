@@ -7,8 +7,6 @@
    bugünkü yerlerinde (danışmanda talep incelemesi, firmada Hibe Yolculuğum). *@
 @{
     var idea = Model.Idea!;
-    var isConsultant = Model.Header.IsConsultant;
-    string Slot(DateTime? value) => value?.ToString("dd.MM.yyyy HH:mm") ?? string.Empty;
 
     var answers = new (string Key, string? Value)[]
     {
@@ -31,52 +29,7 @@
     return;
 }
 
-<section class="card mb-0">
-    <div class="card-body">
-        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
-            <h2 class="apya-overline mb-0">@L["Grants:File:Idea:Process"]</h2>
-            @if (Model.Header.CanWrite)
-            {
-                <a class="btn btn-sm btn-outline-secondary"
-                   href="@(isConsultant ? $"/Grants/InterestReview?id={Model.Header.InterestId}" : "/Grants/Journey")">
-                    @L[isConsultant ? "Grants:File:Idea:OpenReview" : "Grants:File:Idea:OpenJourney"]
-                </a>
-            }
-        </div>
-        <div class="apya-gf-row">
-            <span>@L["Grants:File:Idea:SentAt"]</span>
-            <span class="apya-numeric">@idea.SentAt?.ToString("dd.MM.yyyy")</span>
-        </div>
-        <div class="apya-gf-row">
-            <span>@L["Grants:File:Idea:Meeting"]</span>
-            <span class="apya-numeric">
-                @if (idea.Meeting == null)
-                {
-                    @L["Grants:File:Idea:Meeting:None"]
-                }
-                else if (idea.Meeting.Status == GrantMeetingStatus.Onaylandi)
-                {
-                    @L["Grants:File:Idea:Meeting:Onaylandi", Slot(idea.Meeting.ConfirmedSlot), idea.Meeting.DurationMinutes]
-                }
-                else if (idea.Meeting.Status == GrantMeetingStatus.BaskaSaatIstendi)
-                {
-                    @L["Grants:File:Idea:Meeting:BaskaSaatIstendi", idea.Meeting.HostNote ?? string.Empty]
-                }
-                else
-                {
-                    @L["Grants:File:Idea:Meeting:Bekliyor", string.Join(" · ", idea.Meeting.Slots.Select(s => Slot(s)))]
-                }
-            </span>
-        </div>
-        @if (!string.IsNullOrWhiteSpace(idea.HostFeedback))
-        {
-            <div class="apya-gf-row">
-                <span>@L["Grants:File:Idea:Feedback"]
-                    <span class="d-block" style="white-space:pre-line">@idea.HostFeedback</span></span>
-            </div>
-        }
-    </div>
-</section>
+<partial name="_GrantFileMeeting" model="Model" />
 
 <section class="card mb-0">
     <div class="card-body">

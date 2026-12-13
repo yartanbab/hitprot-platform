@@ -160,6 +160,20 @@ public class GrantFileResolvers_Tests
 
     // ------------------------------------------------------------------ sıradaki iş
 
+    /// <summary>Özet'teki iş satırı bu bölüme bağlanır; kurum beklenirken rapor ile karar ayrılır.</summary>
+    [Fact]
+    public void Siradaki_Is_Yapildigi_Bolumu_Soyler()
+    {
+        static GrantFileSection First(GrantFileFacts facts) => GrantNextActionResolver.ResolveAll(facts)[0].Section;
+
+        First(Facts() with { InterestStatus = GrantInterestStatus.Yeni }).ShouldBe(GrantFileSection.FikirVeGorusme);
+        First(Application() with { MissingFirmDocuments = 1 }).ShouldBe(GrantFileSection.Belgeler);
+        First(Application()).ShouldBe(GrantFileSection.BasvuruKaydi);
+        First(Application() with { SubmittedAt = Today }).ShouldBe(GrantFileSection.Karar);
+        First(Application() with { Decision = Decision(GrantDecisionOutcome.Onaylandi) }).ShouldBe(GrantFileSection.ProjePlani);
+        First(Project(Today.AddDays(90), Report(GrantReportStatus.Gonderildi))).ShouldBe(GrantFileSection.Raporlar);
+    }
+
     private static (GrantNextAction, GrantPartyRole)[] Actions(GrantFileFacts facts) =>
         GrantNextActionResolver.ResolveAll(facts).Select(a => (a.Action, a.Party)).ToArray();
 
