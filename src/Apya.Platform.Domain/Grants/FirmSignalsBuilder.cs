@@ -75,6 +75,8 @@ public class FirmSignalsBuilder : DomainService
     public async Task<FirmSignals> BuildAsync(Guid? tenantId)
     {
         var signals = new FirmSignals();
+        // Danışman uçları süzgeci kapatmış olabilir; kapalı kalırsa bütün firmaların verisi karışır.
+        using (_dataFilter.Enable<IMultiTenant>())
         using (_currentTenant.Change(tenantId))
         {
             var profile = await _profileRepo.FirstOrDefaultAsync();

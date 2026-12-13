@@ -160,7 +160,8 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         // başvurunun ApprovedAmount'unu temizlemediği için, tutarı önce girilmiş sonra
         // REDDEDİLMİŞ bir başvuru projeye dönüşebiliyordu — durum makinesinde
         // "ret → proje" gibi çelişik bir yol açıktı.
-        await EnsureNotRejectedAsync(application);
+        // Tutar girilmiş ama kararı hiç kaydedilmemiş başvuru da dönüşmez: proje planı kabul kararıyla açılır.
+        await EnsureApprovedAsync(application);
 
         if (input.BudgetLines.Count == 0)
         {
@@ -390,15 +391,24 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
     /// bugüne kadar tutarı girip kararı ayrı ekranda kaydetmeyen host akışı var ve
     /// onu kilitlemek çalışan bir süreci bozardı. Engellenen yalnız AÇIKÇA ret.
     /// </summary>
-    private async Task EnsureNotRejectedAsync(GrantApplication application)
+    private async Task EnsureApprovedAsync(GrantApplication application)
+    {
+        var decision = await FindDecisionAsync(application.Id);
+        if (decision is { Outcome: GrantDecisionOutcome.Reddedildi })
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantConversionRejected);
+        }
+        if (decision == null)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantConversionDecisionMissing);
+        }
+    }
+
+    private async Task<GrantDecision?> FindDecisionAsync(Guid applicationId)
     {
         using (_mtFilter.Disable())
         {
-            var decision = await _decisionRepo.FirstOrDefaultAsync(d => d.GrantApplicationId == application.Id);
-            if (decision is { Outcome: GrantDecisionOutcome.Reddedildi })
-            {
-                throw new BusinessException(PlatformDomainErrorCodes.GrantConversionRejected);
-            }
+            return await _decisionRepo.FirstOrDefaultAsync(d => d.GrantApplicationId == applicationId);
         }
     }
 
@@ -445,7 +455,8 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
             Period = call.Period,
             ApprovedAmount = application.ApprovedAmount,
             ProjectId = application.ProjectId,
-            CanConvert = application.ProjectId == null && application.ApprovedAmount is > 0,
+            CanConvert = application.ProjectId == null && application.ApprovedAmount is > 0
+                         && await FindDecisionAsync(application.Id) is { Outcome: not GrantDecisionOutcome.Reddedildi },
             SuggestedProjectName = grant.Name,
             StartDate = Clock.Now.Date,
             EndDate = grant.ProjectDurationMonths.HasValue

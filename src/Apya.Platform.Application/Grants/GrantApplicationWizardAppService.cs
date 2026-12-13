@@ -273,7 +273,40 @@ public class GrantApplicationWizardAppService : PlatformAppService, IGrantApplic
         // değiştirirdi. Eksik evrak sayısı gönderim bildiriminde danışmana taşınıyor.
         await EnsureCallOpenAsync(application);
 
-        application.Submit(Clock.Now);
+        await SubmitCoreAsync(application, Clock.Now);
+        return await BuildAsync(application);
+    }
+
+    /// <summary>
+    /// "Kuruma gönderdim" beyanı: kurumun sisteminde OLMUŞ bir başvuruyu kaydeder. Bu yüzden çağrı
+    /// sonradan kapansa da kabul edilir; yeter ki başvuru tarihi son başvuru tarihini geçmesin.
+    /// Eksik evrak engel değildir, ekranda uyarılır (K26).
+    /// </summary>
+    public async Task DeclareSubmissionAsync(DeclareGrantSubmissionInput input)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        var application = await GetEditableApplicationAsync(input.ApplicationId);
+
+        var now = Clock.Now;
+        var appliedOn = input.AppliedOn!.Value.Date;
+        if (appliedOn > now.Date)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantSubmissionDateInFuture);
+        }
+
+        var (call, _) = await GetCatalogAsync(application);
+        if (appliedOn > call.Deadline?.Date)
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantSubmissionAfterDeadline)
+                .WithData("Deadline", call.Deadline!.Value.ToString("dd.MM.yyyy"));
+        }
+
+        await SubmitCoreAsync(application, appliedOn == now.Date ? now : appliedOn);
+    }
+
+    private async Task SubmitCoreAsync(GrantApplication application, DateTime submittedAt)
+    {
+        application.Submit(submittedAt);
         await _appRepo.UpdateAsync(application, autoSave: true);
 
         // Gönderilen başvuruda kilit tutmanın anlamı yok.
@@ -284,8 +317,6 @@ public class GrantApplicationWizardAppService : PlatformAppService, IGrantApplic
         }
 
         await AnnounceSubmissionAsync(application);
-
-        return await BuildAsync(application);
     }
 
     public async Task<GrantWizardSubmitReviewDto> GetSubmitReviewAsync(Guid applicationId)

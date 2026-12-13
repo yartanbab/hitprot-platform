@@ -283,17 +283,10 @@ $(function () {
 
     // ---------- Çizim ----------
     function paint() {
-        $('#FirmInitials').text(initials(model.firmName));
-        $('#HeaderTitle').text(model.firmName + ' · ' + model.grantName);
-        $('#HeaderMeta').text([model.reference, model.issuer, model.period,
+        $('#HeaderMeta').text([model.reference,
             l('Grants:DetailHost:OpenedOn', date(model.openedAt))].filter(Boolean).join(' · '));
-
-        $('#StageChip').text(model.currentStageName || l('Grants:DetailHost:NoStage'));
-        $('#DaysChip').toggleClass('d-none', model.daysRemaining == null)
-            .text(l('Grants:Feed:Card:DaysLeft', model.daysRemaining));
         $('#ScoreChip').toggleClass('d-none', model.matchScore == null)
             .text(l('Grants:DetailHost:Match', model.matchScore));
-        $('#DocumentsLink').attr('href', '/Grants/Documents?id=' + appId);
 
         paintSteps();
         paintSections();

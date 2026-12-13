@@ -1,0 +1,56 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Apya.Platform.Permissions
+@using Apya.Platform.Web.Pages.Grants
+@using Microsoft.AspNetCore.Authorization
+@using Microsoft.AspNetCore.Mvc.Localization
+@using Volo.Abp.MultiTenancy
+@inject IHtmlLocalizer<PlatformResource> L
+@inject ICurrentTenant CurrentTenant
+@inject IAuthorizationService AuthorizationService
+@model GrantFileHeaderViewModel
+@*
+    Beş sekme; "Başvuru ve karar" üç bölüm taşır. Kilitli sekme YOKTUR: hepsi bağlantıdır ve okunur.
+    Müdahaleye henüz açılmamış olanı GrantFileHeader.js ayrı renkte ve simgeyle işaretler.
+*@
+@{
+    var canOpenHostDetail = CurrentTenant.Id == null
+                            && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit);
+    string Url(GrantFileSection section) =>
+        GrantFileHeaderViewModel.UrlOf(section, Model.ApplicationId, Model.InterestId, canOpenHostDetail);
+
+    var group = new[] { GrantFileSection.FikirVeGorusme, GrantFileSection.BasvuruKaydi, GrantFileSection.Karar };
+    var inGroup = group.Contains(Model.Section);
+    // Sekmenin bağlandığı ilk bölüm: süreç açıldıysa başvuru kaydı, açılmadıysa fikir.
+    var groupStart = Model.ApplicationId.HasValue ? GrantFileSection.BasvuruKaydi : GrantFileSection.FikirVeGorusme;
+    var tabs = new[]
+    {
+        (Section: GrantFileSection.Ozet, Label: "Grants:File:Section:Ozet", Active: Model.Section == GrantFileSection.Ozet),
+        (Section: groupStart, Label: "Grants:File:Tab:BasvuruVeKarar", Active: inGroup),
+        (Section: GrantFileSection.Belgeler, Label: "Grants:File:Section:Belgeler", Active: Model.Section == GrantFileSection.Belgeler),
+        (Section: GrantFileSection.ProjePlani, Label: "Grants:File:Section:ProjePlani", Active: Model.Section == GrantFileSection.ProjePlani),
+        (Section: GrantFileSection.Raporlar, Label: "Grants:File:Section:Raporlar", Active: Model.Section == GrantFileSection.Raporlar)
+    };
+}
+<nav class="apya-gf-tabs" aria-label="@L["Grants:File:Tabs"]">
+    @foreach (var tab in tabs)
+    {
+        <a class="apya-gf-tab @(tab.Active ? "is-active" : null)" href="@Url(tab.Section)" data-gf-section="@tab.Section"
+           aria-current="@(tab.Active ? "page" : null)">@L[tab.Label]</a>
+    }
+</nav>
+@if (inGroup)
+{
+    <nav class="apya-gf-subtabs" aria-label="@L["Grants:File:Tab:BasvuruVeKarar"]">
+        @foreach (var item in group)
+        {
+            <a class="apya-gf-subtab @(item == Model.Section ? "is-active" : null)" href="@Url(item)" data-gf-section="@item"
+               aria-current="@(item == Model.Section ? "page" : null)">@L["Grants:File:Section:" + item]</a>
+        }
+    </nav>
+}
+@* Etkin olmayan bölüm neden salt okunur ve ne zaman açılacak; GrantFileHeader.js doldurur. *@
+<div class="apya-side-note apya-side-note--quiet d-none" id="GfInactiveNote" role="status">
+    <i class="fa fa-eye mt-1" aria-hidden="true"></i>
+    <span id="GfInactiveText"></span>
+</div>

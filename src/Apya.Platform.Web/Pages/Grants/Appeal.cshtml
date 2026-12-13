@@ -9,16 +9,20 @@
 
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
     <abp-style src="/Pages/Grants/Appeal.css" />
 }
 
 @section scripts {
     @* Durum rozetlerinin tek kaynağı — sayfa JS'i apyaGrantStatus olarak okur. *@
     <partial name="_StatusMap" />
+    <abp-script src="/Pages/Grants/GrantFileHeader.js" />
     <abp-script src="/Pages/Grants/Appeal.js" />
 }
 
 <div data-page-description="@L["Grants:Appeal:Description"]" class="apya-page apya-grant-scope" data-application-id="@Model.Id">
+
+    <partial name="_GrantFileHeader" model="new Apya.Platform.Web.Pages.Grants.GrantFileHeaderViewModel(Model.Id, null, Apya.Platform.Grants.GrantFileSection.Karar)" />
 
     @* ---------- Karar barı ---------- *@
     <div class="card mb-0 apya-ap-head d-none" id="DecisionBar">
