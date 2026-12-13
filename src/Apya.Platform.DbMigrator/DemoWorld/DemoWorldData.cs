@@ -57,23 +57,6 @@ public static class DemoWorldData
         ("Onur", "Polat"), ("Ceren", "Erdoğan"), ("Serkan", "Aksoy"), ("Pınar", "Güneş"),
     };
 
-    /// <summary>Cari (müşteri/tedarikçi) adları.</summary>
-    public static readonly string[] CustomerNames =
-    {
-        "Vestel Elektronik A.Ş.", "Arçelik A.Ş.", "Migros Ticaret A.Ş.",
-        "Turkcell İletişim Hizmetleri A.Ş.", "Yapı Kredi Bankası A.Ş.",
-        "Borusan Lojistik A.Ş.", "Netsis Yazılım Ltd. Şti.",
-        "Piri Bilişim Danışmanlık Ltd. Şti.", "Doğuş Otomotiv A.Ş.",
-        "Eczacıbaşı Yapı Gereçleri", "Sabancı Dijital A.Ş.", "Koç Sistem Bilgi Teknolojileri",
-        "Zorlu Enerji A.Ş.", "Tekfen Mühendislik", "Alarko Carrier Sanayi",
-    };
-
-    /// <summary>Kamu/hibe kurumları — hibe projelerinin carisi olur.</summary>
-    public static readonly string[] GrantBodies =
-    {
-        "TÜBİTAK", "KOSGEB", "Ticaret Bakanlığı", "Sanayi ve Teknoloji Bakanlığı",
-    };
-
     /// <summary>Proje adı bileşenleri: (konu, kod öneki).</summary>
     public static readonly string[] ProjectTopics =
     {

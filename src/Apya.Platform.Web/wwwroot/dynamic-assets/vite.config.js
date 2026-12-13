@@ -19,7 +19,6 @@ export default defineConfig({
         'forms':            'src/forms.jsx',
         'public-form':      'src/public-form.jsx',
         'responses':        'src/responses.jsx',
-        'customers':        'src/customers.jsx',
         'dashboard':        'src/dashboard.jsx',
         'expense-capture':  'src/expense-capture.jsx',
         'documents':        'src/documents.jsx',

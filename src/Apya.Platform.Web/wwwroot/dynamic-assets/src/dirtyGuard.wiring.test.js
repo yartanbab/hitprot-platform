@@ -67,7 +67,7 @@ describe('aynı koruma için ikinci mekanizma yok', () => {
 
     /* Hafif adalar ortak pencereyi kullanmaz (islandMount.wiring "karar 11"); form oluşturucu
        ortak jQuery korumasına (apya.dirtyGuard.watch) kaydolur — Faz 5 decisions L4. */
-    it.each(['form-builder.jsx', 'forms.jsx', 'responses.jsx', 'customers.jsx', 'public-form.jsx'])(
+    it.each(['form-builder.jsx', 'forms.jsx', 'responses.jsx', 'public-form.jsx'])(
         '%s UnsavedChangesDialog içe aktarmaz', (entry) => {
             const found = SOURCES.find((s) => s.file === entry);
             expect(found).toBeTruthy();

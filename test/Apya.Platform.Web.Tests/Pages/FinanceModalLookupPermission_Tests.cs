@@ -23,7 +23,7 @@ namespace Apya.Platform.Pages;
 /// cari servisinden (Customers.Default) çekiyordu. Form artık ikisini de sormuyor
 /// (kullanıcı kararı 2026-12-12); düzenlemede eski kaydın kasa bağı gizli alanla korunur.</para>
 ///
-/// <para>Test barındırıcısı normalde her izne "evet" der; bu sınıf iki izni reddeder
+/// <para>Test barındırıcısı normalde her izne "evet" der; bu sınıf kasa iznini reddeder (cari izni Faz 6a'da kalktı)
 /// (bkz. <see cref="DenyPermissionsAuthorizationService"/>).</para>
 /// </summary>
 public class FinanceModalLookupPermission_Tests : PlatformWebTestBase
@@ -33,7 +33,7 @@ public class FinanceModalLookupPermission_Tests : PlatformWebTestBase
         base.ConfigureServices(services);
 
         var deny = new DenyPermissionsAuthorizationService(
-            PlatformPermissions.CashAccounts.Default, PlatformPermissions.Customers.Default);
+            PlatformPermissions.CashAccounts.Default);
         services.Replace(ServiceDescriptor.Singleton<IAuthorizationService>(deny));
         services.Replace(ServiceDescriptor.Singleton<IAbpAuthorizationService>(deny));
     }

@@ -113,7 +113,7 @@ tr:hover .apya-row-actions,
        React Input size=sm/md — hepsi 13-14px). Tek kural, tek tek dosya
        düzeltmek yerine tüm projeyi kapsar. Select2/DataTables arama kutusu
        gibi 3.taraf bileşenler de bu genel seçicilere yakalanır — kasıtlı. */
-    /* React bileşenleri (customers.jsx arama kutusu vb.) çoğu zaman `type`
+    /* React bileşenleri (arama kutuları vb.) çoğu zaman `type`
        attribute'u hiç basmıyor (JSX'te belirtilmemiş) — CSS öznitelik seçicisi
        [type="text"] o durumda eşleşmez. :not() dışlama listesiyle metin-benzeri
        TÜM input'ları (type'sız dahil) yakala, font-size'ın anlamsız olduğu
@@ -381,7 +381,7 @@ h1, h2, h3, h4, h5, h6 {
     html .lpx-content-container .lpx-content { padding-top: var(--apya-space-3); }
     /* React ada kabı (px-4 py-4 sm:…) kendi 36px üst dolgusunu EKLİYORDU —
        üst boşluk tek kaynaktan (yukarıdaki 12px) gelsin. Adalar .apya-page içine
-       #…-island kabıyla bağlanır (Documents/*, Deliveries, Customers).
+       #…-island kabıyla bağlanır (Documents/*, Deliveries).
        36px Tailwind'den değil, aynı adlı Bootstrap `.py-4`'ün !important'ından
        geliyor; onu ancak !important yener. */
     .apya-page > [id$="-island"] > :first-child { padding-top: 0 !important; }
@@ -902,8 +902,7 @@ body.apya-command-palette-lock {
 /* ----------------------------------------------------------------------------
    11) MASTER-DETAIL — Razor tarafı ortak deseni ("sol liste + sağ detay
    paneli"; seçili satır accent-soft + sol kenarlık). Kullanıcılar: Faturalar,
-   Kasa & Banka. React tarafındaki karşılığı customers.jsx (Tailwind ile aynı
-   görsel dil).
+   Kasa & Banka.
    <992px: tek sütun — kök .apya-md'ye JS `has-selection` class'ı verir,
    liste ↔ detay geçişi buradaki media query ile çözülür.
    ---------------------------------------------------------------------------- */

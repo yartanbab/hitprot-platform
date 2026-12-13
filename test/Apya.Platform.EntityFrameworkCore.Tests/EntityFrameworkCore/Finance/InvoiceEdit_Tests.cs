@@ -17,7 +17,7 @@ using Xunit;
 namespace Apya.Platform.EntityFrameworkCore.Finance;
 
 /// <summary>
-/// Fatura düzenleme: Taslak fatura baştan düzenlenir ve cari tahakkuku onunla hizalanır. Ödeme
+/// Fatura düzenleme: Taslak fatura baştan düzenlenir (Faz 6a'dan beri cari defterine yazılmaz). Ödeme
 /// alınmış faturada da tutar, kalemler ve KDV düzeltilir (2026-11-05 kararı; 10-27'de yalnız vade,
 /// not ve bütçe kalemiydi) — cari ve yön kilitli kalır, durum ödemelerden yeniden hesaplanır.
 /// </summary>
@@ -89,7 +89,7 @@ public class InvoiceEdit_Tests : PlatformEntityFrameworkCoreTestBase
         => await _ledgerRepository.GetListAsync(e => e.ReferenceId == invoiceId && e.Source == CustomerLedgerSource.Invoice);
 
     [Fact]
-    public async Task Taslak_fatura_bastan_duzenlenir_kalemler_yenilenir_cari_tahakkuku_hizalanir()
+    public async Task Taslak_fatura_bastan_duzenlenir_kalemler_yenilenir()
     {
         var projectId = await ProjectAsync();
         var oldCustomer = await CustomerAsync("Eski tedarikçi");
@@ -111,36 +111,36 @@ public class InvoiceEdit_Tests : PlatformEntityFrameworkCoreTestBase
         // Eski kalem satırı veritabanında kalmaz.
         (await _itemRepository.GetListAsync(i => i.InvoiceId == created.Id)).Count.ShouldBe(2);
 
-        var entry = (await LedgerAsync(created.Id)).ShouldHaveSingleItem();
-        entry.CustomerId.ShouldBe(newCustomer);
-        entry.Amount.ShouldBe(2750m);
-        entry.Direction.ShouldBe(CustomerLedgerDirection.Debit, "satış faturası cariyi borçlandırır");
-        entry.EntryDate.ShouldBe(new DateTime(2026, 10, 20));
-    }
-
-    /// <summary>Cari sonradan eklenince tahakkuk açılır, kaldırılınca silinir.</summary>
-    [Fact]
-    public async Task Cari_eklenince_tahakkuk_acilir_kaldirilinca_silinir()
-    {
-        var projectId = await ProjectAsync();
-        var customer = await CustomerAsync("Sonradan cari");
-        var created = await InvoiceAsync(projectId, customerId: null);
-        (await LedgerAsync(created.Id)).ShouldBeEmpty();
-
-        await _invoices.UpdateAsync(created.Id, UpdateInput(created, customer, null));
-        (await LedgerAsync(created.Id)).ShouldHaveSingleItem().CustomerId.ShouldBe(customer);
-
-        await _invoices.UpdateAsync(created.Id, UpdateInput(created, null, null));
+        // Faz 6a: cari defterine ne oluştururken ne düzenlerken yazılır.
         (await LedgerAsync(created.Id)).ShouldBeEmpty();
     }
 
     /// <summary>
-    /// Yanlış girilmiş tutarın düzeltilmesi (KDV dahil fiyatın KDV hariç girilmesi gibi): tahakkuk
-    /// yeni tutara iner, fazla ödenmiş fatura "Ödendi" kalır; tutar ödenenin üstüne çıkınca fatura
-    /// yeniden "Gönderildi" olur.
+    /// Faz 6a öncesinden kalan tahakkuk düzenlemede olduğu gibi kalır (6b'de tabloyla düşer);
+    /// cari eklense de kaldırılsa da yeni kayıt açılmaz, eskisi silinmez.
     /// </summary>
     [Fact]
-    public async Task Odeme_alinmis_faturanin_tutari_duzeltilir_tahakkuk_ve_durum_hizalanir()
+    public async Task Eski_cari_tahakkuku_duzenlemede_degismez()
+    {
+        var projectId = await ProjectAsync();
+        var customer = await CustomerAsync("Eski cari");
+        var created = await InvoiceAsync(projectId, customer);
+        await _ledgerRepository.InsertAsync(new CustomerLedgerEntry(
+            Guid.NewGuid(), customer, CustomerLedgerDirection.Credit, 1200m, created.InvoiceDate,
+            CustomerLedgerSource.Invoice, created.Currency, created.Id, projectId), autoSave: true);
+
+        await _invoices.UpdateAsync(created.Id, UpdateInput(created, null, null));
+        var entry = (await LedgerAsync(created.Id)).ShouldHaveSingleItem();
+        entry.Amount.ShouldBe(1200m);
+        entry.CustomerId.ShouldBe(customer);
+    }
+
+    /// <summary>
+    /// Yanlış girilmiş tutarın düzeltilmesi (KDV dahil fiyatın KDV hariç girilmesi gibi): fazla
+    /// ödenmiş fatura "Ödendi" kalır; tutar ödenenin üstüne çıkınca fatura yeniden "Gönderildi" olur.
+    /// </summary>
+    [Fact]
+    public async Task Odeme_alinmis_faturanin_tutari_duzeltilir_durum_hizalanir()
     {
         var projectId = await ProjectAsync();
         var supplier = await CustomerAsync("Ödenmiş tedarikçi");
@@ -162,13 +162,11 @@ public class InvoiceEdit_Tests : PlatformEntityFrameworkCoreTestBase
         var fixedDown = await _invoices.UpdateAsync(created.Id, Fix(500m));
         fixedDown.TotalAmount.ShouldBe(600m);
         fixedDown.Status.ShouldBe(InvoiceStatus.Paid);
-        (await LedgerAsync(created.Id)).ShouldHaveSingleItem().Amount.ShouldBe(600m);
 
         var raised = await _invoices.UpdateAsync(created.Id, Fix(2000m));
         raised.TotalAmount.ShouldBe(2400m);
         raised.Status.ShouldBe(InvoiceStatus.Sent, "ödenen 1.200, yeni tutarın altında");
         raised.PaidAmount.ShouldBe(1200m);
-        (await LedgerAsync(created.Id)).ShouldHaveSingleItem().Amount.ShouldBe(2400m);
     }
 
     /// <summary>Ödemenin kasa ve cari kaydı o cariye ve o yöne yazılmıştır: ikisi değişemez.</summary>

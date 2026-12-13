@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
-using Apya.Platform.CustomerLedger;
 using Apya.Platform.DynamicAssets;
 using Apya.Platform.DynamicAssets.Dtos;
 using Apya.Platform.Feedbacks;
@@ -17,144 +16,10 @@ using QuestPDF.Infrastructure;
 namespace Apya.Platform.Web.Pages.Reports;
 
 /// <summary>
-/// Cari Ekstre ve Proje Bütçe raporları (ve birkaç liste çıktısı) için Excel/PDF byte dizisi üreticisi.
+/// Proje Bütçe raporu (ve birkaç liste çıktısı) için Excel/PDF byte dizisi üreticisi.
 /// </summary>
 internal static class ReportExporter
 {
-    // ─── CUSTOMER STATEMENT ───────────────────────────────────────────────────
-
-    public static byte[] CustomerStatementToExcel(CustomerStatementDto s, DateTime? from, DateTime? to)
-    {
-        using var wb = new XLWorkbook();
-        var ws = wb.AddWorksheet("Ekstre");
-
-        ws.Cell(1, 1).Value = $"Cari Ekstre — {s.CustomerName}";
-        ws.Range(1, 1, 1, 7).Merge().Style.Font.Bold = true;
-
-        if (from.HasValue || to.HasValue)
-        {
-            ws.Cell(2, 1).Value = $"Dönem: {from?.ToString("dd.MM.yyyy") ?? "..."} – {to?.ToString("dd.MM.yyyy") ?? "..."}";
-            ws.Range(2, 1, 2, 7).Merge();
-        }
-
-        int headerRow = from.HasValue || to.HasValue ? 4 : 3;
-        string[] headers = ["Tarih", "Belge No", "Kaynak", "Açıklama", "Borç", "Alacak", "Bakiye"];
-        for (int i = 0; i < headers.Length; i++)
-        {
-            ws.Cell(headerRow, i + 1).Value = headers[i];
-            ws.Cell(headerRow, i + 1).Style.Font.Bold = true;
-            ws.Cell(headerRow, i + 1).Style.Fill.BackgroundColor = XLColor.LightGray;
-        }
-
-        int row = headerRow + 1;
-        foreach (var l in s.Lines)
-        {
-            ws.Cell(row, 1).Value = l.EntryDate.ToString("dd.MM.yyyy");
-            ws.Cell(row, 2).Value = l.DocumentNumber ?? "-";
-            ws.Cell(row, 3).Value = SourceLabel(l.Source);
-            ws.Cell(row, 4).Value = l.Description ?? "-";
-            ws.Cell(row, 5).Value = l.Debit > 0 ? l.Debit : (decimal?)null;
-            ws.Cell(row, 6).Value = l.Credit > 0 ? l.Credit : (decimal?)null;
-            ws.Cell(row, 7).Value = l.RunningBalance;
-            for (int c = 5; c <= 7; c++)
-                ws.Cell(row, c).Style.NumberFormat.Format = "#,##0.00";
-            row++;
-        }
-
-        ws.Cell(row, 4).Value = "TOPLAM";
-        ws.Cell(row, 4).Style.Font.Bold = true;
-        ws.Cell(row, 5).Value = s.TotalDebit;
-        ws.Cell(row, 6).Value = s.TotalCredit;
-        ws.Cell(row, 7).Value = s.Balance;
-        for (int c = 5; c <= 7; c++)
-        {
-            ws.Cell(row, c).Style.NumberFormat.Format = "#,##0.00";
-            ws.Cell(row, c).Style.Font.Bold = true;
-        }
-
-        ws.Columns().AdjustToContents();
-        using var ms = new MemoryStream();
-        wb.SaveAs(ms);
-        return ms.ToArray();
-    }
-
-    public static byte[] CustomerStatementToPdf(CustomerStatementDto s, DateTime? from, DateTime? to, DateTime? now = null)
-    {
-        var period = (from.HasValue || to.HasValue)
-            ? $"\nDönem: {from?.ToString("dd.MM.yyyy") ?? "..."} – {to?.ToString("dd.MM.yyyy") ?? "..."}"
-            : "";
-
-        return Document.Create(container =>
-        {
-            container.Page(page =>
-            {
-                page.Size(PageSizes.A4.Landscape());
-                page.Margin(1.5f, Unit.Centimetre);
-                page.DefaultTextStyle(t => t.FontSize(10));
-
-                page.Header().Column(col =>
-                {
-                    col.Item().Text($"Cari Ekstre — {s.CustomerName}").Bold().FontSize(13);
-                    if (period.Length > 0)
-                        col.Item().Text(period.Trim()).FontSize(9).Italic();
-                    col.Item().Text(
-                        $"Net Bakiye: {s.Balance:N2} ₺  |  " +
-                        $"Toplam Borç: {s.TotalDebit:N2}  |  Toplam Alacak: {s.TotalCredit:N2}")
-                        .FontSize(9);
-                });
-
-                page.Content().Table(table =>
-                {
-                    table.ColumnsDefinition(c =>
-                    {
-                        c.ConstantColumn(75);
-                        c.ConstantColumn(85);
-                        c.ConstantColumn(90);
-                        c.RelativeColumn();
-                        c.ConstantColumn(80);
-                        c.ConstantColumn(80);
-                        c.ConstantColumn(90);
-                    });
-
-                    static IContainer HeaderCell(IContainer c) =>
-                        c.Background("#e0e0e0").Padding(4);
-                    static IContainer DataCell(IContainer c) =>
-                        c.BorderBottom(0.5f, Unit.Point).Padding(4);
-
-                    table.Header(h =>
-                    {
-                        foreach (var t in new[] { "Tarih", "Belge No", "Kaynak", "Açıklama", "Borç", "Alacak", "Bakiye" })
-                            h.Cell().Element(HeaderCell).Text(t).Bold();
-                    });
-
-                    foreach (var l in s.Lines)
-                    {
-                        table.Cell().Element(DataCell).Text(l.EntryDate.ToString("dd.MM.yyyy"));
-                        table.Cell().Element(DataCell).Text(l.DocumentNumber ?? "-");
-                        table.Cell().Element(DataCell).Text(SourceLabel(l.Source));
-                        table.Cell().Element(DataCell).Text(l.Description ?? "-");
-                        table.Cell().Element(DataCell).AlignRight()
-                             .Text(l.Debit > 0 ? l.Debit.ToString("N2") : "");
-                        table.Cell().Element(DataCell).AlignRight()
-                             .Text(l.Credit > 0 ? l.Credit.ToString("N2") : "");
-                        table.Cell().Element(DataCell).AlignRight()
-                             .Text(l.RunningBalance.ToString("N2"))
-                             .FontColor(l.RunningBalance < 0 ? Colors.Green.Medium : l.RunningBalance > 0 ? Colors.Red.Medium : Colors.Black);
-                    }
-
-                    table.Cell().ColumnSpan(4).Element(DataCell).Text("TOPLAM").Bold();
-                    table.Cell().Element(DataCell).AlignRight().Text(s.TotalDebit.ToString("N2")).Bold();
-                    table.Cell().Element(DataCell).AlignRight().Text(s.TotalCredit.ToString("N2")).Bold();
-                    table.Cell().Element(DataCell).AlignRight().Text(s.Balance.ToString("N2")).Bold();
-                });
-
-                page.Footer().AlignRight()
-                    .Text($"Oluşturma: {(now ?? DateTime.UtcNow):dd.MM.yyyy HH:mm}")
-                    .FontSize(8).Italic().FontColor(Colors.Grey.Medium);
-            });
-        }).GeneratePdf();
-    }
-
     // ─── PROJECT BUDGET ───────────────────────────────────────────────────────
 
     // Ekranla AYNI sözlük ve AYNI hesap: sözleşme/onaylanan bütçe, gelen para,
@@ -519,16 +384,6 @@ internal static class ReportExporter
         FeedbackPriority.High => "Yüksek",
         FeedbackPriority.Critical => "Kritik",
         _ => p.ToString()
-    };
-
-    // ─── HELPERS ──────────────────────────────────────────────────────────────
-
-    private static string SourceLabel(CustomerLedgerSource s) => s switch
-    {
-        CustomerLedgerSource.Invoice => "Satış Faturası",
-        CustomerLedgerSource.Payment => "Tahsilat",
-        CustomerLedgerSource.Opening => "Açılış",
-        _ => "Manuel"
     };
 
     // ─── AI EVALUATION SUMMARY (reuses the same ClosedXML/QuestPDF engine) ─────

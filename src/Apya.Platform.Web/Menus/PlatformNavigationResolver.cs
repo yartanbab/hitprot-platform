@@ -780,35 +780,9 @@ public class PlatformNavigationResolver : IScopedDependency
         // Finans Merkezi'ne taşındı (2026-10-14) — gerekçe çatının başında.
         // if (await _permission.IsGrantedAsync(PlatformPermissions.ExchangeRates.Default))
         //     finance.AddItem(new ApplicationMenuItem("Apya.Finance.ExchangeRates", l["Menu:ExchangeRates"], icon: "fa fa-money-bill-transfer", url: "/ExchangeRates", order: 3));
-        // Cariler kullanıcı kararıyla menüden gizlendi (2026-06-22). /Customers sayfası korunur;
-        // izinli kullanıcı doğrudan erişebilir. Geri açmak için aşağıyı yorumdan çıkar:
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.Customers.Default))
-        //     finance.AddItem(new ApplicationMenuItem("Apya.Finance.Customers", l["Menu:Customers"], icon: "fa fa-id-card", url: "/Customers"));
-
-        // Raporlar — dördü de finans çıktısı olduğu için kök "Raporlar & Analiz"
-        // kategorisinden (order 5) buraya indi ve o kategori kapandı.
-        //
-        // Menü ID'leri BİLEREK "Apya.Reports.*" kaldı: adlar kullanıcının menü
-        // düzeninde ve kısayol iğnelerinde saklı, yeniden adlandırmak kayıtlı
-        // düzenleri sessizce çözülemez hâle getirirdi. Ağaçtaki YERİ değişti,
-        // kimliği değil.
-        //
-        // İkon fa-chart-simple: kategorinin eski ikonu fa-chart-pie'ydı ama artık
-        // kardeşi olan "Finans Merkezi" onu kullanıyor; aynı çatıda iki özdeş ikon
-        // olurdu.
-        var financeReports = new ApplicationMenuItem(
-            "Apya.Finance.Reports", l["Menu:Finance:Reports"], icon: "fa fa-chart-simple", order: 4);
-        // Proje bütçe raporu Finans Merkezi'ne taşındı (2026-10-14); sayfası Faz 6a'da
-        // kaldırıldı, Excel/PDF çıktısı Finans Merkezi'nden iner. Mizan ve yıl sonu kur
-        // değerlemesi de Faz 6a'da (2026-12-04 kararı) sayfa ve izinleriyle birlikte silindi.
-        //
-        // ── GÖMÜLDÜ (2026-09-06, kullanıcı kararı) ───────────────────────────
-        // Cari ekstre menüden kaldırıldı; sayfası Faz 6a'nın Cari adımında silinecek.
-        //
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.Customers.Default))
-        //     financeReports.AddItem(new ApplicationMenuItem("Apya.Reports.CustomerStatement", l["Menu:CustomerStatement"], icon: "fa fa-file-lines", url: "/Reports/CustomerStatement"));
-
-        if (financeReports.Items.Count > 0) finance.AddItem(financeReports);
+        // Cariler (sayfa + ekstre) ve "Raporlar" alt grubu (proje bütçe raporu, Mizan, yıl sonu kur
+        // değerlemesi) Faz 6a'da (2026-12-04 kararı) kalktı: bütçe raporunun Excel/PDF'i Finans
+        // Merkezi'nden iner, ötekiler sayfa ve izinleriyle birlikte silindi.
 
         if (finance.Items.Count > 0) roots.Add(finance);
 
