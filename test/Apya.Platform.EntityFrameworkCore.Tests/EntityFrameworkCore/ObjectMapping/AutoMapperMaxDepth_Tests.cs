@@ -1,16 +1,19 @@
 using System;
+using System.Collections.Generic;
 using System.Linq;
+using System.Threading.Tasks;
 using Apya.Platform.Tasks;
 using AutoMapper;
 using AutoMapper.Internal;
 using Shouldly;
+using Volo.Abp.Mapperly;
 using Volo.Abp.ObjectMapping;
 using Xunit;
 
 namespace Apya.Platform.EntityFrameworkCore.ObjectMapping;
 
 /// <summary>
-/// SÖZLEŞME: hiçbir AutoMapper eşlemesi sınırsız derinlikte özyineleme yapamaz.
+/// SÖZLEŞME: hiçbir eşleme (AutoMapper ya da Mapperly) sınırsız derinlikte özyineleme yapamaz.
 ///
 /// <para>CVE-2026-32933 (GHSA-rvv3-g6hj-g44x): AutoMapper iç içe geçmiş nesne grafiğini derinlik
 /// sınırı olmadan eşler; yeterince derin bir grafik yığını taşırır ve süreç yakalanamaz biçimde
@@ -19,6 +22,10 @@ namespace Apya.Platform.EntityFrameworkCore.ObjectMapping;
 /// oluşturmada derinlik sınırı yoktur. <c>PlatformApplicationModule</c> bu yüzden bütün eşlemelere
 /// MaxDepth koyar (ABP >= 10.2'nin <c>DefaultMaxDepth</c>'i ile aynı davranış). Derleme bu
 /// ayarın işlediğini göstermez; yalnız bu testler gösterir. Bkz. Directory.Build.props.</para>
+///
+/// <para>Görev ağacı artık Mapperly'den eşlenir; Mapperly'de hazır sınır olmadığı için derinliği
+/// <c>TaskItemToTaskDtoMapper</c> kendisi sayar. Alt görev testleri o yolu sınar. Kesilen düzeyin ve
+/// listelerin ayrıntılı davranışı: TaskMapping_Tests.</para>
 /// </summary>
 [Collection(PlatformTestConsts.CollectionDefinitionName)]
 public class AutoMapperMaxDepth_Tests : PlatformEntityFrameworkCoreTestBase
@@ -35,6 +42,53 @@ public class AutoMapperMaxDepth_Tests : PlatformEntityFrameworkCoreTestBase
             .Where(x => x.MaxDepth == 0 || x.MaxDepth > MaxDepth)
             .Select(x => $"{x.SourceType.Name} -> {x.DestinationType.Name}")
             .ShouldBeEmpty();
+    }
+
+    [Theory]
+    [InlineData(typeof(TaskItem), typeof(TaskDto))]
+    [InlineData(typeof(List<TaskItem>), typeof(List<TaskDto>))]
+    [InlineData(typeof(CreateUpdateTaskDto), typeof(TaskItem))]
+    [InlineData(typeof(TaskComment), typeof(TaskCommentDto))]
+    [InlineData(typeof(TaskAttachment), typeof(TaskAttachmentDto))]
+    [InlineData(typeof(TaskChecklistItem), typeof(TaskChecklistItemDto))]
+    public void Gorev_eslemeleri_AutoMapperda_degil_Mapperlyde(Type source, Type destination)
+    {
+        GetRequiredService<IConfigurationProvider>().Internal().GetAllTypeMaps()
+            .ShouldNotContain(x => x.SourceType == source && x.DestinationType == destination);
+        ServiceProvider.GetService(typeof(IAbpMapperlyMapper<,>).MakeGenericType(source, destination)).ShouldNotBeNull();
+    }
+
+    /// <summary>Sınırsız özyineleme bu derinlikte yığını taşırıp test sürecini düşürür.</summary>
+    [Fact]
+    public void Yuz_bin_duzeyli_zincir_tekil_ve_liste_eslemesinde_sureci_cokertmez()
+    {
+        var root = BuildSubTaskChain(100_000);
+        var all = new List<TaskItem>();
+        for (var current = root; current != null; current = current.SubTasks.FirstOrDefault())
+        {
+            all.Add(current);
+        }
+
+        var mapper = GetRequiredService<IObjectMapper>();
+
+        NestingDepth(mapper.Map<TaskItem, TaskDto>(root)).ShouldBe(MaxDepth);
+
+        var dtos = mapper.Map<List<TaskItem>, List<TaskDto>>(all);
+        dtos.Count.ShouldBe(all.Count);
+        dtos.Max(NestingDepth).ShouldBe(MaxDepth);
+    }
+
+    /// <summary>Derinlik sayacı çağrıya özeldir: aynı eşleyiciyi paylaşan istekler birbirinin sayacını tüketmez.</summary>
+    [Fact]
+    public void Es_zamanli_eslemeler_birbirinin_derinligini_bozmaz()
+    {
+        var mapper = new TaskItemToTaskDtoMapper();
+        var root = BuildSubTaskChain(60);
+
+        var depths = new int[200];
+        Parallel.For(0, depths.Length, i => depths[i] = NestingDepth(mapper.Map(root)));
+
+        depths.ShouldAllBe(x => x == 60);
     }
 
     [Fact]
