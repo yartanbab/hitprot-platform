@@ -53,8 +53,11 @@ public class AssistantReplyDto
     /// <summary>Yazım hatası düzeltilerek anlaşıldı: istemci ne anladığını belirtir.</summary>
     public bool Corrected { get; set; }
 
-    /// <summary>Cevabın adımları.</summary>
+    /// <summary>Cevabın adımları; <see cref="IsLive"/> ise özet satırı ve ayrıntıları.</summary>
     public List<string> Steps { get; set; } = new();
+
+    /// <summary>Canlı bilgi: istemci rakamın alındığı saati yazar (konuşma sekmede kalır, rakam eskir).</summary>
+    public bool IsLive { get; set; }
 
     public AssistantActionDto? Action { get; set; }
 

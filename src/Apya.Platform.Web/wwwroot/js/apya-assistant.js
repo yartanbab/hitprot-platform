@@ -76,7 +76,10 @@
             busy = true;
             turns.push(turn);
             render(true);
-            request().done(function (reply) { turn.reply = reply; })
+            request().done(function (reply) {
+                turn.reply = reply;
+                if (reply.isLive) { turn.at = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); }
+            })
                 .fail(function () { turn.failed = true; })
                 .always(function () {
                     busy = false;
@@ -138,13 +141,28 @@
                   esc(l('Assistant:NotifyMe')) + '</button><p class="apya-asst-note">' + esc(l('Assistant:NotifyHint')) + '</p>';
         }
 
+        function itemsHtml(lines) {
+            return lines.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+        }
+
+        function stepsHtml(steps) {
+            return steps.length > 1 ? '<ol class="apya-asst-steps">' + itemsHtml(steps) + '</ol>' : '<p>' + esc(steps[0]) + '</p>';
+        }
+
+        /// Canlı bilgi: özet, ayrıntılar ve rakamın alındığı saat (konuşma sekmede kalır, rakam eskir).
+        function liveHtml(turn) {
+            var lines = turn.reply.steps;
+            return '<p>' + esc(lines[0]) + '</p>' +
+                (lines.length > 1 ? '<ul class="apya-asst-steps">' + itemsHtml(lines.slice(1)) + '</ul>' : '') +
+                '<p class="apya-asst-note">' + esc(l('Assistant:AsOf', turn.at)) + '</p>';
+        }
+
         function replyHtml(turn) {
             var r = turn.reply;
             if (r.outcome === ANSWER) {
-                var steps = r.steps.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
                 return (r.corrected ? '<p class="apya-asst-sub">' + esc(l('Assistant:Understood')) + '</p>' : '') +
                     '<h3 class="apya-asst-title">' + esc(r.message) + '</h3>' +
-                    (r.steps.length > 1 ? '<ol class="apya-asst-steps">' + steps + '</ol>' : '<p>' + esc(r.steps[0]) + '</p>') +
+                    (r.isLive ? liveHtml(turn) : stepsHtml(r.steps)) +
                     actionHtml(r.action, true) +
                     (r.options.length ? '<p class="apya-asst-sub">' + esc(l('Assistant:NextSteps')) + '</p>' + optionsHtml(r.options) : '') +
                     missedHtml(turn);
