@@ -42,3 +42,16 @@ public enum GrantFilePhaseDetail
     KapatilmayiBekliyor = 13,
     Kapandi = 14
 }
+
+/// <summary>
+/// Hibe dosyaları listesinin süzgeci. Aşamayla birebir değildir: ilgi aşaması ayrı durur, kabulden
+/// sonraki aşamalar tek grupta toplanır, iş kalmayan dosya hangi aşamada biterse bitsin Kapanan'dır.
+/// </summary>
+public enum GrantFileListGroup
+{
+    Ilgi = 0,
+    Basvuru = 1,
+    Degerlendirme = 2,
+    Proje = 3,
+    Kapanan = 4
+}

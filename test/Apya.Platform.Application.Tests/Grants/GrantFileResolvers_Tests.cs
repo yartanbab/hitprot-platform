@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Text.Json;
@@ -45,6 +46,31 @@ public class GrantFileResolvers_Tests
     [InlineData(GrantInterestStatus.Kacirildi, GrantFilePhaseDetail.IlgiKacirildi)]
     public void Basvuru_Yokken_Alt_Durum_Ilgiden_Gelir(GrantInterestStatus status, GrantFilePhaseDetail detail) =>
         ShouldBe(Facts() with { InterestStatus = status }, GrantFilePhase.Basvuru, detail);
+
+    [Fact]
+    public void Her_Alt_Durumun_Liste_Grubu_Var()
+    {
+        var expected = new Dictionary<GrantFilePhaseDetail, GrantFileListGroup>
+        {
+            [GrantFilePhaseDetail.IlgiIletildi] = GrantFileListGroup.Ilgi,
+            [GrantFilePhaseDetail.IlgiInceleniyor] = GrantFileListGroup.Ilgi,
+            [GrantFilePhaseDetail.IlgiUygunDegil] = GrantFileListGroup.Kapanan,
+            [GrantFilePhaseDetail.IlgiGeriCekildi] = GrantFileListGroup.Kapanan,
+            [GrantFilePhaseDetail.IlgiKacirildi] = GrantFileListGroup.Kapanan,
+            [GrantFilePhaseDetail.Hazirlaniyor] = GrantFileListGroup.Basvuru,
+            [GrantFilePhaseDetail.KararBekleniyor] = GrantFileListGroup.Degerlendirme,
+            [GrantFilePhaseDetail.ItirazEdilebilir] = GrantFileListGroup.Degerlendirme,
+            [GrantFilePhaseDetail.ItirazIncelemede] = GrantFileListGroup.Degerlendirme,
+            [GrantFilePhaseDetail.Reddedildi] = GrantFileListGroup.Kapanan,
+            [GrantFilePhaseDetail.SozlesmeBekleniyor] = GrantFileListGroup.Proje,
+            [GrantFilePhaseDetail.Yurutuluyor] = GrantFileListGroup.Proje,
+            [GrantFilePhaseDetail.NihaiRaporBekleniyor] = GrantFileListGroup.Proje,
+            [GrantFilePhaseDetail.KapatilmayiBekliyor] = GrantFileListGroup.Proje,
+            [GrantFilePhaseDetail.Kapandi] = GrantFileListGroup.Kapanan
+        };
+
+        Enum.GetValues<GrantFilePhaseDetail>().ToDictionary(d => d, GrantFilePhaseResolver.GroupOf).ShouldBe(expected);
+    }
 
     [Fact]
     public void Ilgi_De_Basvuru_Da_Yoksa_Dosya_Yoktur() =>

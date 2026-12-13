@@ -1,0 +1,102 @@
+/* Hibe dosyaları listesi (_GrantFileList) — danışan ve danışman sayfası. */
+.apya-gfl-table {
+    display: flex;
+    flex-direction: column;
+    border: 1px solid var(--apya-border-default);
+    border-radius: var(--apya-radius-xl);
+    background: var(--apya-surface-base);
+    overflow: hidden;
+}
+
+.apya-gfl-row {
+    display: grid;
+    grid-template-columns: minmax(0, 1.2fr) 168px minmax(0, 1fr) 104px 104px 148px;
+    align-items: center;
+    gap: var(--apya-space-3);
+    padding: 12px var(--apya-space-4);
+    font-size: var(--apya-fs-sm);
+    /* LeptonX .card-body rengi koyu temada dönmez; satır rengi token'a bağlı. */
+    color: var(--apya-text-primary);
+}
+
+.apya-gfl-head {
+    border-bottom: 1px solid var(--apya-border-default);
+    background: var(--apya-surface-raised);
+}
+
+.apya-gfl-head > span {
+    font-size: var(--apya-fs-xs);
+    font-weight: var(--apya-weight-semibold);
+    color: var(--apya-text-secondary);
+}
+
+.apya-gfl-item { border-bottom: 1px solid var(--apya-border-subtle); }
+.apya-gfl-item:last-child { border-bottom: 0; }
+
+/* Kapanan dosya zeminle geri çekilir; iş kalmadı. */
+.apya-gfl-item.is-closed { background: var(--apya-surface-raised); }
+
+.apya-gfl-cell { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+
+.apya-gfl-name {
+    font-weight: var(--apya-weight-semibold);
+    color: var(--apya-text-primary);
+    overflow-wrap: anywhere;
+    text-decoration: none;
+}
+
+.apya-gfl-name:hover { color: var(--apya-accent-600); text-decoration: underline; }
+
+.apya-gfl-meta { font-size: var(--apya-fs-xs); color: var(--apya-text-secondary); overflow-wrap: anywhere; }
+.apya-gfl-meta.is-near { color: var(--apya-warning-700); font-weight: var(--apya-weight-medium); }
+
+/* --- Altı aşama --- */
+.apya-gfl-phase { align-items: stretch; }
+
+.apya-gfl-phase-name {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--apya-space-2);
+    font-weight: var(--apya-weight-medium);
+}
+
+.apya-gfl-bar { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 3px; }
+
+.apya-gfl-bar > span {
+    height: 5px;
+    border-radius: var(--apya-radius-full);
+    background: var(--apya-border-default);
+}
+
+.apya-gfl-bar > .is-done { background: var(--apya-positive-500); }
+.apya-gfl-bar > .is-current { background: var(--apya-accent-500); }
+
+.apya-gfl-next-text { overflow-wrap: anywhere; }
+
+.apya-gfl-actions { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: flex-end; }
+/* Global a.btn sabit yükseklikte yazıyı üste yaslar. */
+.apya-gfl-actions a.btn { display: inline-flex; align-items: center; }
+.apya-gfl-panel { padding: 0 var(--apya-space-4) var(--apya-space-3); }
+
+/* Gerçek satır yüksekliği; farklı değer yükleme sırasında zıplatır. */
+#GflRows { --apya-skel-row: 78px; --apya-skel-count: 4; }
+
+/* Dar ekran: sabit sütunlar sığmaz, satır karta döner ve her değer adını taşır. */
+@media (max-width: 1199.98px) {
+    .apya-gfl-row { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+    .apya-gfl-head { display: none; }
+
+    .apya-gfl-file,
+    .apya-gfl-phase,
+    .apya-gfl-next,
+    .apya-gfl-actions { grid-column: 1 / -1; }
+
+    .apya-gfl-actions { justify-content: flex-start; }
+
+    .apya-gfl-cell[data-label]::before {
+        content: attr(data-label);
+        font-size: var(--apya-fs-xs);
+        color: var(--apya-text-secondary);
+    }
+}

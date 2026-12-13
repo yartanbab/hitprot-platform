@@ -11,8 +11,8 @@ $(function () {
         var section = file.keys.section[a.section];
         var due = a.dueDate ? ' · ' + l('Grants:File:Due') + ': ' + new Date(a.dueDate).toLocaleDateString('tr-TR') : '';
         var query = file.key.applicationId ? 'id=' + file.key.applicationId : 'interestId=' + file.key.interestId;
-        return '<div class="apya-gf-row"><span>' + esc(file.actionText(a)) +
-            '<span class="d-block apya-gf-hint">' + esc(file.partyText(a) + due) + '</span></span>' +
+        return '<div class="apya-gf-row"><span>' + esc(file.text.actionText(a)) +
+            '<span class="d-block apya-gf-hint">' + esc(file.text.partyText(a) + due) + '</span></span>' +
             (section === 'Ozet' ? '' : '<a class="btn btn-sm btn-outline-secondary" href="/Grants/File?' + query +
                 '&section=' + section + '">' + esc(l('Grants:File:Section:' + section)) + '</a>') + '</div>';
     }
@@ -20,6 +20,8 @@ $(function () {
     $(document).on('apya:grant-file', function (e, model) {
         $('#GfTasks').html((model.actions || []).map(taskRow).join(''));
     });
+
+    $(document).on('apya:grant-interest-changed', function () { location.reload(); });
 
     $('#GfMessageForm').on('submit', function (e) {
         e.preventDefault();

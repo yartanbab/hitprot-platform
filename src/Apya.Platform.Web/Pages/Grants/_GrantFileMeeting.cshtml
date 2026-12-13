@@ -14,12 +14,20 @@
     <div class="card-body">
         <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
             <h2 class="apya-overline mb-0">@L["Grants:File:Idea:Process"]</h2>
-            @if (Model.Header.CanWrite)
+            @if (Model.Header.CanWrite && isConsultant)
             {
-                <a class="btn btn-sm btn-outline-secondary"
-                   href="@(isConsultant ? $"/Grants/InterestReview?id={Model.Header.InterestId}" : "/Grants/Journey")">
-                    @L[isConsultant ? "Grants:File:Idea:OpenReview" : "Grants:File:Idea:OpenJourney"]
-                </a>
+                <a class="btn btn-sm btn-outline-secondary" href="/Grants/InterestReview?id=@Model.Header.InterestId">@L["Grants:File:Idea:OpenReview"]</a>
+            }
+            else if (Model.Header.CanWrite && idea.Status is GrantInterestStatus.Yeni or GrantInterestStatus.Inceleniyor)
+            {
+                <div class="d-flex gap-2 flex-wrap">
+                    @* Açık öneri yoksa (ya da danışman başka saat istediyse) firma saat önerir. *@
+                    @if (idea.Meeting == null || idea.Meeting.Status == GrantMeetingStatus.BaskaSaatIstendi)
+                    {
+                        <button type="button" class="btn btn-sm btn-primary" data-meeting="@Model.Header.InterestId" data-grant="@Model.Header.GrantName">@L["Grants:Journey:Action:ProposeMeeting"]</button>
+                    }
+                    <button type="button" class="btn btn-sm btn-outline-danger" data-withdraw="@Model.Header.InterestId">@L["Grants:Journey:Action:Withdraw"]</button>
+                </div>
             }
         </div>
         <div class="apya-gf-row">

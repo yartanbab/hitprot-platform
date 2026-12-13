@@ -78,7 +78,7 @@ public class GrantLoadFailureScripts_Tests
     [InlineData("Implementation.js", "function load()", "service.get(appId, { abpHandleError: false })", "Grants:Impl:LoadFailed", "js-impl-retry")]
     [InlineData("Journey.js", "function load()", "service.get({ abpHandleError: false })", "Grants:Journey:LoadFailed", "js-journey-retry")]
     [InlineData("MyApplications.js", "function load()", "service.get({ abpHandleError: false })", "Grants:Mine:LoadFailed", "js-mine-retry")]
-    [InlineData("MyApplications.js", "function loadInterests()", "interestService.getMine({ abpHandleError: false })", "Grants:Mine:Interests:LoadFailed", "js-mine-interests-retry")]
+    [InlineData("MyApplications.js", "function loadIdeas()", "interestService.getMyIdeas({ abpHandleError: false })", "Grants:Mine:Ideas:LoadFailed", "js-mine-ideas-retry")]
     [InlineData("Appeal.js", "function load()", "service.get(appId, { abpHandleError: false })", "Grants:Appeal:LoadFailed", "js-appeal-retry")]
     [InlineData("Documents.js", "function load()", "service.get(appId, { abpHandleError: !initial })", "Grants:Documents:LoadFailed", "js-docs-retry")]
     [InlineData("Detail.js", "function load()", "service.getCallDetail(callId, { abpHandleError: false })", "Grants:Detail:LoadFailed", "js-detail-retry")]
@@ -122,7 +122,7 @@ public class GrantLoadFailureScripts_Tests
     [InlineData("Grants:Impl:LoadFailed")]
     [InlineData("Grants:Journey:LoadFailed")]
     [InlineData("Grants:Mine:LoadFailed")]
-    [InlineData("Grants:Mine:Interests:LoadFailed")]
+    [InlineData("Grants:Mine:Ideas:LoadFailed")]
     [InlineData("Grants:Appeal:LoadFailed")]
     [InlineData("Grants:Documents:LoadFailed")]
     [InlineData("Grants:Detail:LoadFailed")]
@@ -196,13 +196,13 @@ public class GrantLoadFailureScripts_Tests
         Grants("Catalog.js").ShouldContain("$('#OnlyFixable').on('change', function () { if (loaded) { paint(); } });");
         Count(Grants("Catalog.js"), "loaded = true;").ShouldBe(1, "yalnız başarılı yükleme süzgeci açmalı");
 
-        foreach (var file in new[] { "MyApplications.js", "Documents.js" })
-        {
-            Grants(file).ShouldContain(
-                "$('.apya-choice-row').on('click', '.apya-choice', function () {\n" +
-                "        // Yükleme düştüyse süzülecek model yok (hata kartı kalır).\n" +
-                "        if (!model) { return; }");
-        }
+        Grants("Documents.js").ShouldContain(
+            "$('.apya-choice-row').on('click', '.apya-choice', function () {\n" +
+            "        // Yükleme düştüyse süzülecek model yok (hata kartı kalır).\n" +
+            "        if (!model) { return; }");
+
+        // Hibe dosyaları listesinde süzgeçler yalnız veriyle çizilir; hata anında hiç yoktur.
+        Grants("GrantFileList.js").ShouldContain("$('#GflFilters').empty();");
     }
 
     // ─────────────────────────── Detay/form: veri ekrandayken yenileme ───────────────────────────

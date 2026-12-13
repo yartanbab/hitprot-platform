@@ -17,7 +17,9 @@
 }
 
 @section scripts {
+    <abp-script src="/Pages/Grants/GrantFileText.js" />
     <abp-script src="/Pages/Grants/GrantFileHeader.js" />
+    <abp-script src="/Pages/Grants/GrantInterestActions.js" />
     <abp-script src="/Pages/Grants/File.js" />
 }
 
@@ -108,5 +110,11 @@
                 </div>
             </section>
             break;
+    }
+
+    @* Görüşme saati ve ilgiyi geri çekme firmanındır (_GrantFileMeeting). *@
+    @if (Model.Idea != null && !isConsultant)
+    {
+        <partial name="_GrantMeetingModal" />
     }
 </div>

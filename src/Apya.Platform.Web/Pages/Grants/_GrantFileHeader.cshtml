@@ -1,6 +1,4 @@
-@using System.Text.Json
 @using Apya.Platform.Grants
-@using Apya.Platform.Grants.Dtos
 @using Apya.Platform.Localization
 @using Apya.Platform.Web.Pages.Grants
 @using Microsoft.AspNetCore.Mvc.Localization
@@ -9,22 +7,10 @@
 @*
     Hibe dosyasının ortak başlığı: altı aşama, sıradaki iş, aşama bilgisi ve sekmeler.
     Dosyanın BÜTÜN sayfalarında aynıdır; veriyi GrantFileHeader.js tek uçtan okur.
-    Sayfa ayrıca GrantFile.css ve GrantFileHeader.js'i yüklemelidir.
+    Sayfa ayrıca GrantFile.css, GrantFileText.js ve GrantFileHeader.js'i yüklemelidir.
 *@
-@{
-    // Enum adları sunucudan gelir; betik sıra numarası yazmaz.
-    var keys = JsonSerializer.Serialize(new
-    {
-        phase = Enum.GetNames<GrantFilePhase>(),
-        detail = Enum.GetNames<GrantFilePhaseDetail>(),
-        action = Enum.GetNames<GrantNextAction>(),
-        party = Enum.GetNames<GrantPartyRole>(),
-        section = Enum.GetNames<GrantFileSection>(),
-        unlock = Enum.GetNames<GrantFileUnlockEvent>()
-    });
-}
 <div id="GrantFileHeader" class="apya-gf" data-application-id="@Model.ApplicationId" data-interest-id="@Model.InterestId"
-     data-section="@Model.Section" data-keys="@keys">
+     data-section="@Model.Section" data-keys="@GrantFileHeaderViewModel.Keys">
     <div class="card mb-0">
         <div class="card-body d-flex flex-column gap-3">
             <div id="GfLoadState"></div>

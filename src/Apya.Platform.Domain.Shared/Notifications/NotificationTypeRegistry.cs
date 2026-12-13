@@ -198,23 +198,23 @@ public static class NotificationTypeRegistry
                 NotificationCategory.Grants, NotificationSeverity.Normal,
                 "fa fa-inbox", "/Grants/Requests", GroupSimilar: true),
 
-            // 18b · Kapanan çağrı firmanın Hibe Yolculuğum ekranında "çağrı kapandı" satırıyla durur.
+            // 18b · Kapanan çağrı firmanın dosya listesinde durur.
             [NotificationType.GrantCallClosed] = new(
                 NotificationCategory.Grants, NotificationSeverity.Normal,
-                "fa fa-calendar-xmark", "/Grants/Journey", GroupSimilar: false),
+                "fa fa-calendar-xmark", "/Grants/MyApplications", GroupSimilar: false),
 
             // 18e · Görüşme önerisi talebin inceleme ekranında cevaplanır; kutu oraya götürür.
             [NotificationType.GrantMeetingProposed] = new(
                 NotificationCategory.Grants, NotificationSeverity.Normal,
                 "fa fa-calendar-plus", "/Grants/Requests", GroupSimilar: true),
 
-            // 18e · Onaylanan saat ya da başka saat isteği firmanın Hibe Yolculuğum satırında durur.
+            // 18e · Onaylanan saat ya da başka saat isteği firmanın hibe dosyasında durur.
             [NotificationType.GrantMeetingAnswered] = new(
                 NotificationCategory.Grants, NotificationSeverity.Normal,
-                "fa fa-calendar-check", "/Grants/Journey", GroupSimilar: false),
+                "fa fa-calendar-check", "/Grants/MyApplications", GroupSimilar: false),
 
             // 20b · Fikrine uyan çağrı açıldı: bildirim çağrının detayına götürür ("Çağrıyı incele");
-            // görüşme önerisi ve geri çekme Hibe Yolculuğum satırında.
+            // görüşme önerisi ve geri çekme hibe dosyasında.
             [NotificationType.GrantIdeaLinked] = new(
                 NotificationCategory.Grants, NotificationSeverity.Normal,
                 "fa fa-bullseye", "/Grants/Detail?id={0}", GroupSimilar: false),

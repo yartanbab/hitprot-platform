@@ -1,13 +1,12 @@
 $(function () {
     var hostSvc = apya.platform.grants.grantApplicationHost;
+    var fileSvc = apya.platform.grants.grantFile;
 
     var l = abp.localization.getResource('Platform');
 
     // Aşama ve dilim: adlar sunucudan (GrantStatusCatalog → _StatusMap), etiketler
     // yerelleştirmeden. Eskiden ikisi de elle Türkçe yazılıydı ve "Ödeme" aşaması
     // "ai" tonundaydı — o ton platformda yapay zekâ yüzeylerine ayrılmış.
-    var stageLabels = apyaGrantStatus.stage.keys.map(function (k) { return l('Grants:Stage:' + k); });
-    var stageTone = apyaGrantStatus.stage.tones;
     var trancheStatusLabels = apyaGrantStatus.tranche.keys.map(function (k) { return l('Grants:Tranche:' + k); });
 
     var advanceModal = new bootstrap.Modal(document.getElementById('AdvanceStageModal'));
@@ -18,7 +17,7 @@ $(function () {
     function money(v) { return v != null ? Math.round(v).toLocaleString('tr-TR') + ' ₺' : '—'; }
     function fmtDate(v) { return v ? new Date(v).toLocaleDateString('tr-TR') : '—'; }
 
-    var apps = [];
+    var apps = {};
 
     function trancheRow(a, t) {
         return '<div class="d-flex align-items-center justify-content-between gap-2 py-1 border-top small" data-tranche-id="' + t.id + '">' +
@@ -36,41 +35,37 @@ $(function () {
             '</div>';
     }
 
-    function appRow(a) {
-        var tone = stageTone[a.stage] || 'neutral';
-        var $row = $(
-            '<div class="apya-app-row border-top py-2" data-id="' + a.id + '">' +
-            '  <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap">' +
-            '    <div class="d-flex align-items-center gap-2 flex-wrap">' +
-            '      <span class="fw-semibold">' + esc(a.tenantName) + '</span>' +
-            '      <span class="text-muted small">' + esc(a.grantName || '-') + ' · ' + esc(a.period || '') + '</span>' +
-            '      <span class="apya-chip apya-chip-' + tone + '">' + (stageLabels[a.stage] || '') + '</span>' +
-            (a.approvedAmount != null ? '<span class="apya-numeric small fw-semibold">' + money(a.approvedAmount) + '</span>' : '') +
-            '    </div>' +
-            '    <div class="d-flex align-items-center gap-1">' +
-            '      <button type="button" class="btn btn-sm btn-outline-secondary apya-advance-btn"><i class="fa fa-forward me-1"></i>Aşama İlerlet</button>' +
-            '      <a href="#" class="apya-toggle-detail small text-decoration-none ms-2">Detay <i class="fa fa-chevron-down apya-expand-chevron ms-1"></i></a>' +
-            '    </div>' +
-            '  </div>' +
-            '  <div class="apya-detail-panel d-none mt-2">' +
-            '    <div class="row g-3">' +
-            '      <div class="col-md-6">' +
-            '        <div class="d-flex justify-content-between align-items-center mb-1"><span class="fw-semibold small">Tahsilat Dilimleri</span>' +
-            '          <button type="button" class="btn btn-sm btn-link apya-tranche-add">+ Dilim Ekle</button></div>' +
-            '        <div class="apya-tranche-list"></div>' +
-            '      </div>' +
-            '      <div class="col-md-6">' +
-            '        <div class="d-flex justify-content-between align-items-center mb-1"><span class="fw-semibold small">Kilometre Taşları</span>' +
-            '          <button type="button" class="btn btn-sm btn-link apya-milestone-add">+ Kilometre Taşı Ekle</button></div>' +
-            '        <div class="apya-milestone-list"></div>' +
-            '      </div>' +
-            '    </div>' +
-            '  </div>' +
-            '</div>'
-        );
-        $row.data('app', a);
-        return $row;
-    }
+    // Satırın ortak bölümü (aşama, sıradaki iş, son tarih) GrantFileList.js'tedir. Dilim ve kilometre
+    // taşı yalnız başvuru kaydı olan dosyada vardır; ilgi aşamasındaki satır düğmesizdir.
+    var list = window.apyaGrantFileList(function (i) {
+        var a = apps[i.applicationId];
+        if (!a) { return {}; }
+        return {
+            amount: a.approvedAmount != null ? money(a.approvedAmount) : null,
+            strong: true,
+            actions: '<button type="button" class="btn btn-sm btn-link apya-toggle-detail" aria-expanded="false">Detay ' +
+                '<i class="fa fa-chevron-down apya-expand-chevron ms-1" aria-hidden="true"></i></button>' +
+                '<button type="button" class="btn btn-sm btn-outline-secondary apya-advance-btn">' +
+                '<i class="fa fa-forward me-1" aria-hidden="true"></i>Aşama İlerlet</button>',
+            panel:
+                '<div class="apya-gfl-panel apya-detail-panel d-none">' +
+                '  <div class="row g-3">' +
+                '    <div class="col-md-6">' +
+                '      <div class="d-flex justify-content-between align-items-center mb-1"><span class="fw-semibold small">Tahsilat Dilimleri</span>' +
+                '        <button type="button" class="btn btn-sm btn-link apya-tranche-add">+ Dilim Ekle</button></div>' +
+                '      <div class="apya-tranche-list"></div>' +
+                '    </div>' +
+                '    <div class="col-md-6">' +
+                '      <div class="d-flex justify-content-between align-items-center mb-1"><span class="fw-semibold small">Kilometre Taşları</span>' +
+                '        <button type="button" class="btn btn-sm btn-link apya-milestone-add">+ Kilometre Taşı Ekle</button></div>' +
+                '      <div class="apya-milestone-list"></div>' +
+                '    </div>' +
+                '  </div>' +
+                '</div>'
+        };
+    });
+
+    function appOf($row) { return apps[$row.data('id')]; }
 
     function renderDetail($row, a) {
         var $t = $row.find('.apya-tranche-list').empty();
@@ -87,17 +82,17 @@ $(function () {
 
     function loadList() {
         var isLatest = nextList();
-        return Promise.resolve(hostSvc.getList({ abpHandleError: false })).then(function (items) {
+        return Promise.all([
+            Promise.resolve(hostSvc.getList({ abpHandleError: false })),
+            Promise.resolve(fileSvc.getList({ abpHandleError: false }))
+        ]).then(function (results) {
             if (!isLatest()) { return; }
-            apps = items;
-            var $list = $('#AppList').empty();
-            if (!items.length) { $('#AppListEmpty').removeClass('d-none'); return; }
-            $('#AppListEmpty').addClass('d-none');
-            items.forEach(function (a) { $list.append(appRow(a)); });
+            apps = {};
+            results[0].forEach(function (a) { apps[a.id] = a; });
+            list.paint(results[1]);
         }, function (err) {
             if (!isLatest()) { return; }
-            $('#AppList').html(apya.loadState.errorHtml(l('Grants:Applications:LoadFailed'), 'js-apps-retry', err));
-            $('#AppListEmpty').addClass('d-none');
+            list.fail(apya.loadState.errorHtml(l('Grants:Applications:LoadFailed'), 'js-apps-retry', err));
         });
     }
 
@@ -108,17 +103,17 @@ $(function () {
 
     $('#AppList').on('click', '.apya-toggle-detail', function (e) {
         e.preventDefault();
-        var $row = $(this).closest('.apya-app-row');
+        var $row = $(this).closest('.apya-gfl-item');
         var $panel = $row.find('.apya-detail-panel');
         var opening = $panel.hasClass('d-none');
         $panel.toggleClass('d-none', !opening);
-        $(this).find('.apya-expand-chevron').toggleClass('is-open', opening);
-        if (opening) { renderDetail($row, $row.data('app')); }
+        $(this).attr('aria-expanded', opening).find('.apya-expand-chevron').toggleClass('is-open', opening);
+        if (opening) { renderDetail($row, appOf($row)); }
     });
 
     // ---------- Aşama İlerlet ----------
     $('#AppList').on('click', '.apya-advance-btn', function () {
-        var a = $(this).closest('.apya-app-row').data('app');
+        var a = appOf($(this).closest('.apya-gfl-item'));
         $('#StageAppId').val(a.id);
         $('#StageSelect').val(a.stage);
         apya.moneyInput.setValue($('#StageApprovedAmount')[0], a.approvedAmount);
@@ -140,8 +135,8 @@ $(function () {
 
     // ---------- Dilim ----------
     $('#AppList').on('click', '.apya-tranche-add', function () {
-        var $row = $(this).closest('.apya-app-row');
-        var a = $row.data('app');
+        var $row = $(this).closest('.apya-gfl-item');
+        var a = appOf($row);
         $('#TrancheForm')[0].reset();
         $('#TrancheId').val('');
         $('#TrancheAppId').val(a.id);
@@ -150,8 +145,8 @@ $(function () {
         trancheModal.show();
     });
     $('#AppList').on('click', '.apya-tranche-edit', function () {
-        var $row = $(this).closest('.apya-app-row');
-        var a = $row.data('app');
+        var $row = $(this).closest('.apya-gfl-item');
+        var a = appOf($row);
         var trancheId = $(this).closest('[data-tranche-id]').data('tranche-id');
         var t = (a.tranches || []).filter(function (x) { return x.id === trancheId; })[0];
         $('#TrancheId').val(t.id);
@@ -195,8 +190,8 @@ $(function () {
 
     // ---------- Milestone ----------
     $('#AppList').on('click', '.apya-milestone-add', function () {
-        var $row = $(this).closest('.apya-app-row');
-        var a = $row.data('app');
+        var $row = $(this).closest('.apya-gfl-item');
+        var a = appOf($row);
         $('#MilestoneForm')[0].reset();
         $('#MilestoneId').val('');
         $('#MilestoneAppId').val(a.id);
@@ -204,8 +199,8 @@ $(function () {
         milestoneModal.show();
     });
     $('#AppList').on('click', '.apya-milestone-edit', function () {
-        var $row = $(this).closest('.apya-app-row');
-        var a = $row.data('app');
+        var $row = $(this).closest('.apya-gfl-item');
+        var a = appOf($row);
         var milestoneId = $(this).closest('[data-milestone-id]').data('milestone-id');
         var m = (a.milestones || []).filter(function (x) { return x.id === milestoneId; })[0];
         $('#MilestoneId').val(m.id);

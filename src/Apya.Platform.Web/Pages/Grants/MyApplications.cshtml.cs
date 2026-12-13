@@ -12,7 +12,7 @@ using Apya.Platform.Web.Pages;
 namespace Apya.Platform.Web.Pages.Grants;
 
 /// <summary>
-/// 6a · Kiracı · Başvurularım. Host tarafındaki karşılığı pipeline konsoludur (2c).
+/// 6a · Kiracı · Hibe dosyalarım. Host tarafındaki karşılığı <see cref="ApplicationsModel"/>.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Default)]
 public class MyApplicationsModel : PlatformPageModel
@@ -21,27 +21,31 @@ public class MyApplicationsModel : PlatformPageModel
     {
     }
 
-    /// <summary>Başvurularım (.xlsx). <paramref name="filter"/> ekrandaki çip: all / open / closed (MyApplications.js visible()).</summary>
-    public async Task<IActionResult> OnGetExcelAsync(string? filter, [FromServices] IGrantMyApplicationsAppService myApplications)
+    /// <summary>Firmanın hibe dosyaları (.xlsx). <paramref name="filter"/> ekrandaki süzgeç: <see cref="GrantFileListGroup"/> adı ya da boş.</summary>
+    public async Task<IActionResult> OnGetExcelAsync(string? filter,
+        [FromServices] IGrantFileAppService files, [FromServices] IGrantMyApplicationsAppService myApplications)
     {
-        var items = (await myApplications.GetAsync()).Items.Where(r =>
-            filter == "open" ? !r.IsClosed : filter == "closed" ? r.IsClosed : true);
+        var rows = GrantFileExport.Filter(await files.GetListAsync(), filter);
+        var applications = (await myApplications.GetAsync()).Items.ToDictionary(i => i.Id);
+        GrantMyApplicationRowDto? Application(GrantFileListItemDto f) =>
+            f.ApplicationId is { } id ? applications.GetValueOrDefault(id) : null;
 
-        var columns = new List<ExcelColumn<GrantMyApplicationRowDto>>
+        var columns = new List<ExcelColumn<GrantFileListItemDto>>
         {
-            new(L["Export:Col:Program"], r => r.GrantName),
-            new(L["Export:Col:Issuer"], r => r.Issuer),
-            new(L["Export:Col:Period"], r => r.Period),
-            new(L["Export:Col:Stage"], r => r.StageName ?? L[$"Grants:Stage:{r.Stage}"].Value),
-            new(L["Export:Col:ProgressPercent"], r => r.ProgressPercent),
-            new(L["Export:Col:Amount"], r => r.Amount),
-            new(L["Export:Col:DueDate"], r => r.Deadline, "dd.MM.yyyy"),
-            new(L["Export:Col:SubmittedAt"], r => r.SubmittedAt, "dd.MM.yyyy"),
-            new(L["Export:Col:Collected"], r => r.CollectedAmount),
-            new(L["Export:Col:Consultant"], r => r.AssignedUserName),
+            new(L["Export:Col:Program"], f => f.GrantName),
+            new(L["Export:Col:Issuer"], f => f.Issuer),
+            new(L["Export:Col:Period"], f => f.Period),
+            new(L["Export:Col:Stage"], f => GrantFileExport.Phase(f, L)),
+            new(L["Export:Col:Status"], f => L[$"Grants:File:Detail:{f.Detail}"].Value),
+            new(L["Grants:File:Who"], f => GrantFileExport.Party(f, L)),
+            new(L["Export:Col:DueDate"], f => f.Next.DueDate, "dd.MM.yyyy"),
+            new(L["Export:Col:Amount"], f => Application(f)?.Amount),
+            new(L["Export:Col:SubmittedAt"], f => f.SubmittedAt, "dd.MM.yyyy"),
+            new(L["Export:Col:Collected"], f => Application(f)?.CollectedAmount),
+            new(L["Export:Col:Consultant"], f => Application(f)?.AssignedUserName),
         };
 
         var name = L["Export:MyGrantApplications:Name"].Value;
-        return this.TableFile(name, columns, items);
+        return this.TableFile(name, columns, rows);
     }
 }
