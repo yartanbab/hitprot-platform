@@ -201,7 +201,12 @@ public class ShellAppService : PlatformAppService, IShellAppService
         screen = (screen ?? string.Empty).Trim();
         if (screen.Length == 0) { return string.Empty; }
 
-        if (Uri.TryCreate(screen, UriKind.Absolute, out var abs))
+        // Linux'ta .NET "/Tasks"ı mutlak adres ("file:///Tasks") sayar; site içi yol
+        // ayrıştırılmaz. "//site" ve "/\site" iki platformda da mutlak adrestir,
+        // host'ları atılsın diye ayrıştırılmaya devam eder.
+        var isSitePath = screen[0] == '/' &&
+                         (screen.Length == 1 || (screen[1] != '/' && screen[1] != '\\'));
+        if (!isSitePath && Uri.TryCreate(screen, UriKind.Absolute, out var abs))
         {
             screen = abs.AbsolutePath;
         }
