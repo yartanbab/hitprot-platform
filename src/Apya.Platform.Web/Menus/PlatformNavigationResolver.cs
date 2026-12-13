@@ -737,13 +737,7 @@ public class PlatformNavigationResolver : IScopedDependency
         // menüsü üç öğe: Bugün · Fırsatlar · Başvurularım.
         if (grants.Items.Count > 0) roots.Add(grants);
 
-        // Finans & Bütçe — TEK ÇATI (kullanıcı kararı 2026-09-03). Finansa dair
-        // ne varsa burada: günlük işlem/hesap ekranları üstte, rapor ve çıktı
-        // ekranları "Raporlar" alt grubunda. İki seviyeli bu düzen yeni bir desen
-        // değil — İş Yönetimi > Panolar aynı biçimde kurulu.
-        //
-        // Kurlar bir dönem Yönetim'e taşınmıştı; kabuk handoff'u (2026-08-13) onu
-        // Finans'a geri aldı — kur bir finans verisi, yönetim ayarı değil.
+        // Finans & Bütçe — TEK ÇATI (kullanıcı kararı 2026-09-03): finansa dair ne varsa burada.
         var finance = new ApplicationMenuItem("Apya.Finance", l["Menu:Finance"], icon: "fa fa-coins", order: 5);
 
         // ── FİNANS MERKEZİ'NE TAŞINDI (2026-10-14, kullanıcı kararı) ─────────
@@ -751,7 +745,7 @@ public class PlatformNavigationResolver : IScopedDependency
         // içerikleri Finans Merkezi'nde (/Finance) toplandı, çatıda tek giriş o.
         //
         // SAYFALAR, İZİNLER VE VERİ AYNEN DURUYOR — yalnız menü kaydı yok
-        // (/ExchangeRates adresle açılır). Kasa & Banka Faz 6a'da (2026-12-04 kararı)
+        // (/ExchangeRates kur köprüsünün bağlantısından açılır). Kasa & Banka Faz 6a'da (2026-12-04 kararı)
         // sayfasıyla birlikte tümden silindi.
         //
         // "Apya.Finance.CashAccounts" ShellPins VARSAYILANINDAN da çıkarıldı
@@ -773,9 +767,6 @@ public class PlatformNavigationResolver : IScopedDependency
             // Etiket ve ikon serbest: sayfa artık transfer ekranı değil, proje
             // bağlamlı finans çatısı.
             finance.AddItem(new ApplicationMenuItem("Apya.Finance.Hub", l["Menu:FinanceHub"], icon: "fa fa-chart-pie", url: "/Finance", order: 2));
-        // Finans Merkezi'ne taşındı (2026-10-14) — gerekçe çatının başında.
-        // if (await _permission.IsGrantedAsync(PlatformPermissions.ExchangeRates.Default))
-        //     finance.AddItem(new ApplicationMenuItem("Apya.Finance.ExchangeRates", l["Menu:ExchangeRates"], icon: "fa fa-money-bill-transfer", url: "/ExchangeRates", order: 3));
         // Cariler (sayfa + ekstre) ve "Raporlar" alt grubu (proje bütçe raporu, Mizan, yıl sonu kur
         // değerlemesi) Faz 6a'da (2026-12-04 kararı) kalktı: bütçe raporunun Excel/PDF'i Finans
         // Merkezi'nden iner, ötekiler sayfa ve izinleriyle birlikte silindi.

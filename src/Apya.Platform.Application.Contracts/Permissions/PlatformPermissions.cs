@@ -145,12 +145,6 @@ public static class PlatformPermissions
         public const string Delete = Default + ".Delete";
     }
 
-    // --- RAPOR YETKİLERİ ---
-    public static class Reports
-    {
-        public const string Default = GroupName + ".Reports";
-    }
-
     // --- RIZA / KVKK ANALİZ YETKİLERİ ---
     public static class Consents
     {
