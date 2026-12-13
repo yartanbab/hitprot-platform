@@ -595,6 +595,18 @@ public class ProjectAppService :
                 .ToHashSet();
             dto.Tasks = dto.Tasks.Where(t => visibleTaskIds.Contains(t.Id)).ToList();
 
+            // Listeden düşen gizli görev, görünür görevlerin İÇİNDE kalıyordu: EF aynı sorgunun
+            // görevlerini birbirine bağlar, eşleme de alt görevi SubTasks'a, üst görevin başlığını
+            // ParentTaskTitle'a yazar.
+            foreach (var task in dto.Tasks)
+            {
+                task.SubTasks.RemoveAll(s => !visibleTaskIds.Contains(s.Id));
+                if (task.ParentTaskId.HasValue && !visibleTaskIds.Contains(task.ParentTaskId.Value))
+                {
+                    task.ParentTaskTitle = null;
+                }
+            }
+
             if (await MaskBudgetWithoutPermissionAsync(dto))
             {
                 dto.BudgetPercent = 0;
