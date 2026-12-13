@@ -85,12 +85,13 @@ public class PrivateTaskReadSurfaces_Tests : PlatformEntityFrameworkCoreTestBase
 
     private async Task<TaskItem> NewTaskAsync(
         string title, bool isPrivate, Guid? projectId = null, DateTime? dueDate = null,
-        DateTime? createdAt = null, Guid? budgetLineId = null)
+        DateTime? createdAt = null, Guid? budgetLineId = null, Guid? parentTaskId = null)
     {
         var task = new TaskItem(
             Guid.NewGuid(), title, projectId,
             description: title + " açıklaması",
             dueDate: dueDate,
+            parentTaskId: parentTaskId,
             isPrivate: isPrivate,
             tenantId: _currentTenant.Id, now: _clock.Now.AddDays(-30));
 
@@ -127,6 +128,54 @@ public class PrivateTaskReadSurfaces_Tests : PlatformEntityFrameworkCoreTestBase
             var detail = await _projectAppService.GetDetailAsync(projectId);
 
             detail.Tasks.ShouldHaveSingleItem().Id.ShouldBe(open.Id);
+        }
+    }
+
+    [Fact]
+    public async Task Proje_detayi_gizli_alt_gorevi_ust_gorevin_altinda_da_dondurmez()
+    {
+        var projectId = await NewProjectAsync();
+        var root = await NewTaskAsync("Anasayfa tasarımı", isPrivate: false, projectId);
+        var openChild = await NewTaskAsync("Görsel seçimi", isPrivate: false, projectId, parentTaskId: root.Id);
+        var secretChild = await NewTaskAsync("Maaş görüşmesi", isPrivate: true, projectId, parentTaskId: root.Id);
+        var secretGrandchild = await NewTaskAsync("Prim tutarı", isPrivate: true, projectId, parentTaskId: openChild.Id);
+
+        // Karşı yön: görebilen, alt görevlerin hepsini alır.
+        var full = await _projectAppService.GetDetailAsync(projectId);
+        full.Tasks.Single(t => t.Id == root.Id).SubTasks.Select(t => t.Id)
+            .ShouldBe(new[] { openChild.Id, secretChild.Id }, ignoreOrder: true);
+        full.Tasks.Single(t => t.Id == openChild.Id).SubTasks.ShouldHaveSingleItem().Id.ShouldBe(secretGrandchild.Id);
+
+        using (AsOutsider())
+        {
+            var detail = await _projectAppService.GetDetailAsync(projectId);
+
+            detail.Tasks.Select(t => t.Id).ShouldBe(new[] { root.Id, openChild.Id }, ignoreOrder: true);
+
+            var child = detail.Tasks.Single(t => t.Id == root.Id).SubTasks.ShouldHaveSingleItem();
+            child.Id.ShouldBe(openChild.Id);
+            child.SubTasks.ShouldBeEmpty();
+        }
+    }
+
+    [Fact]
+    public async Task Proje_detayi_gizli_ust_gorevin_basligini_gorunur_alt_gorevde_basmaz()
+    {
+        var projectId = await NewProjectAsync();
+        var secretParent = await NewTaskAsync("Maaş görüşmesi", isPrivate: true, projectId);
+        var child = await NewTaskAsync("Toplantı odası ayarla", isPrivate: false, projectId, parentTaskId: secretParent.Id);
+        var grandchild = await NewTaskAsync("Projeksiyon iste", isPrivate: false, projectId, parentTaskId: child.Id);
+
+        var full = await _projectAppService.GetDetailAsync(projectId);
+        full.Tasks.Single(t => t.Id == child.Id).ParentTaskTitle.ShouldBe("Maaş görüşmesi");
+
+        using (AsOutsider())
+        {
+            var detail = await _projectAppService.GetDetailAsync(projectId);
+
+            detail.Tasks.Single(t => t.Id == child.Id).ParentTaskTitle.ShouldBeNull();
+            // Görünür üst görevin başlığı yerinde kalır.
+            detail.Tasks.Single(t => t.Id == grandchild.Id).ParentTaskTitle.ShouldBe("Toplantı odası ayarla");
         }
     }
 
