@@ -1,0 +1,21 @@
+using System.Collections.Generic;
+using System.Threading.Tasks;
+using Apya.Platform.Grants.Dtos;
+using Volo.Abp.Application.Services;
+
+namespace Apya.Platform.Grants;
+
+/// <summary>
+/// Hibe dosyası: başlık ve kendi sayfası olmayan bölümler. Firma da danışman da aynı uçları okur;
+/// danışmana özel alanlar (<see cref="IGrantApplicationDetailAppService"/>) buraya girmez.
+/// </summary>
+public interface IGrantFileAppService : IApplicationService
+{
+    Task<GrantFileHeaderDto> GetHeaderAsync(GrantFileKeyInput input);
+
+    Task<GrantFileIdeaDto> GetIdeaAsync(GrantFileKeyInput input);
+
+    Task<GrantFileRecordDto> GetRecordAsync(GrantFileKeyInput input);
+
+    Task<List<GrantFileRequirementDto>> GetRequirementsAsync(GrantFileKeyInput input);
+}

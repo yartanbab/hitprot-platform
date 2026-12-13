@@ -23,20 +23,6 @@
     gap: var(--apya-space-3);
 }
 
-.apya-dh-avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 38px;
-    height: 38px;
-    flex: none;
-    border-radius: var(--apya-radius-lg);
-    background: var(--apya-accent-500);
-    color: #fff;
-    font-size: var(--apya-fs-sm);
-    font-weight: var(--apya-weight-bold);
-}
-
 .apya-dh-meta {
     font-size: var(--apya-fs-xs);
     color: var(--apya-text-tertiary);

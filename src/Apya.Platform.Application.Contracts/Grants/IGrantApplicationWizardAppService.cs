@@ -31,6 +31,9 @@ public interface IGrantApplicationWizardAppService : IApplicationService
 
     Task<GrantApplicationWizardDto> SubmitAsync(Guid applicationId);
 
+    /// <summary>Hibe dosyasındaki "Kuruma gönderdim" beyanı; başvuru tarihi kullanıcıdan gelir.</summary>
+    Task DeclareSubmissionAsync(DeclareGrantSubmissionInput input);
+
     /// <summary>H-04 · Gönderim öncesi özet (boş alanlar, eksik zorunlu evrak); yazmaz.</summary>
     Task<GrantWizardSubmitReviewDto> GetSubmitReviewAsync(Guid applicationId);
 

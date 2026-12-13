@@ -146,6 +146,12 @@ public static class PlatformDomainErrorCodes
     public const string GrantTargetNameRequired = "Platform:Grant:TargetNameRequired";
     public const string GrantTargetValueInvalid = "Platform:Grant:TargetValueInvalid";
 
+    // Hibe dosyası
+    /// <summary>Bölüm henüz etkin değil: müdahaleyi açan olay gerçekleşmedi.</summary>
+    public const string GrantFileSectionNotEnabled = "Platform:Grant:FileSectionNotEnabled";
+    public const string GrantSubmissionDateInFuture = "Platform:Grant:SubmissionDateInFuture";
+    public const string GrantSubmissionAfterDeadline = "Platform:Grant:SubmissionAfterDeadline";
+
     // 2b · Evrak takibi
     public const string GrantDocumentNotUploaded = "Platform:Grant:DocumentNotUploaded";
     public const string GrantDocumentPackageIncomplete = "Platform:Grant:DocumentPackageIncomplete";
@@ -162,6 +168,7 @@ public static class PlatformDomainErrorCodes
     // 2e · Projeye dönüştürme
     public const string GrantApplicationAlreadyConverted = "Platform:Grant:ApplicationAlreadyConverted";
     public const string GrantConversionNotApproved = "Platform:Grant:ConversionNotApproved";
+    public const string GrantConversionDecisionMissing = "Platform:Grant:ConversionDecisionMissing";
     public const string GrantConversionRejected = "Platform:Grant:ConversionRejected";
     public const string GrantConversionMappingMissing = "Platform:Grant:ConversionMappingMissing";
 

@@ -1,0 +1,95 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.FileModel
+@* Fikir ve görüşme: firmanın yazdığı fikir, danışmanın yanıtı, görüşme. Salt okunur; eylemler
+   bugünkü yerlerinde (danışmanda talep incelemesi, firmada Hibe Yolculuğum). *@
+@{
+    var idea = Model.Idea!;
+    var isConsultant = Model.Header.IsConsultant;
+    string Slot(DateTime? value) => value?.ToString("dd.MM.yyyy HH:mm") ?? string.Empty;
+
+    var answers = new (string Key, string? Value)[]
+    {
+        ("Idea", idea.Note),
+        ("Problem", idea.ProblemStatement),
+        ("Audience", idea.TargetAudience),
+        ("Activities", idea.PlannedActivities),
+        ("Duration", idea.DurationAndPartners),
+        ("Support", idea.SupportNeeds),
+        ("Experience", idea.PriorExperience),
+        ("Team", idea.TeamStructure),
+        ("Stakeholders", idea.Stakeholders),
+        ("Budget", idea.EstimatedBudget?.ToString("N0")),
+        ("TargetStart", idea.TargetStartDate?.ToString("dd.MM.yyyy"))
+    };
+}
+@if (!idea.HasInterest)
+{
+    <section class="card mb-0"><div class="card-body apya-src-empty">@L["Grants:File:Idea:None"]</div></section>
+    return;
+}
+
+<section class="card mb-0">
+    <div class="card-body">
+        <div class="d-flex align-items-center justify-content-between gap-2 flex-wrap mb-2">
+            <h2 class="apya-overline mb-0">@L["Grants:File:Idea:Process"]</h2>
+            @if (Model.Header.CanWrite)
+            {
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="@(isConsultant ? $"/Grants/InterestReview?id={Model.Header.InterestId}" : "/Grants/Journey")">
+                    @L[isConsultant ? "Grants:File:Idea:OpenReview" : "Grants:File:Idea:OpenJourney"]
+                </a>
+            }
+        </div>
+        <div class="apya-gf-row">
+            <span>@L["Grants:File:Idea:SentAt"]</span>
+            <span class="apya-numeric">@idea.SentAt?.ToString("dd.MM.yyyy")</span>
+        </div>
+        <div class="apya-gf-row">
+            <span>@L["Grants:File:Idea:Meeting"]</span>
+            <span class="apya-numeric">
+                @if (idea.Meeting == null)
+                {
+                    @L["Grants:File:Idea:Meeting:None"]
+                }
+                else if (idea.Meeting.Status == GrantMeetingStatus.Onaylandi)
+                {
+                    @L["Grants:File:Idea:Meeting:Onaylandi", Slot(idea.Meeting.ConfirmedSlot), idea.Meeting.DurationMinutes]
+                }
+                else if (idea.Meeting.Status == GrantMeetingStatus.BaskaSaatIstendi)
+                {
+                    @L["Grants:File:Idea:Meeting:BaskaSaatIstendi", idea.Meeting.HostNote ?? string.Empty]
+                }
+                else
+                {
+                    @L["Grants:File:Idea:Meeting:Bekliyor", string.Join(" · ", idea.Meeting.Slots.Select(s => Slot(s)))]
+                }
+            </span>
+        </div>
+        @if (!string.IsNullOrWhiteSpace(idea.HostFeedback))
+        {
+            <div class="apya-gf-row">
+                <span>@L["Grants:File:Idea:Feedback"]
+                    <span class="d-block" style="white-space:pre-line">@idea.HostFeedback</span></span>
+            </div>
+        }
+    </div>
+</section>
+
+<section class="card mb-0">
+    <div class="card-body">
+        <h2 class="apya-overline mb-3">@L["Grants:File:Idea:Answers"]</h2>
+        <dl class="apya-gf-answers">
+            @foreach (var (key, value) in answers)
+            {
+                var isEmpty = string.IsNullOrWhiteSpace(value);
+                <div>
+                    <dt>@L["Grants:Interest:Form:" + key]</dt>
+                    <dd class="@(isEmpty ? "is-empty" : null)">@(isEmpty ? L["Grants:InterestReview:Answer:Empty"].Value : value)</dd>
+                </div>
+            }
+        </dl>
+    </div>
+</section>

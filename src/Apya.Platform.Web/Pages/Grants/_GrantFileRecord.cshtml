@@ -1,0 +1,57 @@
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.FileModel
+@* Başvuru kaydı: başvuru kurumun kendi sisteminde yapılır; burada tarihi ve dosyası saklanır. *@
+@{
+    var record = Model.Record!;
+    var today = DateTime.Now.Date;
+    // Geçmiş tarihli beyan kabul edilir; başvuru tarihi son başvuru tarihini geçemez.
+    var max = record.CallDeadline is { } deadline && deadline.Date < today ? deadline.Date : today;
+}
+<section class="card mb-0">
+    <div class="card-body">
+        <h2 class="apya-overline mb-2">@L["Grants:File:Section:BasvuruKaydi"]</h2>
+        <div class="apya-gf-row">
+            <span>@L["Grants:File:Record:AppliedOn"]</span>
+            <span class="apya-numeric">@(record.SubmittedAt?.ToString("dd.MM.yyyy") ?? L["Grants:File:Record:NotDeclared"].Value)</span>
+        </div>
+        <div class="apya-gf-row">
+            <span>@L["Grants:File:Record:Package"]
+                <span class="d-block apya-gf-hint">@(record.HasPackage
+                    ? L["Grants:File:Record:PackageCreated", record.PackageCreatedAt?.ToString("dd.MM.yyyy") ?? "—"]
+                    : L["Grants:File:Record:NoPackage"])</span></span>
+            <a class="btn btn-sm btn-outline-secondary"
+               href="@(record.HasPackage
+                   ? $"/Grants/Documents?handler=DownloadPackage&applicationId={Model.Header.ApplicationId}"
+                   : $"/Grants/Documents?id={Model.Header.ApplicationId}")">
+                @L[record.HasPackage ? "Grants:File:Record:Download" : "Grants:File:Record:OpenDocuments"]
+            </a>
+        </div>
+    </div>
+</section>
+
+@if (record.CanDeclare)
+{
+    <section class="card mb-0">
+        <form class="card-body d-flex flex-column gap-3 align-items-start" id="DeclareForm" data-application-id="@Model.Header.ApplicationId">
+            <div>
+                <h2 class="apya-overline mb-1">@L["Grants:File:Declare:Title"]</h2>
+                <p class="mb-0">@L["Grants:File:Declare:Lead"]</p>
+            </div>
+            @if (record.MissingDocumentCount > 0)
+            {
+                <div class="apya-side-note">
+                    <i class="fa fa-triangle-exclamation mt-1" aria-hidden="true"></i>
+                    <span>@L["Grants:File:Declare:MissingDocuments", record.MissingDocumentCount]</span>
+                </div>
+            }
+            <div>
+                <label class="form-label" for="AppliedOn">@L["Grants:File:Record:AppliedOn"]</label>
+                <input type="date" class="form-control" id="AppliedOn" required
+                       max="@max.ToString("yyyy-MM-dd")" value="@max.ToString("yyyy-MM-dd")" />
+            </div>
+            <button type="submit" class="btn btn-primary" id="DeclareBtn">@L["Grants:File:Declare:Submit"]</button>
+        </form>
+    </section>
+}

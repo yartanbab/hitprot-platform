@@ -224,11 +224,8 @@ $(function () {
 
     // ---------- Çizim ----------
     function paint() {
-        $('#HeaderTitle').text(model.grantName);
-        $('#HeaderMeta').text([model.issuer, model.period,
-            model.contractStart && model.contractEnd
-                ? date(model.contractStart) + ' — ' + date(model.contractEnd) : null]
-            .filter(Boolean).join(' · '));
+        $('#ContractMeta').text(model.contractStart && model.contractEnd
+            ? date(model.contractStart) + ' — ' + date(model.contractEnd) : '');
 
         $('#Approved').text(money(model.approvedAmount) + ' ₺');
         $('#Collected').text(money(model.collectedAmount) + ' ₺');
@@ -239,7 +236,6 @@ $(function () {
         $('#AddReportBtn').toggleClass('d-none', !model.canManage);
         $('#ProjectLink').toggleClass('d-none', !model.projectId)
             .attr('href', '/Projects/ProjectDetails/' + model.projectId);
-        $('#DocumentsLink').attr('href', '/Grants/Documents?id=' + appId);
 
         paintChain();
         paintBudget();

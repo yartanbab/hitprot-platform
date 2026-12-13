@@ -28,7 +28,7 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
         _currentTenant = GetRequiredService<ICurrentTenant>();
     }
 
-    private async Task<(Guid TenantId, Guid ApplicationId, Guid TrancheId)> SetupAsync()
+    private async Task<(Guid TenantId, Guid ApplicationId, Guid TrancheId)> SetupAsync(bool withProject = false)
     {
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         var tenantManager = GetRequiredService<ITenantManager>();
@@ -53,6 +53,14 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
             var call = (await callRepo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
             var application = new GrantApplication(Guid.NewGuid(), tenantId, call.Id);
             application.AdvanceStage(GrantApplicationStage.Odeme, 1_000_000m);
+            if (withProject)
+            {
+                // Rapor yazımı proje başlayınca açılır.
+                var project = new Apya.Platform.Projects.Project(
+                    Guid.NewGuid(), tenantId, null, "Hibe projesi", "PRJ-" + Guid.NewGuid().ToString("N")[..8], string.Empty);
+                await GetRequiredService<IRepository<Apya.Platform.Projects.Project, Guid>>().InsertAsync(project, autoSave: true);
+                application.LinkToProject(project.Id);
+            }
             await appRepo.InsertAsync(application, autoSave: true);
             applicationId = application.Id;
 
@@ -100,7 +108,7 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Rapora_Bagli_Dilim_Rapor_Onaylanmadan_Odenemez()
     {
-        var (_, id, trancheId) = await SetupAsync();
+        var (_, id, trancheId) = await SetupAsync(withProject: true);
 
         var withReport = await _impl.SaveReportAsync(new SaveGrantReportInput
         {
@@ -129,7 +137,7 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Dilim_Penceresinden_Odendi_Rapor_Kapisini_Asamaz()
     {
-        var (_, id, trancheId) = await SetupAsync();
+        var (_, id, trancheId) = await SetupAsync(withProject: true);
         var host = GetRequiredService<IGrantApplicationHostAppService>();
         var withReport = await _impl.SaveReportAsync(new SaveGrantReportInput
         {
@@ -198,7 +206,7 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Rapor_Bolumleri_Ayri_Durum_Tasir()
     {
-        var (_, id, _) = await SetupAsync();
+        var (_, id, _) = await SetupAsync(withProject: true);
         var withReport = await _impl.SaveReportAsync(new SaveGrantReportInput
         {
             ApplicationId = id, Title = "2. ara rapor"
@@ -229,7 +237,7 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Yaklasan_Yukumlulukler_Tarihe_Gore_Siralanir()
     {
-        var (_, id, _) = await SetupAsync();
+        var (_, id, _) = await SetupAsync(withProject: true);
         await _impl.SaveReportAsync(new SaveGrantReportInput
         {
             ApplicationId = id, Title = "Sonuç raporu", DueDate = DateTime.Now.AddDays(45)
@@ -252,6 +260,26 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
 
         dto.HasProject.ShouldBeFalse();
         dto.Budget.ShouldBeEmpty("harcama kayıtları projede tutulur; proje yoksa gerçekleşme yok");
+    }
+
+    /// <summary>
+    /// Raporlar bölümü proje başlayınca etkinleşir: öncesinde okunur, düğmeler kapalıdır ve yazma ucu
+    /// sunucuda da reddedilir.
+    /// </summary>
+    [Fact]
+    public async Task Proje_Baslamadan_Rapor_Yazilamaz()
+    {
+        var (_, id, _) = await SetupAsync();
+
+        (await _impl.GetAsync(id)).CanManage.ShouldBeFalse();
+        var ex = await Should.ThrowAsync<BusinessException>(() => _impl.SaveReportAsync(new SaveGrantReportInput
+        {
+            ApplicationId = id, Title = "Erken rapor"
+        }));
+        ex.Code.ShouldBe(PlatformDomainErrorCodes.GrantFileSectionNotEnabled);
+
+        var (_, started, _) = await SetupAsync(withProject: true);
+        (await _impl.GetAsync(started)).CanManage.ShouldBeTrue();
     }
 
     /// <summary>
@@ -307,7 +335,7 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Firma_Okur_Ama_Rapor_Durumu_Degistiremez()
     {
-        var (tenantId, id, _) = await SetupAsync();
+        var (tenantId, id, _) = await SetupAsync(withProject: true);
 
         using (_currentTenant.Change(tenantId))
         {
