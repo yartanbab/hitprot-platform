@@ -26,6 +26,59 @@ public static class ReleaseNoteCatalog
     public static IReadOnlyList<ReleaseNote> All { get; } = new List<ReleaseNote>
     {
         new ReleaseNote(
+            version: "2026.12.13",
+            date: "13 Aralık 2026",
+            title: "Apya Asistan, görev listesinde No kolonu ve sadeleşen finans ekranları",
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Apya Asistan: sorun, cevaplasın",
+                "Üst çubuktaki \"Asistana sor\" düğmesine tıklayıp ne yapmak istediğinizi kendi cümlenizle yazarsınız. Asistan görev, " +
+                "proje, hibe, gider, fatura ve belge işlerinin nasıl yapılacağını adım adım söyler ve ilgili ekranı açar. Harf " +
+                "hatası yaparsanız sorunuzu yine anlar ya da \"Bunu mu demek istediniz?\" diye sorar. Hazır cevabı olmayan soruyu " +
+                "\"Cevabı hazırlanınca haber ver\" ile ekibimize iletirsiniz. Asistan dışarıdaki bir yapay zekâ hizmetine bağlanmaz; " +
+                "sorularınız, siz iletmedikçe saklanmaz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Asistan güncel rakamları söyler",
+                "\"Geciken görevim var mı?\", \"Bu hafta ne bitmeli?\", \"Kaç projem riskte?\", \"Bana uygun açık hibe var mı?\" ve " +
+                "\"Başvurularım ne durumda?\" gibi soruların cevabını asistan doğrudan rakamla verir. Rakamın alındığı saat altında " +
+                "yazar, düğmesi ilgili ekranı açar. Yalnız görme yetkiniz olan kayıtlar sayılır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Görev listesinde No kolonu ve ayarlanabilir kolonlar",
+                "Görevler ekranında ve proje detayındaki görev listesinde ilk kolon görev numarasıdır (GRV-17 gibi); başlığına " +
+                "tıklayınca numaraya göre sıralanır. Kolon başlığının sağ kenarını sürükleyerek genişliği değiştirirsiniz, çift " +
+                "tıklayınca varsayılan genişliklere döner. Seçtiğiniz genişlikler kullandığınız tarayıcıda saklanır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Tekrar eden görev numaraları düzeltildi",
+                "Geçmişte aynı GRV numarasını almış görevlerden ilk açılan numarasını korur, diğerleri yeni bir numara alır. Bu " +
+                "yüzden bazı eski görevlerinizin numarası değişmiş olabilir; yazışma ya da belgelerinizde GRV numarası " +
+                "kullandıysanız kontrol etmenizi öneririz. Görevlerin içeriği değişmedi."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Finans ekranlarından kasa ve cari kalktı",
+                "Gelir, gider ve fatura ödemesi girerken artık kasa sorulmaz. Finans Merkezi'ndeki kasa sekmesi ile Genel Bakış ve " +
+                "takvimdeki kasa ve cari bilgileri de kalktı; fatura listesinde müşteri yerine proje adı görünür. Daha önce " +
+                "girdiğiniz kayıtlar silinmedi. \"Kasa\" sütunu olan eski Excel şablonlarınız yine yüklenir, bu sütun dikkate alınmaz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Danışmanınızın eklediği bütçe kalemleri bütçenizde",
+                "Danışmanınızın projenize eklediği bütçe kalemi, ödeme dilimi ve bütçe revizyonu sizin bütçenizde görünmüyordu. " +
+                "Bundan sonra eklenenler proje bütçenizde yer alır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Yapay zekâ kullanım hakkı ay başında yenilenir",
+                "Aylık yapay zekâ kullanım hakkı dolan kurumlarda özellikler yeni ayda da kapalı kalabiliyordu. Artık hakkınız ay " +
+                "başında kendiliğinden yenilenir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Fix,
+                "Başvurularım özeti doğru söylüyor",
+                "Başvurularım sayfasının üstündeki cümle, eksik form alanlarını ve bekleyen evrakları başvuru sayısı gibi " +
+                "gösteriyordu. Artık \"Sizden beklenen 10 iş var\" biçiminde yazar.")
+        ),
+
+        new ReleaseNote(
             version: "2026.12.07",
             date: "7 Aralık 2026",
             title: "Yapay zekâ için kurum izni, proje durumu, fatura iptali, yeni görev detayı ve hibe önerilerinde uyum gerekçesi",
