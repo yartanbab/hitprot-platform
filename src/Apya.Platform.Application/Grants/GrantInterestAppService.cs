@@ -228,7 +228,7 @@ public class GrantInterestAppService : PlatformAppService, IGrantInterestAppServ
 
     public async Task<List<MyGrantInterestDto>> GetMineAsync()
     {
-        // "İlgi Taleplerim" çağrıya bırakılan talepleri listeler; havuz fikri Hibe Yolculuğum'da.
+        // Yalnız çağrıya bırakılan talepler; havuz fikirleri GetMyIdeasAsync'te.
         var interests = await _interestRepo.GetListAsync(i => i.GrantCallId != null);
         if (interests.Count == 0)
         {
@@ -239,6 +239,16 @@ public class GrantInterestAppService : PlatformAppService, IGrantInterestAppServ
         return interests
             .OrderByDescending(i => i.CreationTime)
             .Select(i => MapMine(i, catalog))
+            .ToList();
+    }
+
+    public async Task<List<MyGrantInterestDto>> GetMyIdeasAsync()
+    {
+        var ideas = await _interestRepo.GetListAsync(i => i.GrantCallId == null
+            && (i.Status == GrantInterestStatus.Yeni || i.Status == GrantInterestStatus.Inceleniyor));
+        return ideas
+            .OrderByDescending(i => i.CreationTime)
+            .Select(i => MapMine(i, new Dictionary<Guid, (string Name, string? Period)>()))
             .ToList();
     }
 

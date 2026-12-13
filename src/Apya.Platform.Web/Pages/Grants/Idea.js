@@ -36,8 +36,8 @@ $(function () {
         interestSvc.shareIdea(apya.grantIdeaForm.read())
             .then(function () {
                 abp.notify.success(l('Grants:Idea:Shared'));
-                // Fikir yolculukta "fikir havuzunda" satırı olarak görünür.
-                window.location.href = '/Grants/Journey';
+                // Fikir, dosyaların altındaki fikir listesinde görünür.
+                window.location.href = '/Grants/MyApplications';
             }, function () {
                 $submit.prop('disabled', false);
             });

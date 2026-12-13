@@ -1,0 +1,28 @@
+@using Apya.Platform.Localization
+@using Apya.Platform.Web.Pages.Grants
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model bool
+@*
+    Hibe dosyaları listesi. Model: danışman mı. Satırları GrantFileList.js çizer; sayfa ayrıca
+    GrantFileList.css, GrantFileText.js ve GrantFileList.js'i yüklemelidir.
+*@
+<div id="GrantFileList" data-keys="@GrantFileHeaderViewModel.Keys" data-consultant="@(Model ? "true" : "false")">
+    <div class="apya-choice-row mb-3" id="GflFilters" role="group" aria-label="@L["Grants:File:List:Filters"]"></div>
+
+    <div class="apya-gfl-table">
+        <div class="apya-gfl-row apya-gfl-head" aria-hidden="true">
+            <span>@L["Grants:File:List:Col:File"]</span>
+            <span>@L["Grants:Mine:Col:Stage"]</span>
+            <span>@L["Grants:Mine:Col:NextAction"]</span>
+            <span>@L["Grants:Mine:Col:Deadline"]</span>
+            <span>@L["Grants:Mine:Col:Amount"]</span>
+            <span></span>
+        </div>
+        <div id="GflRows" class="apya-skel-rows"></div>
+        <div id="GflEmpty" class="apya-src-empty d-none">
+            <div class="fw-semibold">@L["Grants:File:List:Empty"]</div>
+            <div class="small">@L[Model ? "Grants:File:List:Empty:Danisman" : "Grants:File:List:Empty:Firma"]</div>
+        </div>
+    </div>
+</div>

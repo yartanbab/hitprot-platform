@@ -84,7 +84,7 @@ public class GrantIdeasPage_Tests : PlatformWebTestBase
             pool.Headers.Location!.ToString().ShouldBe($"/Grants/Idea?invitation={sent.InvitationId}");
 
             var foreign = await client.GetAsync($"/Grants/Invitation?id={Guid.NewGuid()}");
-            foreign.Headers.Location!.ToString().ShouldContain("/Grants/Journey");
+            foreign.Headers.Location!.ToString().ShouldContain("/Grants/MyApplications");
 
             // Formun üstündeki davet notu yeri.
             (await client.GetStringAsync($"/Grants/Idea?invitation={sent.InvitationId}")).ShouldContain("InvitationNote");

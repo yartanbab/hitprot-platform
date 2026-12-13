@@ -87,6 +87,97 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
 
     private IDisposable? ConsultantScope() => IsConsultant ? _mtFilter.Disable() : null;
 
+    public async Task<List<GrantFileListItemDto>> GetListAsync()
+    {
+        // Danışman listesi bütün firmaları taşır; liste ekranıyla aynı izni ister.
+        if (IsConsultant) { await AuthorizationService.CheckAsync(PlatformPermissions.Grants.Edit); }
+
+        List<GrantApplication> applications;
+        List<GrantInterest> interests;
+        using (ConsultantScope())
+        {
+            applications = await _appRepo.GetListAsync(a => a.TenantId != null);
+            interests = await _interestRepo.GetListAsync(i =>
+                i.TenantId != null && i.GrantCallId != null && i.GrantApplicationId == null);
+        }
+
+        // Firma aynı çağrıya yeniden ilgi bildirebilir: başvurusu olan çağrının ilgisi ve eski ilgiler
+        // ayrı dosya sayılmaz.
+        var covered = applications.Select(a => (a.TenantId, a.GrantCallId)).ToHashSet();
+        interests = interests
+            .GroupBy(i => (i.TenantId, GrantCallId: i.GrantCallId!.Value))
+            .Where(g => !covered.Contains(g.Key))
+            .Select(g => g.OrderByDescending(i => i.CreationTime).First())
+            .ToList();
+
+        // Süzgeç kapalıyken silinmiş firmanın kaydı da gelir; adı bulunamayan firma listelenmez.
+        var firms = IsConsultant
+            ? await _displayNames.GetManyAsync(applications.Select(a => a.TenantId!.Value)
+                .Concat(interests.Select(i => i.TenantId!.Value)))
+            : null;
+        if (firms != null)
+        {
+            applications.RemoveAll(a => !firms.ContainsKey(a.TenantId!.Value));
+            interests.RemoveAll(i => !firms.ContainsKey(i.TenantId!.Value));
+        }
+
+        var callIds = applications.Select(a => a.GrantCallId)
+            .Concat(interests.Select(i => i.GrantCallId!.Value)).Distinct().ToList();
+        Dictionary<Guid, GrantCall> calls;
+        Dictionary<Guid, Grant> grants;
+        using (_mtFilter.Disable())
+        {
+            calls = (await _callRepo.GetListAsync(c => callIds.Contains(c.Id) && c.TenantId == null)).ToDictionary(c => c.Id);
+            var grantIds = calls.Values.Select(c => c.GrantId).Distinct().ToList();
+            grants = (await _grantRepo.GetListAsync(g => grantIds.Contains(g.Id) && g.TenantId == null)).ToDictionary(g => g.Id);
+        }
+        bool InCatalog(Guid callId) => calls.TryGetValue(callId, out var call) && grants.ContainsKey(call.GrantId);
+        applications.RemoveAll(a => !InCatalog(a.GrantCallId));
+        interests.RemoveAll(i => !InCatalog(i.GrantCallId!.Value));
+
+        GrantFileListItemDto Item(Guid tenantId, Guid callId, GrantFileFacts facts)
+        {
+            var call = calls[callId];
+            var grant = grants[call.GrantId];
+            var (phase, detail) = GrantFilePhaseResolver.Resolve(facts);
+            var next = GrantNextActionResolver.ResolveAll(facts)[0];
+            return new GrantFileListItemDto
+            {
+                FirmName = firms?[tenantId],
+                GrantName = grant.Name,
+                Issuer = grant.Issuer,
+                Period = call.Period,
+                Phase = phase,
+                Detail = detail,
+                Group = GrantFilePhaseResolver.GroupOf(detail),
+                Next = next,
+                DaysRemaining = next.DueDate == null ? null : (int)(next.DueDate.Value.Date - facts.Today).TotalDays
+            };
+        }
+
+        var factsById = await GetApplicationFactsAsync(applications, calls);
+        var items = applications.Select(a =>
+        {
+            var item = Item(a.TenantId!.Value, a.GrantCallId, factsById[a.Id]);
+            item.ApplicationId = a.Id;
+            item.AppliedDate = a.AppliedDate;
+            item.SubmittedAt = a.SubmittedAt;
+            item.ApprovedAmount = a.ApprovedAmount;
+            return item;
+        }).Concat(interests.Select(i =>
+        {
+            var item = Item(i.TenantId!.Value, i.GrantCallId!.Value, FactsOf(calls[i.GrantCallId.Value], i));
+            item.InterestId = i.Id;
+            return item;
+        }));
+
+        return items
+            .OrderBy(i => i.Group == GrantFileListGroup.Kapanan)
+            .ThenBy(i => i.Next.DueDate ?? DateTime.MaxValue)
+            .ThenBy(i => i.FirmName).ThenBy(i => i.GrantName)
+            .ToList();
+    }
+
     public async Task<GrantFileHeaderDto> GetHeaderAsync(GrantFileKeyInput input)
     {
         var (application, interest) = await GetFileAsync(input);
@@ -204,7 +295,7 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
         var (application, interest) = await GetFileAsync(input);
         var (_, grant) = await GetCatalogAsync(application, interest);
 
-        return (await GetRequirementsAsync(grant.Id))
+        return (await GetRequirementsAsync([grant.Id]))
             .Select(r => new GrantFileRequirementDto
             {
                 Name = r.Name, Obligation = r.Obligation, UploaderParty = r.UploaderParty
@@ -329,42 +420,63 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
 
     private async Task<GrantFileFacts> GetFactsAsync(
         GrantApplication? application, GrantInterest? interest, GrantCall call)
-    {
-        var facts = new GrantFileFacts
-        {
-            Today = Clock.Now.Date,
-            InterestStatus = interest?.Status,
-            CallDeadline = call.Deadline
-        };
-        if (application == null) { return facts; }
+        => application == null
+            ? FactsOf(call, interest)
+            : (await GetApplicationFactsAsync([application], new Dictionary<Guid, GrantCall> { [call.Id] = call }))[application.Id];
 
-        var documents = await GetMandatoryDocumentsAsync(application.Id, call.GrantId);
+    private GrantFileFacts FactsOf(GrantCall call, GrantInterest? interest = null) => new()
+    {
+        Today = Clock.Now.Date,
+        InterestStatus = interest?.Status,
+        CallDeadline = call.Deadline
+    };
+
+    /// <summary>Başvuruların olguları, toplu okunur. Başlık ve liste bu tek okumadan beslenir; ikisi çelişmez.</summary>
+    private async Task<Dictionary<Guid, GrantFileFacts>> GetApplicationFactsAsync(
+        List<GrantApplication> applications, Dictionary<Guid, GrantCall> calls)
+    {
+        var ids = applications.Select(a => a.Id).ToList();
+        var projectIds = applications.Where(a => a.ProjectId.HasValue).Select(a => a.ProjectId!.Value).ToList();
+        var requirements = (await GetRequirementsAsync(calls.Values.Select(c => c.GrantId).Distinct().ToList()))
+            .ToLookup(r => r.GrantId);
+
         using (ConsultantScope())
         {
-            Project? project = null;
-            if (application.ProjectId is { } projectId)
+            var projects = projectIds.Count == 0
+                ? new Dictionary<Guid, Project>()
+                : (await _projectRepo.GetListAsync(p => projectIds.Contains(p.Id))).ToDictionary(p => p.Id);
+            var decisions = (await _decisionRepo.GetListAsync(d => ids.Contains(d.GrantApplicationId)))
+                .ToLookup(d => d.GrantApplicationId);
+            var reports = (await _reportRepo.GetListAsync(r => ids.Contains(r.GrantApplicationId)))
+                .ToLookup(r => r.GrantApplicationId);
+            var documents = (await _docRepo.GetListAsync(d => ids.Contains(d.GrantApplicationId)))
+                .ToLookup(d => d.GrantApplicationId);
+
+            return applications.ToDictionary(a => a.Id, application =>
             {
-                project = await _projectRepo.FirstOrDefaultAsync(p => p.Id == projectId);
-                if (project == null)
+                var call = calls[application.GrantCallId];
+                var mandatory = MandatoryDocuments(documents[application.Id].ToList(), requirements[call.GrantId]);
+                var project = application.ProjectId.HasValue ? projects.GetValueOrDefault(application.ProjectId.Value) : null;
+                if (application.ProjectId.HasValue && project == null)
                 {
                     Logger.LogWarning("Hibe başvurusunun projesi bulunamadı: {ApplicationId} → {ProjectId}",
-                        application.Id, projectId);
+                        application.Id, application.ProjectId);
                 }
-            }
 
-            return facts with
-            {
-                HasApplication = true,
-                SubmittedAt = application.SubmittedAt,
-                Decision = await _decisionRepo.FirstOrDefaultAsync(d => d.GrantApplicationId == application.Id),
-                HasProject = application.ProjectId.HasValue,
-                IsProjectClosed = project?.Status == ProjectStatus.Closed,
-                ProjectEndDate = project?.EndDate,
-                Reports = await _reportRepo.GetListAsync(r => r.GrantApplicationId == application.Id),
-                MissingFirmDocuments = documents.Count(d => IsWaitingOnFirm(d.Party, d.Status)),
-                MissingConsultantDocuments = documents.Count(d =>
-                    d.Status != GrantDocumentStatus.Onaylandi && !IsWaitingOnFirm(d.Party, d.Status))
-            };
+                return FactsOf(call) with
+                {
+                    HasApplication = true,
+                    SubmittedAt = application.SubmittedAt,
+                    Decision = decisions[application.Id].FirstOrDefault(),
+                    HasProject = application.ProjectId.HasValue,
+                    IsProjectClosed = project?.Status == ProjectStatus.Closed,
+                    ProjectEndDate = project?.EndDate,
+                    Reports = reports[application.Id].ToList(),
+                    MissingFirmDocuments = mandatory.Count(d => IsWaitingOnFirm(d.Party, d.Status)),
+                    MissingConsultantDocuments = mandatory.Count(d =>
+                        d.Status != GrantDocumentStatus.Onaylandi && !IsWaitingOnFirm(d.Party, d.Status))
+                };
+            });
         }
     }
 
@@ -387,21 +499,27 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
             documents = await _docRepo.GetListAsync(d => d.GrantApplicationId == applicationId);
         }
 
+        return MandatoryDocuments(documents, await GetRequirementsAsync([grantId]));
+    }
+
+    private static List<(GrantPartyRole Party, GrantDocumentStatus Status)> MandatoryDocuments(
+        List<GrantApplicationDocument> documents, IEnumerable<GrantDocumentRequirement> requirements)
+    {
         var known = documents.Where(d => d.RequirementId.HasValue).Select(d => d.RequirementId!.Value).ToHashSet();
         return documents
             .Where(d => d.Obligation == GrantDocumentObligation.Zorunlu)
             .Select(d => (d.UploaderParty, d.Status))
-            .Concat((await GetRequirementsAsync(grantId))
+            .Concat(requirements
                 .Where(r => r.Obligation == GrantDocumentObligation.Zorunlu && !known.Contains(r.Id))
                 .Select(r => (r.UploaderParty, GrantDocumentStatus.Bekleniyor)))
             .ToList();
     }
 
-    private async Task<List<GrantDocumentRequirement>> GetRequirementsAsync(Guid grantId)
+    private async Task<List<GrantDocumentRequirement>> GetRequirementsAsync(List<Guid> grantIds)
     {
         using (_mtFilter.Disable())
         {
-            return (await _requirementRepo.GetListAsync(r => r.GrantId == grantId && r.TenantId == null))
+            return (await _requirementRepo.GetListAsync(r => grantIds.Contains(r.GrantId) && r.TenantId == null))
                 .OrderBy(r => r.Order).ToList();
         }
     }

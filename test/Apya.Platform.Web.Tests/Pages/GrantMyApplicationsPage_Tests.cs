@@ -13,7 +13,7 @@ using Xunit;
 namespace Apya.Platform.Pages;
 
 /// <summary>
-/// 6a · Kiracı · Başvurularım. Servis kiracı bağlamında okunur; test host'u host
+/// 6a · Kiracı · Hibe dosyalarım. Servis kiracı bağlamında okunur; test host'u host
 /// bağlamında koştuğu için okumalar <c>ICurrentTenant.Change</c> ile kiracıya
 /// geçirilir — gerçek kullanımdaki filtre davranışının aynısı.
 /// </summary>

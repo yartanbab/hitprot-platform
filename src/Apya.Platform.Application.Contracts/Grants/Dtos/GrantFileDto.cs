@@ -72,6 +72,37 @@ public class GrantFileActionDto
 }
 
 /// <summary>
+/// Hibe dosyaları listesinin satırı. Başvuru kaydı doğmamış dosyada <see cref="ApplicationId"/> boştur
+/// ve dosya <see cref="InterestId"/> ile açılır. İki taraf da aynı ucu okur (bkz. <see cref="GrantFileHeaderDto"/>).
+/// </summary>
+public class GrantFileListItemDto
+{
+    public Guid? ApplicationId { get; set; }
+    public Guid? InterestId { get; set; }
+
+    /// <summary>Yalnız danışmanda dolu.</summary>
+    public string? FirmName { get; set; }
+
+    public string GrantName { get; set; } = null!;
+    public string Issuer { get; set; } = null!;
+    public string? Period { get; set; }
+
+    public GrantFilePhase Phase { get; set; }
+    public GrantFilePhaseDetail Detail { get; set; }
+    public GrantFileListGroup Group { get; set; }
+
+    /// <summary>Dosya başlığındaki listenin ilk işi; satır ile dosya aynı şeyi söyler.</summary>
+    public GrantFileActionDto Next { get; set; } = null!;
+
+    /// <summary>Sıradaki işin son tarihine kalan gün; geçtiyse eksi, tarihi yoksa null.</summary>
+    public int? DaysRemaining { get; set; }
+
+    public DateTime? AppliedDate { get; set; }
+    public DateTime? SubmittedAt { get; set; }
+    public decimal? ApprovedAmount { get; set; }
+}
+
+/// <summary>
 /// Özet bölümü: program koşulları, dosyanın tarihleri ve son hareketler.
 /// 🔴 Başlıkla aynı kural: danışmanlık saati, başarı primi, tahmini gelir ve iç not buraya KONMAZ.
 /// </summary>

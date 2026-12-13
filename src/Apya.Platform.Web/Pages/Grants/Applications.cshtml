@@ -1,32 +1,30 @@
 @page
-@using Apya.Platform.Web.Pages.Shared
 @model Apya.Platform.Web.Pages.Grants.ApplicationsModel
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
 @{
-    ViewBag.Title = "Hibe Başvuruları";
+    ViewBag.Title = L["Menu:Grants:Applications"].Value;
 }
 
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFileList.css" />
 }
 
 @section scripts {
     @* Durum rozetlerinin tek kaynağı — sayfa JS'i apyaGrantStatus olarak okur. *@
     <partial name="_StatusMap" />
+    <abp-script src="/Pages/Grants/GrantFileText.js" />
+    <abp-script src="/Pages/Grants/GrantFileList.js" />
     <abp-script src="/Pages/Grants/Applications.js" />
     <abp-script src="/Pages/Grants/RequestTabs.js" />
 }
 
-<style>
-    .apya-app-row:first-of-type { border-top: 0 !important; }
-</style>
-
 @* Başlık + açıklama app header'da; sayfa içinde tekrarlanmıyor. *@
-<div data-page-description="Tüm firmaların başvuruları; aşama, onaylanan tutar ve tahsilat dilimleri" class="apya-page apya-grant-scope">
+<div data-page-description="@L["Grants:File:List:Description:Danisman"]" class="apya-page apya-grant-scope">
     <div class="apya-page-head">
         <div class="apya-page-head-actions">
             <a href="/Grants" class="btn btn-sm btn-outline-secondary"><i class="fa fa-arrow-left me-1"></i>Programlara Dön</a>
-            <a href="/Grants/Applications?handler=Excel" data-transfer-export class="btn btn-sm btn-outline-secondary"><i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]</a>
+            <a href="/Grants/Applications?handler=Excel" id="GflExport" data-transfer-export class="btn btn-sm btn-outline-secondary"><i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]</a>
         </div>
     </div>
 
@@ -35,9 +33,8 @@
         <partial name="_ApplicationTabs" model='"list"' />
     </div>
 
-    <div id="AppList"></div>
-    <div id="AppListEmpty" class="d-none">
-        <partial name="_EmptyState" model='new EmptyStateModel { Icon = "fa-file-signature", Title = "Henüz başvuru yok." }' />
+    <div id="AppList">
+        <partial name="_GrantFileList" model="true" />
     </div>
 
 @* ---- Aşama İlerlet modalı ---- *@

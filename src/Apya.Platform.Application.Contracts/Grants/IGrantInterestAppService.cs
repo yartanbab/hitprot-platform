@@ -30,6 +30,9 @@ public interface IGrantInterestAppService : IApplicationService
     /// <summary>Çağrıya bırakılan talepler; havuz fikirleri Hibe Yolculuğum'da görünür.</summary>
     Task<List<MyGrantInterestDto>> GetMineAsync();
 
+    /// <summary>Firmanın havuzda bekleyen fikirleri. Çağrısı olmadığı için hibe dosyası sayılmazlar.</summary>
+    Task<List<MyGrantInterestDto>> GetMyIdeasAsync();
+
     /// <summary>
     /// İlgiyi geri çeker. Yalnız karara bağlanmamış talep çekilebilir; sonra aynı
     /// çağrıya yeniden ilgi bildirilebilir (yeni kayıt açılır).

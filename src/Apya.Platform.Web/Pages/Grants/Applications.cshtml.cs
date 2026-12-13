@@ -17,18 +17,21 @@ public class ApplicationsModel : PlatformPageModel
     {
     }
 
-    /// <summary>Tüm firmaların başvuruları (.xlsx); ekran süzgeçsiz, dosya da öyle.</summary>
-    public async Task<IActionResult> OnGetExcelAsync([FromServices] IGrantApplicationHostAppService applications)
+    /// <summary>Bütün firmaların hibe dosyaları (.xlsx). <paramref name="filter"/> ekrandaki süzgeç: <see cref="GrantFileListGroup"/> adı ya da boş.</summary>
+    public async Task<IActionResult> OnGetExcelAsync(string? filter, [FromServices] IGrantFileAppService files)
     {
-        var rows = await applications.GetListAsync();
-        var columns = new List<ExcelColumn<GrantApplicationDto>>
+        var rows = GrantFileExport.Filter(await files.GetListAsync(), filter);
+        var columns = new List<ExcelColumn<GrantFileListItemDto>>
         {
-            new(L["Export:Col:Firm"], a => a.TenantName),
-            new(L["Export:Col:Program"], a => a.GrantName),
-            new(L["Export:Col:Period"], a => a.Period),
-            new(L["Export:Col:Stage"], a => L[$"Grants:Stage:{a.Stage}"].Value),
-            new(L["Export:Col:AppliedDate"], a => a.AppliedDate, "dd.MM.yyyy"),
-            new(L["Export:Col:ApprovedAmount"], a => a.ApprovedAmount),
+            new(L["Export:Col:Firm"], f => f.FirmName),
+            new(L["Export:Col:Program"], f => f.GrantName),
+            new(L["Export:Col:Period"], f => f.Period),
+            new(L["Export:Col:Stage"], f => GrantFileExport.Phase(f, L)),
+            new(L["Export:Col:Status"], f => L[$"Grants:File:Detail:{f.Detail}"].Value),
+            new(L["Grants:File:Who"], f => GrantFileExport.Party(f, L)),
+            new(L["Export:Col:DueDate"], f => f.Next.DueDate, "dd.MM.yyyy"),
+            new(L["Export:Col:AppliedDate"], f => f.AppliedDate, "dd.MM.yyyy"),
+            new(L["Export:Col:ApprovedAmount"], f => f.ApprovedAmount),
         };
 
         var name = L["Export:GrantApplications:Name"].Value;

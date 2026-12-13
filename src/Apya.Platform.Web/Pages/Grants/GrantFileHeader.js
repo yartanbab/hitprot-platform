@@ -14,35 +14,17 @@ $(function () {
     };
     var nextLoad = apya.latest();
     var model = null;
+    var text = null;
 
     function esc(t) { return $('<div>').text(t == null ? '' : t).html(); }
     function date(v) { return v ? new Date(v).toLocaleDateString('tr-TR') : ''; }
 
-    function roleKey() { return model.isConsultant ? 'Danisman' : 'Firma'; }
-
-    // Görüntüleyenin kendi işi "Sizde" yazar; karşı taraf adıyla.
-    function partyText(a) {
-        var key = keys.party[a.party];
-        if (keys.action[a.action] === 'Done') { return '—'; }
-        return l('Grants:File:Party:' + (key === roleKey() ? 'Siz' : key));
-    }
-
-    // Kendi işi "yükleyin", karşı tarafınki "firma yükleyecek" diye yazılır. Konusu olan iş
-    // (ör. rapor adı) ayrı cümledir: adsız biçimde boş ayraç kalmasın.
-    function actionText(a) {
-        var party = keys.party[a.party];
-        var isOther = (party === 'Firma' || party === 'Danisman') && party !== roleKey();
-        var key = 'Grants:File:Action:' + keys.action[a.action] +
-            (a.subject ? ':Subject' : '') + (isOther ? ':Other' : '');
-        return l(key, a.subject || a.value);
-    }
-
     function nextRow(a, isFirst) {
         return '<div class="apya-gf-next' + (isFirst ? ' is-first' : '') + '">' +
             '<span class="apya-gf-next-cell apya-gf-next-what"><span class="apya-field-label">' +
-            esc(l('Grants:File:Next')) + '</span><span>' + esc(actionText(a)) + '</span></span>' +
+            esc(l('Grants:File:Next')) + '</span><span>' + esc(text.actionText(a)) + '</span></span>' +
             '<span class="apya-gf-next-cell"><span class="apya-field-label">' + esc(l('Grants:File:Who')) +
-            '</span><span>' + esc(partyText(a)) + '</span></span>' +
+            '</span><span>' + esc(text.partyText(a)) + '</span></span>' +
             '<span class="apya-gf-next-cell"><span class="apya-field-label">' + esc(l('Grants:File:Due')) +
             '</span><span class="apya-numeric">' + esc(date(a.dueDate) || '—') + '</span></span></div>';
     }
@@ -68,7 +50,7 @@ $(function () {
     }
 
     function paintGuide() {
-        var key = 'Grants:File:Guide:' + roleKey() + ':' + keys.phase[model.phase];
+        var key = 'Grants:File:Guide:' + text.role + ':' + keys.phase[model.phase];
         $('#GfGuideText').text(l(key));
         // Adımlar tek metinde satır sonuyla ayrılır.
         $('#GfGuideSteps').html(l(key + ':Steps').split('\n').map(function (s) {
@@ -121,6 +103,7 @@ $(function () {
         return Promise.resolve(service.getHeader(fileKey, { abpHandleError: false })).then(function (dto) {
             if (!isLatest()) { return; }
             model = window.apyaGrantFile.model = dto;
+            text = window.apyaGrantFile.text = window.apyaGrantFileText(keys, dto.isConsultant);
             paint();
         }, function (err) {
             if (!isLatest() || model) { return; }
@@ -141,8 +124,6 @@ $(function () {
         if (isWrite && /\/api\/app\/grant|[?&]handler=/i.test(options.url || '')) { load(); }
     });
 
-    window.apyaGrantFile = {
-        model: null, key: fileKey, keys: keys, actionText: actionText, partyText: partyText
-    };
+    window.apyaGrantFile = { model: null, text: null, key: fileKey, keys: keys };
     load();
 });

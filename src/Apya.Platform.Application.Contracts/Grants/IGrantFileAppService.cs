@@ -11,6 +11,12 @@ namespace Apya.Platform.Grants;
 /// </summary>
 public interface IGrantFileAppService : IApplicationService
 {
+    /// <summary>
+    /// Firmanın bütün dosyaları; danışmanda bütün firmaların. Süreci açılmamış ilgi de bir dosyadır.
+    /// Açık dosyalar önce, son tarihi yakın olan başta.
+    /// </summary>
+    Task<List<GrantFileListItemDto>> GetListAsync();
+
     Task<GrantFileHeaderDto> GetHeaderAsync(GrantFileKeyInput input);
 
     Task<GrantFileSummaryDto> GetSummaryAsync(GrantFileKeyInput input);

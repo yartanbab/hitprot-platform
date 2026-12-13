@@ -1,13 +1,11 @@
 $(function () {
     var service = apya.platform.grants.grantJourney;
-    var interestService = apya.platform.grants.grantInterest;
     var l = abp.localization.getResource('Platform');
     // Salt-okur kullanıcı (yalnız görme izni) yazma denetimlerini görmez; sunucu yazmayı zaten
     // reddeder. Firma: ManageApplications, danışman: Edit — ikisi taraf-özeldir, biri yeter.
     var canWrite = abp.auth.isGranted('Platform.Grants.ManageApplications') || abp.auth.isGranted('Platform.Grants.Edit');
     // Fikir paylaşma sayfası yalnız yazma içindir: izinsiz kullanıcıya bağlantısı gösterilmez.
     if (!canWrite) { $('a[href="/Grants/Idea"]').addClass('d-none'); }
-    var meetingModal = new bootstrap.Modal(document.getElementById('MeetingModal'));
 
     // GrantJourneyItemKind / GrantNextAction enum sıralarıyla birebir.
     // Enum adları ve rozet tonları sunucudan gelir (GrantStatusCatalog → _StatusMap).
@@ -207,66 +205,8 @@ $(function () {
         load();
     });
 
-    $('#JourneyItems').on('click', '[data-withdraw]', function () {
-        var id = $(this).data('withdraw');
-        var $btn = $(this);
-        abp.message.confirm(l('Grants:Interest:Withdraw:Confirm'), l('Grants:Interest:Withdraw:Title')).then(function (ok) {
-            if (!ok) { return; }
-            $btn.prop('disabled', true);
-            interestService.withdraw(id).then(function () {
-                abp.notify.success(l('Grants:Journey:Withdrawn'));
-                return load();
-            }).always(function () { $btn.prop('disabled', false); });
-        });
-    });
-
-    $('#JourneyItems').on('click', '[data-withdraw-idea]', function () {
-        var id = $(this).data('withdraw-idea');
-        var $btn = $(this);
-        abp.message.confirm(l('Grants:Idea:Withdraw:Confirm'), l('Grants:Idea:Withdraw:Title')).then(function (ok) {
-            if (!ok) { return; }
-            $btn.prop('disabled', true);
-            interestService.withdraw(id).then(function () {
-                abp.notify.success(l('Grants:Journey:IdeaWithdrawn'));
-                return load();
-            }).always(function () { $btn.prop('disabled', false); });
-        });
-    });
-
-    /// datetime-local değeri yerel saattir ("2026-09-16T10:00"); en erken şu an, en geç 60 gün sonrası.
-    function localValue(d) {
-        var pad = function (n) { return (n < 10 ? '0' : '') + n; };
-        return d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate()) + 'T' + pad(d.getHours()) + ':' + pad(d.getMinutes());
-    }
-
-    $('#JourneyItems').on('click', '[data-meeting]', function () {
-        var now = new Date();
-        var max = new Date(now.getTime() + 60 * 24 * 3600 * 1000);
-        $('#MeetingForm').data('interest', $(this).data('meeting'));
-        $('#MeetingTarget').text($(this).data('grant'));
-        $('[data-meeting-slot]').val('').attr({ min: localValue(now), max: localValue(max) });
-        $('#MeetingError').addClass('d-none');
-        meetingModal.show();
-    });
-
-    $('#MeetingForm').on('submit', function (e) {
-        e.preventDefault();
-        var values = $('[data-meeting-slot]').map(function () { return this.value; }).get();
-        var now = new Date();
-        var valid = values.every(function (v) { return v && new Date(v) > now; })
-            && new Set(values).size === values.length;
-        $('#MeetingError').toggleClass('d-none', valid);
-        if (!valid) { return; }
-
-        var $submit = $(this).find('button[type=submit]').prop('disabled', true);
-        // datetime-local saniyesiz gelir ("…T10:00"); tam ISO biçimiyle gönderilir.
-        var slots = values.map(function (v) { return v.length === 16 ? v + ':00' : v; });
-        interestService.proposeMeeting({ interestId: $(this).data('interest'), slots: slots }).then(function () {
-            meetingModal.hide();
-            abp.notify.success(l('Grants:Meeting:Propose:Sent'));
-            return load();
-        }).always(function () { $submit.prop('disabled', false); });
-    });
+    // Geri çekme ve görüşme saati: GrantInterestActions.js.
+    $(document).on('apya:grant-interest-changed', load);
 
     load();
 });

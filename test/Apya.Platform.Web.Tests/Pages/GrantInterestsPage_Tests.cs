@@ -112,11 +112,14 @@ public class GrantInterestsPage_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Basvurularim_Ilgi_Talepleri_Bolumunu_Tasiyor()
+    public async Task Hibe_Dosyalarim_Listeyi_Ve_Havuzdaki_Fikirleri_Tasir()
     {
         var html = await GetResponseAsStringAsync("/Grants/MyApplications");
 
-        html.ShouldContain("İlgi Taleplerim");
-        html.ShouldContain("InterestRows");
+        // İlgi talepleri ayrı bölüm değil, listenin "İlgi" satırlarıdır; çağrısız fikir altta kalır.
+        html.ShouldContain("GrantFileList");
+        html.ShouldContain("IdeaRows");
+        html.ShouldContain("href=\"/Grants/Idea\"");
+        html.ShouldNotContain("href=\"/Grants/Journey\"");
     }
 }

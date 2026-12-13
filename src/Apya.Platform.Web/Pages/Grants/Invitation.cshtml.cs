@@ -44,8 +44,8 @@ public class InvitationModel : PlatformPageModel
         }
         catch (EntityNotFoundException)
         {
-            // Firmaya ait olmayan ya da silinmiş davet: yolculuk ekranına düşer, hata sayfasına değil.
-            return Redirect("/Grants/Journey");
+            // Firmaya ait olmayan ya da silinmiş davet: dosya listesine düşer, hata sayfasına değil.
+            return Redirect("/Grants/MyApplications");
         }
     }
 }

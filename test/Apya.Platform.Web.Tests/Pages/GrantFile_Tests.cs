@@ -145,6 +145,125 @@ public class GrantFile_Tests : PlatformWebTestBase
         }
     }
 
+    // ── Liste ────────────────────────────────────────────────────────────────
+
+    [Fact]
+    public async Task Liste_Ilgiyi_Ayri_Grupta_Surecini_Acilani_Tek_Satirda_Gosterir()
+    {
+        var (first, interestId, _) = await SetupAsync(withApplication: false);
+        var (second, _, applicationId) = await SetupAsync();
+
+        using (_currentTenant.Change(first))
+        {
+            var row = (await _files.GetListAsync()).Single();
+
+            row.InterestId.ShouldBe(interestId);
+            row.ApplicationId.ShouldBeNull();
+            row.Group.ShouldBe(GrantFileListGroup.Ilgi);
+            row.Next.Action.ShouldBe(GrantNextAction.ReviewInterest);
+            row.FirmName.ShouldBeNull("firma kendi adını listede görmez");
+        }
+
+        using (_currentTenant.Change(second))
+        {
+            // Başvurusu açılmış ilgi ikinci bir dosya sayılmaz; başka firmanın dosyası gelmez.
+            var row = (await _files.GetListAsync()).Single();
+            var header = await _files.GetHeaderAsync(App(applicationId));
+
+            row.ApplicationId.ShouldBe(applicationId);
+            row.Group.ShouldBe(GrantFileListGroup.Basvuru);
+            (row.Phase, row.Detail).ShouldBe((header.Phase, header.Detail));
+            row.Next.ShouldBeEquivalentTo(header.Actions[0], "satır ile dosya aynı işi söyler");
+            row.DaysRemaining.ShouldBe(30);
+        }
+
+        var all = await _files.GetListAsync();
+        all.Single(i => i.InterestId == interestId).FirmName.ShouldNotBeNullOrWhiteSpace();
+        all.Single(i => i.ApplicationId == applicationId).FirmName.ShouldNotBeNullOrWhiteSpace();
+    }
+
+    [Fact]
+    public async Task Geri_Cekilen_Ilgi_Kapanana_Duser_Yeni_Ilgi_Tek_Satir_Kalir()
+    {
+        var (tenantId, interestId, _) = await SetupAsync(withApplication: false);
+        var interests = GetRequiredService<IGrantInterestAppService>();
+
+        using (_currentTenant.Change(tenantId))
+        {
+            var old = await interests.WithdrawAsync(interestId);
+            (await _files.GetListAsync()).Single().Group.ShouldBe(GrantFileListGroup.Kapanan);
+
+            using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+            {
+                await GetRequiredService<IRepository<GrantInterest, Guid>>().InsertAsync(
+                    new GrantInterest(Guid.NewGuid(), tenantId, old.GrantCallId, null, "Yeniden"), autoSave: true);
+                await uow.CompleteAsync();
+            }
+
+            var row = (await _files.GetListAsync()).Single();
+            row.Group.ShouldBe(GrantFileListGroup.Ilgi);
+            row.InterestId.ShouldNotBe(interestId);
+        }
+    }
+
+    /// <summary>Çağrısız fikrin dosyası yoktur: listeye girmez, firmanın fikirleri arasında durur.</summary>
+    [Fact]
+    public async Task Havuz_Fikri_Dosya_Sayilmaz()
+    {
+        var (tenantId, _, _) = await SetupAsync(withApplication: false);
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            await GetRequiredService<IRepository<GrantInterest, Guid>>().InsertAsync(
+                new GrantInterest(Guid.NewGuid(), tenantId, null, null, "Çağrısız fikir"), autoSave: true);
+            await uow.CompleteAsync();
+        }
+
+        using (_currentTenant.Change(tenantId))
+        {
+            (await _files.GetListAsync()).Count.ShouldBe(1);
+            (await GetRequiredService<IGrantInterestAppService>().GetMyIdeasAsync())
+                .Single().Note.ShouldBe("Çağrısız fikir");
+        }
+    }
+
+    [Fact]
+    public async Task Liste_Exceli_Ekrandaki_Suzgeci_Uygular()
+    {
+        var (tenantId, _, _) = await SetupAsync(withApplication: false);
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            var interest = await client.GetStringAsync("/Grants/MyApplications?handler=Excel&format=csv&filter=Ilgi");
+            var closed = await client.GetStringAsync("/Grants/MyApplications?handler=Excel&format=csv&filter=Kapanan");
+
+            interest.ShouldContain("İlgi;İlgi iletildi");
+            interest.ShouldContain("Danışmanda");
+            closed.ShouldNotContain("İlgi iletildi");
+        });
+
+        (await GetResponseAsStringAsync("/Grants/Applications?handler=Excel&format=csv&filter=Ilgi")).ShouldContain("İlgi iletildi");
+    }
+
+    /// <summary>Görüşme saati ve geri çekme artık dosyanın içinde; süreç açılınca düğmeler kalkar.</summary>
+    [Fact]
+    public async Task Firma_Ilgisini_Dosyadan_Yonetir()
+    {
+        var (first, interestId, _) = await SetupAsync(withApplication: false);
+        await WithTenantClientAsync(first, async client =>
+        {
+            var html = await client.GetStringAsync($"/Grants/File?interestId={interestId}");
+            html.ShouldContain($"data-meeting=\"{interestId}\"");
+            html.ShouldContain($"data-withdraw=\"{interestId}\"");
+            html.ShouldContain("MeetingModal");
+            html.ShouldNotContain("/Grants/Journey");
+        });
+
+        var (second, _, applicationId) = await SetupAsync();
+        await WithTenantClientAsync(second, async client =>
+            (await client.GetStringAsync($"/Grants/File?id={applicationId}&section=FikirVeGorusme"))
+                .ShouldNotContain("data-withdraw="));
+    }
+
     // ── Özet ─────────────────────────────────────────────────────────────────
 
     [Fact]
@@ -361,6 +480,7 @@ public class GrantFile_Tests : PlatformWebTestBase
             tabs.Single(t => t.GetAttributeValue("aria-current", "") == "page")
                 .GetAttributeValue("data-gf-section", "").ShouldBe(active, url);
             doc.DocumentNode.SelectNodes("//script[contains(@src,'GrantFileHeader')]").ShouldNotBeNull(url);
+            doc.DocumentNode.SelectNodes("//script[contains(@src,'GrantFileText')]").ShouldNotBeNull(url);
         }
     }
 
@@ -401,6 +521,7 @@ public class GrantFile_Tests : PlatformWebTestBase
         keys.AddRange(Enum.GetNames<GrantPartyRole>().Append("Siz").Select(n => "Party:" + n));
         keys.AddRange(Enum.GetNames<GrantFileSection>().Select(n => "Section:" + n));
         keys.AddRange(Enum.GetNames<GrantFileDateKind>().Select(n => "Date:" + n));
+        keys.AddRange(Enum.GetNames<GrantFileListGroup>().Append("All").Select(n => "Group:" + n));
         foreach (var phase in Enum.GetNames<GrantFilePhase>())
         {
             keys.Add("Phase:" + phase);

@@ -26,6 +26,19 @@ internal static class GrantFilePhaseResolver
             : ResolveInterest(facts.InterestStatus));
     }
 
+    /// <summary>Listedeki süzgeç grubu.</summary>
+    public static GrantFileListGroup GroupOf(GrantFilePhaseDetail detail) => detail switch
+    {
+        GrantFilePhaseDetail.IlgiIletildi or GrantFilePhaseDetail.IlgiInceleniyor => GrantFileListGroup.Ilgi,
+        GrantFilePhaseDetail.Hazirlaniyor => GrantFileListGroup.Basvuru,
+        GrantFilePhaseDetail.KararBekleniyor or GrantFilePhaseDetail.ItirazEdilebilir
+            or GrantFilePhaseDetail.ItirazIncelemede => GrantFileListGroup.Degerlendirme,
+        GrantFilePhaseDetail.SozlesmeBekleniyor or GrantFilePhaseDetail.Yurutuluyor
+            or GrantFilePhaseDetail.NihaiRaporBekleniyor or GrantFilePhaseDetail.KapatilmayiBekliyor
+            => GrantFileListGroup.Proje,
+        _ => GrantFileListGroup.Kapanan
+    };
+
     private static (GrantFilePhase, GrantFilePhaseDetail) ResolveProject(GrantFileFacts facts)
     {
         if (facts.IsProjectClosed) { return (GrantFilePhase.Kapanis, GrantFilePhaseDetail.Kapandi); }

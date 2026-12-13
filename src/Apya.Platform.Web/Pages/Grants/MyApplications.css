@@ -1,6 +1,6 @@
 /* =============================================================================
-   6a · Kiracı · Başvurularım
-   Ortak sözlük Shared.css / Tenant.css'te; burada yalnız bu ekranın ölçüleri.
+   6a · Kiracı · Hibe dosyalarım
+   Liste GrantFileList.css, ortak sözlük Shared.css'te; burada yalnız bu ekranın ölçüleri.
    ============================================================================= */
 
 /* 11c · Beşli KPI yerine tek cümle; sizden bekleyen iş varsa ikinci satır uyarı tonunda. */
@@ -8,7 +8,6 @@
     display: flex;
     flex-direction: column;
     gap: 4px;
-    margin-bottom: var(--apya-space-4);
 }
 
 .apya-my-summary-text {
@@ -27,146 +26,16 @@
     color: var(--apya-warning-700);
 }
 
-/* 11c · Aşama hücresi: ad yerine cümle; satır içinde sarabilir. */
-.apya-my-stage-text { overflow-wrap: anywhere; }
-
-/* Satır — tasarım 6a: 1fr | 168px | 118px | 128px | 240px | 108px */
-.apya-my-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 168px 118px 128px 240px 108px;
+/* Havuzdaki fikirler: fikir | tarih | geri çek */
+.apya-my-idea {
+    display: flex;
     align-items: center;
-    gap: var(--apya-space-2);
-    padding: 10px var(--apya-space-3);
-    border-bottom: 1px solid var(--apya-border-subtle);
+    flex-wrap: wrap;
+    gap: var(--apya-space-2) var(--apya-space-3);
+    padding: 10px 0;
+    border-top: 1px solid var(--apya-border-subtle);
     font-size: var(--apya-fs-sm);
-    /* LeptonX .card-body sabit #686B6E basar, koyu temada dönmez (3,43:1). Satır rengi
-       açıkça token'a bağlı; ikincil hücreler kendi token'ını zaten veriyor. */
     color: var(--apya-text-primary);
 }
 
-.apya-my-row:last-child { border-bottom: 0; }
-
-/* Kapanmış başvuru zeminle geri çekilir; iş kalmadı. */
-.apya-my-row.is-closed { background: var(--apya-surface-raised); }
-
-/* Reddedilen başvuru ayrı işaretlenir: kapanmış değil, itiraz penceresi açık
-   olabilir ve kullanıcının hemen görmesi gerekir. */
-.apya-my-row.is-rejected { background: var(--apya-negative-50); }
-
-.apya-my-row.is-rejected .apya-my-next-text {
-    color: var(--apya-negative-700);
-    font-weight: var(--apya-weight-medium);
-}
-
-.apya-my-grant { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
-
-.apya-my-grant-name {
-    font-weight: var(--apya-weight-medium);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.apya-my-grant-meta {
-    font-family: var(--apya-font-mono);
-    font-size: var(--apya-fs-xs);
-    color: var(--apya-text-tertiary);
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-}
-
-.apya-my-stage { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-
-.apya-my-next {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    min-width: 0;
-    font-size: var(--apya-fs-xs);
-}
-
-.apya-my-next-text {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-    color: var(--apya-text-secondary);
-}
-
-/* Firmadan beklenen iş vurgulanır: kullanıcı kendi işini görmeli. */
-.apya-my-next.is-yours .apya-my-next-text {
-    color: var(--apya-warning-700);
-    font-weight: var(--apya-weight-medium);
-}
-
-.apya-my-avatar {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 24px;
-    height: 24px;
-    flex: none;
-    border-radius: var(--apya-radius-full);
-    background: var(--apya-accent-500);
-    color: #fff;
-    font-size: 12px;
-    font-weight: var(--apya-weight-bold);
-}
-
-/* 7b · İskelet ölçüsü bu ekranın GERÇEK satır yüksekliğine eşit; farklı bir değer
-   yükleme sırasındaki zıplamayı önlemek yerine yerini değiştirir. */
-#Rows {
-    --apya-skel-row: 56px;
-    --apya-skel-count: 4;
-}
-
-/* --- İlgi taleplerim: çağrı | tarih | durum | geri bildirim --- */
-.apya-my-interest-row {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 118px 168px minmax(0, 1.3fr);
-    align-items: center;
-    gap: var(--apya-space-2);
-    padding: 10px var(--apya-space-3);
-    border-bottom: 1px solid var(--apya-border-subtle);
-    font-size: var(--apya-fs-sm);
-}
-
-.apya-my-interest-row:last-child { border-bottom: 0; }
-
-/* Gerekçe kısaltılmaz: host'un yazdığı cümlenin tamamı okunabilmeli. */
-.apya-my-interest-feedback {
-    color: var(--apya-text-secondary);
-    font-size: var(--apya-text-xs);
-    overflow-wrap: anywhere;
-}
-
-@media (max-width: 767.98px) {
-    .apya-my-interest-row {
-        grid-template-columns: minmax(0, 1fr);
-        gap: 4px;
-    }
-
-    .apya-my-interest-row.apya-cat-head { display: none; }
-}
-
-/* Dar ekran: 762px'lik sabit sütunlar sığmıyor, satır karta dönüşür. Hibe adı,
-   aşama ve sıradaki iş tam satır; tutar ile son tarih yan yana. */
-@media (max-width: 991.98px) {
-    .apya-my-row {
-        grid-template-columns: repeat(2, minmax(0, 1fr));
-        align-items: start;
-        row-gap: var(--apya-space-2);
-        padding: var(--apya-space-3);
-    }
-
-    .apya-my-row.apya-cat-head { display: none; }
-
-    .apya-my-grant,
-    .apya-my-stage,
-    .apya-my-next,
-    .apya-my-row > :last-child { grid-column: 1 / -1; }
-
-    /* Tam genişlikte kırpmaya gerek yok; ad sarsın. */
-    .apya-my-grant-name,
-    .apya-my-grant-meta { white-space: normal; overflow: visible; }
-}
+.apya-my-idea-text { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
