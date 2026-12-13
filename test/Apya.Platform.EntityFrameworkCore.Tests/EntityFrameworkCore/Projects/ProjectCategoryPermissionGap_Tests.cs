@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Permissions;
+using Apya.Platform.Settings;
 using Apya.Platform.Tenants;
 using Shouldly;
 using Volo.Abp.Authorization.Permissions;
@@ -12,6 +13,7 @@ using Volo.Abp.Identity;
 using Volo.Abp.Linq;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.PermissionManagement;
+using Volo.Abp.SettingManagement;
 using Volo.Abp.SimpleStateChecking;
 using Volo.Abp.TenantManagement;
 using Xunit;
@@ -177,6 +179,10 @@ public class ProjectCategoryPermissionGap_Tests : PlatformEntityFrameworkCoreTes
                 Code = PackageCode.Standard,
                 PermissionNames = kept
             });
+
+            // Bu izin henüz hiç taşınmamış kurulum: test barındırıcısı açılışta telafiyi koşturmuştu.
+            await GetRequiredService<ISettingManager>().SetGlobalAsync(
+                PlatformSettings.Backfills.PackageLateAddedPermissions, null);
         });
 
         (await StoredCeilingAsync(PackageCode.Standard))
@@ -216,6 +222,10 @@ public class ProjectCategoryPermissionGap_Tests : PlatformEntityFrameworkCoreTes
                 Code = PackageCode.Standard,
                 PermissionNames = kept
             });
+
+            // Bu izin henüz hiç taşınmamış kurulum: test barındırıcısı açılışta telafiyi koşturmuştu.
+            await GetRequiredService<ISettingManager>().SetGlobalAsync(
+                PlatformSettings.Backfills.PackageLateAddedPermissions, null);
         });
 
         (await IsPermissionEnabledForTenantAsync(tenantId, PlatformPermissions.Projects.ManageCategories))

@@ -27,4 +27,11 @@ public class LateAddedPermissions_Tests
         PackagePermissionDefaults.IsIncluded(PackageCode.Basic, name).ShouldBeFalse();
         PackagePermissionDefaults.IsIncluded(PackageCode.Standard, name).ShouldBeTrue();
     }
+
+    /// <summary>Taşınan adlar tek ayar değerinde tutulur; ayar değeri en çok 2048 karakterdir.</summary>
+    [Fact]
+    public void Tasinan_izin_adlari_ayar_degerine_sigar()
+    {
+        string.Join(',', TenantPackageManager.LateAddedPermissions).Length.ShouldBeLessThanOrEqualTo(2048);
+    }
 }
