@@ -27,8 +27,9 @@
             <span class="apya-chip apya-chip-neutral apya-numeric apya-skel-num" data-call-count="draft"></span>
         }
     </a>
-    @* Kaynaklar sayfası Grants.Edit ister: izni olmayana sekme 403'e götürüyordu. *@
-    @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit))
+    @* Kaynaklar sayfası Grants.Edit + ManageCatalog ister: izni olmayana sekme 403'e götürüyordu. *@
+    @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.ManageCatalog)
+         && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit))
     {
         <a class="apya-grant-tab @(Model == "sources" ? "is-active" : null)" href="/Grants/Sources"
            aria-current="@(Model == "sources" ? "page" : null)">

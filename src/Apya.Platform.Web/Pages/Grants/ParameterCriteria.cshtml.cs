@@ -15,6 +15,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// özgüdür. Ölçüt eklemek, o parametreyi bu program için eşleştirmeye DAHİL etmektir.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class ParameterCriteriaModel : AbpPageModel
 {
     private readonly IGrantParameterCriterionAppService _service;

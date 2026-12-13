@@ -11,6 +11,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 [Authorize(PlatformPermissions.Grants.Edit)]
 // Sayfanın işi yeni program + çağrı oluşturmak (CreateDraftAsync): oluşturma izni de şart.
 [Authorize(PlatformPermissions.Grants.Create)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class ImportModel : PlatformPageModel
 {
     public void OnGet()

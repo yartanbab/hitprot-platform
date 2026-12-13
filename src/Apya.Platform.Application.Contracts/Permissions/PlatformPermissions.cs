@@ -269,6 +269,14 @@ public static class PlatformPermissions
         public const string Delete = Default + ".Delete";
 
         /// <summary>
+        /// Program künyesini yönetme: program, çağrı, parametre, ölçüt, eşleşme ağırlığı, aşama şablonu,
+        /// kaynak ve tarama (ürün kararı 2026-12-14). Yalnız host. <see cref="Create"/>,
+        /// <see cref="Edit"/> ve <see cref="Delete"/> yerine geçmez, katalog uçlarında onların ÜSTÜNE
+        /// istenir; tek başına <see cref="Edit"/> danışman işlerine yeter, künyeye yetmez.
+        /// </summary>
+        public const string ManageCatalog = Default + ".ManageCatalog";
+
+        /// <summary>
         /// FİRMA tarafının yazma izni: ilgi bildirme/geri çekme, firma profili, başvuru sihirbazı,
         /// evrak yükleme, itiraz gönderme. <see cref="Edit"/> host'a özeldir (katalog ve danışman
         /// işleri) ve kiracıya atanamaz; firma kullanıcısının "görür ama değiştiremez" olabilmesi

@@ -115,7 +115,7 @@ public static class PlatformAdminLinks
         // Hibe · aşama ve bildirim şablonları eskiden hibe menüsündeydi. YENİ adla doğarlar:
         // eski ad (Apya.Grants.*) kayıtlı menü düzeninde kalsaydı öğe kenar çubuğunda kalırdı.
         // Grants.Edit host tarafında tanımlı → kiracıda ikisi de, dolayısıyla grup da basılmaz.
-        new("Apya.Admin.GrantStageTemplates", PlatformPermissions.Grants.Edit,
+        new("Apya.Admin.GrantStageTemplates", PlatformPermissions.Grants.ManageCatalog,
             "Menu:Grants:StageTemplates", "Settings:Admin.GrantStageTemplates.Desc",
             "/Grants/StageTemplates", "fa fa-diagram-project", Group: Grants),
 

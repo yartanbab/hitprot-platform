@@ -85,6 +85,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
 
     // Saklanan dosya adını çağırandan alır: yalnız süreç içinden (dosyayı yazan sayfa) çağrılır.
     [RemoteService(IsEnabled = false)]
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<string?> SetPosterAsync(Guid id, string storedFileName)
     {
         EnsureHostContext();
@@ -98,6 +99,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         return string.Equals(previous, grant.PosterFileName, StringComparison.OrdinalIgnoreCase) ? null : previous;
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<string?> RemovePosterAsync(Guid id)
     {
         EnsureHostContext();
@@ -110,6 +112,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         return previous;
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantParameterDto> UpdateAsync(Guid id, UpdateGrantParameterDto input)
     {
         EnsureHostContext();
@@ -229,6 +232,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         };
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantParameterDto> PublishAsync(Guid id)
     {
         EnsureHostContext();
@@ -257,6 +261,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         return await MapAsync(grant);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantParameterDto> ApplySourceValueAsync(Guid id, GrantEligibilityRule rule)
     {
         EnsureHostContext();
@@ -277,6 +282,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         return await MapAsync(grant);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantParameterDto> KeepOwnValueAsync(Guid id, GrantEligibilityRule rule)
     {
         EnsureHostContext();

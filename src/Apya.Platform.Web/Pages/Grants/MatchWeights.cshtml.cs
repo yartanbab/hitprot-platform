@@ -11,6 +11,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// "tüm programlar için varsayılan yap" seçeneği küresel satıra yazar.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class MatchWeightsModel : PlatformPageModel
 {
     [BindProperty(SupportsGet = true)]

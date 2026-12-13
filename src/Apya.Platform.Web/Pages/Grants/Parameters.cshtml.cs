@@ -21,6 +21,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// App_Data/uploads'a yazılır, /file/get ile oturumlu kullanıcıya servis edilir.</para>
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class ParametersModel : PlatformPageModel
 {
     /// <summary>Tasarım 12b: JPG/PNG. Kart afişi için 5 MB fazlasıyla yeter.</summary>

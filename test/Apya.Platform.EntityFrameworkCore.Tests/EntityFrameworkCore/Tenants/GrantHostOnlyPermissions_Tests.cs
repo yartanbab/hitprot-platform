@@ -35,6 +35,7 @@ public class GrantHostOnlyPermissions_Tests : PlatformEntityFrameworkCoreTestBas
     [InlineData(PlatformPermissions.Grants.Create)]
     [InlineData(PlatformPermissions.Grants.Edit)]
     [InlineData(PlatformPermissions.Grants.Delete)]
+    [InlineData(PlatformPermissions.Grants.ManageCatalog)]
     public async Task Catalog_Write_Permissions_Should_Be_Host_Only(string permissionName)
     {
         var definition = await _permissionDefinitionManager.GetAsync(permissionName);

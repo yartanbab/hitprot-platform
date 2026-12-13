@@ -358,6 +358,7 @@
     "Permission:Grants.Edit": "Edit Grant",
     "Permission:Grants.Delete": "Delete Grant",
     "Permission:Grants.ExportTrainingData": "Download Recommendation Model Data",
+    "Permission:Grants.ManageCatalog": "Manage Program Profiles (program, call, parameters, templates, sources)",
     "Permission:Grants.ManageApplications": "Manage Grant Applications (interest, profile, application, documents, appeal)",
     "Permission:Incomes": "Income",
     "Permission:Incomes.Create": "Create Income",

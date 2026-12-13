@@ -93,6 +93,7 @@ public class GrantMatchWeightAppService : ApplicationService, IGrantMatchWeightA
         return await MapAsync(grant);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantMatchWeightDto> UpdateAsync(Guid grantId, UpdateGrantMatchWeightDto input)
     {
         EnsureHostContext();
@@ -126,6 +127,7 @@ public class GrantMatchWeightAppService : ApplicationService, IGrantMatchWeightA
         return await MapAsync(grant);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantMatchWeightDto> ResetAsync(Guid grantId)
     {
         EnsureHostContext();

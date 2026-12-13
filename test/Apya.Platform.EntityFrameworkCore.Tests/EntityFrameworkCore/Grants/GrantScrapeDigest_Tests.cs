@@ -14,7 +14,7 @@ using Xunit;
 namespace Apya.Platform.EntityFrameworkCore.Grants;
 
 /// <summary>
-/// Günlük tarama özeti host'un hibe ekibine (Grants.Edit) günde BİR KEZ gider; sayıları ve onay
+/// Günlük tarama özeti host'un hibe ekibine (Grants.ManageCatalog) günde BİR KEZ gider; sayıları ve onay
 /// bekleyen toplam taranmış taslağı yazar, kota dolduysa söyler. Kaynak taranmadıysa gitmez.
 /// </summary>
 [Collection(PlatformTestConsts.CollectionDefinitionName)]
@@ -26,7 +26,7 @@ public class GrantScrapeDigest_Tests : PlatformEntityFrameworkCoreTestBase
 
     [Fact]
     public void Izin_adi_PlatformPermissions_ile_ayni()
-        => GrantScrapeDigestSender.RecipientPermission.ShouldBe(PlatformPermissions.Grants.Edit);
+        => GrantScrapeDigestSender.RecipientPermission.ShouldBe(PlatformPermissions.Grants.ManageCatalog);
 
     [Fact]
     public async Task Ozet_hibe_ekibine_gunde_bir_kez_gider()
@@ -75,7 +75,7 @@ public class GrantScrapeDigest_Tests : PlatformEntityFrameworkCoreTestBase
             if (canEdit)
             {
                 await GetRequiredService<IPermissionGrantRepository>().InsertAsync(new PermissionGrant(
-                    Guid.NewGuid(), PlatformPermissions.Grants.Edit,
+                    Guid.NewGuid(), PlatformPermissions.Grants.ManageCatalog,
                     UserPermissionValueProvider.ProviderName, id.ToString()), autoSave: true);
             }
         });

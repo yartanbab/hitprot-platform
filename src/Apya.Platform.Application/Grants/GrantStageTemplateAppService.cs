@@ -81,6 +81,7 @@ public class GrantStageTemplateAppService : ApplicationService, IGrantStageTempl
                ?? throw new EntityNotFoundException(typeof(GrantStageTemplate), id);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantStageTemplateDto> CreateAsync(CreateUpdateGrantStageTemplateDto input)
     {
         EnsureHostContext();
@@ -97,6 +98,7 @@ public class GrantStageTemplateAppService : ApplicationService, IGrantStageTempl
         return await GetAsync(template.Id);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantStageTemplateDto> UpdateAsync(Guid id, CreateUpdateGrantStageTemplateDto input)
     {
         EnsureHostContext();
@@ -113,6 +115,7 @@ public class GrantStageTemplateAppService : ApplicationService, IGrantStageTempl
     }
 
     [Authorize(PlatformPermissions.Grants.Delete)]
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task DeleteAsync(Guid id)
     {
         EnsureHostContext();

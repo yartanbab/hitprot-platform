@@ -42,6 +42,8 @@ public class HostOnlyPermission_Tests
     [InlineData(PlatformPermissions.DataTransfer.FullParameters)]
     // 2026-11-30: kurumların izinle biriktirdiği öneri modeli verisi yalnız sistem yöneticisine.
     [InlineData(PlatformPermissions.Grants.ExportTrainingData)]
+    // 2026-12-14: program künyesini yalnız merkez yönetir.
+    [InlineData(PlatformPermissions.Grants.ManageCatalog)]
     public void Host_yonetim_izni_kiraciya_verilemez(string name)
     {
         Definition(name).MultiTenancySide.ShouldBe(MultiTenancySides.Host);
