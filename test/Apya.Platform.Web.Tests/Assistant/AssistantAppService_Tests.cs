@@ -51,11 +51,32 @@ public class AssistantAppService_Tests : PlatformWebTestBase
     [Fact]
     public async Task Cevabi_olmayan_istekte_konunun_sorulari_ve_sayfasi_gelir()
     {
-        var reply = await AskAsync("faturayı nasıl silerim");
+        var reply = await AskAsync("faturayı nasıl kopyalarım");
 
         reply.Outcome.ShouldBe(AssistantOutcome.Topic);
         reply.Action!.Url.ShouldBe("/Invoices");
         reply.Options.ShouldContain(o => o.Key == "InvoiceCreate");
+    }
+
+    [Fact]
+    public async Task Yeri_sorulan_konunun_sayfasi_dugme_olarak_gelir()
+    {
+        var reply = await AskAsync("faturalar nerede");
+
+        reply.Outcome.ShouldBe(AssistantOutcome.Candidates);
+        reply.Action!.Url.ShouldBe("/Invoices");
+        reply.Options.ShouldContain(o => o.Key == "InvoiceCreate");
+    }
+
+    /// <summary>Uygulamada olmayan iş de cevaplanır: kullanıcı olmayan düğmeyi aramasın.</summary>
+    [Fact]
+    public async Task Uygulamada_olmayan_is_dugmesiz_cevaplanir()
+    {
+        var reply = await AskAsync("giderleri excele aktarmak istiyorum");
+
+        reply.Outcome.ShouldBe(AssistantOutcome.Answer);
+        reply.Steps.ShouldNotBeEmpty();
+        reply.Action.ShouldBeNull();
     }
 
     [Fact]
@@ -74,7 +95,8 @@ public class AssistantAppService_Tests : PlatformWebTestBase
         var first = await AskAsync("fatura nasıl eklerim");
         var second = await AskAsync("peki nasıl silerim", first.Context);
 
-        second.Outcome.ShouldBe(AssistantOutcome.Topic);
+        second.Outcome.ShouldBe(AssistantOutcome.Answer);
+        second.Message.ShouldContain("iptal");
         second.Action!.Url.ShouldBe("/Invoices");
     }
 
@@ -112,7 +134,8 @@ public class AssistantAppService_Tests : PlatformWebTestBase
             reply.Outcome.ShouldBe(AssistantOutcome.Answer, question.Key);
             reply.Message.ShouldNotStartWith(AssistantQuestion.TitlePrefix);
             reply.Steps[0].ShouldNotStartWith(AssistantQuestion.AnswerPrefix);
-            reply.Action!.Label.ShouldNotStartWith(AssistantQuestion.ActionPrefix);
+            (reply.Action == null).ShouldBe(question.Url == null, question.Key);
+            reply.Action?.Label.ShouldNotStartWith(AssistantQuestion.ActionPrefix);
         }
 
         (await Service.GetAnswerAsync("Olmayan")).Outcome.ShouldBe(AssistantOutcome.Unknown);
@@ -171,8 +194,12 @@ public class AssistantPermission_Tests : PlatformWebTestBase
 
         (await service.GetAnswerAsync("IncomeCreate")).Options.ShouldNotContain(o => o.Key == "InvoiceCreate");
 
-        var topic = await service.AskAsync(new AskAssistantInput { Text = "faturayı nasıl silerim" });
+        var topic = await service.AskAsync(new AskAssistantInput { Text = "faturayı nasıl kopyalarım" });
         topic.Action.ShouldBeNull();
         topic.Options.ShouldNotContain(o => o.Key == "InvoiceCreate");
+
+        var page = await service.AskAsync(new AskAssistantInput { Text = "faturalar nerede" });
+        page.Outcome.ShouldBe(AssistantOutcome.Forbidden);
+        page.Action.ShouldBeNull();
     }
 }

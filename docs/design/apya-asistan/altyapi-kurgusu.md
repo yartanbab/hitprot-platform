@@ -192,6 +192,17 @@ Faz 1'de geri bildirim henüz kaydedilmez; yalnız "haber ver" çalışır. Öğ
 - Sekiz canlı bilgi sorusu Faz 1'de yalnız ekrana götürüyordu; Faz 3 ile rakamı söyler (`AssistantLiveAnswers`). Sayılar düğmenin açtığı ekranın servislerinden gelir ve yanında alındığı saat yazar.
 - Faz 1'de soru kaydedilmez; paneldeki not da bunu söyler. §7'deki "kaydedilir" metni Faz 2 ile gelir.
 
+### Konu × istek tablosu (14 Aralık 2026, APL-1267)
+
+Faz 4'ün ilk parçası: 24 soruya 78 soru eklendi (toplam 102). Şema yok, dış yapay zekâ yok.
+
+- **Tablo:** 12 konu × 9 istek (düzenle, sil, yazdır, Excel, içe aktar, paylaş, kopyala, taşı, geri al). Hücre ayrı bir yapı değil, yazılışında o konu ve isteğin geçtiği katalog sorusudur. Tablonun kendisi `AssistantIntentMatrix_Tests` içinde durur; yeni konu ya da cevap orada bir hücre doldurur.
+- **Uygulamada olmayan iş de cevaplanır** ("Excel'e aktarabilir miyim?"). Böyle cevabın düğmesi olmayabilir (`Info`, `Url` boş).
+- **"Faturalar nerede"** sorusunun cevabı o konunun sayfasıdır; altında konunun soruları durur.
+- **İstek tahmin edilmez:** sil, yazdır, değiştir, paylaş, taşı, kopyala, geri al, kapat, Excel, içe aktar sözcüklerinden biri geçiyor ve soruda yoksa kesin cevap verilmez. Başka konunun cevabı da önerilmez ("faturayı kopyala" → görev kopyalama değil, Faturalar konu kartı).
+- **Üretilen ölçüm:** eş anlamlı × fiil × cümle kalıbından 1.632 cümle. Cevabı olan 1.068 cümlenin tamamı doğrudan doğru cevabı, cevabı olmayan 564 cümlenin hiçbiri kesin cevap almıyor. Bir yazım hatasıyla kesin yanlış %0,1.
+- **Elle yazılmış 483 cümle** (doğrudan / adaylarla birlikte / kesin yanlış): düzgün %98,1 / %100 / %0 · bir hata %92,2 / %96,3 / %0,3 · iki hata %86,3 / %91,4 / %0,4. Cümleleri ve kataloğu aynı kişi yazdı; canlı başarı daha düşük olur.
+
 ## 9. Verdiğim kararlar
 
 "Gerisini sen kurgula" dediğin için aşağıdakileri seçtim. İtirazın varsa değişir.

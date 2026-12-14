@@ -4,6 +4,8 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
+using Microsoft.AspNetCore.Mvc.RazorPages;
 using Shouldly;
 using Volo.Abp.Authorization.Permissions;
 using Xunit;
@@ -34,9 +36,12 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     [Fact]
     public void Her_adresin_sayfasi_var()
     {
-        var urls = AssistantCatalog.All.Select(q => q.Url).Concat(AssistantTopic.All.Select(t => t.Url)).Distinct();
+        // Dosyaya değil yönlendirmeye bakılır: hesap ve kullanıcı sayfaları ABP modülünden gelir, bazılarının yolu @page ile değişir.
+        var routes = GetRequiredService<IActionDescriptorCollectionProvider>().ActionDescriptors.Items.OfType<PageActionDescriptor>()
+            .Select(p => "/" + p.AttributeRouteInfo?.Template?.Split("/{")[0]).ToHashSet(StringComparer.OrdinalIgnoreCase);
+        var urls = AssistantCatalog.All.Select(q => q.Url).OfType<string>().Concat(AssistantTopic.All.Select(t => t.Url)).Distinct();
 
-        urls.Where(url => !PageExists(url.Split('?')[0])).ShouldBeEmpty();
+        urls.Where(url => !routes.Contains(url.Split('?')[0])).ShouldBeEmpty();
     }
 
     [Fact]
@@ -68,7 +73,7 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     public void Her_sorunun_metni_var(string language)
     {
         var texts = Texts(language);
-        var keys = AssistantCatalog.All.SelectMany(q => new[] { q.TitleKey, q.AnswerKey, q.ActionKey })
+        var keys = AssistantCatalog.All.SelectMany(TextKeys)
             .Concat(AssistantTopic.All.Select(t => t.TitleKey));
 
         keys.Where(key => !texts.TryGetValue(key, out var text) || string.IsNullOrWhiteSpace(text)).ShouldBeEmpty();
@@ -78,7 +83,7 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     [Fact]
     public void Katalogda_olmayan_sorunun_metni_kalmaz()
     {
-        var known = AssistantCatalog.All.SelectMany(q => new[] { q.TitleKey, q.AnswerKey, q.ActionKey }).ToHashSet();
+        var known = AssistantCatalog.All.SelectMany(TextKeys).ToHashSet();
         string[] prefixes = { AssistantQuestion.TitlePrefix, AssistantQuestion.AnswerPrefix, AssistantQuestion.ActionPrefix };
 
         Texts("tr").Keys.Where(k => prefixes.Any(p => k.StartsWith(p, StringComparison.Ordinal)) && !known.Contains(k)).ShouldBeEmpty();
@@ -102,9 +107,8 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
         return doc.RootElement.GetProperty("texts").EnumerateObject().ToDictionary(p => p.Name, p => p.Value.GetString() ?? "");
     }
 
-    private static bool PageExists(string path)
-    {
-        var file = Path.Combine(WebSourceFiles.RepoRoot(), "src", "Apya.Platform.Web", "Pages", path.Trim('/').Replace('/', Path.DirectorySeparatorChar));
-        return File.Exists(file + ".cshtml") || File.Exists(Path.Combine(file, "Index.cshtml"));
-    }
+    /// <summary>Düğmesi olmayan cevabın (Url yok) düğme metni de olmaz.</summary>
+    private static string[] TextKeys(AssistantQuestion question) => question.Url == null
+        ? new[] { question.TitleKey, question.AnswerKey }
+        : new[] { question.TitleKey, question.AnswerKey, question.ActionKey };
 }
