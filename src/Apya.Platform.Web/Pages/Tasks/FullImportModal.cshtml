@@ -5,4 +5,4 @@
     Layout = null;
 }
 
-<partial name="_ExcelImportModal" model="@(new Apya.Platform.Web.Import.ExcelImportModalOptions(L["Import:Title:TasksFull"].Value, L["Import:Hint:TasksFull"].Value))" />
+<partial name="_ExcelImportModal" model="@(new Apya.Platform.Web.Import.ExcelImportModalOptions(L["Import:Title:TasksFull"].Value, L[Model.ProjectId == null ? "Import:Hint:TasksFull" : "Import:Hint:TasksFullProject"].Value))" />

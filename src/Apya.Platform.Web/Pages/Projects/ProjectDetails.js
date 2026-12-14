@@ -842,6 +842,19 @@ $(function () {
         importModal.open({ projectId: projectId });
     });
 
+    // Tüm parametreli aktarım (yalnız host): kurumun projesinde de projenin kiracısında yazar.
+    $('#menu-full-export-tasks').on('click', function () {
+        $('#btn-project-menu').dropdown('hide');
+        window.location.href = abp.appPath + 'Tasks/FullImportModal?' + new URLSearchParams({ handler: 'Export', projectId: projectId }).toString();
+    });
+    var fullImportModal = new abp.ModalManager(abp.appPath + 'Tasks/FullImportModal');
+    fullImportModal.onOpen(function () { tasksImported = false; });
+    fullImportModal.onClose(function () { if (tasksImported) { reloadAll(); } });
+    $('#menu-full-import-tasks').on('click', function () {
+        $('#btn-project-menu').dropdown('hide');
+        fullImportModal.open({ projectId: projectId });
+    });
+
     // editModal.onResult ortak kanban modülü tarafından bağlanır (load + onChanged
     // → board + datatable yenilenir). Burada tekrar bağlamıyoruz.
 
