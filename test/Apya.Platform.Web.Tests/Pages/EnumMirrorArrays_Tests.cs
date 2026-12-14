@@ -45,6 +45,17 @@ public class EnumMirrorArrays_Tests : PlatformWebTestBase
     /// </summary>
     private static readonly HashSet<string> NotMirrors = new(StringComparer.Ordinal);
 
+    /// <summary>
+    /// Enum'un yalnız BAŞTAKİ üyelerini taşıyan diziler ("dosya:dizi"). Sıra yine ölçülür.
+    /// <c>GrantNextAction</c>'ın 6 ve sonrası yalnız hibe dosyasının iş listesindedir; bu iki ekran
+    /// <c>GrantNextActionResolver.Resolve</c>'un tekil cevabını gösterir, o da ilk altıyı üretir.
+    /// </summary>
+    private static readonly HashSet<string> PrefixMirrors = new(StringComparer.Ordinal)
+    {
+        "src/Apya.Platform.Web/Pages/Grants/Journey.js:nextKeys",
+        "src/Apya.Platform.Web/Pages/Grants/Today.js:NEXT"
+    };
+
     private readonly IStringLocalizer<PlatformResource> _localizer;
 
     public EnumMirrorArrays_Tests()
@@ -132,7 +143,12 @@ public class EnumMirrorArrays_Tests : PlatformWebTestBase
 
             mirrors++;
             // Aynı adları taşıyan iki enum olabilir; herhangi biriyle birebir aynıysa ayna doğrudur.
-            if (candidates.Any(e => NamesByIndex(e)?.SequenceEqual(array.Items) == true)) { continue; }
+            var isPrefix = PrefixMirrors.Contains($"{array.File}:{array.Name}");
+            if (candidates.Any(e => NamesByIndex(e) is { } names
+                                    && (isPrefix ? names.Take(array.Items.Count) : names).SequenceEqual(array.Items)))
+            {
+                continue;
+            }
 
             var closest = candidates[0];
             problems.Add(
@@ -145,7 +161,8 @@ public class EnumMirrorArrays_Tests : PlatformWebTestBase
 
         problems.ShouldBeEmpty(
             "Şu diziler aynası oldukları enum'la aynı değil (sıra kaymış ya da üye eksik/fazla) — " +
-            "ekranda yanlış etiket ya da ham anahtar çıkar. Ayna değilse NotMirrors'a ekleyin:\n" +
+            "ekranda yanlış etiket ya da ham anahtar çıkar. Ayna değilse NotMirrors'a, yalnız baştaki " +
+            "üyeleri taşıyorsa PrefixMirrors'a ekleyin:\n" +
             string.Join("\n", problems));
     }
 
