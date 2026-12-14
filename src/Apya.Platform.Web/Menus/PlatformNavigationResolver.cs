@@ -724,8 +724,7 @@ public class PlatformNavigationResolver : IScopedDependency
         // kullanıcıda kayıtlı düzen onu eski yerinde tutardı — taşıma etkisiz kalırdı
         // (bkz. reference-shell-menu-layout-beats-code-move). Bedeli: o kullanıcıda öğe listenin
         // SONUNA düşer, tek sürüklemeyle yerine alınır.
-        // K21 · Pano (/Grants/Pipeline) menüden kalktı: aşamayı olaylar ilerletir, kart taşımak değil.
-        // Sayfası adresiyle açılmaya devam eder.
+        // K21 · Pano (/Grants/Pipeline) gizli, adresi listeye yönlenir: aşamayı olaylar ilerletir, kart taşımak değil.
         if (_currentTenant.Id == null && await _permission.IsGrantedAsync(PlatformPermissions.Grants.Edit))
             grants.AddItem(new ApplicationMenuItem("Apya.Grants.Applications", l["Menu:Grants:Applications"], icon: "fa fa-folder-open", url: "/Grants/Applications"));
         // 18c · Dönüşüm hunisi Raporlar'ın ilk ekranı. Kiracı verisini de saydığı için yalnız host.

@@ -72,6 +72,30 @@
     </div>
 </div>
 
+@* ---- Danışman ata modalı ---- *@
+<div class="modal fade" id="AssignModal" tabindex="-1" aria-labelledby="AssignModalTitle" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <form id="AssignForm">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="AssignModalTitle">@L["Grants:Pipeline:Assign"]</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Kapat"></button>
+                </div>
+                <div class="modal-body">
+                    <input type="hidden" id="AssignAppId" />
+                    <p class="small text-muted mb-2" id="AssignFile"></p>
+                    <label class="form-label" for="AssignSelect">@L["Grants:Pipeline:AssignPrompt"]</label>
+                    <select class="form-select" id="AssignSelect"></select>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Vazgeç</button>
+                    <button type="submit" class="btn btn-primary"><i class="fa fa-save me-1"></i>Kaydet</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
 @* ---- Dilim ekle/düzenle modalı ---- *@
 <div class="modal fade" id="TrancheModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
