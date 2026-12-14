@@ -107,6 +107,11 @@ public class GrantProgramFile_Tests : PlatformWebTestBase
 
             await WithTenantClientAsync(tenantId, async client =>
             {
+                // Hibe dosyasının Belgeler bölümü listeyi bu uçtan okur; diskteki ad dışarı çıkmaz.
+                var profile = await client.GetStringAsync($"/api/app/grant-program-profile/{grantId}");
+                profile.ShouldContain(second.Id.ToString());
+                profile.ShouldNotContain("storedFileName", Case.Insensitive);
+
                 var current = await client.GetAsync($"/Grants/Program?handler=File&fileId={second.Id}");
                 current.StatusCode.ShouldBe(HttpStatusCode.OK);
                 (await current.Content.ReadAsByteArrayAsync()).ShouldBe([4, 5]);

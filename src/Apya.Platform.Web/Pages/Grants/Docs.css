@@ -56,6 +56,8 @@
     gap: var(--apya-space-3);
 }
 
+.apya-doc-program-file { display: block; overflow-wrap: anywhere; color: var(--apya-text-primary); }
+
 .apya-doc-hint {
     font-size: var(--apya-fs-xs);
     color: var(--apya-text-tertiary);

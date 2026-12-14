@@ -53,7 +53,10 @@
 /* --- Tablolar · LeptonX tablo rengi koyu temada dönmez. --- */
 .apya-gp-table { --bs-table-bg: transparent; --bs-table-color: var(--apya-text-primary); font-size: var(--apya-fs-sm); }
 .apya-gp-table th { font-size: var(--apya-fs-xs); font-weight: var(--apya-weight-semibold); color: var(--apya-text-secondary); white-space: nowrap; }
-.apya-gp-table td { color: var(--apya-text-primary); }
+/* Tema hücre rengini `inherit !important` yapar; renk hücreye değil gövdeye verilir. */
+.apya-gp-table tbody { color: var(--apya-text-primary); }
+/* .visually-hidden sütun başlığı mutlak konumludur; kap konumlu olmazsa dar ekranda sayfayı yana taşırır. */
+.apya-grant-scope .table-responsive { position: relative; }
 
 /* Programlar: kurum tabloları alt alta aynı hizada dursun. */
 .apya-gp-programs { table-layout: fixed; min-width: 640px; }
