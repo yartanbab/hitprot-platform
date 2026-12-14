@@ -510,12 +510,11 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
     private static List<(GrantPartyRole Party, GrantDocumentStatus Status)> MandatoryDocuments(
         List<GrantApplicationDocument> documents, IEnumerable<GrantDocumentRequirement> requirements)
     {
-        var known = documents.Where(d => d.RequirementId.HasValue).Select(d => d.RequirementId!.Value).ToHashSet();
         return documents
             .Where(d => d.Obligation == GrantDocumentObligation.Zorunlu)
             .Select(d => (d.UploaderParty, d.Status))
-            .Concat(requirements
-                .Where(r => r.Obligation == GrantDocumentObligation.Zorunlu && !known.Contains(r.Id))
+            .Concat(GrantDocumentChecklistManager.FindMissing(documents, requirements.ToList())
+                .Where(r => r.Obligation == GrantDocumentObligation.Zorunlu)
                 .Select(r => (r.UploaderParty, GrantDocumentStatus.Bekleniyor)))
             .ToList();
     }
