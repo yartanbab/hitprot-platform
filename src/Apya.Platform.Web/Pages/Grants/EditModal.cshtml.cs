@@ -14,6 +14,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// düzenleme /Grants/Parameters'ta); adresle erişime karşı kapı eklendi.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class EditModalModel : AbpPageModel
 {
     private readonly IGrantAppService _grantAppService;

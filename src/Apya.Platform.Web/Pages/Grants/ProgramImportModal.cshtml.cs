@@ -46,6 +46,7 @@ public sealed class GrantProgramImportLookups
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Create)]
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class ProgramImportModalModel : FullParameterImportPageModel<GrantProgramImportLookups, GrantProgramImportRow>
 {
     private readonly IGrantAppService _grantAppService;

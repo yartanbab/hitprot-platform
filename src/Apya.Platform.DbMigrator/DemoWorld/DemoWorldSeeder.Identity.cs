@@ -65,6 +65,7 @@ public partial class DemoWorldSeeder
 
         PlatformPermissions.Grants.Default, PlatformPermissions.Grants.Create,
         PlatformPermissions.Grants.Edit, PlatformPermissions.Grants.Delete,
+        PlatformPermissions.Grants.ManageCatalog,
 
         PlatformPermissions.Documents.Default, PlatformPermissions.Documents.Create,
         PlatformPermissions.Documents.Edit, PlatformPermissions.Documents.Delete,
@@ -110,7 +111,7 @@ public partial class DemoWorldSeeder
 
         PlatformPermissions.ExchangeRates.Default,
         PlatformPermissions.Grants.Default, PlatformPermissions.Grants.Create,
-        PlatformPermissions.Grants.Edit,
+        PlatformPermissions.Grants.Edit, PlatformPermissions.Grants.ManageCatalog,
 
         PlatformPermissions.Documents.Default, PlatformPermissions.Documents.Create,
         PlatformPermissions.Documents.Edit,

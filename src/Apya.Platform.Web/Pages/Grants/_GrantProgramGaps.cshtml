@@ -1,0 +1,51 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Grants.Dtos.GrantProgramProfileDto
+@* Program künyesi · Künye eksikleri. Yalnız merkezde çizilir. *@
+<section class="card mb-0">
+    <div class="card-body">
+        <h2 class="apya-overline mb-1">@L["Grants:Program:Gaps:Title"]</h2>
+        @if (Model.Gaps.Count == 0)
+        {
+            <p class="mb-0"><i class="fa fa-circle-check me-1 apya-gp-ok" aria-hidden="true"></i>@L["Grants:Program:Gaps:None"]</p>
+        }
+        else
+        {
+            <p class="apya-gf-hint mb-0">@L["Grants:Program:Gaps:Hint"]</p>
+        }
+        @foreach (var gap in Model.Gaps)
+        {
+            <div class="apya-gf-row">
+                <span>
+                    @switch (gap.Kind)
+                    {
+                        case GrantProgramGapKind.MissingField:
+                            @L["Grants:Program:Gap:MissingField", L["Grants:Field:" + gap.Field].Value]
+                            break;
+                        case GrantProgramGapKind.NoTasksInPhase:
+                            @L["Grants:Program:Gap:NoTasksInPhase", L["Grants:File:Phase:" + gap.Phase].Value]
+                            break;
+                        case GrantProgramGapKind.NoSystem:
+                            @L["Grants:Program:Gap:NoSystem", L["Grants:SystemPurpose:" + gap.Purpose].Value]
+                            break;
+                        default:
+                            @L["Grants:Program:Gap:" + gap.Kind]
+                            break;
+                    }
+                </span>
+                @if (Model.CanEdit)
+                {
+                    <a class="btn btn-sm btn-outline-secondary"
+                       href="@(gap.Kind switch
+                       {
+                           GrantProgramGapKind.NoTasksInPhase => "/Grants/StageTemplates",
+                           GrantProgramGapKind.NoSystem => $"/Grants/Program?id={Model.GrantId}&tab=systems",
+                           _ => "/Grants/Parameters?id=" + Model.GrantId
+                       })">@L["Grants:Program:Gap:Fix"]</a>
+                }
+            </div>
+        }
+    </div>
+</section>

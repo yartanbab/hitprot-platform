@@ -55,18 +55,21 @@ public class GrantCallAppService :
     protected override async Task CheckCreatePolicyAsync()
     {
         EnsureHostContext();
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
         await base.CheckCreatePolicyAsync();
     }
 
     protected override async Task CheckUpdatePolicyAsync()
     {
         EnsureHostContext();
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
         await base.CheckUpdatePolicyAsync();
     }
 
     protected override async Task CheckDeletePolicyAsync()
     {
         EnsureHostContext();
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
         await base.CheckDeletePolicyAsync();
     }
 

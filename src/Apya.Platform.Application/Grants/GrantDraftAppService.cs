@@ -17,6 +17,7 @@ namespace Apya.Platform.Grants;
 /// kaynak tarayıcısı da aynı yolu kullanır.</para>
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class GrantDraftAppService : ApplicationService, IGrantDraftAppService
 {
     private readonly GrantDraftManager _draftManager;

@@ -54,6 +54,7 @@ $(function () {
                 : d.daysRemaining < 0 ? l('Grants:Feed:Card:Closed')
                 : l('Grants:Feed:Card:DaysLeft', d.daysRemaining));
         $('#CallIcsLink').toggleClass('d-none', d.daysRemaining == null || d.daysRemaining < 0);
+        $('#ProgramLink').removeClass('d-none').attr('href', '/Grants/Program?id=' + d.grantId);
 
         var metrics = [
             d.minAmount

@@ -10,6 +10,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// (PlatformPermissionDefinitionProvider), sayfa da yalnız host'ta açılır.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class SourcesModel : PlatformPageModel
 {
     /// <summary>X-05 · bkz. <see cref="IndexModel.ScraperConnected"/>.</summary>

@@ -191,6 +191,7 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
             ApplicationId = application?.Id,
             InterestId = interest?.Id,
             ProjectId = application?.ProjectId,
+            GrantId = grant.Id,
             FirmName = IsConsultant && tenantId.HasValue ? await _displayNames.GetAsync(tenantId.Value) : null,
             GrantName = grant.Name,
             Issuer = grant.Issuer,

@@ -14,6 +14,12 @@ public class Grant : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public string Issuer { get; set; } = null!;
 
+    /// <summary>
+    /// Kurum kaydı. <see cref="Issuer"/> metni kurumun adıyla eşit tutulur; liste, arama ve
+    /// eşleştirme metni okumaya devam eder. Kiracının kendi programında boştur.
+    /// </summary>
+    public Guid? IssuerId { get; private set; }
+
     public string Description { get; set; } = null!;
 
     private decimal? _maxAmount;
@@ -173,6 +179,12 @@ public class Grant : FullAuditedAggregateRoot<Guid>, IMultiTenant
         MaxAmount = maxAmount; // Gelen sayıyı buraya atıyoruz
         MinMatchScore = minMatchScore;
         Description = ""; // Açıklama boş kalsın şimdilik
+    }
+
+    public void SetIssuer(GrantIssuer issuer)
+    {
+        IssuerId = issuer.Id;
+        Issuer = issuer.Name;
     }
 
     /// <summary>Değer girilmişse "belirtilmemiş" işareti anlamını yitirir; ikisi birlikte durmaz.</summary>

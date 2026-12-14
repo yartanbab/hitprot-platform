@@ -1,0 +1,80 @@
+@page
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.ProgramsModel
+@{
+    ViewBag.Title = L["Grants:Programs:Title"].Value;
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/Program.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Grants/Programs.js" />
+    <abp-script src="/Pages/Grants/Issuer.js" />
+}
+
+<div data-page-description="@L["Grants:Programs:Description"]" class="apya-page apya-grant-scope">
+    <div class="apya-req-bar">
+        <partial name="_CallTabs" model='"programs"' />
+        <div class="apya-req-filters">
+            <input type="search" class="form-control form-control-sm" id="ProgramSearch"
+                   placeholder="@L["Grants:Programs:Search"]" aria-label="@L["Grants:Programs:Search"]" />
+            @if (Model.CanManage)
+            {
+                <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#IssuerNew"
+                        aria-expanded="false" aria-controls="IssuerNew">@L["Grants:Issuer:New"]</button>
+            }
+        </div>
+    </div>
+
+    @if (Model.CanManage)
+    {
+        <div class="collapse" id="IssuerNew">
+            <section class="card">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-0">@L["Grants:Issuer:New"]</h2>
+                    <partial name="_GrantIssuerForm" model="new GrantIssuerDto { Kind = GrantIssuerKind.Diger }" />
+                </div>
+            </section>
+        </div>
+    }
+
+    @foreach (var (issuer, programs) in Model.Groups)
+    {
+        <section class="card" data-issuer="@issuer?.Name">
+            <div class="card-body">
+                <h2 class="apya-gp-phase mt-0">
+                    @if (issuer == null)
+                    {
+                        @L["Grants:Programs:NoIssuer"]
+                    }
+                    else
+                    {
+                        <a href="/Grants/Issuer?id=@issuer.Id">@issuer.Name</a>
+                    }
+                    <span class="apya-chip apya-chip-neutral apya-numeric">@programs.Count</span>
+                    @if (issuer?.IsPendingApproval == true)
+                    {
+                        <span class="apya-chip apya-chip-warning">@L["Grants:Issuer:Pending"]</span>
+                    }
+                </h2>
+                @if (programs.Count == 0)
+                {
+                    <p class="apya-gf-hint mb-0">@L["Grants:Issuer:NoPrograms"]</p>
+                }
+                else
+                {
+                    <partial name="_GrantProgramTable" model="programs" />
+                }
+            </div>
+        </section>
+    }
+    <div id="ProgramsEmpty" class="apya-src-empty @(Model.Groups.Count > 0 ? "d-none" : null)">@L["Grants:Programs:Empty"]</div>
+</div>

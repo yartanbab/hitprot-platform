@@ -131,6 +131,7 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
             ? 100
             : (int)Math.Round(fields.Average(f => (double)f.Confidence));
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantSourceDto> CreateAsync(CreateUpdateGrantSourceDto input)
     {
         EnsureHostContext();
@@ -147,6 +148,7 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
         return Map(source);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantSourceDto> UpdateAsync(Guid id, CreateUpdateGrantSourceDto input)
     {
         EnsureHostContext();
@@ -163,6 +165,7 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
     }
 
     [Authorize(PlatformPermissions.Grants.Delete)]
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task DeleteAsync(Guid id)
     {
         EnsureHostContext();
@@ -172,6 +175,7 @@ public class GrantSourceAppService : ApplicationService, IGrantSourceAppService
 
     // İşlemsiz: tarama dakikalar sürer; açık işlem çağrı tablolarını o süre kilitlerdi (bkz. GrantScrapeRunner).
     [UnitOfWork(isTransactional: false)]
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public virtual async Task<GrantScrapeResultDto> ScrapeAllAsync()
     {
         EnsureHostContext();

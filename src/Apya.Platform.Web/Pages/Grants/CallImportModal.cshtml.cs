@@ -71,6 +71,7 @@ public sealed class GrantCallImportRow : IFullParameterRow
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Create)]
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class CallImportModalModel : FullParameterImportPageModel<GrantCallImportLookups, GrantCallImportRow>
 {
     private readonly IGrantCallAppService _callAppService;

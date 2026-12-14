@@ -15,6 +15,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// GrantAppService.CreatePolicyName ile korunuyordu.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Create)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class CreateModalModel : AbpPageModel
 {
     private readonly IGrantAppService _grantAppService;

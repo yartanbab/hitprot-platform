@@ -122,6 +122,9 @@ namespace Apya.Platform.EntityFrameworkCore
         // (BUG-001) ProjectTask, ProjectSubTasks, ProjectTaskComments kaldırıldı.
         public DbSet<Grant> Grants { get; set; }
         public DbSet<GrantCall> GrantCalls { get; set; }
+        public DbSet<GrantIssuer> GrantIssuers { get; set; }
+        public DbSet<GrantIssuerSystem> GrantIssuerSystems { get; set; }
+        public DbSet<GrantProgramSystem> GrantProgramSystems { get; set; }
         public DbSet<GrantCriteriaTag> GrantCriteriaTags { get; set; }
         public DbSet<GrantEligibleCostItem> GrantEligibleCostItems { get; set; }
         public DbSet<GrantDocumentRequirement> GrantDocumentRequirements { get; set; }
@@ -783,6 +786,38 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.MinRevenue).HasColumnType("decimal(18,2)");
                 b.Property(x => x.MaxRevenue).HasColumnType("decimal(18,2)");
                 b.HasOne<GrantStageTemplate>().WithMany().HasForeignKey(x => x.StageTemplateId).OnDelete(DeleteBehavior.SetNull);
+                b.HasOne<GrantIssuer>().WithMany().HasForeignKey(x => x.IssuerId).OnDelete(DeleteBehavior.Restrict);
+            });
+
+            builder.Entity<GrantIssuer>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantIssuers", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.Name).IsRequired().HasMaxLength(GrantIssuerConsts.MaxNameLength);
+                b.Property(x => x.NormalizedName).IsRequired().HasMaxLength(GrantIssuerConsts.MaxNameLength);
+                // Yalnız ad: TenantId hep null ve PostgreSQL tekil indekste NULL'ları farklı sayar.
+                b.HasIndex(x => x.NormalizedName).IsUnique()
+                    .HasFilter(isSqlServer ? "[IsDeleted] = 0" : "\"IsDeleted\" = false");
+            });
+
+            builder.Entity<GrantIssuerSystem>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantIssuerSystems", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.Name).IsRequired().HasMaxLength(GrantIssuerConsts.MaxSystemNameLength);
+                b.Property(x => x.Url).HasMaxLength(GrantIssuerConsts.MaxSystemUrlLength);
+                b.HasOne<GrantIssuer>().WithMany(i => i.Systems).HasForeignKey(x => x.IssuerId).OnDelete(DeleteBehavior.Cascade);
+                b.HasIndex(x => new { x.IssuerId, x.Purpose });
+            });
+
+            builder.Entity<GrantProgramSystem>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantProgramSystems", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.Name).IsRequired().HasMaxLength(GrantIssuerConsts.MaxSystemNameLength);
+                b.Property(x => x.Url).HasMaxLength(GrantIssuerConsts.MaxSystemUrlLength);
+                b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
+                b.HasIndex(x => new { x.GrantId, x.Purpose });
             });
 
             builder.Entity<GrantCall>(b =>

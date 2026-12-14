@@ -9,6 +9,8 @@
 @model Apya.Platform.Web.Pages.Grants.IndexModel
 @{
     // H-16 · Kiracıda ekran menüdeki adıyla açılır ("Fırsatlar", OPS-03); başlık eskiden "Hibeler" diyordu.
+    // Katalog işlemleri (elle gir, dosyadan yükle, tara) "Künyeyi yönet" ister; izni olmayana hiç basılmaz.
+    var canManage = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.ManageCatalog);
     ViewBag.Title = Model.IsHost ? L["Grants:Calls:Title"].Value : L["Menu:Grants:Opportunities"].Value;
 }
 
@@ -52,7 +54,7 @@
     <div data-page-description="@L["Grants:Calls:Description"]" class="apya-page apya-grant-scope" data-call-tab="@Model.Tab">
         <div class="apya-page-head">
             <div class="apya-page-head-actions d-flex align-items-center gap-2">
-                @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Create))
+                @if (canManage && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Create))
                 {
                     <a href="/Grants/Import" class="btn btn-outline-secondary">
                         <i class="fa fa-pen-to-square me-1"></i>@L["Grants:Sources:ManualEntry"]
@@ -70,7 +72,7 @@
                     <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Export:ExcelButton"]
                 </button>
                 @* X-05 · Kazıyıcı bağlı değilken düğme yalnız "atlandı" koşusu bırakıyordu. *@
-                @if (Model.ScraperConnected && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit))
+                @if (Model.ScraperConnected && canManage && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit))
                 {
                     <button type="button" id="ScrapeAllBtn" class="btn btn-primary">
                         <i class="fa fa-rotate me-1"></i>@L["Grants:Sources:ScrapeAll"]

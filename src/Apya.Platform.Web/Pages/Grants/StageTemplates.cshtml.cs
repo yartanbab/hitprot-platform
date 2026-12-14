@@ -19,6 +19,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 /// (PlatformPermissionDefinitionProvider), sayfa da yalnız host'ta açılır.
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Edit)]
+[Authorize(PlatformPermissions.Grants.ManageCatalog)]
 public class StageTemplatesModel : PlatformPageModel
 {
     public const string TransferFormat = "apya.grant-stage-template";

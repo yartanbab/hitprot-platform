@@ -28,19 +28,22 @@ public class GrantAppService :
     private readonly IRepository<GrantCriteriaTag, Guid> _criteriaRepository;
     private readonly IRepository<GrantApplication, Guid> _applicationRepository;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
+    private readonly GrantIssuerManager _issuers;
 
     public GrantAppService(
         IRepository<Grant, Guid> repository,
         IRepository<GrantCall, Guid> callRepository,
         IRepository<GrantCriteriaTag, Guid> criteriaRepository,
         IRepository<GrantApplication, Guid> applicationRepository,
-        IDataFilter<IMultiTenant> mtFilter)
+        IDataFilter<IMultiTenant> mtFilter,
+        GrantIssuerManager issuers)
         : base(repository)
     {
         _callRepository = callRepository;
         _criteriaRepository = criteriaRepository;
         _applicationRepository = applicationRepository;
         _mtFilter = mtFilter;
+        _issuers = issuers;
         GetPolicyName    = PlatformPermissions.Grants.Default;
         GetListPolicyName = PlatformPermissions.Grants.Default;
         CreatePolicyName = PlatformPermissions.Grants.Create;
@@ -63,6 +66,20 @@ public class GrantAppService :
     // Host kataloğu küçük olduğundan program başına sorgu (N+1) kabul edilebilir.
     protected override Task<GrantDto> MapToGetListOutputDtoAsync(Grant entity)
         => MapToGetOutputDtoAsync(entity);
+
+    // Formdaki kurum metni kaydetmeden önce kurum kaydına bağlanır.
+    protected override async Task<Grant> MapToEntityAsync(CreateUpdateGrantDto input)
+    {
+        var entity = await base.MapToEntityAsync(input);
+        await _issuers.LinkAsync(entity);
+        return entity;
+    }
+
+    protected override async Task MapToEntityAsync(CreateUpdateGrantDto input, Grant entity)
+    {
+        await base.MapToEntityAsync(input, entity);
+        await _issuers.LinkAsync(entity);
+    }
 
     public override async Task<GrantDto> CreateAsync(CreateUpdateGrantDto input)
     {
@@ -111,18 +128,21 @@ public class GrantAppService :
     protected override async Task CheckCreatePolicyAsync()
     {
         EnsureHostContext();
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
         await base.CheckCreatePolicyAsync();
     }
 
     protected override async Task CheckUpdatePolicyAsync()
     {
         EnsureHostContext();
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
         await base.CheckUpdatePolicyAsync();
     }
 
     protected override async Task CheckDeletePolicyAsync()
     {
         EnsureHostContext();
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
         await base.CheckDeletePolicyAsync();
     }
 
