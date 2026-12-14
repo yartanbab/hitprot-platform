@@ -79,6 +79,31 @@ public class GrantApplicationDocument : FullAuditedAggregateRoot<Guid>, IMultiTe
         Status = GrantDocumentStatus.Bekleniyor;
     }
 
+    /// <summary>
+    /// K23 · Evrak kuruma gönderimden SONRA, kurum istediği için elle mi eklendi?
+    ///
+    /// <para>Yalnız tarihe bakmak yetmez: programa sonradan eklenen şart, gönderilmiş başvuruda da
+    /// yeni satır açar (<see cref="GrantDocumentChecklistManager"/>) ama o satır başvuru evrakıdır;
+    /// <see cref="RequirementId"/>'si doludur.</para>
+    ///
+    /// <para>Geçmişe dönük beyanda gönderimin saati bilinmez (gece yarısı yazılır); o günün
+    /// tamamı gönderimden önce sayılır.</para>
+    /// </summary>
+    public bool IsAddedAfterSubmission(DateTime? submittedAt)
+    {
+        if (submittedAt is not { } at || RequirementId.HasValue) { return false; }
+        return CreationTime >= (at.TimeOfDay == TimeSpan.Zero ? at.AddDays(1) : at);
+    }
+
+    /// <summary>K23 · Gönderilen başvurunun kendi evrakı kilitlidir; sonradan eklenen ek evrak değildir.</summary>
+    public void EnsureNotLocked(DateTime? submittedAt)
+    {
+        if (submittedAt.HasValue && !IsAddedAfterSubmission(submittedAt))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantApplicationLocked);
+        }
+    }
+
     /// <summary>Yeni sürüm yüklendi: evrak yeniden incelemeye düşer.</summary>
     public void RegisterUpload(DateTime now)
     {

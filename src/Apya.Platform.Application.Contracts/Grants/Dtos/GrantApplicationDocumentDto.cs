@@ -20,6 +20,10 @@ public class GrantDocumentConsoleDto
     /// <summary>Danışman inceleyebilir; firma yalnız yükler.</summary>
     public bool CanReview { get; set; }
 
+    /// <summary>
+    /// Başvuru gönderildi: başvuru evrakı kilitli. Gönderimden sonra eklenen ek evrak kilitli DEĞİLDİR
+    /// (<see cref="GrantApplicationDocumentDto.AddedAfterSubmission"/>).
+    /// </summary>
     public bool IsReadOnly { get; set; }
 
     /// <summary>
@@ -66,6 +70,9 @@ public class GrantApplicationDocumentDto
     public string? ReviewNote { get; set; }
     public int LatestVersionNo { get; set; }
     public int Order { get; set; }
+
+    /// <summary>Kuruma gönderimden sonra eklenen ek evrak: yüklenebilir, başvuru paketine girmez.</summary>
+    public bool AddedAfterSubmission { get; set; }
 
     /// <summary>Evrak isteği yapanın tarafında mı bekliyor — süzgeç ve KPI bunu kullanır.</summary>
     public bool IsOnViewer { get; set; }
