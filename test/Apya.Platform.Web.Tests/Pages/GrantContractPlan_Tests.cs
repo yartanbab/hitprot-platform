@@ -117,20 +117,27 @@ public class GrantContractPlan_Tests : PlatformWebTestBase
     };
 
     private Task<GrantContractDto> RegisterAsync(Guid applicationId, GrantContractFileKind kind = GrantContractFileKind.Sozlesme)
+        => RegisterAsync(applicationId, stamp: null, kind);
+
+    private Task<GrantContractDto> RegisterAsync(
+        Guid applicationId, string? stamp, GrantContractFileKind kind = GrantContractFileKind.Sozlesme)
         => _contracts.RegisterFileAsync(new RegisterGrantContractFileInput
         {
-            ApplicationId = applicationId, Kind = kind,
+            ApplicationId = applicationId, Kind = kind, ConcurrencyStamp = stamp,
             StoredFileName = Guid.NewGuid() + ".pdf", OriginalFileName = "sozlesme.pdf", SizeBytes = 10
         });
+
+    private async Task<string?> StampAsync(Guid applicationId) => (await _contracts.GetAsync(applicationId)).ConcurrencyStamp;
 
     /// <summary>Onaya hazır taslak; son damgayı döner.</summary>
     private async Task<string> ReadyAsync(Guid applicationId)
         => (await _contracts.SaveAsync(Draft(applicationId, (await RegisterAsync(applicationId)).ConcurrencyStamp))).ConcurrencyStamp!;
 
-    private Task<GrantContractApprovalResultDto> ApproveAsync(Guid applicationId, string? reason = null, string? stamp = null)
-        => _contracts.ApproveAsync(new ApproveGrantContractInput
+    private async Task<GrantContractApprovalResultDto> ApproveAsync(Guid applicationId, string? reason = null, string? stamp = null)
+        => await _contracts.ApproveAsync(new ApproveGrantContractInput
         {
-            ApplicationId = applicationId, ProjectName = " Üretim hattı ", DifferenceReason = reason, ConcurrencyStamp = stamp
+            ApplicationId = applicationId, ProjectName = " Üretim hattı ", DifferenceReason = reason,
+            ConcurrencyStamp = stamp ?? await StampAsync(applicationId)
         });
 
     private sealed record Stored(Project[] Projects, ProjectBudgetLine[] Lines, ProjectWorkStep[] Steps, TaskItem[] Tasks, GrantApplication Application);
@@ -272,6 +279,9 @@ public class GrantContractPlan_Tests : PlatformWebTestBase
         {
             await Should.ThrowAsync<AbpDbConcurrencyException>(() => _contracts.SaveAsync(Draft(applicationId, stamp)));
             await Should.ThrowAsync<AbpDbConcurrencyException>(() => ApproveAsync(applicationId, stamp: stamp));
+            await Should.ThrowAsync<AbpDbConcurrencyException>(() => RegisterAsync(applicationId, stamp));
+            // Damgasız kayıt "açtığımda taslak yoktu" demektir; arada açılanın üstüne yazmaz.
+            await Should.ThrowAsync<AbpDbConcurrencyException>(() => _contracts.SaveAsync(Draft(applicationId)));
             (await _contracts.GetAsync(applicationId)).ContractNo.ShouldBe("Danışmanın yazdığı");
         }
         (await ReadAsync(tenantId, applicationId)).Projects.ShouldBeEmpty();
@@ -286,7 +296,7 @@ public class GrantContractPlan_Tests : PlatformWebTestBase
         (await Should.ThrowAsync<BusinessException>(() => ApproveAsync(applicationId)))
             .Code.ShouldBe(PlatformDomainErrorCodes.GrantContractFileRequired);
 
-        var stamp = (await RegisterAsync(applicationId)).ConcurrencyStamp;
+        var stamp = (await RegisterAsync(applicationId, await StampAsync(applicationId))).ConcurrencyStamp;
         var different = Draft(applicationId, stamp);
         different.TotalBudget = 650_000m;
         await _contracts.SaveAsync(different);
@@ -326,7 +336,7 @@ public class GrantContractPlan_Tests : PlatformWebTestBase
             await Should.ThrowAsync<EntityNotFoundException>(() => ApproveAsync(applicationId));
             await Should.ThrowAsync<EntityNotFoundException>(() => RegisterAsync(applicationId));
             await Should.ThrowAsync<EntityNotFoundException>(() => _contracts.GetFileRefAsync(fileId));
-            await Should.ThrowAsync<EntityNotFoundException>(() => _contracts.RemoveFileAsync(fileId));
+            await Should.ThrowAsync<EntityNotFoundException>(() => _contracts.RemoveFileAsync(fileId, null));
         }
     }
 
@@ -343,6 +353,47 @@ public class GrantContractPlan_Tests : PlatformWebTestBase
             await ApproveAsync(applicationId);
         }
         (await ReadAsync(tenantId, applicationId)).Projects.Length.ShouldBe(1);
+    }
+
+    /// <summary>Firma da danışman da aynı sihirbazı görür; onaydan sonra yerini sözleşme özeti alır.</summary>
+    [Fact]
+    public async Task Sihirbaz_iki_tarafa_acilir_onaydan_sonra_sozlesme_gorunur()
+    {
+        var (tenantId, applicationId) = await SetupAsync();
+        var url = $"/Grants/File?id={applicationId}&section=ProjePlani";
+
+        async Task<string> FirmPageAsync()
+        {
+            var html = string.Empty;
+            await WithTenantClientAsync(tenantId, async client => html = await client.GetStringAsync(url));
+            return html;
+        }
+
+        foreach (var html in new[] { await GetResponseAsStringAsync(url), await FirmPageAsync() })
+        {
+            html.ShouldContain("id=\"GrantPlan\"");
+            html.ShouldNotContain("/Grants/Convert");
+            html.ShouldNotContain("Grants:Plan:");
+        }
+
+        await ReadyAsync(applicationId);
+        await ApproveAsync(applicationId);
+
+        foreach (var html in new[] { await GetResponseAsStringAsync(url), await FirmPageAsync() })
+        {
+            html.ShouldNotContain("id=\"GrantPlan\"");
+            html.ShouldContain("id=\"GrantContract\"");
+            html.ShouldContain("2026-417");
+            html.ShouldContain("04.01.2027");
+            html.ShouldContain("600.000,00 EUR");
+            html.ShouldContain("/Projects/ProjectDetails/");
+            html.ShouldNotContain("Grants:Plan:");
+        }
+
+        // Yürütme ekranı başvurunun açıldığı günü değil sözleşmedeki tarihleri gösterir.
+        var implementation = await GetRequiredService<IGrantImplementationAppService>().GetAsync(applicationId);
+        implementation.ContractStart.ShouldBe(Start);
+        implementation.ContractEnd.ShouldBe(End);
     }
 
     [Fact]
@@ -384,7 +435,10 @@ public class GrantContractPlan_Tests : PlatformWebTestBase
         await WithTenantClientAsync(tenantId, async client =>
         {
             var token = await GrantProgramFile_Tests.TokenAsync(client);
-            var response = await PostAsync(client, "RemoveContractFile", applicationId, token, withFile: false, ("fileId", fileId.ToString()));
+            string stamp;
+            using (_currentTenant.Change(tenantId)) { stamp = (await StampAsync(applicationId))!; }
+            var response = await PostAsync(client, "RemoveContractFile", applicationId, token, withFile: false,
+                ("fileId", fileId.ToString()), ("concurrencyStamp", stamp));
             response.StatusCode.ShouldBe(HttpStatusCode.OK, await response.Content.ReadAsStringAsync());
             Count().ShouldBe(before);
         });

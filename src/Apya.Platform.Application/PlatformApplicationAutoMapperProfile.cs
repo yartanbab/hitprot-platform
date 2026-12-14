@@ -69,6 +69,8 @@ namespace Apya.Platform
                 .ForMember(d => d.Files, o => o.MapFrom(s => s.Files.OrderBy(f => f.CreationTime)))
                 .ForMember(d => d.ProjectId, o => o.Ignore())
                 .ForMember(d => d.SuggestedProjectName, o => o.Ignore())
+                .ForMember(d => d.ApprovedAmount, o => o.Ignore())
+                .ForMember(d => d.ApprovedCurrency, o => o.Ignore())
                 .ForMember(d => d.CanWrite, o => o.Ignore());
             CreateMap<GrantContractFile, GrantContractFileDto>();
             CreateMap<GrantContractPlan, GrantContractPlanDto>().ReverseMap();

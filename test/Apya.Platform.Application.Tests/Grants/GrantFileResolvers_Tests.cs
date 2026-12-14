@@ -268,7 +268,7 @@ public class GrantFileResolvers_Tests
         Actions(Facts() with { InterestStatus = GrantInterestStatus.UygunDegil }).Single().Item1.ShouldBe(GrantNextAction.Done);
         Actions(Application() with { Decision = pending }).Single().Item1.ShouldBe(GrantNextAction.WaitingOnInstitution);
         Actions(Application() with { Decision = Decision(GrantDecisionOutcome.Onaylandi) })
-            .ShouldBe([(GrantNextAction.PrepareProjectPlan, GrantPartyRole.Danisman)]);
+            .ShouldBe([(GrantNextAction.PrepareProjectPlan, GrantPartyRole.Firma)]);
         Actions(Project(null)).Single().Item1.ShouldBe(GrantNextAction.InProject);
         Actions(Project(Today.AddDays(-1))).Single().Item1.ShouldBe(GrantNextAction.SubmitReport);
         Actions(Project(Today.AddDays(-1), Report(GrantReportStatus.Onaylandi))).Single().Item1.ShouldBe(GrantNextAction.CloseFile);

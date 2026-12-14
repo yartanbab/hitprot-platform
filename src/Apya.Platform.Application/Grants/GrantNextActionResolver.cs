@@ -78,8 +78,9 @@ internal static class GrantNextActionResolver
                 => [Item(GrantNextAction.SubmitAppeal, GrantPartyRole.Ortak, facts.Decision!.AppealDeadline)],
             GrantFilePhaseDetail.ItirazIncelemede
                 => [Item(GrantNextAction.WaitingOnInstitution, GrantPartyRole.Kurum)],
+            // Sözleşme firmanın elindedir; danışman da yükleyip planı onaylayabilir.
             GrantFilePhaseDetail.SozlesmeBekleniyor
-                => [Item(GrantNextAction.PrepareProjectPlan, GrantPartyRole.Danisman)],
+                => [Item(GrantNextAction.PrepareProjectPlan, GrantPartyRole.Firma)],
             GrantFilePhaseDetail.Yurutuluyor => ResolveReports(facts, isFinal: false),
             GrantFilePhaseDetail.NihaiRaporBekleniyor => ResolveReports(facts, isFinal: true),
             GrantFilePhaseDetail.KapatilmayiBekliyor

@@ -1,0 +1,73 @@
+/* Sözleşmeden proje planı sihirbazı (_GrantPlan) ve onaylı sözleşme (_GrantContract).
+   Adım düğmeleri Wizard.css'ten gelir. */
+#GrantPlan .apya-wiz-step-chip { min-height: 40px; }
+
+.apya-gpl-fields { min-width: 0; margin: 0; padding: 0; border: 0; }
+.apya-gpl-heading { margin: 0; font-size: var(--apya-fs-lg); font-weight: var(--apya-weight-semibold); color: var(--apya-text-primary); }
+.apya-gpl-heading:focus { outline: none; }
+
+.apya-gpl-terms,
+.apya-gpl-facts {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 210px), 1fr));
+    gap: var(--apya-space-3);
+}
+.apya-gpl-facts { grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 var(--apya-space-6); }
+
+.apya-gpl-files { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.apya-gpl-file { display: flex; align-items: center; gap: var(--apya-space-2); }
+
+/* Ortak tablo kuralı satırı sabit yükseklikte ve dikey boşluksuz tutar; burada hücrede alan var. */
+#GrantPlan .apya-gpl-table td { height: auto; padding-block: 6px; }
+.apya-gpl-table .form-control,
+.apya-gpl-table .form-select { min-width: 0; }
+.apya-gpl-money { width: 170px; text-align: right; }
+.apya-gpl-money .form-control { text-align: right; }
+.apya-gpl-date { width: 165px; }
+.apya-gpl-count { width: 80px; text-align: right; }
+.apya-gpl-row-actions { width: 1%; white-space: nowrap; text-align: right; }
+.apya-gpl-table tfoot td { border-bottom: 0; color: var(--apya-text-secondary); }
+.apya-gpl-table tfoot tr:first-child td { font-weight: var(--apya-weight-semibold); color: var(--apya-text-primary); }
+/* Alt kalem derinliği kadar içeriden başlar. */
+.apya-gpl-line { padding-inline-start: calc(var(--depth, 0) * 22px); }
+
+.apya-gpl-ok { color: var(--apya-positive-700); }
+.apya-gpl-warn { color: var(--apya-warning-700); }
+
+.apya-gpl-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: var(--apya-space-2); }
+#GplBack { margin-inline-end: auto; }
+
+/* Dar ekranda satır karta döner; kolon adı alanın üstüne iner. */
+@media (max-width: 800px) {
+    .apya-gpl-table thead { display: none; }
+    .apya-gpl-table,
+    .apya-gpl-table tbody,
+    .apya-gpl-table tfoot { display: block; }
+    .apya-gpl-table tr {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: var(--apya-space-2);
+        padding: var(--apya-space-3) 0;
+        border-bottom: 1px solid var(--apya-border-default);
+    }
+    #GrantPlan .apya-gpl-table td { display: block; width: auto; padding: 0; border: 0; text-align: left; }
+    .apya-gpl-money .form-control { text-align: left; }
+    .apya-gpl-table td:first-child,
+    .apya-gpl-table td:has(select),
+    .apya-gpl-table td.apya-gpl-row-actions { grid-column: 1 / -1; }
+    .apya-gpl-table td[data-label]::before {
+        content: attr(data-label);
+        display: block;
+        font-size: var(--apya-text-xs);
+        color: var(--apya-text-secondary);
+    }
+    .apya-gpl-actions > .btn { flex: 1 1 40%; }
+}
+
+/* Ortak koyu tema kuralı yalnız .modal içindeki alanları kapsıyor. */
+[data-theme="dark"] #GrantPlan .form-control,
+[data-theme="dark"] #GrantPlan .form-select {
+    background-color: var(--apya-surface-base);
+    color: var(--apya-text-primary);
+    color-scheme: dark;
+}

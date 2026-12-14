@@ -86,7 +86,7 @@ public class GrantWritePermission_Tests : PlatformWebTestBase
                 new ApproveGrantContractInput { ApplicationId = id, ProjectName = "Proje" }));
             await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.RegisterFileAsync(
                 new RegisterGrantContractFileInput { ApplicationId = id, StoredFileName = "a.pdf", OriginalFileName = "a.pdf" }));
-            await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.RemoveFileAsync(id));
+            await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.RemoveFileAsync(id, null));
 
             // Karşı yön: görüntüleme yazma iznine bağlı değil.
             (await interests.GetMineAsync()).ShouldBeEmpty();

@@ -14,6 +14,8 @@
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
     <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/Wizard.css" />
+    <abp-style src="/Pages/Grants/GrantPlan.css" />
 }
 
 @section scripts {
@@ -21,6 +23,7 @@
     <abp-script src="/Pages/Grants/GrantFileHeader.js" />
     <abp-script src="/Pages/Grants/GrantInterestActions.js" />
     <abp-script src="/Pages/Grants/File.js" />
+    <abp-script src="/Pages/Grants/GrantPlan.js" />
 }
 
 <div data-page-description="@L["Grants:File:Description"]" class="apya-page apya-grant-scope">
@@ -78,27 +81,14 @@
                     </div>
                 </div>
             </section>
-            break;
-
-        case GrantFileSection.ProjePlani when Model.IsSectionEnabled && isConsultant && Model.Header.CanWrite:
-            <section class="card mb-0">
-                <div class="card-body d-flex flex-column gap-3 align-items-start">
-                    <div>
-                        <h2 class="apya-overline mb-1">@L["Grants:File:Plan:Title"]</h2>
-                        <p class="mb-0">@L["Grants:File:Plan:Ready"]</p>
-                    </div>
-                    <a class="btn btn-sm btn-primary" href="/Grants/Convert?id=@header.ApplicationId">@L["Grants:Conversion:Title"]</a>
-                </div>
-            </section>
+            @if (Model.Contract != null)
+            {
+                <partial name="_GrantContract" model="Model.Contract" />
+            }
             break;
 
         case GrantFileSection.ProjePlani when Model.IsSectionEnabled:
-            <section class="card mb-0">
-                <div class="card-body">
-                    <h2 class="apya-overline mb-1">@L["Grants:File:Plan:Title"]</h2>
-                    <p class="mb-0">@L["Grants:File:Plan:Waiting"]</p>
-                </div>
-            </section>
+            <partial name="_GrantPlan" model="Model" />
             break;
 
         default:

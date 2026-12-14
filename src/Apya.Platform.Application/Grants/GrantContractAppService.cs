@@ -90,9 +90,8 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var application = await GetApplicationAsync(input.ApplicationId);
 
-        return await ChangeAsync(application, contract =>
+        return await ChangeAsync(application, input.ConcurrencyStamp, contract =>
         {
-            contract.SetConcurrencyStampIfNotNull(input.ConcurrencyStamp);
             contract.SetTerms(input.ContractNo, input.SignedOn, input.StartDate, input.EndDate,
                 input.Currency, input.TotalBudget, input.GrantAmount, input.SupportRatePercent);
             contract.SetPlan(ObjectMapper.Map<GrantContractPlanDto, GrantContractPlan>(input.Plan));
@@ -111,8 +110,7 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
         Project project;
         using (CurrentTenant.Change(application.TenantId))
         {
-            var contract = await _contracts.StartAsync(application, grant.Currency);
-            contract.SetConcurrencyStampIfNotNull(input.ConcurrencyStamp);
+            var contract = await OpenAsync(application, grant, input.ConcurrencyStamp);
             contract.Approve(CurrentUser.GetId(), ViewerName, role, input.DifferenceReason, Clock.Now);
             await _contracts.EnsurePlannableAsync(application);
             // Projeden ÖNCE yazılır: aynı anda onaylayan ikinci kişi burada durur, ikinci proje doğmaz.
@@ -146,7 +144,7 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var application = await GetApplicationAsync(input.ApplicationId);
-        return await ChangeAsync(application, contract => contract.AddFile(
+        return await ChangeAsync(application, input.ConcurrencyStamp, contract => contract.AddFile(
             GuidGenerator.Create(), input.Kind, input.StoredFileName, input.OriginalFileName, input.SizeBytes, ViewerName));
     }
 
@@ -159,13 +157,14 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
     }
 
     [RemoteService(IsEnabled = false)]
-    public async Task<GrantDocumentFileRefDto> RemoveFileAsync(Guid fileId)
+    public async Task<GrantDocumentFileRefDto> RemoveFileAsync(Guid fileId, string? concurrencyStamp)
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var contract = await GetByFileAsync(fileId);
         using (CurrentTenant.Change(contract.TenantId))
         {
             var file = contract.RemoveFile(fileId);
+            contract.ConcurrencyStamp = concurrencyStamp ?? string.Empty;
             await _contractRepo.UpdateAsync(contract, autoSave: true);
             return ToFileRef(file);
         }
@@ -173,13 +172,29 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
 
     // ------------------------------------------------------------------ yardımcılar
 
+    /// <summary>
+    /// Sözleşme kaydı; yoksa açar. Var olan kayıt ancak çağıranın okuduğu sürümse yazılır: damgasız gelen,
+    /// ekranı kayıt yokken açmıştır ve arada başkası yazmıştır.
+    /// </summary>
+    private async Task<GrantContract> OpenAsync(GrantApplication application, Grant grant, string? concurrencyStamp)
+    {
+        var existed = await _contractRepo.AnyAsync(c => c.GrantApplicationId == application.Id);
+        var contract = await _contracts.StartAsync(application, grant.Currency);
+        if (existed)
+        {
+            contract.ConcurrencyStamp = concurrencyStamp ?? string.Empty;
+        }
+        return contract;
+    }
+
     /// <summary>Kaydı (yoksa açarak) kurumun bağlamında değiştirir.</summary>
-    private async Task<GrantContractDto> ChangeAsync(GrantApplication application, Action<GrantContract> change)
+    private async Task<GrantContractDto> ChangeAsync(
+        GrantApplication application, string? concurrencyStamp, Action<GrantContract> change)
     {
         var (_, grant) = await GetCatalogAsync(application);
         using (CurrentTenant.Change(application.TenantId))
         {
-            var contract = await _contracts.StartAsync(application, grant.Currency);
+            var contract = await OpenAsync(application, grant, concurrencyStamp);
             change(contract);
             await _contractRepo.UpdateAsync(contract, autoSave: true);
             return await BuildAsync(application, contract, canWrite: true);
@@ -195,6 +210,8 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
 
         dto.CanWrite = canWrite && dto.Status == GrantContractStatus.Taslak && application.ProjectId == null;
         dto.ProjectId = application.ProjectId;
+        dto.ApprovedAmount = application.ApprovedAmount;
+        dto.ApprovedCurrency = grant.Currency;
         dto.SuggestedProjectName = application.ProjectTitle.IsNullOrWhiteSpace() ? grant.Name : application.ProjectTitle!.Trim();
         return dto;
     }

@@ -1,0 +1,44 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model GrantContractDto
+@* Onaylı plan: projeyi kuran sözleşme. Salt okunur; değişiklik projede yapılır. *@
+@functions {
+    string Money(decimal? amount) => amount == null ? "—" : $"{amount.Value.ToString("N2", System.Globalization.CultureInfo.GetCultureInfo("tr-TR"))} {Model.Currency}";
+    static string Date(DateTime? date) => date?.ToString("dd.MM.yyyy") ?? "—";
+}
+<section class="card mb-0" id="GrantContract">
+    <div class="card-body">
+        <h2 class="apya-overline mb-2">@L["Grants:Plan:Contract"]</h2>
+        @if (!GrantCurrencies.IsTry(Model.Currency))
+        {
+            <div class="apya-side-note mb-2">
+                <i class="fa fa-triangle-exclamation mt-1" aria-hidden="true"></i>
+                <span>@L["Grants:Plan:CurrencyWarning", Model.Currency!]</span>
+            </div>
+        }
+        <div class="apya-gpl-facts">
+            <div class="apya-gf-fact"><span>@L["Grants:Plan:ContractNo"]</span><span>@(string.IsNullOrEmpty(Model.ContractNo) ? "—" : Model.ContractNo)</span></div>
+            <div class="apya-gf-fact"><span>@L["Grants:Plan:SignedOn"]</span><span class="apya-numeric">@Date(Model.SignedOn)</span></div>
+            <div class="apya-gf-fact"><span>@L["Grants:Plan:Period"]</span><span class="apya-numeric">@Date(Model.StartDate) – @Date(Model.EndDate)</span></div>
+            <div class="apya-gf-fact"><span>@L["Grants:Plan:TotalBudget"]</span><span class="apya-numeric">@Money(Model.TotalBudget)</span></div>
+            <div class="apya-gf-fact"><span>@L["Grants:Plan:GrantAmount"]</span><span class="apya-numeric">@Money(Model.GrantAmount)</span></div>
+            <div class="apya-gf-fact"><span>@L["Grants:Plan:Approved"]</span><span>@Model.ApprovedByName (@L["Grants:Party:" + Model.ApprovedByRole]) · <span class="apya-numeric">@Date(Model.ApprovedAt)</span></span></div>
+        </div>
+        @if (Model.DifferenceReason != null)
+        {
+            <p class="apya-gf-hint mt-2 mb-0">@L["Grants:Plan:DifferenceReason"]: @Model.DifferenceReason</p>
+        }
+        @foreach (var file in Model.Files)
+        {
+            <div class="apya-gf-row">
+                <span>@file.OriginalFileName
+                    <span class="d-block apya-gf-hint">@L["Grants:Plan:FileKind:" + file.Kind] · @file.CreationTime.ToString("dd.MM.yyyy") · @file.UploaderName</span></span>
+                <a class="btn btn-sm btn-outline-secondary" href="/Grants/File?handler=ContractFile&amp;fileId=@file.Id"
+                   aria-label="@L["Grants:ProgramFiles:DownloadLabel", file.OriginalFileName]">@L["Grants:ProgramFiles:Download"]</a>
+            </div>
+        }
+    </div>
+</section>

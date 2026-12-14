@@ -28,7 +28,10 @@ public abstract class GrantContractTermsDto
 
     public GrantContractPlanDto Plan { get; set; } = new();
 
-    /// <summary>Okunan sürümün damgası; arada başkası kaydettiyse kayıt reddedilir, yazdığı ezilmez.</summary>
+    /// <summary>
+    /// Okunan sürümün damgası; arada başkası kaydettiyse kayıt reddedilir, yazdığı ezilmez.
+    /// Boşsa "açtığımda kayıt yoktu" demektir: arada açılmış kaydın üstüne de yazılmaz.
+    /// </summary>
     public string? ConcurrencyStamp { get; set; }
 }
 
@@ -47,6 +50,12 @@ public class GrantContractDto : GrantContractTermsDto
 
     public Guid? ProjectId { get; set; }
     public string SuggestedProjectName { get; set; } = string.Empty;
+
+    /// <summary>Karar kaydındaki onaylanan tutar; hibe tutarıyla karşılaştırılır.</summary>
+    public decimal? ApprovedAmount { get; set; }
+
+    /// <summary>Onaylanan tutarın (programın) para birimi; sözleşmeninkinden farklıysa karşılaştırma yapılmaz.</summary>
+    public string ApprovedCurrency { get; set; } = string.Empty;
 
     /// <summary>Taslak düzenlenebilir mi: yazma izni var, plan onaylanmamış, proje kurulmamış.</summary>
     public bool CanWrite { get; set; }
@@ -163,4 +172,5 @@ public class RegisterGrantContractFileInput
     public string OriginalFileName { get; set; } = string.Empty;
 
     public long SizeBytes { get; set; }
+    public string? ConcurrencyStamp { get; set; }
 }
