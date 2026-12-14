@@ -28,7 +28,7 @@ public static class ReleaseNoteCatalog
         new ReleaseNote(
             version: "2026.12.13",
             date: "13 Aralık 2026",
-            title: "Apya Asistan, görev listesinde No kolonu ve sadeleşen finans ekranları",
+            title: "Apya Asistan, görev listesinde No kolonu, sadeleşen finans ekranları ve kalkan Excel aktarımı",
 
             new ReleaseNoteItem(ReleaseNoteCategory.Feature,
                 "Apya Asistan: sorun, cevaplasın",
@@ -57,10 +57,17 @@ public static class ReleaseNoteCatalog
                 "kullandıysanız kontrol etmenizi öneririz. Görevlerin içeriği değişmedi."),
 
             new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
+                "Excel'e aktarma ve içe aktarma kurum hesaplarından kalktı",
+                "Listelerdeki \"Excel'e aktar\" ve \"Excel'den içe aktar\" düğmeleri ile menüdeki İçe / Dışa Aktarma ekranı artık kurum " +
+                "hesaplarında yer almaz. Proje bütçe raporunun Excel ve PDF olarak indirilmesi de buna dahildir. Kayıtlarınız " +
+                "silinmedi; ekranlarda görmeye, eklemeye ve düzenlemeye devam edersiniz. Fatura ve görevi PDF olarak indirmek ile " +
+                "takvim dosyası almak eskisi gibi çalışır."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Improvement,
                 "Finans ekranlarından kasa ve cari kalktı",
                 "Gelir, gider ve fatura ödemesi girerken artık kasa sorulmaz. Finans Merkezi'ndeki kasa sekmesi ile Genel Bakış ve " +
                 "takvimdeki kasa ve cari bilgileri de kalktı; fatura listesinde müşteri yerine proje adı görünür. Daha önce " +
-                "girdiğiniz kayıtlar silinmedi. \"Kasa\" sütunu olan eski Excel şablonlarınız yine yüklenir, bu sütun dikkate alınmaz."),
+                "girdiğiniz kayıtlar silinmedi."),
 
             new ReleaseNoteItem(ReleaseNoteCategory.Fix,
                 "Danışmanınızın eklediği bütçe kalemleri bütçenizde",
