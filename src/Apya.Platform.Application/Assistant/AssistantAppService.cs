@@ -28,18 +28,31 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
     /// <summary>Kayıt aramasına verilecek kelimenin en kısa boyu: kısa parça her ada takılır.</summary>
     private const int MinRecordWordLength = 4;
 
+    /// <summary>"Hangisini yapamıyorsunuz?" adayının anahtarı: tıklanınca yapılışı değil nedeni anlatılır.</summary>
+    private const string WhyKeyPrefix = "Why:";
+
+
+    /// <summary>Takip bağlamında son cevabın sorusu: ardından gelen "yapamıyorum" onu sorar.</summary>
+    private const char ContextQuestionMark = '=';
+
+    /// <summary>Ne yapılamadığı hiç anlaşılmadığında sorulan işler.</summary>
+    private static readonly string[] WhyStarters = { "TaskCreate", "ProjectCreate", "ExpenseCreate", "DocumentUpload", "UserCreate" };
+
     private static readonly AssistantMatcher Matcher = new(AssistantCatalog.All);
 
     private readonly IRecordSearchAppService _recordSearch;
     private readonly IAuditingManager _auditingManager;
     private readonly AssistantLiveAnswers _liveAnswers;
+    private readonly AssistantDiagnosis _diagnosis;
 
     public AssistantAppService(
-        IRecordSearchAppService recordSearch, IAuditingManager auditingManager, AssistantLiveAnswers liveAnswers)
+        IRecordSearchAppService recordSearch, IAuditingManager auditingManager, AssistantLiveAnswers liveAnswers,
+        AssistantDiagnosis diagnosis)
     {
         _recordSearch = recordSearch;
         _auditingManager = auditingManager;
         _liveAnswers = liveAnswers;
+        _diagnosis = diagnosis;
     }
 
     public async Task<AssistantReplyDto> GetStartAsync(string? page)
@@ -59,6 +72,11 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
 
     public async Task<AssistantReplyDto> GetAnswerAsync(string key)
     {
+        if (key.StartsWith(WhyKeyPrefix, StringComparison.Ordinal) && AssistantCatalog.Find(key[WhyKeyPrefix.Length..]) is { } blocked)
+        {
+            return await WhyAsync(blocked);
+        }
+
         var question = AssistantCatalog.Find(key);
         return question == null
             ? await UnknownAsync(new List<RecordSearchResultDto>())
@@ -67,11 +85,101 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
 
     public async Task<AssistantReplyDto> AskAsync(AskAssistantInput input)
     {
-        var match = Matcher.Match(input.Text, InheritedTopics(input));
+        var (smallTalk, text) = AssistantPhrases.SplitSmallTalk(input.Text);
+        if (smallTalk != null && text.Length == 0) { return await SmallTalkAsync(smallTalk.Value); }
+
+        var term = AssistantPhrases.FindTerm(text);
+        if (term is { Asked: true }) { return await TermAsync(term.Value.Term); }
+
+        var match = Matcher.Match(text, InheritedTopics(input));
+        if (match.IsBlocked) { return await WhyAsync(match, input.Context); }
+        if (term != null && match.Kind != AssistantMatchKind.Answer) { return await TermAsync(term.Value.Term); }
+
         var reply = await ReplyAsync(match);
-        reply.Context = ToContext(match.Topics) ?? reply.Context;
+        reply.Context ??= ToContext(match.Topics);
         return reply;
     }
+
+    private async Task<AssistantReplyDto> SmallTalkAsync(AssistantSmallTalk kind) => new()
+    {
+        Outcome = AssistantOutcome.Start,
+        Message = L[AssistantPhrases.SmallTalkPrefix + kind],
+        Options = kind switch
+        {
+            AssistantSmallTalk.Thanks or AssistantSmallTalk.Bye or AssistantSmallTalk.Okay => new List<AssistantOptionDto>(),
+            AssistantSmallTalk.Unhappy => await ToOptionsAsync(new[] { "FeedbackSend", "ProductTour" }, MaxOptions),
+            _ => await ToOptionsAsync(AssistantCatalog.Starters, MaxOptions)
+        }
+    };
+
+    private async Task<AssistantReplyDto> TermAsync(AssistantTerm term) => new()
+    {
+        Outcome = AssistantOutcome.Explanation,
+        Message = L[term.TitleKey],
+        Steps = L[term.MeaningKey].Value.Split('\n').ToList(),
+        Options = await ToOptionsAsync(term.Related, MaxOptions)
+    };
+
+    /// <summary>"Neden yapamıyorum": önce hangi iş, sonra o işi durduran neden.</summary>
+    private async Task<AssistantReplyDto> WhyAsync(AssistantMatch match, string? context)
+    {
+        // "Fatura nasıl eklerim" → "yapamıyorum": söz edilen iş önceki cevaptır.
+        if (!match.HasConcepts && LastQuestion(context) is { } last) { return await WhyAsync(last); }
+
+        if (match.Kind == AssistantMatchKind.Answer) { return await WhyAsync(match.Ranking[0].Question); }
+
+        var topic = match.Topics.Count == 0 ? null : AssistantTopic.Of(match.Topics[0]);
+        var cause = topic == null ? await _diagnosis.ReadOnlyAsync() : await _diagnosis.PermissionAsync(topic.Permission);
+        if (cause != null)
+        {
+            return Explanation(topic == null ? L["Assistant:Why:Title"] : L["Assistant:Why:PageTitle", L[topic.TitleKey].Value], cause.Lines, cause.Action);
+        }
+
+        // Yetki süzgeci YOK: yapılamayan iş zaten yetkisiz olabilir, nedeni tıklanınca söylenir.
+        var keys = match.Kind == AssistantMatchKind.Candidates && !match.AsksPage
+            ? match.Ranking.Take(MaxCandidates).Where(s => s.Value > 0).Select(s => s.Question.Key)
+            : topic == null ? WhyStarters : AssistantCatalog.All.Where(q => Matcher.TopicsOf(q).Contains(topic.Concept)).Take(MaxOptions).Select(q => q.Key);
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Candidates,
+            Message = match.AsksPage ? L["Assistant:Why:PageOpen", L[topic!.TitleKey].Value] : L["Assistant:Why:Which"],
+            Action = match.AsksPage ? new AssistantActionDto { Label = L["Assistant:OpenPage", L[topic!.TitleKey].Value], Url = topic.Url } : null,
+            Options = keys.Select(key => new AssistantOptionDto { Key = WhyKeyPrefix + key, Title = L[AssistantQuestion.TitlePrefix + key] }).ToList(),
+            Context = ToContext(match.Topics)
+        };
+    }
+
+    private async Task<AssistantReplyDto> WhyAsync(AssistantQuestion question)
+    {
+        var cause = await _diagnosis.FindAsync(question);
+        var action = cause != null
+            ? cause.Action
+            : question.Url == null ? null : new AssistantActionDto { Label = L[question.ActionKey], Url = question.Url, IsModal = question.IsModal };
+        var reply = Explanation(L[question.TitleKey], cause?.Lines ?? KnownRules(question), action);
+
+        // Neden kesin değilse yapılışı ve ekibe bildirme yolu da önerilir.
+        reply.Options = await ToOptionsAsync(cause != null ? question.Related : new[] { question.Key, "FeedbackSend" }.Concat(question.Related), MaxCandidates);
+        reply.Context = ToContext(Matcher.TopicsOf(question), question);
+        return reply;
+    }
+
+    /// <summary>Hesapta engel yok: işi durdurabilen kurallar, "olabilir" diye.</summary>
+    private List<string> KnownRules(AssistantQuestion question)
+    {
+        var rules = AssistantObstacles.Of(question.Key).Rules;
+        return rules.Count == 0
+            ? new List<string> { L["Assistant:Why:Open"], L["Assistant:Why:Retry"] }
+            : rules.Select(key => L[key].Value).Prepend(L["Assistant:Why:OpenRules"].Value).ToList();
+    }
+
+    private static AssistantReplyDto Explanation(string title, List<string> lines, AssistantActionDto? action) => new()
+    {
+        Outcome = AssistantOutcome.Explanation, Message = title, Steps = lines, Action = action
+    };
+
+    private static AssistantQuestion? LastQuestion(string? context)
+        => (context ?? string.Empty).Split(',').Where(c => c.StartsWith(ContextQuestionMark))
+            .Select(c => AssistantCatalog.Find(c[1..])).FirstOrDefault();
 
     private async Task<AssistantReplyDto> ReplyAsync(AssistantMatch match)
     {
@@ -91,7 +199,7 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
             var candidates = match.Ranking.Take(MaxCandidates).Where(s => s.Value > 0).Select(s => s.Question).ToList();
             var options = await ToOptionsAsync(candidates.Select(q => q.Key), MaxCandidates);
             return options.Count == 0
-                ? Forbidden(candidates[0])
+                ? await ForbiddenAsync(candidates[0])
                 : new AssistantReplyDto
                 {
                     Outcome = AssistantOutcome.Candidates, Message = L["Assistant:DidYouMean"],
@@ -106,7 +214,7 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
 
     private async Task<AssistantReplyDto> AnswerAsync(AssistantQuestion question, IReadOnlyList<AssistantConcept> topics)
     {
-        if (!await CanUseAsync(question.Permission)) { return Forbidden(question); }
+        if (!await CanUseAsync(question.Permission)) { return await ForbiddenAsync(question); }
 
         // Canlı bilgi kurumundur; merkez bağlamında hazır metin kalır.
         var live = CurrentTenant.Id.HasValue && CurrentUser.Id is { } userId
@@ -123,7 +231,7 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
                 ? null
                 : new AssistantActionDto { Label = L[question.ActionKey], Url = question.Url, IsModal = question.IsModal },
             Options = await ToOptionsAsync(question.Related, MaxOptions),
-            Context = ToContext(topics)
+            Context = ToContext(topics, question)
         };
     }
 
@@ -150,7 +258,13 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         var title = L[topic.TitleKey].Value;
         if (!await CanUseAsync(topic.Permission))
         {
-            return new AssistantReplyDto { Outcome = AssistantOutcome.Forbidden, Message = L["Assistant:TopicPage:Forbidden", title] };
+            var cause = await _diagnosis.PermissionAsync(topic.Permission);
+            return new AssistantReplyDto
+            {
+                Outcome = AssistantOutcome.Forbidden,
+                Message = string.Join(' ', (cause?.Lines ?? new List<string>()).Prepend(L["Assistant:TopicPage:Forbidden", title].Value)),
+                Action = cause?.Action
+            };
         }
 
         return new AssistantReplyDto
@@ -170,11 +284,17 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         Records = records
     };
 
-    private AssistantReplyDto Forbidden(AssistantQuestion question) => new()
+    private async Task<AssistantReplyDto> ForbiddenAsync(AssistantQuestion question)
     {
-        Outcome = AssistantOutcome.Forbidden,
-        Message = L["Assistant:Forbidden", L[question.TitleKey].Value]
-    };
+        var cause = await _diagnosis.PermissionAsync(question.Permission);
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Forbidden,
+            Message = string.Join(' ', (cause?.Lines ?? new List<string>()).Prepend(L["Assistant:Forbidden", L[question.TitleKey].Value].Value)),
+            Action = cause?.Action,
+            Context = ToContext(Matcher.TopicsOf(question), question)
+        };
+    }
 
     /// <summary>
     /// Tanınmayan kelimeleri Ctrl K aramasına sorar: "Kapadokya projesi nerede" → Kapadokya. İzin ve kiracı
@@ -229,6 +349,11 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
             : new List<AssistantConcept>();
     }
 
-    private static string? ToContext(IReadOnlyList<AssistantConcept> topics)
-        => topics.Count == 0 ? null : string.Join(',', topics.Take(3));
+    private static string? ToContext(IReadOnlyList<AssistantConcept> topics, AssistantQuestion? question = null)
+    {
+        var parts = topics.Take(3).Select(t => t.ToString());
+        if (question != null) { parts = parts.Append(ContextQuestionMark + question.Key); }
+        var context = string.Join(',', parts);
+        return context.Length == 0 ? null : context;
+    }
 }

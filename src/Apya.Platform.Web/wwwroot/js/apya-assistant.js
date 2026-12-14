@@ -20,7 +20,7 @@
     var FEEDBACK_QUESTION = 3; // FeedbackType.Question
 
     // AssistantOutcome (AssistantDtos.cs)
-    var ANSWER = 1, CANDIDATES = 2, TOPIC = 3, UNKNOWN = 4;
+    var ANSWER = 1, CANDIDATES = 2, TOPIC = 3, UNKNOWN = 4, EXPLANATION = 7;
 
     $(function () {
         var trigger = document.getElementById('ApyaAssistantTrigger');
@@ -149,20 +149,24 @@
             return steps.length > 1 ? '<ol class="apya-asst-steps">' + itemsHtml(steps) + '</ol>' : '<p>' + esc(steps[0]) + '</p>';
         }
 
-        /// Canlı bilgi: özet, ayrıntılar ve rakamın alındığı saat (konuşma sekmede kalır, rakam eskir).
-        function liveHtml(turn) {
-            var lines = turn.reply.steps;
+        /// Özet satırı ve altında sırasız ayrıntılar (canlı bilgi, neden, terim).
+        function summaryHtml(lines) {
             return '<p>' + esc(lines[0]) + '</p>' +
-                (lines.length > 1 ? '<ul class="apya-asst-steps">' + itemsHtml(lines.slice(1)) + '</ul>' : '') +
+                (lines.length > 1 ? '<ul class="apya-asst-steps">' + itemsHtml(lines.slice(1)) + '</ul>' : '');
+        }
+
+        /// Canlı bilgi: rakamın alındığı saatle (konuşma sekmede kalır, rakam eskir).
+        function liveHtml(turn) {
+            return summaryHtml(turn.reply.steps) +
                 '<p class="apya-asst-note">' + esc(l('Assistant:AsOf', turn.at)) + '</p>';
         }
 
         function replyHtml(turn) {
             var r = turn.reply;
-            if (r.outcome === ANSWER) {
+            if (r.outcome === ANSWER || r.outcome === EXPLANATION) {
                 return (r.corrected ? '<p class="apya-asst-sub">' + esc(l('Assistant:Understood')) + '</p>' : '') +
                     '<h3 class="apya-asst-title">' + esc(r.message) + '</h3>' +
-                    (r.isLive ? liveHtml(turn) : stepsHtml(r.steps)) +
+                    (r.isLive ? liveHtml(turn) : r.outcome === EXPLANATION ? summaryHtml(r.steps) : stepsHtml(r.steps)) +
                     actionHtml(r.action, true) +
                     (r.options.length ? '<p class="apya-asst-sub">' + esc(l('Assistant:NextSteps')) + '</p>' + optionsHtml(r.options) : '') +
                     missedHtml(turn);

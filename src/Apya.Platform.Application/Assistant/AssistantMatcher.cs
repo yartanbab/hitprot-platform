@@ -42,6 +42,12 @@ public sealed class AssistantMatch
 
     /// <summary>Yalnız yeri soruluyor ("faturalar nerede"): konunun sayfası cevabın kendisidir.</summary>
     public required bool AsksPage { get; init; }
+
+    /// <summary>İşin nasıl yapılacağı değil neden yapılamadığı soruluyor: "faturayı silemiyorum", "düğme neden yok".</summary>
+    public required bool IsBlocked { get; init; }
+
+    /// <summary>Cümlede kavram var; yoksa ("yapamıyorum") ne sorulduğu önceki cevaptan anlaşılır.</summary>
+    public required bool HasConcepts { get; init; }
 }
 
 /// <summary>
@@ -114,6 +120,7 @@ public sealed class AssistantMatcher
     {
         var sentence = Parse(text);
         var concepts = sentence.Concepts;
+        var hasConcepts = concepts.Count > 0;
         if (inheritedTopics is { Count: > 0 } && !concepts.Keys.Any(AssistantVocabulary.IsTopic))
         {
             foreach (var topic in inheritedTopics.Where(AssistantVocabulary.IsTopic))
@@ -140,7 +147,9 @@ public sealed class AssistantMatcher
             Topics = topics,
             UnknownWords = sentence.UnknownWords,
             Corrected = sentence.Corrected,
-            AsksPage = asksPage
+            AsksPage = asksPage,
+            IsBlocked = sentence.IsBlocked,
+            HasConcepts = hasConcepts
         };
     }
 
@@ -242,12 +251,14 @@ public sealed class AssistantMatcher
         public Dictionary<AssistantConcept, double> Concepts { get; } = new();
         public List<string> UnknownWords { get; } = new();
         public bool Corrected { get; set; }
+        public bool IsBlocked { get; set; }
     }
 
     private static Sentence Parse(string text)
     {
         var result = new Sentence();
         var words = SplitWords(text);
+        result.IsBlocked = AssistantBlockedWords.Extract(words);
         for (var i = 0; i < words.Count; i++)
         {
             var (raw, word) = words[i];
@@ -283,7 +294,7 @@ public sealed class AssistantMatcher
     }
 
     /// <summary>Kelimeler hem yazıldığı hâliyle hem katlanmış olarak; "gideeer" → "gider".</summary>
-    private static List<(string Raw, string Folded)> SplitWords(string text)
+    internal static List<(string Raw, string Folded)> SplitWords(string text)
     {
         var words = new List<(string, string)>();
         var raw = new StringBuilder();

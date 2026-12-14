@@ -203,6 +203,16 @@ Faz 4'ün ilk parçası: 24 soruya 78 soru eklendi (toplam 102). Şema yok, dı�
 - **Üretilen ölçüm:** eş anlamlı × fiil × cümle kalıbından 1.632 cümle. Cevabı olan 1.068 cümlenin tamamı doğrudan doğru cevabı, cevabı olmayan 564 cümlenin hiçbiri kesin cevap almıyor. Bir yazım hatasıyla kesin yanlış %0,1.
 - **Elle yazılmış 483 cümle** (doğrudan / adaylarla birlikte / kesin yanlış): düzgün %98,1 / %100 / %0 · bir hata %92,2 / %96,3 / %0,3 · iki hata %86,3 / %91,4 / %0,4. Cümleleri ve kataloğu aynı kişi yazdı; canlı başarı daha düşük olur.
 
+### "Neden yapamıyorum", selamlaşma ve terim sözlüğü (14 Aralık 2026)
+
+Şema yok, dış yapay zekâ yok.
+
+- **Neden yapamıyorum:** `AssistantBlockedWords` olumsuz fiili yalın isteğe çevirir ("faturayı silemiyorum" → "faturayı sil" + engellendi); aynı katalog iki soruya da yeter. `AssistantDiagnosis` işi durduran kapının kendi kaynağına bakar, sırayla: salt okunur hesap → yetki ve paket (`AccessDenialExplainer`) → dolan proje/kullanıcı hakkı → yapay zekâ aktarım izni.
+- **Kesin neden yoksa kesin konuşulmaz:** "yetkiniz ve paketiniz açık" denir, işi durdurabilen kurallar "olabilir" diye sıralanır. Kuralların çoğu sunucunun hata metnidir (`AssistantObstacles`); yeni cevap bir kayıt işiyse orada satırı olmalı. Belirli bir kaydın (şu fatura, şu görev) neden takıldığına bakılmaz.
+- **Takip:** "fatura nasıl eklerim" → "yapamıyorum" önceki cevabın nedenini verir. İş anlaşılmazsa "hangisini yapamıyorsunuz" diye sorulur.
+- **Selamlaşma ve terimler** katalogdan önce bakılan kalıplardır (`AssistantPhrases`, `AssistantGlossary`, 30 terim); kavram sözlüğüne girmez, çünkü orada her yeni kavram bütün soruların puanını oynatır.
+- "Nasıl" sorusunda yetkisi olmayana da artık "olabilir" yerine eksik yetkinin ya da paketin adı yazılır.
+
 ## 9. Verdiğim kararlar
 
 "Gerisini sen kurgula" dediğin için aşağıdakileri seçtim. İtirazın varsa değişir.
