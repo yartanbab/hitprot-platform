@@ -90,6 +90,25 @@ public class GrantPipelineConsultantDto
     public int AssignedCount { get; set; }
 }
 
+/// <summary>
+/// Başvuru listesindeki danışman ataması. 🔴 <see cref="GrantApplicationDto"/>'ya alan olarak KONMAZ:
+/// o sözleşmeyi firma da okur, atama ise firmaya gösterilmez.
+/// </summary>
+public class GrantApplicationAssignmentsDto
+{
+    public List<GrantPipelineConsultantDto> Consultants { get; set; } = new();
+
+    /// <summary>Yalnız danışmanı olan başvurular.</summary>
+    public List<GrantApplicationAssignmentDto> Assignments { get; set; } = new();
+}
+
+public class GrantApplicationAssignmentDto
+{
+    public Guid ApplicationId { get; set; }
+    public Guid UserId { get; set; }
+    public string UserName { get; set; } = null!;
+}
+
 // ------------------------------------------------------------------ girdiler
 
 public class MoveGrantApplicationInput

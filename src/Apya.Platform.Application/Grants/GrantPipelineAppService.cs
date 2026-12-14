@@ -182,6 +182,41 @@ public class GrantPipelineAppService : PlatformAppService, IGrantPipelineAppServ
         return await BuildAsync(call.Id, null);
     }
 
+    public async Task<GrantApplicationAssignmentsDto> GetAssignmentsAsync()
+    {
+        EnsureHostContext();
+
+        using (_mtFilter.Disable())
+        {
+            var assigned = await AsyncExecuter.ToListAsync((await _appRepo.GetQueryableAsync())
+                .Where(a => a.AssignedUserId != null)
+                .Select(a => new { a.Id, UserId = a.AssignedUserId!.Value }));
+            var counts = assigned.GroupBy(a => a.UserId).ToDictionary(g => g.Key, g => g.Count());
+
+            // Danışman HOST kullanıcısıdır; süzgeç kapalı olduğu için koşul açıkça yazılır.
+            var hostUsers = (await _userRepo.GetListAsync()).Where(u => u.TenantId == null).ToList();
+            var names = hostUsers.ToDictionary(u => u.Id, u =>
+            {
+                var fullName = $"{u.Name} {u.Surname}".Trim();
+                return fullName.Length > 0 ? fullName : u.UserName;
+            });
+
+            return new GrantApplicationAssignmentsDto
+            {
+                Consultants = hostUsers.Where(u => u.IsActive)
+                    .Select(u => new GrantPipelineConsultantDto
+                    {
+                        UserId = u.Id, Name = names[u.Id], AssignedCount = counts.GetValueOrDefault(u.Id)
+                    })
+                    .OrderBy(u => u.Name).ToList(),
+                Assignments = assigned.Select(a => new GrantApplicationAssignmentDto
+                {
+                    ApplicationId = a.Id, UserId = a.UserId, UserName = names.GetValueOrDefault(a.UserId, "—")
+                }).ToList()
+            };
+        }
+    }
+
     /// <summary>
     /// N-06 · Atanan danışman haberdar edilir (kendini atayana gitmez): panoda adını görene dek haberi
     /// olmuyordu.
