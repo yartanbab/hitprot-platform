@@ -85,7 +85,6 @@ public static class TenantRoleTemplates
                 PlatformPermissions.Incomes.Default,
                 PlatformPermissions.Invoices.Default,
                 PlatformPermissions.ExchangeRates.Default,
-                PlatformPermissions.Reports.Default,
                 PlatformPermissions.Calendars.Default,
                 PlatformPermissions.Notifications.Default,
                 PlatformPermissions.DataTransfer.Default,
@@ -100,10 +99,10 @@ public static class TenantRoleTemplates
                 PlatformPermissions.Documents.Default,
             }),
 
-        // Her modülü görür, hiçbir şeyi değiştiremez. Raporlar salt-okurdur, tamamı verilir.
+        // Her modülü görür, hiçbir şeyi değiştiremez.
         new Template(
             Observer,
-            FullModules: new[] { PlatformPermissions.Reports.Default },
+            FullModules: Array.Empty<string>(),
             Exact: ViewAll),
     };
 

@@ -97,11 +97,7 @@ public class PlatformPermissionDefinitionProvider : PermissionDefinitionProvider
         exchangeRatesPermission.AddChild(PlatformPermissions.ExchangeRates.Edit, L("Permission:ExchangeRates.Edit"));
         exchangeRatesPermission.AddChild(PlatformPermissions.ExchangeRates.Delete, L("Permission:ExchangeRates.Delete"));
 
-        // Yıl sonu kur değerlemesi ve Mizan izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
-        var reportsPermission = financeGroup.AddPermission(PlatformPermissions.Reports.Default, L("Permission:Reports"));
-        reportsPermission.RequireFeatures(PlatformFeatures.Finance);
-
-        // Cari ve kasa izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
+        // Mizan, yıl sonu kur değerlemesi, rapor, cari ve kasa izinleri Faz 6a'da (2026-12-04 kararı) ekranlarıyla birlikte kaldırıldı.
 
         // ============================================================
         // İÇERİK & DOKÜMAN
