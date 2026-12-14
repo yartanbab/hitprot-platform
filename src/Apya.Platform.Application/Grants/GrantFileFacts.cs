@@ -41,11 +41,5 @@ internal sealed record GrantFileFacts
     /// <summary>Danışmanın yüklemesi ya da onaylaması beklenen zorunlu evrak sayısı.</summary>
     public int MissingConsultantDocuments { get; init; }
 
-    /// <summary>
-    /// Yürürlükteki karar kabul mü. Sonucu güncellenmeden kabul edilmiş itiraz da kabul sayılır
-    /// (LIF-10 öncesi kayıtlar kararı "Reddedildi" bırakıyordu).
-    /// </summary>
-    public bool HasPositiveDecision =>
-        Decision != null
-        && (Decision.Outcome != GrantDecisionOutcome.Reddedildi || Decision.AppealAccepted == true);
+    public bool HasPositiveDecision => Decision is { IsPositive: true };
 }

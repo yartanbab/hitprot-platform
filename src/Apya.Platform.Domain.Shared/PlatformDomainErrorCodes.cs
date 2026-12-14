@@ -172,6 +172,22 @@ public static class PlatformDomainErrorCodes
     public const string GrantConversionRejected = "Platform:Grant:ConversionRejected";
     public const string GrantConversionMappingMissing = "Platform:Grant:ConversionMappingMissing";
 
+    // Sözleşmeden proje planı
+    /// <summary>Kurumun kabul kararı yokken sözleşme kaydı açılamaz, plan onaylanamaz.</summary>
+    public const string GrantContractDecisionRequired = "Platform:Grant:ContractDecisionRequired";
+    /// <summary>Onaylanmış plan değişmez.</summary>
+    public const string GrantContractLocked = "Platform:Grant:ContractLocked";
+    public const string GrantContractScheduleInvalid = "Platform:Grant:ContractScheduleInvalid";
+    public const string GrantContractAmountInvalid = "Platform:Grant:ContractAmountInvalid";
+    public const string GrantContractFileRequired = "Platform:Grant:ContractFileRequired";
+    public const string GrantContractTermsRequired = "Platform:Grant:ContractTermsRequired";
+    public const string GrantContractBudgetRequired = "Platform:Grant:ContractBudgetRequired";
+    /// <summary>Kalem toplamı sözleşme toplamından farklı: onay gerekçe ister.</summary>
+    public const string GrantContractDifferenceReasonRequired = "Platform:Grant:ContractDifferenceReasonRequired";
+    /// <summary>Taslakta satır anahtarı yineleniyor ya da bağ olmayan bir satırı gösteriyor.</summary>
+    public const string GrantContractPlanInvalid = "Platform:Grant:ContractPlanInvalid";
+    public const string GrantContractTooManyRows = "Platform:Grant:ContractTooManyRows";
+
     // 6b · Red ve itiraz
     public const string GrantAppealOnlyForRejection = "Platform:Grant:AppealOnlyForRejection";
     public const string GrantAppealAlreadySubmitted = "Platform:Grant:AppealAlreadySubmitted";
