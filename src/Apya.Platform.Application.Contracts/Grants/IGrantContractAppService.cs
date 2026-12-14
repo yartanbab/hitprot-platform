@@ -1,0 +1,31 @@
+using System;
+using System.Threading.Tasks;
+using Apya.Platform.Grants.Dtos;
+using Volo.Abp.Application.Services;
+
+namespace Apya.Platform.Grants;
+
+/// <summary>
+/// Sözleşmeden proje planı: sözleşme ve ekleri, plan taslağı, onayla projenin kurulması. Firma da danışman da
+/// yazar ve onaylar. Dosya baytlarını hibe dosyası sayfası yazar ve okur.
+/// </summary>
+public interface IGrantContractAppService : IApplicationService
+{
+    /// <summary>Dosyanın sözleşme kaydı; henüz açılmadıysa boş taslak döner (kayıt yazılmaz).</summary>
+    Task<GrantContractDto> GetAsync(Guid applicationId);
+
+    /// <summary>Sözleşme bilgilerini ve plan taslağını bütün olarak kaydeder. Projeye hiçbir şey yazılmaz.</summary>
+    Task<GrantContractDto> SaveAsync(SaveGrantContractInput input);
+
+    /// <summary>Planı onaylar ve projeyi kurar; ikisi tek işlemdir.</summary>
+    Task<GrantContractApprovalResultDto> ApproveAsync(ApproveGrantContractInput input);
+
+    /// <summary>Diske yazılmış dosyayı sözleşmeye ekler.</summary>
+    Task<GrantContractDto> RegisterFileAsync(RegisterGrantContractFileInput input);
+
+    /// <summary>İndirilecek dosya.</summary>
+    Task<GrantDocumentFileRefDto> GetFileRefAsync(Guid fileId);
+
+    /// <summary>Dosyayı taslaktan çıkarır; diskteki kopyasını çağıran siler.</summary>
+    Task<GrantDocumentFileRefDto> RemoveFileAsync(Guid fileId);
+}

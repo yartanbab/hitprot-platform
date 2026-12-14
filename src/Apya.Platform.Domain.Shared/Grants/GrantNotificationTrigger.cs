@@ -134,5 +134,8 @@ public enum GrantNotificationTrigger
     /// Firma kurum kararını kaydetti ya da onay istedi. Atanan danışmana (yoksa host ekibine) gider;
     /// aşama onayı beklemez, danışman kararı sonradan onaylar ya da düzeltir.
     /// </summary>
-    DecisionRecorded = 25
+    DecisionRecorded = 25,
+
+    /// <summary>Firma sözleşmeden hazırlanan planı onayladı ve proje kuruldu. Atanan danışmana (yoksa host ekibine) gider.</summary>
+    ProjectPlanApproved = 26
 }

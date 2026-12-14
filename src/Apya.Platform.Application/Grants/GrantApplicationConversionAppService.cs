@@ -62,9 +62,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
     private readonly IIdentityUserRepository _userRepo;
     private readonly ICurrentTenant _currentTenant;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
-    private readonly GrantActivityRecorder _activityRecorder;
-    private readonly GrantNotificationDispatcher _notifyDispatcher;
-    private readonly GrantApplicationStepAligner _stepAligner;
+    private readonly GrantProjectLinker _linker;
 
     public GrantApplicationConversionAppService(
         IRepository<GrantApplication, Guid> appRepo,
@@ -88,9 +86,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         IIdentityUserRepository userRepo,
         ICurrentTenant currentTenant,
         IDataFilter<IMultiTenant> mtFilter,
-        GrantActivityRecorder activityRecorder,
-        GrantNotificationDispatcher notifyDispatcher,
-        GrantApplicationStepAligner stepAligner)
+        GrantProjectLinker linker)
     {
         _appRepo = appRepo;
         _budgetRepo = budgetRepo;
@@ -113,9 +109,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         _userRepo = userRepo;
         _currentTenant = currentTenant;
         _mtFilter = mtFilter;
-        _activityRecorder = activityRecorder;
-        _notifyDispatcher = notifyDispatcher;
-        _stepAligner = stepAligner;
+        _linker = linker;
     }
 
     /// <summary>
@@ -201,13 +195,14 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         }
 
         var result = new GrantConversionResultDto();
+        Project project;
 
         // 🔴 Proje kiracının bağlamında yazılır; host bağlamında yazılsaydı kiracı
         // kendi projesini göremezdi.
         using (_currentTenant.Change(application.TenantId))
         {
-            var code = await BuildNextCodeAsync();
-            var project = await _projectManager.CreateAsync(
+            var code = await _linker.BuildNextCodeAsync();
+            project = await _projectManager.CreateAsync(
                 grantId: grant.Id,
                 name: input.ProjectName,
                 code: code,
@@ -334,40 +329,9 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
             }
         }
 
-        application.LinkToProject(result.ProjectId);
-        await _stepAligner.AlignToStageAsync(application);
-        await _appRepo.UpdateAsync(application, autoSave: true);
-
-        await AnnounceConversionAsync(application, grant, input.ProjectName, result);
+        await _linker.LinkAsync(application, project, grant.Name, result.BudgetLineCount, GrantPartyRole.Danisman);
 
         return result;
-    }
-
-    /// <summary>
-    /// 🔴 NTF-02: Dönüşüm bugüne kadar ne iz ne bildirim üretiyordu — sürecin en
-    /// sevindirici geçişi ("hibeniz projeye döndü") firma için tamamen sessizdi.
-    ///
-    /// <para>İz kaydı bildirimden ÖNCE yazılır: host şablonu kapatsa bile zaman
-    /// çizelgesi dönüşümü göstermeli.</para>
-    /// </summary>
-    private async Task AnnounceConversionAsync(
-        GrantApplication application, Grant grant, string projectName, GrantConversionResultDto result)
-    {
-        await _activityRecorder.RecordAsync(
-            application.TenantId, application.Id, GrantActivityKind.ConvertedToProject,
-            $"{result.ProjectCode} · {result.BudgetLineCount} bütçe kalemi");
-
-        await _notifyDispatcher.DispatchToTenantAsync(
-            GrantNotificationTrigger.ConvertedToProject,
-            application.TenantId,
-            new Dictionary<string, string?>
-            {
-                ["{çağrı_adı}"] = grant.Name,
-                ["{proje_adı}"] = projectName,
-                ["{proje_kodu}"] = result.ProjectCode
-            },
-            // Derin link PROJEYE çıkar: firmanın bundan sonra çalışacağı yer orası.
-            nameof(Project), result.ProjectId);
     }
 
     // ------------------------------------------------------------------ yardımcılar
@@ -427,25 +391,6 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
                         ?? throw new EntityNotFoundException(typeof(Grant), call.GrantId);
             return (call, grant);
         }
-    }
-
-    /// <summary>PRJ-{yıl}-{sıra}: Projeler ekranındaki kod üretimiyle AYNI biçim.</summary>
-    private async Task<string> BuildNextCodeAsync()
-    {
-        var prefix = $"PRJ-{Clock.Now.Year}-";
-        var existing = (await _projectRepo.GetListAsync(p => p.Code.StartsWith(prefix)))
-            .Select(p => p.Code).ToList();
-
-        var next = 1;
-        foreach (var code in existing)
-        {
-            if (int.TryParse(code[prefix.Length..], out var seq) && seq >= next)
-            {
-                next = seq + 1;
-            }
-        }
-
-        return prefix + next.ToString("D3");
     }
 
     private async Task<GrantConversionPreviewDto> BuildPreviewAsync(GrantApplication application)
@@ -545,7 +490,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         // Ekip adayları KİRACININ kullanıcılarıdır; proje onların.
         using (_currentTenant.Change(application.TenantId))
         {
-            dto.SuggestedProjectCode = await BuildNextCodeAsync();
+            dto.SuggestedProjectCode = await _linker.BuildNextCodeAsync();
             dto.Members = (await _userRepo.GetListAsync())
                 .Where(u => u.IsActive)
                 .Select(u => new GrantConversionMemberDto

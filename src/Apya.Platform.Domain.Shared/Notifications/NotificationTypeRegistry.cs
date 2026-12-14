@@ -273,6 +273,10 @@ public static class NotificationTypeRegistry
                 NotificationCategory.Grants, NotificationSeverity.High,
                 "fa fa-gavel", "/Grants/Appeal?id={0}", GroupSimilar: false),
 
+            [NotificationType.GrantProjectPlanApproved] = new(
+                NotificationCategory.Grants, NotificationSeverity.Normal,
+                "fa fa-diagram-project", "/Grants/File?id={0}&section=ProjePlani", GroupSimilar: false),
+
             [NotificationType.GrantAppealResolved] = new(
                 NotificationCategory.Grants, NotificationSeverity.High,
                 "fa fa-scale-balanced", "/Grants/Appeal?id={0}", GroupSimilar: false),

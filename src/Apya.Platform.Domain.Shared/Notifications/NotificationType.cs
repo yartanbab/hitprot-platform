@@ -127,5 +127,6 @@ public enum NotificationType
     GrantScrapeDigest           = 67, // Günlük hibe taraması özeti (HOST'a, Grants.ManageCatalog izniyle)
 
     // Kurum kararını artık firma da giriyor; danışman ancak dosyayı açarsa görürdü.
-    GrantDecisionRecorded       = 68  // Firma kurum kararını kaydetti, onayınız bekleniyor (danışmana)
+    GrantDecisionRecorded       = 68, // Firma kurum kararını kaydetti, onayınız bekleniyor (danışmana)
+    GrantProjectPlanApproved    = 69  // Firma sözleşme planını onayladı, proje kuruldu (danışmana)
 }

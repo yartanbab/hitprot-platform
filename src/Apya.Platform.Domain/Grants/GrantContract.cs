@@ -58,6 +58,13 @@ public class GrantContract : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     public GrantContractPlan GetPlan() => GrantContractPlan.Parse(PlanJson);
 
+    /// <summary>Sözleşmenin destek oranı; yazılmamışsa hibe tutarının toplam bütçeye oranı.</summary>
+    public decimal? GetSupportRate()
+        => SupportRatePercent
+           ?? (TotalBudget > 0 && GrantAmount is { } grant
+               ? Math.Round(grant * 100m / TotalBudget.Value, 2, MidpointRounding.AwayFromZero)
+               : null);
+
     /// <summary>Temel bilgiler. Taslakta eksik bırakılabilir; girilen değer ise geçerli olmalıdır.</summary>
     public void SetTerms(
         string? contractNo, DateTime? signedOn, DateTime? startDate, DateTime? endDate,
