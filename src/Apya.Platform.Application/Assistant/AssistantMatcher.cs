@@ -315,6 +315,9 @@ public sealed class AssistantMatcher
         return words;
     }
 
+    /// <summary>Katlanmış tek kelimenin kavramı (yazım hatası payıyla).</summary>
+    internal static AssistantConcept? ConceptOf(string word) => FindConcept(word)?.Concept;
+
     private static (AssistantConcept Concept, double Distance)? FindConcept(string word)
     {
         (AssistantConcept Concept, double Distance)? best = null;

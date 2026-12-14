@@ -4,6 +4,7 @@ using System.IO;
 using System.Linq;
 using System.Text.Json;
 using System.Threading.Tasks;
+using Apya.Platform.Projects;
 using Microsoft.AspNetCore.Mvc.Infrastructure;
 using Microsoft.AspNetCore.Mvc.RazorPages;
 using Shouldly;
@@ -80,7 +81,9 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
             .Concat(AssistantTopic.All.Select(t => t.TitleKey))
             .Concat(AssistantGlossary.All.SelectMany(t => new[] { t.TitleKey, t.MeaningKey }))
             .Concat(Enum.GetNames<AssistantSmallTalk>().Select(name => AssistantPhrases.SmallTalkPrefix + name))
-            .Concat(AssistantObstacles.All.Values.SelectMany(o => o.Rules));
+            .Concat(AssistantObstacles.All.Values.SelectMany(o => o.Rules))
+            .Concat(RecordKinds.SelectMany(kind => AssistantRecords.AspectsOf(kind).Select(aspect => $"Assistant:R:Ask:{kind}:{aspect}")))
+            .Concat(Enum.GetNames<ProjectStatus>().Select(status => "Assistant:R:Project:" + status));
 
         keys.Where(key => !texts.TryGetValue(key, out var text) || string.IsNullOrWhiteSpace(text)).ShouldBeEmpty();
     }
@@ -120,6 +123,11 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     [InlineData(null, null)]
     public void Sayfanin_konusu_en_uzun_yoldan_bulunur(string? page, AssistantConcept? expected)
         => (AssistantTopic.OfPage(page)?.Concept).ShouldBe(expected);
+
+    private static readonly string[] RecordKinds =
+    {
+        AssistantRecordRef.Project, AssistantRecordRef.Task, AssistantRecordRef.Invoice, AssistantRecordRef.Grant
+    };
 
     private static Dictionary<string, string> Texts(string language)
     {

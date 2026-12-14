@@ -31,7 +31,6 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
     /// <summary>"Hangisini yapamıyorsunuz?" adayının anahtarı: tıklanınca yapılışı değil nedeni anlatılır.</summary>
     private const string WhyKeyPrefix = "Why:";
 
-
     /// <summary>Takip bağlamında son cevabın sorusu: ardından gelen "yapamıyorum" onu sorar.</summary>
     private const char ContextQuestionMark = '=';
 
@@ -44,15 +43,19 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
     private readonly IAuditingManager _auditingManager;
     private readonly AssistantLiveAnswers _liveAnswers;
     private readonly AssistantDiagnosis _diagnosis;
+    private readonly AssistantRecords _records;
+    private readonly AssistantLists _lists;
 
     public AssistantAppService(
         IRecordSearchAppService recordSearch, IAuditingManager auditingManager, AssistantLiveAnswers liveAnswers,
-        AssistantDiagnosis diagnosis)
+        AssistantDiagnosis diagnosis, AssistantRecords records, AssistantLists lists)
     {
         _recordSearch = recordSearch;
         _auditingManager = auditingManager;
         _liveAnswers = liveAnswers;
         _diagnosis = diagnosis;
+        _records = records;
+        _lists = lists;
     }
 
     public async Task<AssistantReplyDto> GetStartAsync(string? page)
@@ -77,6 +80,10 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
             return await WhyAsync(blocked);
         }
 
+        if (AssistantRecordRef.OfKey(key) is { } asked) { return await RecordAsync(asked.Record, asked.Aspect); }
+
+        if (AssistantListQuery.OfKey(key) is { } list && await ListAsync(list) is { } page) { return page; }
+
         var question = AssistantCatalog.Find(key);
         return question == null
             ? await UnknownAsync(new List<RecordSearchResultDto>())
@@ -91,6 +98,9 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         var term = AssistantPhrases.FindTerm(text);
         if (term is { Asked: true }) { return await TermAsync(term.Value.Term); }
 
+        if (await ListAsync(text, input) is { } list) { return list; }
+        if (await RecordAsync(text, input) is { } record) { return record; }
+
         var match = Matcher.Match(text, InheritedTopics(input));
         if (match.IsBlocked) { return await WhyAsync(match, input.Context); }
         if (term != null && match.Kind != AssistantMatchKind.Answer) { return await TermAsync(term.Value.Term); }
@@ -99,6 +109,200 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         reply.Context ??= ToContext(match.Topics);
         return reply;
     }
+
+    /// <summary>"En uygun 3 hibe", ardından "başka var mı", "ikincisi"; liste sorulmuyorsa null.</summary>
+    private async Task<AssistantReplyDto?> ListAsync(string text, AskAssistantInput input)
+    {
+        var previous = AssistantListQuery.OfContext(input.Context);
+        if (AssistantListQuestion.ParsePick(text, previous) is { } pick) { return await ListAsync(pick.Query, previous, pick.Aspect); }
+        if (AssistantListQuestion.Parse(text, previous, InheritedTopics(input)) is not { } query) { return null; }
+
+        // "İkincisi": tek kayıt soruluyor; kendi cevabı (durum, bütçe, görevler) açılır, liste bağlamda kalır.
+        var isPicked = previous != null && query with { Skip = previous.Skip, Take = previous.Take } == previous && query.Take == 1 && previous.Take > 1;
+        return await ListAsync(query, isPicked ? previous : null);
+    }
+
+    private async Task<AssistantReplyDto?> ListAsync(AssistantListQuery query, AssistantListQuery? pickedFrom = null, AssistantAspect aspect = AssistantAspect.Status)
+    {
+        // Listeler kurumundur; merkez bağlamında hazır sorular kalır.
+        if (!CurrentTenant.Id.HasValue || CurrentUser.Id is not { } userId) { return null; }
+
+        if (await _diagnosis.PermissionAsync(AssistantLists.PermissionOf(query.List)) is { } cause)
+        {
+            return new AssistantReplyDto { Outcome = AssistantOutcome.Forbidden, Message = string.Join(' ', cause.Lines), Action = cause.Action };
+        }
+
+        var page = await _lists.ReadAsync(query, userId);
+        if (page.Total == 0 && query.List == AssistantList.Tasks && !query.Filter.HasFlag(AssistantListFilter.Everyone))
+        {
+            page = await _lists.ReadAsync(query with { Filter = query.Filter | AssistantListFilter.Everyone }, userId);
+        }
+
+        if (pickedFrom != null && page.Items is [{ Record: { } record }])
+        {
+            var picked = await RecordAsync(record, aspect);
+            picked.Context += "," + pickedFrom.ToContext();
+            return picked;
+        }
+
+        var lines = new List<AssistantLine>();
+        if (page.OrderRefused) { lines.Add(L["Assistant:List:NoOrder"]); }
+        lines.Add(SummaryOf(page));
+        lines.AddRange(page.Items.Select(i => i.Line));
+        if (page.MixedCurrency && page.Items.Count > 0) { lines.Add(L["Assistant:List:Mixed"]); }
+
+        query = page.Query;
+        var options = new List<AssistantOptionDto>();
+        if (page.Items.Count > 0 && query.Skip + page.Items.Count < page.Total)
+        {
+            var next = query with { Skip = query.Skip + query.Take, Take = Math.Max(query.Take, MaxCandidates) };
+            options.Add(new AssistantOptionDto { Key = next.ToKey(), Title = L["Assistant:List:More"] });
+        }
+
+        if (page.Total > 1)
+        {
+            options.AddRange(AssistantLists.Orders[query.List].Where(o => o != query.Order).Take(MaxCandidates).Select(o => new AssistantOptionDto
+            {
+                Key = (query with { Order = o, Skip = 0 }).ToKey(), Title = L["Assistant:List:Ask", OrderName(query.List, o)]
+            }));
+        }
+
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Answer,
+            Message = TitleOf(query),
+            Steps = TextsOf(lines),
+            Links = LinksOf(lines),
+            IsLive = true,
+            Action = new AssistantActionDto { Label = L["Assistant:List:OpenAll"], Url = AssistantLists.PageOf(query.List) },
+            Options = options,
+            Context = ToContext(new[] { TopicOf(query.List) }) + "," + query.ToContext()
+        };
+    }
+
+    private string SummaryOf(AssistantListPage page)
+    {
+        var (query, count) = (page.Query, page.Items.Count);
+        if (page.Total == 0) { return L["Assistant:List:None"]; }
+        if (count == 0) { return L["Assistant:List:End", page.Total]; }
+        return (query.Skip > 0, count) switch
+        {
+            (true, 1) => L["Assistant:List:NextOne", page.Total, query.Skip + 1],
+            (true, _) => L["Assistant:List:Next", page.Total, query.Skip + 1, query.Skip + count],
+            (false, 1) when page.Total > 1 => L["Assistant:List:One", page.Total, OrderName(query.List, query.Order)],
+            _ => L["Assistant:List:Summary", page.Total, OrderName(query.List, query.Order), count]
+        };
+    }
+
+    /// <summary>"En uygun" hibede uyumu, görevde önemi, projede ilerlemeyi anlatır.</summary>
+    private string OrderName(AssistantList list, AssistantOrder order)
+        => L["Assistant:List:Order:" + order + (order == AssistantOrder.Best ? ":" + list : string.Empty)];
+
+    private string TitleOf(AssistantListQuery query)
+    {
+        var isEveryone = query.List == AssistantList.Tasks && query.Filter.HasFlag(AssistantListFilter.Everyone);
+        var title = L["Assistant:List:List:" + query.List + (isEveryone ? ":Everyone" : string.Empty)].Value;
+        var filters = new[] { AssistantListFilter.Overdue, AssistantListFilter.Week, AssistantListFilter.Unpaid }
+            .Where(f => query.Filter.HasFlag(f) && AssistantLists.Supports(query.List, f)).Select(f => L["Assistant:List:Filter:" + f].Value);
+        return string.Join(" · ", filters.Prepend(title));
+    }
+
+    private static AssistantConcept TopicOf(AssistantList list) => list switch
+    {
+        AssistantList.Grants => AssistantConcept.Grant,
+        AssistantList.Applications => AssistantConcept.Application,
+        AssistantList.Tasks => AssistantConcept.Task,
+        AssistantList.Projects => AssistantConcept.Project,
+        AssistantList.Invoices => AssistantConcept.Invoice,
+        AssistantList.Expenses => AssistantConcept.Expense,
+        AssistantList.Incomes => AssistantConcept.Income,
+        _ => AssistantConcept.Company
+    };
+
+    private static List<string> TextsOf(IEnumerable<AssistantLine> lines) => lines.Select(l => l.Text).ToList();
+
+    private static List<AssistantLinkDto> LinksOf(IReadOnlyList<AssistantLine>? lines)
+        => (lines ?? new List<AssistantLine>()).Select((line, i) => (line, i)).Where(x => x.line.Url != null)
+            .Select(x => new AssistantLinkDto { Step = x.i, Url = x.line.Url!, IsModal = x.line.IsModal }).ToList();
+
+    /// <summary>"Kapadokya projesi ne durumda", ardından "bütçesi"; soru bir kaydı anlatmıyorsa null.</summary>
+    private async Task<AssistantReplyDto?> RecordAsync(string text, AskAssistantInput input)
+    {
+        if (AssistantRecordQuestion.Parse(text) is not { } question) { return null; }
+
+        var aspect = question.Aspect ?? AssistantAspect.Status;
+        if (question.IsFollowUp)
+        {
+            var page = AssistantRecordRef.OfPage(input.Page);
+            var talked = AssistantRecordRef.OfContext(input.Context);
+            if ((question.PointsAtPage ? page ?? talked : talked ?? page) is not { } record) { return null; }
+            if (question.Kind == null || question.Kind == record.Kind) { return await RecordAsync(record, aspect); }
+
+            // Projeden sonra "görevi ne durumda" projenin görevlerini sorar; başka tür ("faturası") bu kaydı sormaz.
+            return record.Kind == AssistantRecordRef.Project && question.Kind == AssistantRecordRef.Task
+                ? await RecordAsync(record, AssistantAspect.Tasks)
+                : null;
+        }
+
+        var hits = await _records.FindAsync(question);
+        if (hits.Count <= 1) { return hits.Count == 0 ? null : await RecordAsync(hits[0].Record, aspect); }
+
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Candidates,
+            Message = L["Assistant:R:Which"],
+            Options = hits.Take(MaxRecords).Select(h => new AssistantOptionDto
+            {
+                Key = h.Record.ToKey(aspect),
+                Title = string.IsNullOrWhiteSpace(h.Subtitle) ? h.Title : h.Title + " · " + h.Subtitle
+            }).ToList()
+        };
+    }
+
+    private async Task<AssistantReplyDto> RecordAsync(AssistantRecordRef record, AssistantAspect aspect)
+    {
+        // Konu da taşınır: "peki nasıl silerim" aynı türün hazır sorusudur.
+        var context = TopicOf(record) + "," + record.ToContext();
+        if (await _diagnosis.PermissionAsync(AssistantRecords.PermissionOf(record.Kind, aspect)) is { } cause)
+        {
+            return new AssistantReplyDto
+            {
+                Outcome = AssistantOutcome.Forbidden, Message = string.Join(' ', cause.Lines), Action = cause.Action, Context = context
+            };
+        }
+
+        if (await _records.ReadAsync(record, aspect) is not { } facts)
+        {
+            return new AssistantReplyDto { Outcome = AssistantOutcome.Forbidden, Message = L["Assistant:R:NotFound"] };
+        }
+
+        var options = new List<AssistantOptionDto>();
+        foreach (var other in AssistantRecords.AspectsOf(record.Kind).Where(a => a != aspect))
+        {
+            if (!await CanUseAsync(AssistantRecords.PermissionOf(record.Kind, other))) { continue; }
+            options.Add(new AssistantOptionDto { Key = record.ToKey(other), Title = L[$"Assistant:R:Ask:{record.Kind}:{other}"] });
+        }
+
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Answer,
+            Message = facts.Title,
+            Steps = TextsOf(facts.Lines),
+            Links = LinksOf(facts.Lines),
+            IsLive = true,
+            Action = new AssistantActionDto { Label = L["Assistant:R:Open"], Url = facts.Url },
+            Options = options,
+            Context = context
+        };
+    }
+
+    private static AssistantConcept TopicOf(AssistantRecordRef record) => record.Kind switch
+    {
+        AssistantRecordRef.Project => AssistantConcept.Project,
+        AssistantRecordRef.Task => AssistantConcept.Task,
+        AssistantRecordRef.Invoice => AssistantConcept.Invoice,
+        _ => AssistantConcept.Application
+    };
 
     private async Task<AssistantReplyDto> SmallTalkAsync(AssistantSmallTalk kind) => new()
     {
@@ -225,13 +429,16 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         {
             Outcome = AssistantOutcome.Answer,
             Message = L[question.TitleKey],
-            Steps = live ?? L[question.AnswerKey].Value.Split('\n').ToList(),
+            Steps = live != null ? TextsOf(live) : L[question.AnswerKey].Value.Split('\n').ToList(),
+            Links = LinksOf(live),
             IsLive = live != null,
             Action = question.Url == null
                 ? null
                 : new AssistantActionDto { Label = L[question.ActionKey], Url = question.Url, IsModal = question.IsModal },
             Options = await ToOptionsAsync(question.Related, MaxOptions),
-            Context = ToContext(topics, question)
+            Context = live != null && AssistantLists.OfAnswer(question.Key) is { } shown
+                ? ToContext(topics, question) + "," + shown.ToContext()
+                : ToContext(topics, question)
         };
     }
 

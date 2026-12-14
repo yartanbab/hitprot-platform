@@ -213,6 +213,28 @@ Faz 4'ün ilk parçası: 24 soruya 78 soru eklendi (toplam 102). Şema yok, dı�
 - **Selamlaşma ve terimler** katalogdan önce bakılan kalıplardır (`AssistantPhrases`, `AssistantGlossary`, 30 terim); kavram sözlüğüne girmez, çünkü orada her yeni kavram bütün soruların puanını oynatır.
 - "Nasıl" sorusunda yetkisi olmayana da artık "olabilir" yerine eksik yetkinin ya da paketin adı yazılır.
 
+### Kayıt hakkında soru (14 Aralık 2026, APL-1272)
+
+"Kapadokya projesi ne durumda", "GRV-12 kimde", "fatura ödendi mi", ardından "peki bütçesi". Şema yok, dış yapay zekâ yok.
+
+- **Çözümleme** (`AssistantRecordQuestion`): sorulan yan (durum, görevler, bütçe, ödeme, tarih, sorumlu), kayıt türü ve ad ayrılır. Tanınmayan her kelime ada sayılır ve hepsi kaydın adında geçmek zorundadır; bu yüzden "Kapadokya projesine görev nasıl eklerim" hazır cevaba kalır.
+- **Bilgi** (`AssistantRecords`): yeni hesap yok, kaydın kendi ekranını besleyen servis okunur. İzin, kurum ve gizli görev kuralı o servisindir; proje bütçesi ayrıca bütçe yetkisi ister. Silinmiş ve görülemeyen kayda aynı cevap verilir.
+- **Takip:** kayıt, bağlamda kimliğiyle taşınır. Ad yazılmadan sorulan "bütçesi", "ne zaman bitiyor" son konuşulan kaydı, yoksa açık olan proje ya da görev sayfasını sorar; "bu proje" önce sayfaya bakar. Araya hazır bir soru girerse takip biter.
+- **Birden çok kayıt** bulunursa hangisi olduğu sorulur; adı tam yazılan kayıt öne geçer.
+- **Sınır:** kayıt adında yazım hatası düzeltilmez; "goreme" yazan "Göreme"yi bulamaz.
+
+## Sıralı liste soruları ve satır bağlantıları (14 Aralık 2026, APL-1274)
+
+"Uygun hibeler" ardından "en uygun 3 tanesi hangisi" aynı sayfaya yönlendiriyordu. Artık liste sıralanır ve istenen kadarı verilir; kalıp hibeye ya da 3'e bağlı değildir.
+
+- **Listeler:** önerilen çağrılar, başvurular, görevler, projeler, faturalar, giderler, gelirler, eksik kurum bilgileri.
+- **Ne kadar:** rakam ya da yazıyla sayı, "bir tanesi", "birkaç", "hepsi" (en çok 10). Sayı yoksa tekil ad bir, çoğul ad beş kayıt ister.
+- **Hangi sırayla:** en uygun, tarihi yakın/uzak, tutarı yüksek/düşük, en yeni/eski, en kolay, en riskli. Listede karşılığı olmayan sıra ("en kolay gider") söylenir, varsayılan sıra verilir. Farklı para birimleri karıştırılmaz.
+- **Takip:** "başka var mı", "5 tane daha", "ikincisi", "peki en acili". Gösterilen liste bağlamda `#Liste:Sıra:atla:al:süzgeç` olarak taşınır. "İkincisi" kaydın kendi cevabını açar.
+- **Bağlantı:** `AssistantReplyDto.Links` satırın sırasına göre adres verir; canlı cevapların, kayıt cevaplarının ve listelerin satırları tek tek tıklanır. Gider ve gelirin kendi sayfası yoktur; düzenleme yetkisi olana düzenleme penceresi açılır.
+- **Yanlış yere gitmeme:** cümlede tanınmayan tek bir kelime varsa liste sorusu sayılmaz, hazır sorulara kalır.
+- **Ölçüm:** `AssistantListQuestion_Tests` liste × ölçüt × sayı × söyleyiş kalıbından (düz, devrik, halk ağzı, takip) yaklaşık 69 bin cümle üretir; hepsi doğru çözülmelidir. Hazır cevapların cümlelerinin hiçbiri listeye kaymamalıdır.
+
 ## 9. Verdiğim kararlar
 
 "Gerisini sen kurgula" dediğin için aşağıdakileri seçtim. İtirazın varsa değişir.

@@ -160,6 +160,10 @@ public static class AssistantVocabulary
     public static bool IsNegated(string word)
         => word.Contains("miyo", StringComparison.Ordinal) || word.EndsWith("mem", StringComparison.Ordinal);
 
+    /// <summary>Hatasız yazılmış sözlük kelimesi: "fatura", "eklerim".</summary>
+    public static bool IsExactRoot(string word)
+        => Roots.Any(r => r.Exact ? word == r.Text : word.StartsWith(r.Text, StringComparison.Ordinal));
+
     public static bool IsExactFiller(string word) => FillerWords.Contains(word);
 
     /// <summary>Dolgu kelimenin hatalı yazılışı da dolgudur: "nasl", "istyorum".</summary>
