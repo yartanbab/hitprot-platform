@@ -35,6 +35,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
     private readonly IRepository<GrantInterest, Guid> _interestRepo;
     private readonly IRepository<GrantIssuerSystem, Guid> _issuerSystemRepo;
     private readonly IRepository<GrantProgramSystem, Guid> _programSystemRepo;
+    private readonly IRepository<GrantProgramFile, Guid> _programFileRepo;
     private readonly TenantDisplayNameResolver _displayNames;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
 
@@ -50,6 +51,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         IRepository<GrantInterest, Guid> interestRepo,
         IRepository<GrantIssuerSystem, Guid> issuerSystemRepo,
         IRepository<GrantProgramSystem, Guid> programSystemRepo,
+        IRepository<GrantProgramFile, Guid> programFileRepo,
         TenantDisplayNameResolver displayNames,
         IDataFilter<IMultiTenant> mtFilter)
     {
@@ -64,6 +66,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         _interestRepo = interestRepo;
         _issuerSystemRepo = issuerSystemRepo;
         _programSystemRepo = programSystemRepo;
+        _programFileRepo = programFileRepo;
         _displayNames = displayNames;
         _mtFilter = mtFilter;
     }
@@ -155,6 +158,10 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                 await _issuerSystemRepo.GetListAsync(s => s.IssuerId == grant.IssuerId && s.TenantId == null),
                 await _programSystemRepo.GetListAsync(s => s.GrantId == grantId && s.TenantId == null));
             dto.Systems = ObjectMapper.Map<List<GrantSystem>, List<GrantSystemDto>>(systems);
+
+            dto.Files = ObjectMapper.Map<List<GrantProgramFile>, List<GrantProgramFileDto>>(
+                (await _programFileRepo.GetListAsync(f => f.GrantId == grantId && f.TenantId == null && f.IsCurrent))
+                    .OrderBy(f => f.Phase).ThenBy(f => f.Name, TurkishOrder).ToList());
 
             var steps = new List<GrantStageTemplateStep>();
             if (grant.StageTemplateId is { } templateId)

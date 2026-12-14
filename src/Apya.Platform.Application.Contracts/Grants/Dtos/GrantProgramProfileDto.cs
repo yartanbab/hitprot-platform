@@ -54,6 +54,9 @@ public class GrantProgramProfileDto
     /// <summary>Programda geçerli adresler: kurumdan gelenler ve programa özgü olanlar.</summary>
     public List<GrantSystemDto> Systems { get; set; } = new();
 
+    /// <summary>Kurumun resmî dosyaları, yalnız güncel sürümler; aşama sırasıyla, aşamasızlar önde.</summary>
+    public List<GrantProgramFileDto> Files { get; set; } = new();
+
     // --- Yapılacaklar ---
     public string? StageTemplateName { get; set; }
 

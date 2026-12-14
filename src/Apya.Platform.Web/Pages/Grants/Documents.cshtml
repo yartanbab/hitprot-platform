@@ -20,6 +20,7 @@
     <abp-script src="/Pages/Grants/GrantFileText.js" />
     <abp-script src="/Pages/Grants/GrantFileHeader.js" />
     <abp-script src="/Pages/Grants/Documents.js" />
+    <abp-script src="/Pages/Grants/DocumentsProgramFiles.js" />
 }
 
 <div data-page-description="@L["Grants:Documents:Description"]" class="apya-page apya-grant-scope" data-application-id="@Model.Id">
@@ -100,6 +101,15 @@
 
         @* ---------- Sağ: sürüm geçmişi · e-imza · paket ---------- *@
         <aside class="apya-doc-side">
+            @* Program künyesinde dosya varsa DocumentsProgramFiles.js açar. *@
+            <div class="card mb-0 d-none" id="ProgramFiles">
+                <div class="card-body d-flex flex-column gap-2">
+                    <span class="apya-overline">@L["Grants:ProgramFiles:Title"]</span>
+                    <div class="apya-doc-hint">@L["Grants:ProgramFiles:FileHint"]</div>
+                    <div id="ProgramFileList" class="d-flex flex-column gap-2"></div>
+                </div>
+            </div>
+
             <div class="card mb-0">
                 <div class="card-body d-flex flex-column gap-2">
                     <span class="apya-overline">@L["Grants:Documents:History"]</span>

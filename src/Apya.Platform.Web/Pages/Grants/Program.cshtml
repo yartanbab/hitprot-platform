@@ -36,6 +36,7 @@
 @section scripts {
     <abp-script src="/Pages/Grants/Program.js" />
     <abp-script src="/Pages/Grants/GrantSystems.js" />
+    <abp-script src="/Pages/Grants/GrantProgramFiles.js" />
 }
 
 <div data-page-description="@L["Grants:Program:Description"]" class="apya-page apya-grant-scope">
@@ -228,6 +229,11 @@
         @* ---------------------------------------------------------------- Adresler *@
         <div class="@PaneClass("systems")" id="GpPane-systems" role="tabpanel" aria-labelledby="GpTab-systems" tabindex="0">
             <partial name="_GrantSystems" model="new GrantSystemsViewModel(program.Systems, program.CanEdit, program.GrantId, IsProgram: true)" />
+        </div>
+
+        @* ---------------------------------------------------------------- Dosyalar *@
+        <div class="@PaneClass("files")" id="GpPane-files" role="tabpanel" aria-labelledby="GpTab-files" tabindex="0">
+            <partial name="_GrantProgramFiles" model="program" />
         </div>
 
         @* ---------------------------------------------------------------- Yapılacaklar *@

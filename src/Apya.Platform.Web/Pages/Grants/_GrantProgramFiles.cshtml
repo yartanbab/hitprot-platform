@@ -1,0 +1,104 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model GrantProgramProfileDto
+@* Program künyesi · Dosyalar. Yükleme ve indirme Program sayfasının işleyicilerindedir. *@
+<section class="card mb-0" id="GrantProgramFiles">
+    <div class="card-body">
+        <h2 class="apya-overline mb-1">@L["Grants:ProgramFiles:Title"]</h2>
+        <p class="apya-gf-hint mb-2">@L["Grants:ProgramFiles:Hint"]</p>
+        @if (Model.Files.Count == 0)
+        {
+            <div class="apya-src-empty">@L["Grants:ProgramFiles:Empty"]</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 apya-gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="Column">@L["Grants:ProgramFiles:Col:Name"]</th>
+                            <th scope="Column">@L["Grants:ProgramFiles:Col:Kind"]</th>
+                            <th scope="Column">@L["Grants:ProgramFiles:Col:Phase"]</th>
+                            <th scope="Column">@L["Grants:ProgramFiles:Col:Version"]</th>
+                            <th scope="Column"><span class="visually-hidden">@L["Grants:ProgramFiles:Download"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var file in Model.Files)
+                        {
+                            <tr>
+                                <td>
+                                    <div>@file.Name</div>
+                                    <div class="apya-gf-hint">
+                                        @file.OriginalFileName
+                                        @if (file.SourceUrl != null)
+                                        {
+                                            <text>·</text> <a href="@file.SourceUrl" target="_blank" rel="noopener noreferrer">@(new Uri(file.SourceUrl).Host)<i class="fa fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                                        }
+                                    </div>
+                                </td>
+                                <td>@L["Grants:ProgramFileKind:" + file.Kind]</td>
+                                <td>@(file.Phase == null ? L["Grants:ProgramFiles:AnyPhase"] : L["Grants:File:Phase:" + file.Phase])</td>
+                                <td class="apya-numeric text-nowrap">v@(file.VersionNo) · @file.CreationTime.ToString("dd.MM.yyyy")</td>
+                                <td class="text-end text-nowrap">
+                                    <a class="btn btn-sm btn-link" href="/Grants/Program?handler=File&amp;fileId=@file.Id"
+                                       aria-label="@L["Grants:ProgramFiles:DownloadLabel", file.Name]">@L["Grants:ProgramFiles:Download"]</a>
+                                    @if (Model.CanEdit)
+                                    {
+                                        <button type="button" class="btn btn-sm btn-link" data-replace-file="@file.Id"
+                                                aria-label="@L["Grants:ProgramFiles:ReplaceLabel", file.Name]">@L["Grants:ProgramFiles:Replace"]</button>
+                                        <button type="button" class="btn btn-sm btn-link" data-remove-file="@file.Id"
+                                                aria-label="@L["Grants:Systems:RemoveLabel", file.Name]">@L["Grants:Systems:Remove"]</button>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (Model.CanEdit)
+        {
+            <form class="apya-gp-add" id="ProgramFileForm">
+                <div class="apya-gp-add-wide">
+                    <label class="form-label" for="ProgramFileName">@L["Grants:ProgramFiles:Col:Name"]</label>
+                    <input type="text" class="form-control form-control-sm" id="ProgramFileName" required maxlength="@GrantProgramFileConsts.MaxNameLength" />
+                </div>
+                <div>
+                    <label class="form-label" for="ProgramFileKind">@L["Grants:ProgramFiles:Col:Kind"]</label>
+                    <select class="form-select form-select-sm" id="ProgramFileKind">
+                        @foreach (var kind in Enum.GetValues<GrantProgramFileKind>())
+                        {
+                            <option value="@((int)kind)" selected="@(kind == GrantProgramFileKind.BasvuruSablonu)">@L["Grants:ProgramFileKind:" + kind]</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="ProgramFilePhase">@L["Grants:ProgramFiles:Col:Phase"]</label>
+                    <select class="form-select form-select-sm" id="ProgramFilePhase">
+                        <option value="">@L["Grants:ProgramFiles:AnyPhase"]</option>
+                        @foreach (var phase in Enum.GetValues<GrantFilePhase>())
+                        {
+                            <option value="@((int)phase)" selected="@(phase == GrantFilePhase.Basvuru)">@L["Grants:File:Phase:" + phase]</option>
+                        }
+                    </select>
+                </div>
+                <div class="apya-gp-add-wide">
+                    <label class="form-label" for="ProgramFileSource">@L["Grants:ProgramFiles:Source"]</label>
+                    <input type="url" class="form-control form-control-sm" id="ProgramFileSource" maxlength="@GrantProgramFileConsts.MaxSourceUrlLength" placeholder="https://" />
+                </div>
+                <div class="apya-gp-add-wide">
+                    <label class="form-label" for="ProgramFileContent">@L["Grants:ProgramFiles:File"]</label>
+                    <input type="file" class="form-control form-control-sm" id="ProgramFileContent" required />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@L["Grants:ProgramFiles:Add"]</button>
+            </form>
+            @* "Yeni sürüm" düğmesi bu seçiciyi açar; seçim yapılınca gönderilir. *@
+            <input type="file" class="d-none" id="ProgramFileReplacement" aria-label="@L["Grants:ProgramFiles:Replace"]" />
+            @Html.AntiForgeryToken()
+        }
+    </div>
+</section>
