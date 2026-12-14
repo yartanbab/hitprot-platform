@@ -9410,6 +9410,7 @@ tr.apya-budget-parent > td { background-color: var(--bs-tertiary-bg); }
 .apya-asst-title { margin: 0; font-size: var(--apya-fs-lg); font-weight: var(--apya-weight-semibold); }
 .apya-asst-steps { margin: 0; padding-left: 1.25rem; display: grid; gap: var(--apya-space-2); }
 .apya-asst-sub { color: var(--apya-text-secondary); font-size: var(--apya-fs-sm); }
+.apya-asst-line { display: inline; padding: 0; border: 0; background: none; color: var(--bs-link-color); text-align: start; text-decoration: underline; overflow-wrap: anywhere; }
 .apya-asst-title + .apya-asst-steps { margin-top: calc(-1 * var(--apya-space-1)); }
 .apya-asst-options { display: grid; gap: var(--apya-space-2); width: 100%; }
 .apya-asst-option {

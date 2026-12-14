@@ -27,7 +27,7 @@ namespace Apya.Platform.Assistant;
 public sealed record AssistantRecordHit(AssistantRecordRef Record, string Title, string? Subtitle);
 
 /// <summary>Kaydın adı, sayfası ve sorulan bilgisi; ilk satır özettir.</summary>
-public sealed record AssistantRecordFacts(string Title, string Url, List<string> Lines);
+public sealed record AssistantRecordFacts(string Title, string Url, List<AssistantLine> Lines);
 
 /// <summary>
 /// Adı geçen kaydı bulur ve güncel bilgisini söyler (APL-1272). Yeni hesap YOK: bilgi, kaydın kendi ekranını
@@ -172,7 +172,7 @@ public class AssistantRecords : ITransientDependency
     {
         var project = await _projects.GetDetailAsync(id);
         var end = Due("ProjectEnd", project.EndDate, project.Status == ProjectStatus.Closed);
-        var lines = new List<string>();
+        var lines = new List<AssistantLine>();
         switch (aspect)
         {
             case AssistantAspect.Budget:
@@ -181,7 +181,7 @@ public class AssistantRecords : ITransientDependency
             case AssistantAspect.Tasks:
                 lines.AddRange(Progress(project));
                 lines.AddRange(project.Tasks.Where(IsOpen).OrderBy(t => t.DueDate ?? DateTime.MaxValue).Take(MaxItems)
-                    .Select(t => _l["Assistant:R:NextTask", _liveAnswers.TaskLine(t)].Value));
+                    .Select(t => new AssistantLine(_l["Assistant:R:NextTask", _liveAnswers.TaskLine(t)], AssistantLiveAnswers.TaskUrl(t.Id))));
                 break;
             case AssistantAspect.Deadline:
                 lines.Add(end);
@@ -197,14 +197,14 @@ public class AssistantRecords : ITransientDependency
                 break;
         }
 
-        return new AssistantRecordFacts(project.Name, "/Projects/ProjectDetails/" + id, lines);
+        return new AssistantRecordFacts(project.Name, AssistantLiveAnswers.ProjectUrl(id), lines);
     }
 
-    private List<string> Progress(ProjectDetailDto project)
+    private List<AssistantLine> Progress(ProjectDetailDto project)
     {
-        if (project.TaskCount == 0) { return new List<string> { _l["Assistant:R:Progress:None"] }; }
+        if (project.TaskCount == 0) { return new List<AssistantLine> { _l["Assistant:R:Progress:None"] }; }
 
-        var lines = new List<string> { _l["Assistant:R:Progress", project.TaskCount, project.CompletedTaskCount, project.ProgressPercent] };
+        var lines = new List<AssistantLine> { _l["Assistant:R:Progress", project.TaskCount, project.CompletedTaskCount, project.ProgressPercent] };
         if (project.OverdueTaskCount > 0) { lines.Add(_l["Assistant:R:Overdue", project.OverdueTaskCount]); }
         return lines;
     }
@@ -217,14 +217,14 @@ public class AssistantRecords : ITransientDependency
             : _l["Assistant:R:People", names.Count, string.Join(", ", names.Take(MaxPeople)) + (names.Count > MaxPeople ? "…" : string.Empty)];
     }
 
-    private async Task<List<string>> BudgetAsync(Guid projectId)
+    private async Task<List<AssistantLine>> BudgetAsync(Guid projectId)
     {
         var budget = await _budgets.GetOverviewAsync(projectId);
         string Money(decimal amount) => MoneyOf(amount, budget.Currency);
 
         return budget.ApprovedBudget <= 0
-            ? new List<string> { _l["Assistant:R:Budget:None"], _l["Assistant:R:Spent", Money(budget.SpentAmount)] }
-            : new List<string>
+            ? new List<AssistantLine> { _l["Assistant:R:Budget:None"], _l["Assistant:R:Spent", Money(budget.SpentAmount)] }
+            : new List<AssistantLine>
             {
                 _l["Assistant:R:Budget", Money(budget.ApprovedBudget), Money(budget.SpentAmount), budget.BudgetUsagePercent],
                 budget.IsOverBudget
@@ -243,16 +243,16 @@ public class AssistantRecords : ITransientDependency
 
         var lines = aspect switch
         {
-            AssistantAspect.Assignee => new List<string> { assignee },
-            AssistantAspect.Deadline => new List<string> { due },
-            _ => new List<string> { _l["Assistant:R:State", _l["Tasks:Status:" + task.Status].Value], assignee, due }
+            AssistantAspect.Assignee => new List<AssistantLine> { assignee },
+            AssistantAspect.Deadline => new List<AssistantLine> { due },
+            _ => new List<AssistantLine> { _l["Assistant:R:State", _l["Tasks:Status:" + task.Status].Value], assignee, due }
         };
         if (aspect is not (AssistantAspect.Assignee or AssistantAspect.Deadline) && task.SubTasks.Count > 0)
         {
             lines.Add(_l["Assistant:R:Subtasks", task.SubTasks.Count, task.SubTasks.Count(t => t.Status == TaskStatus.Done)]);
         }
 
-        return new AssistantRecordFacts($"{task.Code} · {task.Title}", "/Tasks/Detail/" + id, lines);
+        return new AssistantRecordFacts($"{task.Code} · {task.Title}", AssistantLiveAnswers.TaskUrl(id), lines);
     }
 
     private async Task<AssistantRecordFacts> InvoiceAsync(Guid id, AssistantAspect aspect)
@@ -262,11 +262,11 @@ public class AssistantRecords : ITransientDependency
         string payment = _l["Assistant:R:Payment", MoneyOf(invoice.TotalAmount, invoice.Currency),
             MoneyOf(invoice.PaidAmount, invoice.Currency), MoneyOf(invoice.Balance, invoice.Currency)];
 
-        return new AssistantRecordFacts(invoice.InvoiceNumber, "/Invoices?invoiceId=" + id, aspect switch
+        return new AssistantRecordFacts(invoice.InvoiceNumber, AssistantLiveAnswers.InvoiceUrl(id), aspect switch
         {
-            AssistantAspect.Payment => new List<string> { payment },
-            AssistantAspect.Deadline => new List<string> { due },
-            _ => new List<string>
+            AssistantAspect.Payment => new List<AssistantLine> { payment },
+            AssistantAspect.Deadline => new List<AssistantLine> { due },
+            _ => new List<AssistantLine>
             {
                 _l["Assistant:R:State", _l["Invoice:Status:" + (invoice.IsOverdue ? InvoiceStatus.Overdue : invoice.Status)].Value], payment, due
             }
@@ -283,11 +283,11 @@ public class AssistantRecords : ITransientDependency
             ? _l[application.IsApprovedAmount ? "Assistant:R:Amount:Approved" : "Assistant:R:Amount", MoneyOf(value, "TRY")]
             : _l["Assistant:R:Amount:None"];
 
-        return new AssistantRecordFacts(application.GrantName, "/Grants/Wizard?id=" + id, aspect switch
+        return new AssistantRecordFacts(application.GrantName, AssistantLiveAnswers.ApplicationUrl(id), aspect switch
         {
-            AssistantAspect.Deadline => new List<string> { due },
-            AssistantAspect.Budget => new List<string> { amount },
-            _ => new List<string> { _l["Assistant:R:State", _liveAnswers.StatusOf(application)], due, amount }
+            AssistantAspect.Deadline => new List<AssistantLine> { due },
+            AssistantAspect.Budget => new List<AssistantLine> { amount },
+            _ => new List<AssistantLine> { _l["Assistant:R:State", _liveAnswers.StatusOf(application)], due, amount }
         });
     }
 

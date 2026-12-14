@@ -38,7 +38,7 @@ public class AskAssistantInput
     public string Text { get; set; } = string.Empty;
 
     /// <summary>Bir önceki cevabın <see cref="AssistantReplyDto.Context"/> değeri: "peki nasıl silerim" konuyu buradan alır.</summary>
-    [StringLength(100)]
+    [StringLength(200)]
     public string? Context { get; set; }
 
     /// <summary>Bulunulan sayfanın yolu (sorgusuz).</summary>
@@ -58,6 +58,9 @@ public class AssistantReplyDto
 
     /// <summary>Cevabın adımları; <see cref="IsLive"/> ise özet satırı ve ayrıntıları.</summary>
     public List<string> Steps { get; set; } = new();
+
+    /// <summary>Tek bir kayda giden satırlar: <see cref="Steps"/> içindeki sıra ve adres.</summary>
+    public List<AssistantLinkDto> Links { get; set; } = new();
 
     /// <summary>Canlı bilgi: istemci rakamın alındığı saati yazar (konuşma sekmede kalır, rakam eskir).</summary>
     public bool IsLive { get; set; }
@@ -81,6 +84,13 @@ public class AssistantOptionDto
 {
     public string Key { get; set; } = string.Empty;
     public string Title { get; set; } = string.Empty;
+}
+
+public class AssistantLinkDto
+{
+    public int Step { get; set; }
+    public string Url { get; set; } = string.Empty;
+    public bool IsModal { get; set; }
 }
 
 public class AssistantActionDto

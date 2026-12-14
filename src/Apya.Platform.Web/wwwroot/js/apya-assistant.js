@@ -141,8 +141,17 @@
                   esc(l('Assistant:NotifyMe')) + '</button><p class="apya-asst-note">' + esc(l('Assistant:NotifyHint')) + '</p>';
         }
 
-        function itemsHtml(lines) {
-            return lines.map(function (s) { return '<li>' + esc(s) + '</li>'; }).join('');
+        /// Tek bir kayda giden satır bağlantıdır; `links` satırın sırasına göre adresi verir (eski konuşmada yoktur).
+        function lineHtml(text, index, links) {
+            var link = (links || []).filter(function (x) { return x.step === index; })[0];
+            if (!link) { return esc(text); }
+            return link.isModal
+                ? '<button type="button" class="apya-asst-line" data-modal="' + esc(link.url) + '">' + esc(text) + '</button>'
+                : '<a class="apya-asst-line" href="' + esc(link.url) + '">' + esc(text) + '</a>';
+        }
+
+        function itemsHtml(lines, links, from) {
+            return lines.map(function (s, i) { return '<li>' + lineHtml(s, i + (from || 0), links) + '</li>'; }).join('');
         }
 
         function stepsHtml(steps) {
@@ -150,14 +159,14 @@
         }
 
         /// Özet satırı ve altında sırasız ayrıntılar (canlı bilgi, neden, terim).
-        function summaryHtml(lines) {
-            return '<p>' + esc(lines[0]) + '</p>' +
-                (lines.length > 1 ? '<ul class="apya-asst-steps">' + itemsHtml(lines.slice(1)) + '</ul>' : '');
+        function summaryHtml(lines, links) {
+            return '<p>' + lineHtml(lines[0], 0, links) + '</p>' +
+                (lines.length > 1 ? '<ul class="apya-asst-steps">' + itemsHtml(lines.slice(1), links, 1) + '</ul>' : '');
         }
 
         /// Canlı bilgi: rakamın alındığı saatle (konuşma sekmede kalır, rakam eskir).
         function liveHtml(turn) {
-            return summaryHtml(turn.reply.steps) +
+            return summaryHtml(turn.reply.steps, turn.reply.links) +
                 '<p class="apya-asst-note">' + esc(l('Assistant:AsOf', turn.at)) + '</p>';
         }
 

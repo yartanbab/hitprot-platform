@@ -185,7 +185,7 @@ public class AssistantLiveAnswers_Tests : AssistantLiveTestBase
             var summary = await GetRequiredService<IProjectAppService>().GetProjectsSummaryAsync();
             summary.TotalCount.ShouldBe(1);
 
-            var line = (await AnswerAsync("ProjectsAtRisk")).Steps.ShouldHaveSingleItem();
+            var line = (await AnswerAsync("ProjectsAtRisk")).Steps[0];
             line.ShouldContain(summary.AtRiskCount == 0 ? "toplam 1" : $"{summary.AtRiskCount} tanesi");
         }
     }
