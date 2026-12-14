@@ -42,7 +42,8 @@
     align-items: start;
 }
 
-@media (max-width: 1199.98px) {
+/* Menü açıkken 1536px altında yan sütun, evrak adına yer bırakmıyordu (1360px'te ad 16px'e düşüyordu). */
+@media (max-width: 1535.98px) {
     .apya-doc-layout { grid-template-columns: minmax(0, 1fr); }
     .apya-doc-side { position: static; }
 }
@@ -76,6 +77,18 @@
 }
 
 .apya-doc-row:last-child { border-bottom: 0; }
+
+/* Gönderilmiş başvuruda küme başlığı: ek evrak / kilitli başvuru evrakı. */
+.apya-doc-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px var(--apya-space-3);
+    padding: var(--apya-space-3);
+    border-bottom: 1px solid var(--apya-border-subtle);
+    background: var(--apya-surface-raised);
+    font-size: var(--apya-fs-sm);
+}
 
 /* Seçili evrakın sürüm geçmişi sağda açılır; satır sol kenarlıkla işaretlenir.
    Zemin aksan tintine boyanırsa dosya adı gibi ikincil metin koyu temada

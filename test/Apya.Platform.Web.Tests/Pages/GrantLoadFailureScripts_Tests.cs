@@ -250,7 +250,8 @@ public class GrantLoadFailureScripts_Tests
         paint.ShouldContain("$('#CreatePackageBtn').prop('disabled', model.approvedCount === 0 || model.canWrite === false);");
         paint.ShouldContain("var writeLocked = !!model.isReadOnly || model.canWrite === false;");
         paint.ShouldContain("$('#RemindBtn').toggleClass('d-none', writeLocked);");
-        paint.ShouldContain("$('#AddDocBtn').toggleClass('d-none', writeLocked);");
+        // K23 · Evrak ekleme gönderimden sonra da açık; yalnız izin kapatır.
+        paint.ShouldContain("$('#AddDocBtn').toggleClass('d-none', model.canWrite === false);");
     }
 
     /// <summary>
