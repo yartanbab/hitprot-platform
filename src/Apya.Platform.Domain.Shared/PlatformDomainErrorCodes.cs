@@ -120,6 +120,8 @@ public static class PlatformDomainErrorCodes
     public const string GrantIssuerHasPrograms = "Platform:Grant:IssuerHasPrograms";
     public const string GrantIssuerMergeSelf = "Platform:Grant:IssuerMergeSelf";
     public const string GrantSystemUrlInvalid = "Platform:Grant:SystemUrlInvalid";
+    public const string GrantProgramFileUnchanged = "Platform:Grant:ProgramFileUnchanged";
+    public const string GrantProgramFileNotCurrent = "Platform:Grant:ProgramFileNotCurrent";
 
     // 2a · Başvuru sihirbazı
     public const string GrantBudgetAmountNegative = "Platform:Grant:BudgetAmountNegative";

@@ -60,6 +60,7 @@ namespace Apya.Platform
                 .ForMember(d => d.IsProgramSpecific, o => o.MapFrom(s => s is GrantProgramSystem));
             CreateMap<GrantIssuerSystem, GrantSystemDto>().IncludeBase<GrantSystem, GrantSystemDto>();
             CreateMap<GrantProgramSystem, GrantSystemDto>().IncludeBase<GrantSystem, GrantSystemDto>();
+            CreateMap<GrantProgramFile, GrantProgramFileDto>();
 
             // Hibe Çağrısı (GrantCall) — GrantName MapToGetOutputDtoAsync'te doldurulur.
             // (Girdi→entity dönüşümü AppService'te MapToEntityAsync ile yapılır, AutoMapper değil.)

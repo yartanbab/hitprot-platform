@@ -1,15 +1,21 @@
 using System;
 using System.Collections.Generic;
 using System.Globalization;
+using System.IO;
 using System.Linq;
+using System.Security.Cryptography;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Volo.Abp;
 using Volo.Abp.Domain.Entities;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
+using Apya.Platform.Storage;
 using Apya.Platform.Web.Pages;
+using Apya.Platform.Web.Services;
 
 namespace Apya.Platform.Web.Pages.Grants;
 
@@ -20,15 +26,25 @@ namespace Apya.Platform.Web.Pages.Grants;
 [Authorize(PlatformPermissions.Grants.Default)]
 public class ProgramModel : PlatformPageModel
 {
-    public static readonly string[] Tabs = { "general", "systems", "tasks", "documents" };
+    public static readonly string[] Tabs = { "general", "systems", "files", "tasks", "documents" };
 
     private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
 
     private readonly IGrantProgramProfileAppService _programs;
+    private readonly IGrantProgramFileAppService _files;
+    private readonly IUploadedFileStorage _fileStorage;
+    private readonly IUploadedFileRootFolderProvider _rootFolderProvider;
 
-    public ProgramModel(IGrantProgramProfileAppService programs)
+    public ProgramModel(
+        IGrantProgramProfileAppService programs,
+        IGrantProgramFileAppService files,
+        IUploadedFileStorage fileStorage,
+        IUploadedFileRootFolderProvider rootFolderProvider)
     {
         _programs = programs;
+        _files = files;
+        _fileStorage = fileStorage;
+        _rootFolderProvider = rootFolderProvider;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -53,6 +69,65 @@ public class ProgramModel : PlatformPageModel
         {
             return NotFound();
         }
+    }
+
+    /// <summary>Program dosyası ya da var olanın yeni sürümü. Baytlar burada işlenir, servis yalnız saklanan adı tutar.</summary>
+    public async Task<IActionResult> OnPostUploadFileAsync(
+        Guid? replacesFileId, string? name, GrantProgramFileKind kind, GrantFilePhase? phase, string? sourceUrl, IFormFile? file)
+    {
+        // İzin dosya diske yazılmadan ÖNCE sorulur; yoksa izinsiz yükleme önce yazılıp sonra silinirdi.
+        await AuthorizationService.CheckAsync(PlatformPermissions.Grants.ManageCatalog);
+        if (file == null || file.Length == 0)
+        {
+            throw new UserFriendlyException(L["Grants:ProgramFiles:NoFile"]);
+        }
+
+        string contentHash;
+        await using (var content = file.OpenReadStream())
+        {
+            contentHash = Convert.ToHexString(await SHA256.HashDataAsync(content)).ToLowerInvariant();
+        }
+        var storedFileName = await _fileStorage.StoreAsync(file);
+        try
+        {
+            return new JsonResult(await _files.RegisterAsync(new RegisterGrantProgramFileInput
+            {
+                GrantId = Id,
+                ReplacesFileId = replacesFileId,
+                Name = name,
+                Kind = kind,
+                Phase = phase,
+                SourceUrl = sourceUrl,
+                StoredFileName = storedFileName,
+                OriginalFileName = Path.GetFileName(file.FileName),
+                ContentHash = contentHash
+            }));
+        }
+        catch
+        {
+            _fileStorage.TryDelete(storedFileName);
+            throw;
+        }
+    }
+
+    /// <summary>Programın güncel dosyasını indirir; firma yalnız künyesini okuyabildiği programdan indirebilir.</summary>
+    public async Task<IActionResult> OnGetFileAsync(Guid fileId)
+    {
+        GrantDocumentFileRefDto reference;
+        try
+        {
+            reference = await _files.GetFileRefAsync(fileId);
+        }
+        catch (EntityNotFoundException)
+        {
+            return NotFound();
+        }
+
+        var path = _rootFolderProvider.ResolveSafePath(reference.StoredFileName);
+        if (path == null || !System.IO.File.Exists(path)) { return NotFound(); }
+
+        // İçerik türü tahmin edilmez: tarayıcı dosyayı çalıştırmasın, indirsin.
+        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
     }
 
     /// <summary>İsterler tablosunun satırları. Null değer ekranda "Girilmemiş" yazılır.</summary>

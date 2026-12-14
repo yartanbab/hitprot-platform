@@ -27,14 +27,19 @@ public abstract class GrantSystem : FullAuditedAggregateRoot<Guid>, IMultiTenant
         Purpose = purpose;
         Name = Check.NotNullOrWhiteSpace(name, nameof(name), GrantIssuerConsts.MaxSystemNameLength).Trim();
 
+        Url = Check.Length(NormalizeUrl(url), nameof(url), GrantIssuerConsts.MaxSystemUrlLength);
+    }
+
+    /// <summary>Adres bağlantı olarak basılır; http dışındaki şema (javascript: gibi) kabul edilmez.</summary>
+    internal static string? NormalizeUrl(string? url)
+    {
         url = string.IsNullOrWhiteSpace(url) ? null : url.Trim();
-        // Adres bağlantı olarak basılır; http dışındaki şema (javascript: gibi) kabul edilmez.
         if (url != null && !(Uri.TryCreate(url, UriKind.Absolute, out var uri)
                              && (uri.Scheme == Uri.UriSchemeHttps || uri.Scheme == Uri.UriSchemeHttp)))
         {
             throw new BusinessException(PlatformDomainErrorCodes.GrantSystemUrlInvalid);
         }
-        Url = Check.Length(url, nameof(url), GrantIssuerConsts.MaxSystemUrlLength);
+        return url;
     }
 }
 

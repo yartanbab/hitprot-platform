@@ -125,6 +125,7 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<GrantIssuer> GrantIssuers { get; set; }
         public DbSet<GrantIssuerSystem> GrantIssuerSystems { get; set; }
         public DbSet<GrantProgramSystem> GrantProgramSystems { get; set; }
+        public DbSet<GrantProgramFile> GrantProgramFiles { get; set; }
         public DbSet<GrantCriteriaTag> GrantCriteriaTags { get; set; }
         public DbSet<GrantEligibleCostItem> GrantEligibleCostItems { get; set; }
         public DbSet<GrantDocumentRequirement> GrantDocumentRequirements { get; set; }
@@ -818,6 +819,20 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.Url).HasMaxLength(GrantIssuerConsts.MaxSystemUrlLength);
                 b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
                 b.HasIndex(x => new { x.GrantId, x.Purpose });
+            });
+
+            builder.Entity<GrantProgramFile>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantProgramFiles", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.Name).IsRequired().HasMaxLength(GrantProgramFileConsts.MaxNameLength);
+                b.Property(x => x.StoredFileName).IsRequired().HasMaxLength(GrantProgramFileConsts.MaxStoredFileNameLength);
+                b.Property(x => x.OriginalFileName).IsRequired().HasMaxLength(GrantProgramFileConsts.MaxOriginalFileNameLength);
+                b.Property(x => x.ContentHash).IsRequired().HasMaxLength(GrantProgramFileConsts.ContentHashLength);
+                b.Property(x => x.SourceUrl).HasMaxLength(GrantProgramFileConsts.MaxSourceUrlLength);
+                b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
+                // Aynı anda yüklenen iki yeni sürümden biri burada düşer; serinin tek güncel satırı kalır.
+                b.HasIndex(x => new { x.GrantId, x.SeriesId, x.VersionNo }).IsUnique();
             });
 
             builder.Entity<GrantCall>(b =>

@@ -35,6 +35,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
     private readonly IRepository<GrantInterest, Guid> _interestRepo;
     private readonly IRepository<GrantIssuerSystem, Guid> _issuerSystemRepo;
     private readonly IRepository<GrantProgramSystem, Guid> _programSystemRepo;
+    private readonly IRepository<GrantProgramFile, Guid> _programFileRepo;
     private readonly TenantDisplayNameResolver _displayNames;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
 
@@ -50,6 +51,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         IRepository<GrantInterest, Guid> interestRepo,
         IRepository<GrantIssuerSystem, Guid> issuerSystemRepo,
         IRepository<GrantProgramSystem, Guid> programSystemRepo,
+        IRepository<GrantProgramFile, Guid> programFileRepo,
         TenantDisplayNameResolver displayNames,
         IDataFilter<IMultiTenant> mtFilter)
     {
@@ -64,11 +66,12 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         _interestRepo = interestRepo;
         _issuerSystemRepo = issuerSystemRepo;
         _programSystemRepo = programSystemRepo;
+        _programFileRepo = programFileRepo;
         _displayNames = displayNames;
         _mtFilter = mtFilter;
     }
 
-    public async Task<GrantProgramProfileDto> GetAsync(Guid grantId)
+    public async Task<GrantProgramProfileDto> GetAsync(Guid id)
     {
         var isHost = CurrentTenant.Id == null;
         var canEdit = isHost
@@ -79,9 +82,9 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         List<GrantCall> calls;
         using (_mtFilter.Disable())
         {
-            grant = await _grantRepo.FirstOrDefaultAsync(g => g.Id == grantId && g.TenantId == null)
-                    ?? throw new EntityNotFoundException(typeof(Grant), grantId);
-            calls = await _callRepo.GetListAsync(c => c.GrantId == grantId && c.TenantId == null);
+            grant = await _grantRepo.FirstOrDefaultAsync(g => g.Id == id && g.TenantId == null)
+                    ?? throw new EntityNotFoundException(typeof(Grant), id);
+            calls = await _callRepo.GetListAsync(c => c.GrantId == id && c.TenantId == null);
         }
 
         var open = calls.Where(c => c.IsOpenOn(Clock.Now)).OrderBy(c => c.Deadline ?? DateTime.MaxValue).FirstOrDefault();
@@ -90,7 +93,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
             // Kapanmış dönemin dosyası sürerken danışan künyeyi okumaya devam eder; taslak dönemi hiç görmez.
             if (open == null && !await HasOwnFileAsync(calls.Select(c => c.Id).ToList()))
             {
-                throw new EntityNotFoundException(typeof(Grant), grantId);
+                throw new EntityNotFoundException(typeof(Grant), id);
             }
             calls.RemoveAll(c => c.Status == GrantCallStatus.Taslak);
         }
@@ -131,11 +134,11 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
 
         using (_mtFilter.Disable())
         {
-            var tags = await _criteriaRepo.GetListAsync(t => t.GrantId == grantId && t.TenantId == null);
+            var tags = await _criteriaRepo.GetListAsync(t => t.GrantId == id && t.TenantId == null);
             dto.Provinces = ValuesOf(tags, GrantCriteriaKind.Bolge);
             dto.Sectors = ValuesOf(tags, GrantCriteriaKind.Sektor);
 
-            dto.Documents = (await _documentRepo.GetListAsync(d => d.GrantId == grantId && d.TenantId == null))
+            dto.Documents = (await _documentRepo.GetListAsync(d => d.GrantId == id && d.TenantId == null))
                 .OrderBy(d => d.Order)
                 .Select(d => new GrantDocumentRequirementDto
                 {
@@ -148,13 +151,17 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                     RequiresStamp = d.RequiresStamp
                 }).ToList();
             dto.CostItems = ObjectMapper.Map<List<GrantEligibleCostItem>, List<GrantEligibleCostItemDto>>(
-                (await _costItemRepo.GetListAsync(c => c.GrantId == grantId && c.TenantId == null))
+                (await _costItemRepo.GetListAsync(c => c.GrantId == id && c.TenantId == null))
                     .OrderBy(c => c.Kind).ToList());
 
             var systems = GrantSystemResolver.Resolve(
                 await _issuerSystemRepo.GetListAsync(s => s.IssuerId == grant.IssuerId && s.TenantId == null),
-                await _programSystemRepo.GetListAsync(s => s.GrantId == grantId && s.TenantId == null));
+                await _programSystemRepo.GetListAsync(s => s.GrantId == id && s.TenantId == null));
             dto.Systems = ObjectMapper.Map<List<GrantSystem>, List<GrantSystemDto>>(systems);
+
+            dto.Files = ObjectMapper.Map<List<GrantProgramFile>, List<GrantProgramFileDto>>(
+                (await _programFileRepo.GetListAsync(f => f.GrantId == id && f.TenantId == null && f.IsCurrent))
+                    .OrderBy(f => f.Phase).ThenBy(f => f.Name, TurkishOrder).ToList());
 
             var steps = new List<GrantStageTemplateStep>();
             if (grant.StageTemplateId is { } templateId)
