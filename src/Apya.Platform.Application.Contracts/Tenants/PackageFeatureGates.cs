@@ -37,8 +37,6 @@ public static class PackageFeatureGates
             PlatformPermissions.Invoices.Default,
             PlatformPermissions.ExchangeRates.Default,
             PlatformPermissions.Reports.Default,
-            PlatformPermissions.CashAccounts.Default,
-            PlatformPermissions.CashMovements.Default,
         },
         [PlatformFeatures.Grants] = new[] { PlatformPermissions.Grants.Default },
         [PlatformFeatures.Documents] = new[] { PlatformPermissions.Documents.Default },

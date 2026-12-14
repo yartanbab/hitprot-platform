@@ -1,7 +1,6 @@
 using System;
 using System.Collections.Generic;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.Invoices;
 using Apya.Platform.Invoices.Dtos;
@@ -24,14 +23,12 @@ public class FinanceCrossCheck_Tests : PlatformEntityFrameworkCoreTestBase
     private readonly IInvoiceAppService _invoices;
     private readonly IExpenseAppService _expenses;
     private readonly IRepository<Project, Guid> _projectRepository;
-    private readonly IRepository<CashAccount, Guid> _accountRepository;
 
     public FinanceCrossCheck_Tests()
     {
         _invoices = GetRequiredService<IInvoiceAppService>();
         _expenses = GetRequiredService<IExpenseAppService>();
         _projectRepository = GetRequiredService<IRepository<Project, Guid>>();
-        _accountRepository = GetRequiredService<IRepository<CashAccount, Guid>>();
     }
 
     private async Task<Guid> ProjectAsync()
@@ -64,16 +61,12 @@ public class FinanceCrossCheck_Tests : PlatformEntityFrameworkCoreTestBase
 
     private async Task<Guid> ExpenseAsync(Guid? projectId, decimal amount, DateTime? date = null, Guid? lineId = null)
     {
-        var account = new CashAccount(Guid.NewGuid(), "Karşılık kasası", currency: "TRY");
-        await _accountRepository.InsertAsync(account, autoSave: true);
-
         return (await _expenses.CreateAsync(new CreateUpdateExpenseDto
         {
             Title = "Makine alımı",
             Amount = amount,
             Currency = "TRY",
             ExpenseDate = date ?? Day,
-            CashAccountId = account.Id,
             ProjectId = projectId,
             BudgetLineId = lineId
         })).Id;

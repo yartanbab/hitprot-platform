@@ -18,7 +18,7 @@ public interface IInvoiceAppService : IApplicationService
 
     /// <summary>Vade, not ve bütçe kalemi — ödeme alınmış faturada da değişir.</summary>
     Task<InvoiceDto> UpdateDetailsAsync(Guid id, UpdateInvoiceDetailsDto input);
-    Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null, DateTime? paymentDate = null);
+    Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, DateTime? paymentDate = null);
     Task<List<PaymentDto>> GetPaymentsAsync(Guid invoiceId);
     Task<ListResultDto<ProjectLookupDto>> GetProjectLookupAsync();
 
@@ -31,7 +31,7 @@ public interface IInvoiceAppService : IApplicationService
     /// <summary>Faturayı gerekçeyle iptal eder; ödemesi olan fatura iptal edilemez.</summary>
     Task<InvoiceDto> CancelAsync(Guid id, CancelInvoiceDto input);
 
-    /// <summary>Ödemeyi, kasa hareketi ve varsa eski cari kaydıyla birlikte geri alır.</summary>
+    /// <summary>Ödemeyi, varsa eski kasa hareketi ve cari kaydıyla birlikte geri alır.</summary>
     Task ReversePaymentAsync(Guid paymentId);
 }
 
@@ -42,5 +42,4 @@ public class PaymentDto : FullAuditedEntityDto<Guid>
     public DateTime PaymentDate { get; set; }
     public string PaymentMethod { get; set; } = null!;
     public string? ReferenceNumber { get; set; }
-    public Guid? CashAccountId { get; set; }
 }

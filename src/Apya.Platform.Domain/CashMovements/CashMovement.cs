@@ -8,8 +8,8 @@ namespace Apya.Platform.CashMovements;
 /// <summary>
 /// Kasa hareketi (APYA-134). Bir <c>CashAccount</c>'a giriş/çıkış kaydı.
 /// Güncel bakiye = CashAccount.OpeningBalance + Σ(In) − Σ(Out).
-/// Fatura ödemesi, gider, gelir ve kasalar arası transfer kendi hareketini otomatik yazar;
-/// elle girilen hareket <see cref="CashMovementSource.Manual"/> ile doğar.
+/// Faz 6a'dan (2026-12-04 kararı) beri yeni hareket YAZILMAZ; eski hareket yalnız doğduğu kayıt
+/// silinince ya da ödeme geri alınınca silinir. Tablo 6b'de düşer.
 /// </summary>
 public class CashMovement : FullAuditedAggregateRoot<Guid>, IMultiTenant
 {

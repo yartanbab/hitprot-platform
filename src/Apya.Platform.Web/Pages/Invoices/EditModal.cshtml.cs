@@ -17,7 +17,7 @@ namespace Apya.Platform.Web.Pages.Invoices;
 
 /// <summary>
 /// Fatura düzenleme. Taslak fatura baştan düzenlenir; ödeme alınmış faturada da tutar, kalemler ve
-/// KDV düzeltilir, yalnız cari ve yön kilitlidir (ödemenin kasa ve cari kayıtları onlara yazılmıştır).
+/// KDV düzeltilir, yalnız cari ve yön kilitlidir (ödemenin eski kasa ve cari kayıtları onlara yazılmıştır).
 /// </summary>
 [Authorize(PlatformPermissions.Invoices.Edit)]
 public class EditModalModel : AbpPageModel

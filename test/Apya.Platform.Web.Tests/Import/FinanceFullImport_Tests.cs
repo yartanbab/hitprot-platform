@@ -1,8 +1,6 @@
 using System;
 using System.Linq;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
-using Apya.Platform.CashMovements;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
 using Apya.Platform.Invoices;
@@ -17,26 +15,21 @@ using Xunit;
 
 namespace Apya.Platform.Import;
 
-/// <summary>Finans aktarımının ortak kurulumu: kiracı, EUR kasa ve proje.</summary>
+/// <summary>Finans aktarımının ortak kurulumu: kiracı ve proje.</summary>
 public abstract class FinanceFullImportTestBase : FullImportTestBase
 {
-    protected string AccountName => "Tam kasa " + Code;
-
     protected string ProjectCode => "FP-" + Code;
 
-    protected async Task<(Guid TenantId, Guid AccountId, Guid ProjectId)> SeedFinanceAsync()
+    protected async Task<(Guid TenantId, Guid ProjectId)> SeedFinanceAsync()
     {
         var tenantId = await SeedTenantAsync();
-        var accountId = Guid.NewGuid();
         var projectId = Guid.NewGuid();
         await InTenantAsync(tenantId, async () =>
         {
-            await GetRequiredService<IRepository<CashAccount, Guid>>().InsertAsync(
-                new CashAccount(accountId, AccountName, currency: "EUR", tenantId: tenantId), autoSave: true);
             await GetRequiredService<IRepository<Project, Guid>>().InsertAsync(
                 new Project(projectId, tenantId, null, "Finans projesi " + Code, ProjectCode, ""), autoSave: true);
         });
-        return (tenantId, accountId, projectId);
+        return (tenantId, projectId);
     }
 
     protected static void AddEntry(IXLWorksheet ws, string tenant, string title, double amount, string? currency = null,
@@ -57,7 +50,7 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
 {
     protected override string Url => "/Expenses/FullImportModal";
 
-    private async Task<Guid> SeedExpenseAsync(Guid tenantId, Guid accountId)
+    private async Task<Guid> SeedExpenseAsync(Guid tenantId)
     {
         Guid id = default;
         await InTenantAsync(tenantId, async () =>
@@ -66,17 +59,16 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
                 Title = "Mevcut gider " + Code,
                 Amount = 100.25m,
                 Currency = "EUR",
-                ExpenseDate = new DateTime(2026, 3, 5, 14, 30, 0),
-                CashAccountId = accountId
+                ExpenseDate = new DateTime(2026, 3, 5, 14, 30, 0)
             })).Id);
         return id;
     }
 
     [Fact]
-    public async Task Mevcut_satir_yazilmaz_yeni_satir_kiracida_kasasiz_acilir()
+    public async Task Mevcut_satir_yazilmaz_yeni_satir_kiracida_acilir()
     {
         var seed = await SeedFinanceAsync();
-        var existingId = await SeedExpenseAsync(seed.TenantId, seed.AccountId);
+        var existingId = await SeedExpenseAsync(seed.TenantId);
 
         var file = await ExportAsync();
         HasId(file, existingId).ShouldBeTrue();
@@ -95,13 +87,6 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
             created.Amount.ShouldBe(1250.75m);
             created.Currency.ShouldBe("TRY"); // boş para birimi
             created.ProjectId.ShouldBe(seed.ProjectId);
-
-            var movements = GetRequiredService<IRepository<CashMovement, Guid>>();
-            created.CashAccountId.ShouldBeNull();
-            (await movements.CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(0);
-
-            // Mevcut kaydın kasa hareketi tek kalır.
-            (await movements.CountAsync(m => m.ReferenceId == existingId)).ShouldBe(1);
         });
     }
 
@@ -109,7 +94,7 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
     public async Task Degisen_mevcut_satir_reddedilir_ve_kayit_degismez()
     {
         var seed = await SeedFinanceAsync();
-        var existingId = await SeedExpenseAsync(seed.TenantId, seed.AccountId);
+        var existingId = await SeedExpenseAsync(seed.TenantId);
         var file = await ExportAsync();
 
         var changed = Edit(file, ws => ws.Cell(RowOf(ws, existingId), ColumnOf(ws, "Tutar")).Value = 999);
@@ -121,7 +106,6 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
         await InTenantAsync(seed.TenantId, async () =>
         {
             (await GetRequiredService<IRepository<Expense, Guid>>().GetAsync(existingId)).Amount.ShouldBe(100.25m);
-            (await GetRequiredService<IRepository<CashMovement, Guid>>().SingleAsync(m => m.ReferenceId == existingId)).Amount.ShouldBe(100.25m);
         });
     }
 
@@ -155,12 +139,11 @@ public class ExpenseFullImport_Tests : FinanceFullImportTestBase
             Title = title,
             Amount = 77m,
             Currency = "EUR",
-            ExpenseDate = new DateTime(2026, 11, 10, 14, 30, 0),
-            CashAccountId = seed.AccountId
+            ExpenseDate = new DateTime(2026, 11, 10, 14, 30, 0)
         }));
         var file = await ExportAsync();
 
-        // Kayıttaki saat farkı da, dosyada artık olmayan kasa bağı da aynı kaydı ayrı kayıt yapmaz.
+        // Kayıttaki saat farkı aynı kaydı ayrı kayıt yapmaz.
         var sameDay = await PostAsync("Preview", Edit(file, ws => AddEntry(ws, TenantName, title, 77, "EUR")));
         sameDay.GetProperty("ok").GetBoolean().ShouldBeFalse();
         Describe(sameDay).ShouldContain("tekrar ediyor");
@@ -233,7 +216,7 @@ public class IncomeFullImport_Tests : FinanceFullImportTestBase
     }
 
     [Fact]
-    public async Task Yeni_gelir_kiracida_kasasiz_acilir_mevcut_satir_yazilmaz()
+    public async Task Yeni_gelir_kiracida_acilir_mevcut_satir_yazilmaz()
     {
         var seed = await SeedFinanceAsync();
         Guid existingId = default;
@@ -243,8 +226,7 @@ public class IncomeFullImport_Tests : FinanceFullImportTestBase
                 Title = "Mevcut gelir " + Code,
                 Amount = 80m,
                 Currency = "EUR",
-                IncomeDate = new DateTime(2026, 3, 5),
-                CashAccountId = seed.AccountId
+                IncomeDate = new DateTime(2026, 3, 5)
             })).Id);
 
         var file = await ExportAsync();
@@ -259,8 +241,6 @@ public class IncomeFullImport_Tests : FinanceFullImportTestBase
             (await incomes.CountAsync(e => e.TenantId == seed.TenantId)).ShouldBe(2);
             var created = await incomes.SingleAsync(e => e.Title == title);
             created.Currency.ShouldBe("TRY");
-            created.CashAccountId.ShouldBeNull();
-            (await GetRequiredService<IRepository<CashMovement, Guid>>().CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(0);
         });
     }
 }
@@ -328,7 +308,6 @@ public class InvoiceFullImport_Tests : FinanceFullImportTestBase
             dto.TotalAmount.ShouldBe(3961.20m);
             dto.PaidAmount.ShouldBe(0m);
 
-            (await GetRequiredService<IRepository<CashMovement, Guid>>().CountAsync(m => m.ReferenceId == created.Id)).ShouldBe(0);
         });
     }
 

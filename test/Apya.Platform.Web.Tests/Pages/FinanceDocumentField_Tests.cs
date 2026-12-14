@@ -5,7 +5,6 @@ using System.Net.Http;
 using System.Net.Http.Headers;
 using System.Text;
 using System.Threading.Tasks;
-using Apya.Platform.CashAccounts;
 using Apya.Platform.Documents;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
@@ -32,16 +31,6 @@ namespace Apya.Platform.Pages;
 public class FinanceDocumentField_Tests : PlatformWebTestBase
 {
     private const string FileField = "name=\"DocumentFiles\"";
-
-    private async Task<Guid> CashAccountAsync()
-    {
-        var id = Guid.NewGuid();
-        using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
-        await GetRequiredService<IRepository<CashAccount, Guid>>()
-            .InsertAsync(new CashAccount(id, "Belge kasası " + id.ToString("N")[..6]), autoSave: true);
-        await uow.CompleteAsync();
-        return id;
-    }
 
     private async Task<T> InNewUowAsync<T>(Func<Task<T>> read)
     {
@@ -92,14 +81,13 @@ public class FinanceDocumentField_Tests : PlatformWebTestBase
         return await Client.SendAsync(request);
     }
 
-    private static (string, string)[] ExpenseFields(string title, Guid cashAccountId) => new[]
+    private static (string, string)[] ExpenseFields(string title) => new[]
     {
         ("Expense.Title", title),
         ("Expense.Amount", "250"),
         ("Expense.ExpenseDate", "2026-11-11"),
         ("Expense.Currency", "TRY"),
         ("Expense.Category", nameof(ExpenseCategory.Other)),
-        ("Expense.CashAccountId", cashAccountId.ToString()),
     };
 
     [Fact]
@@ -116,12 +104,11 @@ public class FinanceDocumentField_Tests : PlatformWebTestBase
     [Fact]
     public async Task Dosyali_gider_kaydedilir_belge_baglanir_ve_duzenlemede_listelenir()
     {
-        var accountId = await CashAccountAsync();
         var title = "Belgeli gider " + Guid.NewGuid().ToString("N")[..6];
         var bytes = Encoding.UTF8.GetBytes("%PDF-1.4 fatura");
 
         var response = await PostAsync(
-            "/Expenses/CreateModal", ExpenseFields(title, accountId), ("Kırtasiye faturası.pdf", bytes));
+            "/Expenses/CreateModal", ExpenseFields(title), ("Kırtasiye faturası.pdf", bytes));
         response.IsSuccessStatusCode.ShouldBeTrue(response.StatusCode + " " + await response.Content.ReadAsStringAsync());
 
         var expense = await InNewUowAsync(async () =>
@@ -143,11 +130,10 @@ public class FinanceDocumentField_Tests : PlatformWebTestBase
     [Fact]
     public async Task Reddedilen_dosya_gideri_yarim_birakmaz()
     {
-        var accountId = await CashAccountAsync();
         var title = "Reddedilen gider " + Guid.NewGuid().ToString("N")[..6];
 
         var response = await PostAsync(
-            "/Expenses/CreateModal", ExpenseFields(title, accountId), ("kurulum.exe", new byte[] { 1, 2, 3 }));
+            "/Expenses/CreateModal", ExpenseFields(title), ("kurulum.exe", new byte[] { 1, 2, 3 }));
 
         response.IsSuccessStatusCode.ShouldBeFalse();
         // Jeton reddi de "başarısız" olurdu; ret sebebinin dosya olduğu koddan anlaşılır.
@@ -159,10 +145,9 @@ public class FinanceDocumentField_Tests : PlatformWebTestBase
     [Fact]
     public async Task Gelir_duzenlenirken_eklenen_dekont_gelire_baglanir()
     {
-        var accountId = await CashAccountAsync();
         var incomeId = Guid.NewGuid();
         await InNewUowAsync(async () => await GetRequiredService<IRepository<IncomeEntry, Guid>>().InsertAsync(
-            new IncomeEntry(incomeId, "Dekontlu gelir", 400m, new DateTime(2026, 11, 11), cashAccountId: accountId),
+            new IncomeEntry(incomeId, "Dekontlu gelir", 400m, new DateTime(2026, 11, 11)),
             autoSave: true));
 
         var response = await PostAsync("/Incomes/EditModal?id=" + incomeId, new[]
@@ -173,7 +158,6 @@ public class FinanceDocumentField_Tests : PlatformWebTestBase
             ("Income.IncomeDate", "2026-11-11"),
             ("Income.Currency", "TRY"),
             ("Income.Category", nameof(IncomeCategory.Other)),
-            ("Income.CashAccountId", accountId.ToString()),
         }, ("Dekont.pdf", Encoding.UTF8.GetBytes("%PDF-1.4 dekont")));
         response.StatusCode.ShouldBe(HttpStatusCode.NoContent, await response.Content.ReadAsStringAsync());
 
@@ -183,8 +167,7 @@ public class FinanceDocumentField_Tests : PlatformWebTestBase
 
     private async Task<Guid> CaptureExpenseAsync(Guid? creatorId)
     {
-        var accountId = await CashAccountAsync();
-        var expense = new Expense(Guid.NewGuid(), "Saha masrafı", 80m, accountId, new DateTime(2026, 11, 11));
+        var expense = new Expense(Guid.NewGuid(), "Saha masrafı", 80m, null, new DateTime(2026, 11, 11));
         if (creatorId.HasValue)
         {
             // Başka kullanıcının gideri: denetim CreatorId'yi doluysa ezmez.

@@ -103,7 +103,7 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
     }
 
     // SEC-01: Sınıf seviyesi Invoices.Default yalnız GÖRÜNTÜLEME yetkisidir. Fatura açmak ve
-    // ödeme kaydetmek (kasa hareketi yazar) mutasyondur; diğer tüm finans
+    // ödeme kaydetmek mutasyondur; diğer tüm finans
     // servisleri gibi alt izin ister. UI zaten bu izinlere göre gizleniyordu (Invoices/Index.cshtml:15,
     // Finance/_PanelInvoices.cshtml:24, Invoices/index.js:124) — sunucu şimdi o sözleşmeyle hizalandı.
     [Authorize(PlatformPermissions.Invoices.Create)]
@@ -209,9 +209,9 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
         => LazyServiceProvider.LazyGetRequiredService<IRepository<Apya.Platform.ProjectBudgets.ProjectBudgetLine, Guid>>();
 
     [Authorize(PlatformPermissions.Invoices.Edit)]
-    public async Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, Guid? cashAccountId = null, DateTime? paymentDate = null)
+    public async Task AddPaymentAsync(Guid invoiceId, decimal amount, string method, string reference, DateTime? paymentDate = null)
     {
-        await _invoiceManager.RecordPaymentAsync(invoiceId, amount, method, reference, cashAccountId, paymentDate);
+        await _invoiceManager.RecordPaymentAsync(invoiceId, amount, method, reference, paymentDate);
     }
 
     // İptal faturayı kalıcı olarak salt okunur yapar: silme izniyle aynı ağırlıkta sayılır.
@@ -254,7 +254,6 @@ public class InvoiceAppService : ApplicationService, IInvoiceAppService
             PaymentDate = x.PaymentDate,
             PaymentMethod = x.PaymentMethod,
             ReferenceNumber = x.ReferenceNumber,
-            CashAccountId = x.CashAccountId,
             CreationTime = x.CreationTime
         }).ToList();
     }

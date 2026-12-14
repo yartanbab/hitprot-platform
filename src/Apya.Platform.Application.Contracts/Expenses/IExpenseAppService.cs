@@ -13,7 +13,7 @@ public interface IExpenseAppService :
 {
     /// <summary>
     /// Kaydın kapsamını taşır: görev / yalnız proje / bağımsız (Genel gider).
-    /// Tam-DTO UpdateAsync yerine granüler uç — taşıma tutar/kasa alanlarına
+    /// Tam-DTO UpdateAsync yerine granüler uç — taşıma tutar alanlarına
     /// dokunmaz. Yetki: Expenses.Edit + Tasks.Edit BİRLİKTE (taşıma bütçe
     /// toplamlarını değiştirir); değişim audit'e otomatik düşer.
     /// </summary>
@@ -31,10 +31,4 @@ public interface IExpenseAppService :
     /// ve fatura görme izni olmayan kullanıcıda uyarı çıkmaz.
     /// </summary>
     Task<Apya.Platform.Invoices.Dtos.FinanceCrossCheckDto> GetInvoiceCrossCheckAsync(Guid id);
-
-    /// <summary>
-    /// Gider formunun kasa seçicisi: etkin kasalar, ada göre. Gider izniyle gelir —
-    /// gider giren kişiden ayrıca kasa yönetme izni (CashAccounts.Default) istenmez.
-    /// </summary>
-    Task<Volo.Abp.Application.Dtos.ListResultDto<Apya.Platform.CashAccounts.CashAccountLookupDto>> GetCashAccountLookupAsync();
 }

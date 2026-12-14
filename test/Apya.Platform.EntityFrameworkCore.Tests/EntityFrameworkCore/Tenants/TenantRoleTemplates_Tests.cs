@@ -145,7 +145,7 @@ public class TenantRoleTemplates_Tests : PlatformEntityFrameworkCoreTestBase
 
         grants.ShouldContain(PlatformPermissions.Expenses.Create);
         grants.ShouldContain(PlatformPermissions.Invoices.Create);
-        grants.ShouldContain(PlatformPermissions.CashAccounts.Edit);
+        grants.ShouldContain(PlatformPermissions.ExchangeRates.Edit);
         grants.ShouldContain(PlatformPermissions.Projects.ViewBudget);
         grants.ShouldContain(PlatformPermissions.Projects.ManageBudget);
 
@@ -173,7 +173,7 @@ public class TenantRoleTemplates_Tests : PlatformEntityFrameworkCoreTestBase
         grants.ShouldContain(PlatformPermissions.Expenses.Default);
 
         grants.ShouldNotContain(PlatformPermissions.Expenses.Create);
-        grants.ShouldNotContain(PlatformPermissions.CashAccounts.Default);
+        grants.ShouldNotContain(PlatformPermissions.ExchangeRates.Default);
         // Host'a özel izin kiracı rolüne yazılmaz.
         grants.ShouldNotContain(PlatformPermissions.Grants.Edit);
         grants.ShouldNotContain(PlatformPermissions.DataTransfer.ManageAccess);

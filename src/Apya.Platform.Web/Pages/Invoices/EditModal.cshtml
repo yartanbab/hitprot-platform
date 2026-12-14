@@ -9,7 +9,7 @@
     string Inv(decimal v) => v.ToString(CultureInfo.InvariantCulture);
 }
 @* Yeni Fatura penceresinin (CreateModal) düz form deseni. Ödeme alınmış faturada yalnız cari ve yön
-   kilitlidir: ödemenin kasa ve cari kayıtları onlara yazılmıştır, sunucu ikisini faturadan alır. *@
+   kilitlidir: ödemenin eski kasa ve cari kayıtları onlara yazılmıştır, sunucu ikisini faturadan alır. *@
 <form method="post" action="@Url.Page("/Invoices/EditModal")" id="InvoiceEditForm" enctype="multipart/form-data">
     <input type="hidden" asp-for="Id" />
     <input type="hidden" asp-for="InvoiceInfo.ProjectId" />

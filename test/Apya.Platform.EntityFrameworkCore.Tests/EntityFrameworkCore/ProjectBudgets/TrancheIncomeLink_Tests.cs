@@ -202,7 +202,7 @@ public class TrancheIncomeLink_Tests : PlatformEntityFrameworkCoreTestBase
 
     /// <summary>
     /// 🔴 Bağlı gelir silinemez — ve reddedilen silme HİÇBİR ŞEYİ silmemiş olmalı. Doğrulama
-    /// kasa hareketinin silinmesinden sonra gelseydi kasa bakiyesi sessizce bozulurdu.
+    /// kasa hareketinin silinmesinden sonra gelseydi eski hareket sessizce kaybolurdu.
     /// </summary>
     [Fact]
     public async Task Tahsilata_bagli_gelir_silinemez_ve_kasa_hareketi_yerinde_kalir()
@@ -216,8 +216,12 @@ public class TrancheIncomeLink_Tests : PlatformEntityFrameworkCoreTestBase
         var income = await _incomeAppService.CreateAsync(new CreateUpdateIncomeEntryDto
         {
             Title = "Hibe taksiti", Amount = 400_000m, Currency = "TRY",
-            IncomeDate = new DateTime(2026, 9, 1), ProjectId = projectId, CashAccountId = cash.Id,
+            IncomeDate = new DateTime(2026, 9, 1), ProjectId = projectId,
         });
+        // Faz 6a öncesinden kalan kasa hareketi: yenisi yazılmaz, eskisi silmede temizlenir.
+        await _cashMovementRepository.InsertAsync(new CashMovement(
+            Guid.NewGuid(), cash.Id, CashMovementDirection.In, 400_000m, new DateTime(2026, 9, 1),
+            source: CashMovementSource.Income, referenceId: income.Id), autoSave: true);
         await _budgetAppService.RegisterCollectionAsync(trancheId, Collect(income.Id));
 
         var ex = await Should.ThrowAsync<BusinessException>(() => _incomeAppService.DeleteAsync(income.Id));

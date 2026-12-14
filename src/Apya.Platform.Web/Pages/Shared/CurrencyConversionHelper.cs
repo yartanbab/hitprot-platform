@@ -8,9 +8,9 @@ using Volo.Abp.Application.Dtos;
 namespace Apya.Platform.Web.Pages.Shared;
 
 /// <summary>
-/// Gösterim amaçlı ₺-karşılığı toplamlar için (Finans Hub, Kasa &amp; Banka).
-/// Gerçek finansal işlemler (transfer, tahsilat) kendi kur çözümlemesini
-/// yapar (bkz. CashTransferManager, InvoiceManager) — burası salt-okunur
+/// Gösterim amaçlı ₺-karşılığı toplamlar için (Finans Hub).
+/// Gerçek finansal işlemler (gider, gelir) kendi kur çözümlemesini
+/// yapar (bkz. FxLedgerStamper) — burası salt-okunur
 /// dashboard toplamları içindir, kur bulunamazsa sessizce o hesabı ₺
 /// toplamına katmaz (hata fırlatmaz).
 /// </summary>
