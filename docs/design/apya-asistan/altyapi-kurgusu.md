@@ -213,6 +213,16 @@ Faz 4'ün ilk parçası: 24 soruya 78 soru eklendi (toplam 102). Şema yok, dı�
 - **Selamlaşma ve terimler** katalogdan önce bakılan kalıplardır (`AssistantPhrases`, `AssistantGlossary`, 30 terim); kavram sözlüğüne girmez, çünkü orada her yeni kavram bütün soruların puanını oynatır.
 - "Nasıl" sorusunda yetkisi olmayana da artık "olabilir" yerine eksik yetkinin ya da paketin adı yazılır.
 
+### Kayıt hakkında soru (14 Aralık 2026, APL-1272)
+
+"Kapadokya projesi ne durumda", "GRV-12 kimde", "fatura ödendi mi", ardından "peki bütçesi". Şema yok, dış yapay zekâ yok.
+
+- **Çözümleme** (`AssistantRecordQuestion`): sorulan yan (durum, görevler, bütçe, ödeme, tarih, sorumlu), kayıt türü ve ad ayrılır. Tanınmayan her kelime ada sayılır ve hepsi kaydın adında geçmek zorundadır; bu yüzden "Kapadokya projesine görev nasıl eklerim" hazır cevaba kalır.
+- **Bilgi** (`AssistantRecords`): yeni hesap yok, kaydın kendi ekranını besleyen servis okunur. İzin, kurum ve gizli görev kuralı o servisindir; proje bütçesi ayrıca bütçe yetkisi ister. Silinmiş ve görülemeyen kayda aynı cevap verilir.
+- **Takip:** kayıt, bağlamda kimliğiyle taşınır. Ad yazılmadan sorulan "bütçesi", "ne zaman bitiyor" son konuşulan kaydı, yoksa açık olan proje ya da görev sayfasını sorar; "bu proje" önce sayfaya bakar. Araya hazır bir soru girerse takip biter.
+- **Birden çok kayıt** bulunursa hangisi olduğu sorulur; adı tam yazılan kayıt öne geçer.
+- **Sınır:** kayıt adında yazım hatası düzeltilmez; "goreme" yazan "Göreme"yi bulamaz.
+
 ## 9. Verdiğim kararlar
 
 "Gerisini sen kurgula" dediğin için aşağıdakileri seçtim. İtirazın varsa değişir.

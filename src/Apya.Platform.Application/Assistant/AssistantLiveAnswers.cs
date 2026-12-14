@@ -182,7 +182,7 @@ public class AssistantLiveAnswers : ITransientDependency
     };
 
     /// <summary>Başvurularım satırındaki durum cümlesi (Pages/Grants/MyApplications.js ile aynı öncelik).</summary>
-    private string StatusOf(GrantMyApplicationRowDto row)
+    internal string StatusOf(GrantMyApplicationRowDto row)
     {
         if (row.AppealPending) { return _l["Grants:Mine:Action:AppealPending"]; }
         return row.IsRejected
@@ -190,7 +190,7 @@ public class AssistantLiveAnswers : ITransientDependency
             : _l["Grants:Mine:Action:" + row.NextAction, row.NextActionValue];
     }
 
-    private string TaskLine(TaskDto task) => DeadlineLine(task.Title, task.DueDate);
+    internal string TaskLine(TaskDto task) => DeadlineLine(task.Title, task.DueDate);
 
     private string DeadlineLine(string name, DateTime? date) => date == null
         ? name

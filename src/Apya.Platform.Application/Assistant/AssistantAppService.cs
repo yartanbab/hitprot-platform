@@ -31,7 +31,6 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
     /// <summary>"Hangisini yapamıyorsunuz?" adayının anahtarı: tıklanınca yapılışı değil nedeni anlatılır.</summary>
     private const string WhyKeyPrefix = "Why:";
 
-
     /// <summary>Takip bağlamında son cevabın sorusu: ardından gelen "yapamıyorum" onu sorar.</summary>
     private const char ContextQuestionMark = '=';
 
@@ -44,15 +43,17 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
     private readonly IAuditingManager _auditingManager;
     private readonly AssistantLiveAnswers _liveAnswers;
     private readonly AssistantDiagnosis _diagnosis;
+    private readonly AssistantRecords _records;
 
     public AssistantAppService(
         IRecordSearchAppService recordSearch, IAuditingManager auditingManager, AssistantLiveAnswers liveAnswers,
-        AssistantDiagnosis diagnosis)
+        AssistantDiagnosis diagnosis, AssistantRecords records)
     {
         _recordSearch = recordSearch;
         _auditingManager = auditingManager;
         _liveAnswers = liveAnswers;
         _diagnosis = diagnosis;
+        _records = records;
     }
 
     public async Task<AssistantReplyDto> GetStartAsync(string? page)
@@ -77,6 +78,8 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
             return await WhyAsync(blocked);
         }
 
+        if (AssistantRecordRef.OfKey(key) is { } asked) { return await RecordAsync(asked.Record, asked.Aspect); }
+
         var question = AssistantCatalog.Find(key);
         return question == null
             ? await UnknownAsync(new List<RecordSearchResultDto>())
@@ -91,6 +94,8 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         var term = AssistantPhrases.FindTerm(text);
         if (term is { Asked: true }) { return await TermAsync(term.Value.Term); }
 
+        if (await RecordAsync(text, input) is { } record) { return record; }
+
         var match = Matcher.Match(text, InheritedTopics(input));
         if (match.IsBlocked) { return await WhyAsync(match, input.Context); }
         if (term != null && match.Kind != AssistantMatchKind.Answer) { return await TermAsync(term.Value.Term); }
@@ -99,6 +104,84 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
         reply.Context ??= ToContext(match.Topics);
         return reply;
     }
+
+    /// <summary>"Kapadokya projesi ne durumda", ardından "bütçesi"; soru bir kaydı anlatmıyorsa null.</summary>
+    private async Task<AssistantReplyDto?> RecordAsync(string text, AskAssistantInput input)
+    {
+        if (AssistantRecordQuestion.Parse(text) is not { } question) { return null; }
+
+        var aspect = question.Aspect ?? AssistantAspect.Status;
+        if (question.IsFollowUp)
+        {
+            var page = AssistantRecordRef.OfPage(input.Page);
+            var talked = AssistantRecordRef.OfContext(input.Context);
+            if ((question.PointsAtPage ? page ?? talked : talked ?? page) is not { } record) { return null; }
+            if (question.Kind == null || question.Kind == record.Kind) { return await RecordAsync(record, aspect); }
+
+            // Projeden sonra "görevi ne durumda" projenin görevlerini sorar; başka tür ("faturası") bu kaydı sormaz.
+            return record.Kind == AssistantRecordRef.Project && question.Kind == AssistantRecordRef.Task
+                ? await RecordAsync(record, AssistantAspect.Tasks)
+                : null;
+        }
+
+        var hits = await _records.FindAsync(question);
+        if (hits.Count <= 1) { return hits.Count == 0 ? null : await RecordAsync(hits[0].Record, aspect); }
+
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Candidates,
+            Message = L["Assistant:R:Which"],
+            Options = hits.Take(MaxRecords).Select(h => new AssistantOptionDto
+            {
+                Key = h.Record.ToKey(aspect),
+                Title = string.IsNullOrWhiteSpace(h.Subtitle) ? h.Title : h.Title + " · " + h.Subtitle
+            }).ToList()
+        };
+    }
+
+    private async Task<AssistantReplyDto> RecordAsync(AssistantRecordRef record, AssistantAspect aspect)
+    {
+        // Konu da taşınır: "peki nasıl silerim" aynı türün hazır sorusudur.
+        var context = TopicOf(record) + "," + record.ToContext();
+        if (await _diagnosis.PermissionAsync(AssistantRecords.PermissionOf(record.Kind, aspect)) is { } cause)
+        {
+            return new AssistantReplyDto
+            {
+                Outcome = AssistantOutcome.Forbidden, Message = string.Join(' ', cause.Lines), Action = cause.Action, Context = context
+            };
+        }
+
+        if (await _records.ReadAsync(record, aspect) is not { } facts)
+        {
+            return new AssistantReplyDto { Outcome = AssistantOutcome.Forbidden, Message = L["Assistant:R:NotFound"] };
+        }
+
+        var options = new List<AssistantOptionDto>();
+        foreach (var other in AssistantRecords.AspectsOf(record.Kind).Where(a => a != aspect))
+        {
+            if (!await CanUseAsync(AssistantRecords.PermissionOf(record.Kind, other))) { continue; }
+            options.Add(new AssistantOptionDto { Key = record.ToKey(other), Title = L[$"Assistant:R:Ask:{record.Kind}:{other}"] });
+        }
+
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Answer,
+            Message = facts.Title,
+            Steps = facts.Lines,
+            IsLive = true,
+            Action = new AssistantActionDto { Label = L["Assistant:R:Open"], Url = facts.Url },
+            Options = options,
+            Context = context
+        };
+    }
+
+    private static AssistantConcept TopicOf(AssistantRecordRef record) => record.Kind switch
+    {
+        AssistantRecordRef.Project => AssistantConcept.Project,
+        AssistantRecordRef.Task => AssistantConcept.Task,
+        AssistantRecordRef.Invoice => AssistantConcept.Invoice,
+        _ => AssistantConcept.Application
+    };
 
     private async Task<AssistantReplyDto> SmallTalkAsync(AssistantSmallTalk kind) => new()
     {
