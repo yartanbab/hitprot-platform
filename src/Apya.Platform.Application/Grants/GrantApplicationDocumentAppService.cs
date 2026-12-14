@@ -96,7 +96,8 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var document = await GetDocumentAsync(input.DocumentId);
-        var application = await GetEditableApplicationAsync(document.GrantApplicationId);
+        var application = await GetApplicationAsync(document.GrantApplicationId);
+        document.EnsureNotLocked(application.SubmittedAt);
 
         document.RegisterUpload(Clock.Now);
         await _docRepo.UpdateAsync(document, autoSave: true);
@@ -126,7 +127,8 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var document = await GetDocumentAsync(input.DocumentId);
-        var application = await GetEditableApplicationAsync(document.GrantApplicationId);
+        var application = await GetApplicationAsync(document.GrantApplicationId);
+        document.EnsureNotLocked(application.SubmittedAt);
         EnsureCanReview();
 
         document.Approve(input.Note, Clock.Now);
@@ -147,7 +149,8 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var document = await GetDocumentAsync(input.DocumentId);
-        var application = await GetEditableApplicationAsync(document.GrantApplicationId);
+        var application = await GetApplicationAsync(document.GrantApplicationId);
+        document.EnsureNotLocked(application.SubmittedAt);
         EnsureCanReview();
 
         document.RequestRevision(input.Note, Clock.Now);
@@ -176,7 +179,8 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
     public async Task<GrantDocumentConsoleDto> AddAsync(AddGrantDocumentInput input)
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
-        var application = await GetEditableApplicationAsync(input.ApplicationId);
+        // K23 · Gönderilmiş başvuruya da eklenir: kurum değerlendirmede ek belge isteyebilir.
+        var application = await GetApplicationAsync(input.ApplicationId);
         var existing = await ReadDocumentsAsync(application.Id);
 
         await _docRepo.InsertAsync(new GrantApplicationDocument(
@@ -267,7 +271,9 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
     {
         var application = await GetApplicationAsync(applicationId);
         var (_, grant) = await GetCatalogAsync(application);
+        // Paket kuruma giden başvurudur; gönderimden sonra eklenen ek evrak ona girmez.
         var documents = (await ReadDocumentsAsync(application.Id))
+            .Where(d => !d.IsAddedAfterSubmission(application.SubmittedAt))
             .OrderBy(d => d.Order).ToList();
         var versions = await GetVersionsAsync(documents);
 
@@ -365,16 +371,6 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
 
         return await _appRepo.FirstOrDefaultAsync(a => a.Id == id)
                ?? throw new EntityNotFoundException(typeof(GrantApplication), id);
-    }
-
-    private async Task<GrantApplication> GetEditableApplicationAsync(Guid id)
-    {
-        var application = await GetApplicationAsync(id);
-        if (application.SubmittedAt.HasValue)
-        {
-            throw new BusinessException(PlatformDomainErrorCodes.GrantApplicationLocked);
-        }
-        return application;
     }
 
     private async Task<GrantApplicationDocument> GetDocumentAsync(Guid id)
@@ -478,6 +474,11 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
             PackageCreatedAt = application.PackageCreatedAt
         };
 
+        // Kilitli evrak kimsede beklemez: yüklenemeyen evrakı "sizden bekleniyor" saymak yanıltırdı.
+        var open = documents
+            .Where(d => !application.SubmittedAt.HasValue || d.IsAddedAfterSubmission(application.SubmittedAt))
+            .ToHashSet();
+
         foreach (var document in documents)
         {
             var mine = versions.Where(v => v.DocumentId == document.Id)
@@ -496,7 +497,8 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
                 ReviewNote = document.ReviewNote,
                 LatestVersionNo = document.LatestVersionNo,
                 Order = document.Order,
-                IsOnViewer = IsWaitingOn(document, ViewerRole),
+                AddedAfterSubmission = document.IsAddedAfterSubmission(application.SubmittedAt),
+                IsOnViewer = open.Contains(document) && IsWaitingOn(document, ViewerRole),
                 LatestVersion = mine.Count == 0 ? null : ToDto(mine[0], document),
                 Versions = mine.Select(v => ToDto(v, document)).ToList()
             });
@@ -504,8 +506,8 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
 
         dto.TotalCount = documents.Count;
         dto.ApprovedCount = documents.Count(d => d.Status == GrantDocumentStatus.Onaylandi);
-        dto.WaitingOnViewerCount = documents.Count(d => IsWaitingOn(d, ViewerRole));
-        dto.WaitingOnOtherCount = documents.Count(d =>
+        dto.WaitingOnViewerCount = open.Count(d => IsWaitingOn(d, ViewerRole));
+        dto.WaitingOnOtherCount = open.Count(d =>
             d.Status != GrantDocumentStatus.Onaylandi && !IsWaitingOn(d, ViewerRole));
 
         dto.MandatoryCount = documents.Count(d => d.Obligation == GrantDocumentObligation.Zorunlu);

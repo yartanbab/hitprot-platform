@@ -64,8 +64,8 @@ $(function () {
             : d.status === 1 ? 'fa-clock text-warning'
             : 'fa-circle-dot text-muted';
 
-        // Yazma kapalı: başvuru gönderilmiş ya da görüntüleyenin yazma izni yok.
-        var locked = !!model.isReadOnly || model.canWrite === false;
+        // Yazma kapalı: başvuru gönderilmiş (sonradan eklenen ek evrak hariç) ya da görüntüleyenin yazma izni yok.
+        var locked = (!!model.isReadOnly && !d.addedAfterSubmission) || model.canWrite === false;
         var actions = '';
         if (!locked) {
             actions += '<button type="button" class="btn btn-sm btn-outline-secondary apya-doc-upload" ' +
@@ -113,9 +113,24 @@ $(function () {
         return filter === 'mine' ? all.filter(function (d) { return d.isOnViewer; }) : all;
     }
 
+    // Gönderilmiş başvuruda iki küme: önce yüklenebilen ek evrak, sonra kilitli başvuru evrakı.
+    function groupHtml(key, icon, rows) {
+        if (!rows.length) { return ''; }
+        return '<div class="apya-doc-group"><span class="fw-semibold"><i class="fa ' + icon + ' me-1"></i>' +
+            esc(l('Grants:Documents:Group:' + key)) + '</span>' +
+            '<span class="apya-doc-hint">' + esc(l('Grants:Documents:Group:' + key + 'Hint')) + '</span></div>' +
+            rows.map(documentRow).join('');
+    }
+
+    function rowsHtml(rows) {
+        if (!model.isReadOnly) { return rows.map(documentRow).join(''); }
+        return groupHtml('Additional', 'fa-folder-plus', rows.filter(function (d) { return d.addedAfterSubmission; })) +
+            groupHtml('Submitted', 'fa-lock', rows.filter(function (d) { return !d.addedAfterSubmission; }));
+    }
+
     function paintRows() {
         var rows = visibleDocuments();
-        $('#DocumentRows').removeClass('apya-skel-rows').html(rows.map(documentRow).join(''));
+        $('#DocumentRows').removeClass('apya-skel-rows').html(rowsHtml(rows));
         $('#DocumentEmpty').toggleClass('d-none', rows.length > 0);
     }
 
@@ -284,7 +299,9 @@ $(function () {
             ? l('Grants:Documents:LastActivity', date(model.lastActivityAt)) : '');
         var writeLocked = !!model.isReadOnly || model.canWrite === false;
         $('#RemindBtn').toggleClass('d-none', writeLocked);
-        $('#AddDocBtn').toggleClass('d-none', writeLocked);
+        // Gönderimden sonra da açık: kurum ek belge isteyebilir.
+        $('#AddDocBtn').toggleClass('d-none', model.canWrite === false);
+        $('#AddDocText').text(l(model.isReadOnly ? 'Grants:Documents:AddAdditional' : 'Grants:Documents:Add'));
     }
 
     // İlk yükleme düşerse satır içi kart + Tekrar dene, ABP penceresi açılmaz (Faz 4 kararı 2).

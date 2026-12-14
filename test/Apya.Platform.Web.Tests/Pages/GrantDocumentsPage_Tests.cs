@@ -352,8 +352,61 @@ public class GrantDocumentsPage_Tests : PlatformWebTestBase
         var wizard = GetRequiredService<IGrantApplicationWizardAppService>();
         await wizard.SubmitAsync(id);
 
-        await Should.ThrowAsync<BusinessException>(async () => await UploadAsync(document.Id));
-        await Should.ThrowAsync<BusinessException>(async () =>
-            await _documents.AddAsync(new AddGrantDocumentInput { ApplicationId = id, Name = "Geç kalan evrak" }));
+        var error = await Should.ThrowAsync<BusinessException>(async () => await UploadAsync(document.Id));
+        error.Code.ShouldBe(PlatformDomainErrorCodes.GrantApplicationLocked);
+    }
+
+    /// <summary>
+    /// K23 · Kurumun değerlendirmede istediği ek belge: eklenir, yüklenir, incelenir. Başvurunun
+    /// kendi evrakı kilitli kalır ve gönderim paketi değişmez.
+    /// </summary>
+    [Fact]
+    public async Task Gonderimden_Sonra_Eklenen_Evrak_Yuklenir_Ve_Onaylanir_Pakete_Girmez()
+    {
+        var id = await CreateApplicationAsync();
+        var original = (await _documents.GetAsync(id)).Documents.First();
+        await UploadAsync(original.Id);
+        await _documents.ApproveAsync(new ReviewGrantDocumentInput { DocumentId = original.Id });
+        var early = (await _documents.AddAsync(new AddGrantDocumentInput { ApplicationId = id, Name = "Önceden eklenen" }))
+            .Documents.Single(d => d.Name == "Önceden eklenen");
+        early.AddedAfterSubmission.ShouldBeFalse();
+        await GetRequiredService<IGrantApplicationWizardAppService>().SubmitAsync(id);
+
+        var added = (await _documents.AddAsync(new AddGrantDocumentInput { ApplicationId = id, Name = "Kurumun istediği ek belge" }))
+            .Documents.Single(d => d.Name == "Kurumun istediği ek belge");
+        added.AddedAfterSubmission.ShouldBeTrue();
+        await UploadAsync(added.Id, "ek-belge.pdf");
+        await _documents.RequestRevisionAsync(new RequestGrantDocumentRevisionInput { DocumentId = added.Id, Note = "İmza eksik." });
+        await UploadAsync(added.Id, "ek-belge-v2.pdf");
+
+        // Kilitli evrak kimseden beklenmez; tek bekleyen, danışmanın inceleyeceği ek belgedir.
+        var console = await _documents.GetAsync(id);
+        console.IsReadOnly.ShouldBeTrue();
+        console.WaitingOnViewerCount.ShouldBe(1);
+        console.WaitingOnOtherCount.ShouldBe(0);
+        console.Documents.Where(d => d.IsOnViewer).ShouldHaveSingleItem().Id.ShouldBe(added.Id);
+        console.Documents.Where(d => d.AddedAfterSubmission).ShouldHaveSingleItem().Id.ShouldBe(added.Id);
+
+        var after = await _documents.ApproveAsync(new ReviewGrantDocumentInput { DocumentId = added.Id });
+        after.Documents.Single(d => d.Id == added.Id).Status.ShouldBe(GrantDocumentStatus.Onaylandi);
+
+        (await Should.ThrowAsync<BusinessException>(async () => await UploadAsync(early.Id)))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantApplicationLocked);
+        (await Should.ThrowAsync<BusinessException>(async () => await _documents.RequestRevisionAsync(
+                new RequestGrantDocumentRevisionInput { DocumentId = original.Id, Note = "Geç istek" })))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantApplicationLocked);
+        (await _documents.GetPackageContentAsync(id)).Entries
+            .ShouldHaveSingleItem("başvuru paketi gönderildiği hâliyle kalır");
+    }
+
+    /// <summary>Küme başlıkları ve ekleme düğmesi gönderim durumuna göre çizilir.</summary>
+    [Fact]
+    public async Task Betik_Ek_Evraki_Ayri_Kumede_Cizer()
+    {
+        var script = await GetResponseAsStringAsync("/Pages/Grants/Documents.js");
+
+        script.ShouldContain("if (!model.isReadOnly) { return rows.map(documentRow).join(''); }");
+        script.ShouldContain("groupHtml('Additional'");
+        script.ShouldContain("groupHtml('Submitted'");
     }
 }
