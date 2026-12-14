@@ -45,6 +45,23 @@ public static class ReleaseNoteCatalog
                 "yazar, düğmesi ilgili ekranı açar. Yalnız görme yetkiniz olan kayıtlar sayılır."),
 
             new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Asistandan sıralı liste isteyin",
+                "\"En uygun 3 hibe\", \"en acil işim hangisi\", \"bütçesi en yüksek proje\" ya da \"son 5 fatura\" yazdığınızda asistan " +
+                "kayıtları sıralayıp gösterir; satıra tıklayınca o kaydın kendisi açılır. Ardından \"başka var mı\", \"hangisi en " +
+                "kolay\" ya da \"ikincisinin bütçesi\" diye sormaya devam edebilirsiniz."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Asistana bir kaydı adıyla sorun",
+                "Proje, görev, fatura ya da başvurunun adını veya numarasını yazmanız yeterli: \"Kapadokya projesi ne durumda\", " +
+                "\"GRV-12 kimde\", \"fatura ödendi mi\" gibi. Ardından \"peki bütçesi\" yazarsanız asistan aynı kayıttan devam eder. " +
+                "Yalnız görme yetkiniz olan kayıtlar hakkında bilgi verir."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Bir işi neden yapamadığınızı asistan açıklar",
+                "\"Neden proje açamıyorum\" ya da \"görevi silemiyorum\" yazdığınızda asistan yetkinize ve paketinize bakar, varsa engeli " +
+                "ve kime başvuracağınızı söyler. \"Eş finansman ne demek\", \"TRL nedir\" gibi terimleri de kısaca açıklar."),
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
                 "Görev listesinde No kolonu ve ayarlanabilir kolonlar",
                 "Görevler ekranında ve proje detayındaki görev listesinde ilk kolon görev numarasıdır (GRV-17 gibi); başlığına " +
                 "tıklayınca numaraya göre sıralanır. Kolon başlığının sağ kenarını sürükleyerek genişliği değiştirirsiniz, çift " +
