@@ -1,0 +1,85 @@
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model GrantProgramProfileDto
+@* Program künyesi · Evrak ve bütçe. *@
+@{
+    string Signatures(GrantDocumentRequirementDto document)
+    {
+        var names = new List<string>();
+        if (document.RequiresESignature) { names.Add(L["Grants:Parameters:Documents:ESignature"].Value); }
+        if (document.RequiresWetSignature) { names.Add(L["Grants:Parameters:Documents:WetSignature"].Value); }
+        if (document.RequiresStamp) { names.Add(L["Grants:Parameters:Documents:Stamp"].Value); }
+        return names.Count == 0 ? "—" : string.Join(", ", names);
+    }
+}
+<div class="apya-gp-stack">
+    <section class="card mb-0">
+        <div class="card-body">
+            <h2 class="apya-overline mb-2">@L["Grants:Program:Docs:Title"]</h2>
+            @if (Model.Documents.Count == 0)
+            {
+                <div class="apya-src-empty">@L["Grants:Program:Docs:Empty"]</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 apya-gp-table">
+                        <thead>
+                            <tr>
+                                <th scope="Column">@L["Grants:Program:Docs:Col:Name"]</th>
+                                <th scope="Column">@L["Grants:Program:Docs:Col:Obligation"]</th>
+                                <th scope="Column">@L["Grants:Program:Docs:Col:Uploader"]</th>
+                                <th scope="Column">@L["Grants:Program:Docs:Col:Signature"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var document in Model.Documents)
+                            {
+                                <tr>
+                                    <td>@document.Name</td>
+                                    <td>@L["Grants:Obligation:" + document.Obligation]</td>
+                                    <td>@L["Grants:Party:" + document.UploaderParty]</td>
+                                    <td>@Signatures(document)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+
+    <section class="card mb-0">
+        <div class="card-body">
+            <h2 class="apya-overline mb-2">@L["Grants:Program:CostItems:Title"]</h2>
+            @if (Model.CostItems.Count == 0)
+            {
+                <div class="apya-src-empty">@L["Grants:Program:CostItems:Empty"]</div>
+            }
+            else
+            {
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 apya-gp-table">
+                        <thead>
+                            <tr>
+                                <th scope="Column">@L["Grants:Program:CostItems:Col:Kind"]</th>
+                                <th scope="Column" class="text-end">@L["Grants:Program:CostItems:Col:Limit"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var item in Model.CostItems)
+                            {
+                                <tr>
+                                    <td>@L["Grants:CostItem:" + item.Kind]</td>
+                                    <td class="text-end apya-numeric">@(item.LimitPercent.HasValue ? "%" + item.LimitPercent : L["Grants:Program:CostItems:NoLimit"].Value)</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            }
+        </div>
+    </section>
+</div>

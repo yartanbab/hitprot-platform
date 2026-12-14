@@ -1,0 +1,67 @@
+@page
+@using System.Globalization
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.ProgramsModel
+@{
+    ViewBag.Title = L["Grants:Programs:Title"].Value;
+    // Kurum henüz serbest metin: yazımı yalnız harf büyüklüğünde ayrılan adlar tek grupta toplanır.
+    var groups = Model.Programs
+        .GroupBy(p => p.Issuer, StringComparer.Create(CultureInfo.GetCultureInfo("tr-TR"), ignoreCase: true)).ToList();
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/Program.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Grants/Programs.js" />
+}
+
+<div data-page-description="@L["Grants:Programs:Description"]" class="apya-page apya-grant-scope">
+    <div class="apya-req-bar">
+        <partial name="_CallTabs" model='"programs"' />
+        <div class="apya-req-filters">
+            <input type="search" class="form-control form-control-sm" id="ProgramSearch"
+                   placeholder="@L["Grants:Programs:Search"]" aria-label="@L["Grants:Programs:Search"]" />
+        </div>
+    </div>
+
+    @foreach (var group in groups)
+    {
+        <section class="card" data-issuer="@group.Key">
+            <div class="card-body">
+                <h2 class="apya-gp-phase mt-0">@(string.IsNullOrEmpty(group.Key) ? L["Grants:Programs:NoIssuer"].Value : group.Key)
+                    <span class="apya-chip apya-chip-neutral apya-numeric">@group.Count()</span></h2>
+                <div class="table-responsive">
+                    <table class="table table-sm align-middle mb-0 apya-gp-table apya-gp-programs">
+                        <thead>
+                            <tr>
+                                <th scope="Column">@L["Grants:Programs:Col:Program"]</th>
+                                <th scope="Column">@L["Grants:Programs:Col:OpenPeriod"]</th>
+                                <th scope="Column">@L["Grants:Field:Deadline"]</th>
+                                <th scope="Column">@L["Grants:Programs:Col:Profile"]</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            @foreach (var program in group)
+                            {
+                                <tr data-name="@program.Name">
+                                    <td><a href="/Grants/Program?id=@program.GrantId">@program.Name</a></td>
+                                    <td>@(program.OpenPeriod ?? "—")</td>
+                                    <td class="apya-numeric">@(program.Deadline?.ToString("dd.MM.yyyy") ?? "—")</td>
+                                    <td>
+                                        <span class="apya-chip apya-chip-@(program.GapCount == 0 ? "positive" : "warning")">@(program.GapCount == 0 ? L["Grants:Programs:Complete"] : L["Grants:Program:Gaps", program.GapCount])</span>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </section>
+    }
+    <div id="ProgramsEmpty" class="apya-src-empty @(groups.Count > 0 ? "d-none" : null)">@L["Grants:Programs:Empty"]</div>
+</div>

@@ -26,6 +26,9 @@ public class GrantFileHeaderDto
     public Guid? InterestId { get; set; }
     public Guid? ProjectId { get; set; }
 
+    /// <summary>Dosyanın programı; başlıktaki "Program künyesi" bağlantısı.</summary>
+    public Guid GrantId { get; set; }
+
     /// <summary>Yalnız danışmanda dolu: danışan kendi adını başlıkta görmek zorunda değil.</summary>
     public string? FirmName { get; set; }
 

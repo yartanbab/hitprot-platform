@@ -1,0 +1,75 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model GrantProgramProfileDto
+@* Program künyesi · Yapılacaklar: aşama şablonunun adımları, dosyanın altı aşamasına gruplu. *@
+@functions {
+    private void Step(GrantProgramStepDto step)
+    {
+        <div class="apya-gf-row">
+            <span>
+                @step.Name
+                @if (!string.IsNullOrWhiteSpace(step.Note))
+                {
+                    <span class="d-block apya-gf-hint">@step.Note</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(step.RequiredDocumentsNote))
+                {
+                    <span class="d-block apya-gf-hint">@L["Grants:Program:Tasks:Documents", step.RequiredDocumentsNote]</span>
+                }
+                @if (!string.IsNullOrWhiteSpace(step.CompletionCondition))
+                {
+                    <span class="d-block apya-gf-hint">@L["Grants:Program:Tasks:Completion", step.CompletionCondition]</span>
+                }
+            </span>
+            <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + step.Owner]</span>
+        </div>
+    }
+}
+<section class="card mb-0">
+    <div class="card-body">
+        <div class="apya-gf-top mb-2">
+            <div class="apya-gf-title-box">
+                <h2 class="apya-overline mb-1">@L["Grants:Program:Tasks:Title"]</h2>
+                <p class="apya-gf-hint mb-0">@L["Grants:Program:Tasks:Hint"]</p>
+            </div>
+            @if (Model.CanEdit && Model.StageTemplateName != null)
+            {
+                <a class="btn btn-sm btn-outline-secondary" href="/Grants/StageTemplates">@L["Grants:Program:Tasks:EditTemplate"]</a>
+            }
+        </div>
+        @if (Model.StageTemplateProgramCount > 1)
+        {
+            <div class="apya-side-note apya-side-note--quiet mb-2">
+                <i class="fa fa-circle-info mt-1" aria-hidden="true"></i>
+                <span>@L["Grants:Program:Tasks:Shared", Model.StageTemplateName!, Model.StageTemplateProgramCount]</span>
+            </div>
+        }
+        @if (Model.Steps.Count == 0)
+        {
+            <div class="apya-src-empty">@L["Grants:Program:Tasks:Empty"]</div>
+        }
+        else
+        {
+            foreach (var phase in Enum.GetValues<GrantFilePhase>())
+            {
+                var steps = Model.Steps.Where(s => s.Phase == phase).ToList();
+                <h3 class="apya-gp-phase"><span class="apya-gp-phase-no" aria-hidden="true">@((int)phase + 1)</span>@L["Grants:File:Phase:" + phase]</h3>
+                if (steps.Count == 0)
+                {
+                    <p class="apya-gf-hint mb-0">@L[phase == GrantFilePhase.Degerlendirme ? "Grants:Program:Tasks:PhaseWaiting" : "Grants:Program:Tasks:PhaseEmpty"]</p>
+                }
+                foreach (var step in steps) { Step(step); }
+            }
+
+            var unmapped = Model.Steps.Where(s => s.Phase == null).ToList();
+            if (unmapped.Count > 0)
+            {
+                <h3 class="apya-gp-phase">@L["Grants:Program:Tasks:Unmapped"]</h3>
+                foreach (var step in unmapped) { Step(step); }
+            }
+        }
+    </div>
+</section>

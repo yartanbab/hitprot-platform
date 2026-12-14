@@ -1,0 +1,228 @@
+@page
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.ProgramModel
+@{
+    var program = Model.Program;
+    ViewBag.Title = L["Grants:Program:Title"].Value;
+
+    var tabs = Apya.Platform.Web.Pages.Grants.ProgramModel.Tabs;
+    var editable = new[] { "SupportRate", "MaxAmount", "MinAmount", "Duration", "Advance", "Guarantee" };
+    var numeric = new[] { "SupportRate", "MaxAmount", "MinAmount", "Duration" };
+    var invariant = System.Globalization.CultureInfo.InvariantCulture;
+
+    // Son başvuru günü dahildir; tarihi geçen ama henüz kapatılmamış dönem "Yayında" görünmez.
+    string PeriodState(Apya.Platform.Grants.Dtos.GrantProgramPeriodDto p) => p.Status switch
+    {
+        GrantCallStatus.Acik when p.Deadline == null || p.Deadline.Value.Date >= DateTime.Now.Date => "Live",
+        GrantCallStatus.Planlandi => "Planned",
+        GrantCallStatus.Taslak => "Draft",
+        _ => "Closed"
+    };
+    string PeriodTone(string state) => state switch { "Live" => "positive", "Planned" => "accent", "Draft" => "warning", _ => "neutral" };
+    string Day(DateTime? date) => date?.ToString("dd.MM.yyyy") ?? "—";
+    string PaneClass(string tab) => tab == Model.Tab ? "tab-pane show active" : "tab-pane";
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/Program.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Grants/Program.js" />
+}
+
+<div data-page-description="@L["Grants:Program:Description"]" class="apya-page apya-grant-scope">
+    <div class="apya-gf" id="GrantProgram" data-id="@program.GrantId">
+        <div class="card mb-0">
+            <div class="card-body apya-gf-top">
+                <div class="apya-gf-title-box">
+                    <div class="apya-gf-title">@program.Name</div>
+                    <div class="apya-gf-meta">
+                        @program.Issuer ·
+                        @(program.OpenPeriod == null ? L["Grants:Program:NoOpenPeriod"] : L["Grants:Program:OpenPeriod", program.OpenPeriod])
+                        @if (program.FileCount is { } files)
+                        {
+                            <text>· @L["Grants:Program:FileCount", files]</text>
+                            @if (files > 0)
+                            {
+                                <a href="/Grants/Applications">@L["Grants:Program:SeeFiles"]</a>
+                            }
+                        }
+                    </div>
+                </div>
+                <div class="apya-gp-state">
+                    @if (program.OpenPeriod != null)
+                    {
+                        <span class="apya-chip apya-chip-positive">@L["Grants:Calls:State:Live"]</span>
+                    }
+                    @if (program.Gaps.Count > 0)
+                    {
+                        <span class="apya-chip apya-chip-warning">@L["Grants:Program:Gaps", program.Gaps.Count]</span>
+                    }
+                    @if (program.CanEdit)
+                    {
+                        <a class="btn btn-sm btn-outline-secondary" href="/Grants/Parameters?id=@program.GrantId">@L["Grants:Program:Fields:AllParameters"]</a>
+                    }
+                    else
+                    {
+                        <span class="apya-gf-hint"><i class="fa fa-lock me-1" aria-hidden="true"></i>@L["Grants:Program:ReadOnly"]</span>
+                    }
+                </div>
+            </div>
+        </div>
+
+        <div class="apya-gf-tabs" role="tablist" aria-label="@L["Grants:Program:Tabs"]">
+            @foreach (var tab in tabs)
+            {
+                <a class="apya-gf-tab @(tab == Model.Tab ? "active" : null)" id="GpTab-@tab" role="tab" data-bs-toggle="tab" data-tab="@tab"
+                   data-bs-target="#GpPane-@tab" aria-controls="GpPane-@tab" aria-selected="@(tab == Model.Tab ? "true" : "false")"
+                   href="/Grants/Program?id=@program.GrantId&tab=@tab">@L["Grants:Program:Tab:" + tab]</a>
+            }
+        </div>
+    </div>
+
+    <div class="tab-content">
+        @* ---------------------------------------------------------------- Genel *@
+        <div class="@PaneClass("general")" id="GpPane-general" role="tabpanel" aria-labelledby="GpTab-general" tabindex="0">
+            <div class="apya-gp-stack">
+                @if (Model.IsHost)
+                {
+                    <partial name="_GrantProgramGaps" model="program" />
+                }
+
+                <section class="card mb-0">
+                    <div class="card-body">
+                        <h2 class="apya-overline mb-1">@L["Grants:Program:Fields:Title"]</h2>
+                        @foreach (var (key, value) in Model.Fields())
+                        {
+                            <div class="apya-gp-field" data-field="@key">
+                                <span class="apya-gp-label" id="GpLabel-@key">@L["Grants:Program:Field:" + key]</span>
+                                <span class="apya-gp-value @(numeric.Contains(key) ? "apya-numeric" : null) @(value == null ? "is-empty" : null)" data-view>@(value ?? L["Grants:File:Summary:NotEntered"].Value)</span>
+                                @if (program.CanEdit && editable.Contains(key))
+                                {
+                                    <button type="button" class="btn btn-sm btn-link" data-edit data-view
+                                            aria-label="@L["Grants:Program:Fields:EditLabel", L["Grants:Program:Field:" + key].Value]">@L["Grants:Program:Fields:Edit"]</button>
+                                    <form class="apya-gp-form d-none" data-form novalidate>
+                                        @switch (key)
+                                        {
+                                            case "SupportRate":
+                                                <input type="number" class="form-control form-control-sm" data-name="supportRatePercent" min="0" max="100" step="1"
+                                                       aria-labelledby="GpLabel-@key" value="@program.SupportRatePercent" />
+                                                <label class="form-check mb-0">
+                                                    <input type="checkbox" class="form-check-input" data-name="supportRateUnspecified" checked="@program.SupportRateUnspecified" />
+                                                    <span class="form-check-label">@L["Grants:Parameters:NotInAnnouncement"]</span>
+                                                </label>
+                                                break;
+                                            case "Duration":
+                                                <input type="number" class="form-control form-control-sm" data-name="projectDurationMonths" min="1" max="240" step="1"
+                                                       aria-labelledby="GpLabel-@key" value="@program.ProjectDurationMonths" />
+                                                <label class="form-check mb-0">
+                                                    <input type="checkbox" class="form-check-input" data-name="projectDurationUnspecified" checked="@program.ProjectDurationUnspecified" />
+                                                    <span class="form-check-label">@L["Grants:Parameters:NotInAnnouncement"]</span>
+                                                </label>
+                                                break;
+                                            case "MaxAmount":
+                                                <input type="number" class="form-control form-control-sm" data-name="maxAmount" min="0" step="any" aria-labelledby="GpLabel-@key"
+                                                       value="@(program.MaxAmount > 0 ? program.MaxAmount.Value.ToString("0.##", invariant) : null)" />
+                                                <span>@program.Currency</span>
+                                                break;
+                                            case "MinAmount":
+                                                <input type="number" class="form-control form-control-sm" data-name="minAmount" min="0" step="any" aria-labelledby="GpLabel-@key"
+                                                       value="@(program.MinAmount?.ToString("0.##", invariant))" />
+                                                <span>@program.Currency</span>
+                                                break;
+                                            case "Advance":
+                                                <select class="form-select form-select-sm" data-name="hasAdvancePayment" aria-labelledby="GpLabel-@key">
+                                                    <option value="true" selected="@program.HasAdvancePayment">@L["Grants:Program:Advance:Yes"]</option>
+                                                    <option value="false" selected="@(!program.HasAdvancePayment)">@L["Grants:Program:Advance:No"]</option>
+                                                </select>
+                                                break;
+                                            case "Guarantee":
+                                                <select class="form-select form-select-sm" data-name="requiresGuaranteeLetter" aria-labelledby="GpLabel-@key">
+                                                    <option value="true" selected="@program.RequiresGuaranteeLetter">@L["Grants:Program:Guarantee:Yes"]</option>
+                                                    <option value="false" selected="@(!program.RequiresGuaranteeLetter)">@L["Grants:Program:Guarantee:No"]</option>
+                                                </select>
+                                                break;
+                                        }
+                                        <button type="submit" class="btn btn-sm btn-primary">@L["Grants:Program:Fields:Save"]</button>
+                                        <button type="button" class="btn btn-sm btn-outline-secondary" data-cancel>@L["Grants:Program:Fields:Cancel"]</button>
+                                    </form>
+                                }
+                            </div>
+                        }
+                        @if (Uri.TryCreate(program.SourceUrl, UriKind.Absolute, out var source) && (source.Scheme == Uri.UriSchemeHttps || source.Scheme == Uri.UriSchemeHttp))
+                        {
+                            <div class="apya-gp-field">
+                                <span class="apya-gp-label">@L["Grants:Program:Field:Source"]</span>
+                                <a class="apya-gp-value" href="@source.AbsoluteUri" target="_blank" rel="noopener noreferrer">@source.Host<i class="fa fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                <section class="card mb-0">
+                    <div class="card-body">
+                        <h2 class="apya-overline mb-2">@L["Grants:Program:Periods:Title"]</h2>
+                        @if (program.Periods.Count == 0)
+                        {
+                            <div class="apya-src-empty">@L["Grants:Program:Periods:Empty"]</div>
+                        }
+                        else
+                        {
+                            <div class="table-responsive">
+                                <table class="table table-sm align-middle mb-0 apya-gp-table">
+                                    <thead>
+                                        <tr>
+                                            <th scope="Column">@L["Grants:Program:Periods:Col:Period"]</th>
+                                            <th scope="Column">@L["Grants:Program:Periods:Col:State"]</th>
+                                            <th scope="Column">@L["Grants:Program:Periods:Col:Open"]</th>
+                                            <th scope="Column">@L["Grants:Field:Deadline"]</th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        @foreach (var period in program.Periods)
+                                        {
+                                            var state = PeriodState(period);
+                                            <tr>
+                                                <td>@period.Period</td>
+                                                <td><span class="apya-chip apya-chip-@PeriodTone(state)">@L["Grants:Calls:State:" + state]</span></td>
+                                                <td class="apya-numeric">@Day(period.OpenDate)</td>
+                                                <td class="apya-numeric">@Day(period.Deadline)</td>
+                                            </tr>
+                                        }
+                                    </tbody>
+                                </table>
+                            </div>
+                        }
+                    </div>
+                </section>
+
+                @* Duyurudan aktarılan metin uzun olabilir; koşulları aşağı itmesin diye sonda durur. *@
+                @if (program.Description?.Trim() is { Length: > 0 } description)
+                {
+                    <section class="card mb-0">
+                        <div class="card-body">
+                            <h2 class="apya-overline mb-1">@L["Grants:Detail:About"]</h2>
+                            <p class="apya-gp-lead mb-0">@description</p>
+                        </div>
+                    </section>
+                }
+            </div>
+        </div>
+
+        @* ---------------------------------------------------------------- Yapılacaklar *@
+        <div class="@PaneClass("tasks")" id="GpPane-tasks" role="tabpanel" aria-labelledby="GpTab-tasks" tabindex="0">
+            <partial name="_GrantProgramTasks" model="program" />
+        </div>
+
+        @* ---------------------------------------------------------------- Evrak ve bütçe *@
+        <div class="@PaneClass("documents")" id="GpPane-documents" role="tabpanel" aria-labelledby="GpTab-documents" tabindex="0">
+            <partial name="_GrantProgramDocuments" model="program" />
+        </div>
+    </div>
+</div>

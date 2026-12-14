@@ -5,16 +5,21 @@
 @inject IHtmlLocalizer<PlatformResource> L
 @inject IAuthorizationService AuthorizationService
 @model string
+@{
+    var hasCounts = Model is "live" or "draft";
+    var isConsultant = await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit);
+}
 @*
-    21a/22 · Çağrılar'ın üç sekmesi. Yayında ve Taslak aynı sayfadır (/Grants?tab=…, Index.js sayfayı
-    yenilemeden geçer); Kaynaklar kendi sayfasıdır (/Grants/Sources) ve aynı başlığı taşır.
-    Model: "live" | "draft" | "sources". Sayaçları Index.js doldurur; Kaynaklar'da sayaç yok.
+    21a/22 · Çağrılar'ın sekmeleri. Yayında ve Taslak aynı sayfadır (/Grants?tab=…, Index.js sayfayı
+    yenilemeden geçer); Programlar (/Grants/Programs) ve Kaynaklar (/Grants/Sources) kendi sayfalarıdır
+    ve aynı başlığı taşır.
+    Model: "live" | "draft" | "programs" | "sources". Sayaçları Index.js doldurur; yalnız Çağrılar'da vardır.
 *@
 <nav class="apya-grant-tabs apya-call-tabs" aria-label="@L["Grants:Calls:Sections"]">
     <a class="apya-grant-tab @(Model == "live" ? "is-active" : null)" href="/Grants" data-call-tab="live"
        aria-current="@(Model == "live" ? "page" : null)">
         @L["Grants:Calls:Tab:Live"]
-        @if (Model != "sources")
+        @if (hasCounts)
         {
             <span class="apya-chip apya-chip-accent apya-numeric apya-skel-num" data-call-count="live"></span>
         }
@@ -22,14 +27,20 @@
     <a class="apya-grant-tab @(Model == "draft" ? "is-active" : null)" href="/Grants?tab=draft" data-call-tab="draft"
        aria-current="@(Model == "draft" ? "page" : null)">
         @L["Grants:Calls:Tab:Draft"]
-        @if (Model != "sources")
+        @if (hasCounts)
         {
             <span class="apya-chip apya-chip-neutral apya-numeric apya-skel-num" data-call-count="draft"></span>
         }
     </a>
+    @if (isConsultant)
+    {
+        <a class="apya-grant-tab @(Model == "programs" ? "is-active" : null)" href="/Grants/Programs"
+           aria-current="@(Model == "programs" ? "page" : null)">
+            @L["Grants:Calls:Tab:Programs"]
+        </a>
+    }
     @* Kaynaklar sayfası Grants.Edit + ManageCatalog ister: izni olmayana sekme 403'e götürüyordu. *@
-    @if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.ManageCatalog)
-         && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit))
+    @if (isConsultant && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.ManageCatalog))
     {
         <a class="apya-grant-tab @(Model == "sources" ? "is-active" : null)" href="/Grants/Sources"
            aria-current="@(Model == "sources" ? "page" : null)">
