@@ -159,6 +159,59 @@ public class GrantDocumentsPage_Tests : PlatformWebTestBase
         second.Documents.Count.ShouldBe(first.Documents.Count);
     }
 
+    /// <summary>
+    /// 🔴 Program bilgileri her kaydedildiğinde şartlar yeni kimlikle yazılıyordu; liste şartı kimliğiyle
+    /// tanıdığı için hiçbir şart değişmese bile her başvuruda aynı evrak yeniden ekleniyordu (2 → 4).
+    /// </summary>
+    [Fact]
+    public async Task Program_Kaydedilince_Evrak_Listesi_Cogalmaz_Yalniz_Yeni_Sart_Eklenir()
+    {
+        var id = await CreateApplicationAsync();
+        var before = (await _documents.GetAsync(id)).Documents.Select(d => d.Id).ToList();
+        var grantId = await GetGrantIdAsync(id);
+
+        await SaveProgramAsync(grantId, _ => { });
+        await SaveProgramAsync(grantId, input => input.DocumentRequirements.Reverse());
+        (await _documents.GetAsync(id)).Documents.Select(d => d.Id).ShouldBe(before, ignoreOrder: true);
+
+        await SaveProgramAsync(grantId, input =>
+        {
+            input.DocumentRequirements.RemoveAll(d => d.Name == "Ortaklık protokolü");
+            input.DocumentRequirements.Single(d => d.Name == "Proje öneri formu").RequiresStamp = true;
+            input.DocumentRequirements.Add(new GrantDocumentRequirementDto { Name = "Taahhütname" });
+        });
+
+        var after = (await _documents.GetAsync(id)).Documents;
+        after.Count.ShouldBe(before.Count + 1);
+        after.ShouldContain(d => d.Name == "Taahhütname");
+        after.ShouldContain(d => d.Name == "Ortaklık protokolü", "şablondan çıkan evrak başvuruda kalır");
+
+        // Şartın kendisi güncellenir: çıkarılan gider, kalanın alanı ve sırası yazılır.
+        var requirements = (await GetRequiredService<IGrantParameterAppService>().GetAsync(grantId)).DocumentRequirements;
+        requirements.ShouldNotContain(d => d.Name == "Ortaklık protokolü");
+        requirements.Single(d => d.Name == "Proje öneri formu").RequiresStamp.ShouldBeTrue();
+        requirements.Last().Name.ShouldBe("Taahhütname");
+    }
+
+    private async Task<Guid> GetGrantIdAsync(Guid applicationId)
+    {
+        using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+        var application = await GetRequiredService<IRepository<GrantApplication, Guid>>().GetAsync(applicationId);
+        var call = await GetRequiredService<IRepository<GrantCall, Guid>>().GetAsync(application.GrantCallId);
+        await uow.CompleteAsync();
+        return call.GrantId;
+    }
+
+    /// <summary>Parametre ekranının yaptığı gibi: okunan bilgiler değiştirilip tümüyle geri yazılır.</summary>
+    private async Task SaveProgramAsync(Guid grantId, Action<UpdateGrantParameterDto> change)
+    {
+        var service = GetRequiredService<IGrantParameterAppService>();
+        var input = System.Text.Json.JsonSerializer.Deserialize<UpdateGrantParameterDto>(
+            System.Text.Json.JsonSerializer.Serialize(await service.GetAsync(grantId)))!;
+        change(input);
+        await service.UpdateAsync(grantId, input);
+    }
+
     [Fact]
     public async Task Yuklenen_Evrak_Incelemeye_Duser_Ve_Surum_Artar()
     {

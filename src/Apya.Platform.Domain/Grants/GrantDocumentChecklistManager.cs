@@ -53,10 +53,7 @@ public class GrantDocumentChecklistManager : DomainService
             existing = await _docRepo.GetListAsync(d => d.GrantApplicationId == application.Id);
         }
 
-        var known = existing.Where(d => d.RequirementId.HasValue)
-            .Select(d => d.RequirementId!.Value).ToHashSet();
-
-        foreach (var requirement in requirements.Where(r => !known.Contains(r.Id)))
+        foreach (var requirement in FindMissing(existing, requirements))
         {
             await _docRepo.InsertAsync(new GrantApplicationDocument(
                 GuidGenerator.Create(), application.TenantId, application.Id,
@@ -64,5 +61,23 @@ public class GrantDocumentChecklistManager : DomainService
                 requirement.UploaderParty, requirement.RequiresESignature,
                 requirement.Order, requirement.RequiresWetSignature, requirement.RequiresStamp), autoSave: true);
         }
+    }
+
+    /// <summary>
+    /// Başvurunun listesinde karşılığı olmayan şartlar. Eşleme kimlikledir; şartı programdan kalkmış
+    /// satır ise adıyla da eşlenir. Program kaydı eskiden bütün şartları yeni kimlikle yazdığı için
+    /// geçmişteki başvurular eski kimliği taşır ve yalnız kimliğe bakmak aynı evrakı yeniden eklerdi.
+    /// </summary>
+    public static List<GrantDocumentRequirement> FindMissing(
+        IReadOnlyCollection<GrantApplicationDocument> existing, IReadOnlyCollection<GrantDocumentRequirement> requirements)
+    {
+        var current = requirements.Select(r => r.Id).ToHashSet();
+        var known = existing.Where(d => d.RequirementId.HasValue).Select(d => d.RequirementId!.Value).ToHashSet();
+        var orphanNames = existing
+            .Where(d => d.RequirementId.HasValue && !current.Contains(d.RequirementId.Value))
+            .Select(d => d.Name).ToList();
+
+        // Her eski satır tek şartın yerini tutar: aynı adlı ikinci şart yine eksik sayılır.
+        return requirements.Where(r => !known.Contains(r.Id) && !orphanNames.Remove(r.Name)).ToList();
     }
 }
