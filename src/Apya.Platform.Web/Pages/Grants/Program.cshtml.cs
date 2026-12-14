@@ -20,7 +20,7 @@ namespace Apya.Platform.Web.Pages.Grants;
 [Authorize(PlatformPermissions.Grants.Default)]
 public class ProgramModel : PlatformPageModel
 {
-    public static readonly string[] Tabs = { "general", "tasks", "documents" };
+    public static readonly string[] Tabs = { "general", "systems", "tasks", "documents" };
 
     private static readonly CultureInfo Tr = CultureInfo.GetCultureInfo("tr-TR");
 

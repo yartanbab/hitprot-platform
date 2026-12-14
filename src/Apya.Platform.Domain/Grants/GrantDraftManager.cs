@@ -61,19 +61,22 @@ public class GrantDraftManager : DomainService
     private readonly IRepository<GrantDraftField, Guid> _fieldRepo;
     private readonly IRepository<GrantCriteriaTag, Guid> _criteriaRepo;
     private readonly IRepository<GrantDocumentRequirement, Guid> _documentRepo;
+    private readonly GrantIssuerManager _issuers;
 
     public GrantDraftManager(
         IRepository<Grant, Guid> grantRepo,
         IRepository<GrantCall, Guid> callRepo,
         IRepository<GrantDraftField, Guid> fieldRepo,
         IRepository<GrantCriteriaTag, Guid> criteriaRepo,
-        IRepository<GrantDocumentRequirement, Guid> documentRepo)
+        IRepository<GrantDocumentRequirement, Guid> documentRepo,
+        GrantIssuerManager issuers)
     {
         _grantRepo = grantRepo;
         _callRepo = callRepo;
         _fieldRepo = fieldRepo;
         _criteriaRepo = criteriaRepo;
         _documentRepo = documentRepo;
+        _issuers = issuers;
     }
 
     public async Task<GrantDraftResult> CreateAsync(GrantDraftRequest request)
@@ -83,7 +86,7 @@ public class GrantDraftManager : DomainService
             .GroupBy(f => f.FieldKey)
             .ToDictionary(g => g.Key, g => g.First());
 
-        var grant = request.ExistingGrant ?? await CreateGrantAsync(values, request.GrantSourceUrl, request.Currency);
+        var grant = request.ExistingGrant ?? await CreateGrantAsync(values, request);
 
         var deadline = Date(values, GrantTextExtractor.FieldDeadline);
         var period = string.IsNullOrWhiteSpace(request.Period)
@@ -104,7 +107,7 @@ public class GrantDraftManager : DomainService
         return new GrantDraftResult(grant, call, savedFieldCount);
     }
 
-    private async Task<Grant> CreateGrantAsync(IReadOnlyDictionary<string, GrantDraftFieldInput> values, string? sourceUrl, string? currency)
+    private async Task<Grant> CreateGrantAsync(IReadOnlyDictionary<string, GrantDraftFieldInput> values, GrantDraftRequest request)
     {
         var name = Text(values, GrantTextExtractor.FieldName);
         var issuer = Text(values, GrantTextExtractor.FieldIssuer);
@@ -117,11 +120,11 @@ public class GrantDraftManager : DomainService
         var grant = new Grant(GuidGenerator.Create(), name!, issuer!, 0m, 0)
         {
             Description = string.Empty,
-            SourceUrl = sourceUrl
+            SourceUrl = request.GrantSourceUrl
         };
-        if (GrantCurrencies.IsSupported(currency))
+        if (GrantCurrencies.IsSupported(request.Currency))
         {
-            grant.Currency = currency!;
+            grant.Currency = request.Currency!;
         }
         // Ayrıştırma TEK yerde: parametre formunun "nereden geldi" karşılaştırması da aynı
         // kuralı kullanır, yoksa biçim farkı sahte "metinden farklı" uyarısı üretirdi.
@@ -129,6 +132,8 @@ public class GrantDraftManager : DomainService
         {
             GrantDraftValueParser.TryApply(grant, key, field.Value);
         }
+        // Taramada ilk kez görülen kurum merkezin onayını bekler.
+        await _issuers.LinkAsync(grant, request.Origin == GrantCallOrigin.Kazima ? GrantIssuerOrigin.Tarama : GrantIssuerOrigin.Elle);
         await _grantRepo.InsertAsync(grant, autoSave: true);
 
         await SaveChildrenAsync(grant.Id, values);

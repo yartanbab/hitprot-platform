@@ -1,0 +1,96 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.GrantSystemsViewModel
+@* Adresler: kurumda kurumun adresleri; programda kurumdan gelenler ve programa özgü olanlar.
+   Sayfa ayrıca Program.css ve GrantSystems.js'i yüklemelidir. *@
+<section class="card mb-0" id="GrantSystems" data-owner="@Model.OwnerId" data-program="@(Model.IsProgram ? "true" : "false")">
+    <div class="card-body">
+        <h2 class="apya-overline mb-1">@L["Grants:Systems:Title"]</h2>
+        <p class="apya-gf-hint mb-2">@L[Model.IsProgram ? "Grants:Systems:Hint:Program" : "Grants:Systems:Hint:Issuer"]</p>
+        @if (Model.Systems.Count == 0)
+        {
+            <div class="apya-src-empty">@L["Grants:Systems:Empty"]</div>
+        }
+        else
+        {
+            <div class="table-responsive">
+                <table class="table table-sm align-middle mb-0 apya-gp-table">
+                    <thead>
+                        <tr>
+                            <th scope="Column">@L["Grants:Systems:Col:Purpose"]</th>
+                            <th scope="Column">@L["Grants:Systems:Col:Name"]</th>
+                            <th scope="Column">@L["Grants:Systems:Col:Url"]</th>
+                            @if (Model.IsProgram)
+                            {
+                                <th scope="Column">@L["Grants:Systems:Col:Scope"]</th>
+                            }
+                            @if (Model.CanEdit)
+                            {
+                                <th scope="Column"><span class="visually-hidden">@L["Grants:Systems:Remove"]</span></th>
+                            }
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var system in Model.Systems)
+                        {
+                            <tr>
+                                <td>@L["Grants:SystemPurpose:" + system.Purpose]</td>
+                                <td>@system.Name</td>
+                                <td>
+                                    @if (system.Url == null)
+                                    {
+                                        <span class="apya-gf-hint">@L["Grants:Systems:NoUrl"]</span>
+                                    }
+                                    else
+                                    {
+                                        <a href="@system.Url" target="_blank" rel="noopener noreferrer">@(new Uri(system.Url).Host)<i class="fa fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                                    }
+                                </td>
+                                @if (Model.IsProgram)
+                                {
+                                    <td><span class="apya-chip apya-chip-@(system.IsProgramSpecific ? "brand" : "neutral")">@L[system.IsProgramSpecific ? "Grants:Systems:Scope:Program" : "Grants:Systems:Scope:Issuer"]</span></td>
+                                }
+                                @if (Model.CanEdit)
+                                {
+                                    <td class="text-end">
+                                        @* Kurumdan gelen adres burada kaldırılmaz; aynı amaçla programa özgüsü eklenir. *@
+                                        @if (system.IsProgramSpecific == Model.IsProgram)
+                                        {
+                                            <button type="button" class="btn btn-sm btn-link" data-remove-system="@system.Id"
+                                                    aria-label="@L["Grants:Systems:RemoveLabel", system.Name]">@L["Grants:Systems:Remove"]</button>
+                                        }
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        }
+        @if (Model.CanEdit)
+        {
+            <form class="apya-gp-add" id="GrantSystemForm">
+                <div>
+                    <label class="form-label" for="SystemPurpose">@L["Grants:Systems:Col:Purpose"]</label>
+                    <select class="form-select form-select-sm" id="SystemPurpose">
+                        @foreach (var purpose in Enum.GetValues<GrantSystemPurpose>())
+                        {
+                            <option value="@((int)purpose)">@L["Grants:SystemPurpose:" + purpose]</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="SystemName">@L["Grants:Systems:Col:Name"]</label>
+                    <input type="text" class="form-control form-control-sm" id="SystemName" required maxlength="@GrantIssuerConsts.MaxSystemNameLength" />
+                </div>
+                <div class="apya-gp-add-wide">
+                    <label class="form-label" for="SystemUrl">@L["Grants:Systems:Col:Url"]</label>
+                    <input type="url" class="form-control form-control-sm" id="SystemUrl" maxlength="@GrantIssuerConsts.MaxSystemUrlLength" placeholder="https://" />
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary">@L["Grants:Systems:Add"]</button>
+            </form>
+        }
+    </div>
+</section>

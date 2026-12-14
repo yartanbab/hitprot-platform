@@ -116,6 +116,10 @@ public static class PlatformDomainErrorCodes
     public const string GrantProgramInUse = "Platform:Grant:ProgramInUse";
     public const string GrantDraftIdentityRequired = "Platform:Grant:DraftIdentityRequired";
     public const string GrantParameterNoSourceValue = "Platform:Grant:ParameterNoSourceValue";
+    public const string GrantIssuerNameDuplicate = "Platform:Grant:IssuerNameDuplicate";
+    public const string GrantIssuerHasPrograms = "Platform:Grant:IssuerHasPrograms";
+    public const string GrantIssuerMergeSelf = "Platform:Grant:IssuerMergeSelf";
+    public const string GrantSystemUrlInvalid = "Platform:Grant:SystemUrlInvalid";
 
     // 2a · Başvuru sihirbazı
     public const string GrantBudgetAmountNegative = "Platform:Grant:BudgetAmountNegative";

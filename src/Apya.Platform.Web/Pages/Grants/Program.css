@@ -89,3 +89,22 @@
     .apya-gp-label { grid-column: 1 / -1; font-size: var(--apya-fs-xs); }
     .apya-gp-form { grid-column: 1 / -1; }
 }
+
+/* --- Satır içi ekleme formu (adres, kurum) --- */
+.apya-gp-add {
+    display: flex;
+    align-items: flex-end;
+    flex-wrap: wrap;
+    gap: var(--apya-space-3);
+    margin-top: var(--apya-space-4);
+    padding: var(--apya-space-3);
+    border-radius: var(--apya-radius-lg);
+    background: var(--apya-surface-sunken);
+}
+.apya-gp-add .form-label { margin-bottom: 4px; font-size: var(--apya-fs-xs); color: var(--apya-text-secondary); }
+.apya-gp-add-wide { flex: 1 1 260px; }
+
+/* Arama kutusu satırı doldurunca "Kurum ekle" alt satıra düşüyordu. */
+#ProgramSearch {
+    width: 240px;
+}

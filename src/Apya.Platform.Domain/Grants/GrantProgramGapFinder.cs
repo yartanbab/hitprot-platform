@@ -3,8 +3,9 @@ using System.Linq;
 
 namespace Apya.Platform.Grants;
 
-/// <summary>Bir künye eksiği; <see cref="Field"/> ve <see cref="Phase"/> yalnız ilgili türde dolu.</summary>
-public record GrantProgramGap(GrantProgramGapKind Kind, string? Field = null, GrantFilePhase? Phase = null);
+/// <summary>Bir künye eksiği; <see cref="Field"/>, <see cref="Phase"/> ve <see cref="Purpose"/> yalnız ilgili türde dolu.</summary>
+public record GrantProgramGap(
+    GrantProgramGapKind Kind, string? Field = null, GrantFilePhase? Phase = null, GrantSystemPurpose? Purpose = null);
 
 /// <summary>
 /// Program künyesinin eksikleri. Programlar listesi ve künyenin kendisi bu TEK kuralı kullanır;
@@ -21,6 +22,12 @@ public static class GrantProgramGapFinder
         GrantFilePhase.Basvuru, GrantFilePhase.Sozlesme, GrantFilePhase.Uygulama
     };
 
+    /// <summary>Danışanın iş yaptığı sistemler. Duyuru adresi programın resmî kaynağıdır, ayrıca aranmaz.</summary>
+    private static readonly GrantSystemPurpose[] RequiredSystems =
+    {
+        GrantSystemPurpose.Basvuru, GrantSystemPurpose.Yurutme, GrantSystemPurpose.Raporlama
+    };
+
     /// <summary>Şablon adımının dört değerli aşaması, dosyanın altı aşamasından hangisine düşer.</summary>
     public static GrantFilePhase? PhaseOf(GrantApplicationStage? stage) => stage switch
     {
@@ -32,7 +39,8 @@ public static class GrantProgramGapFinder
     };
 
     public static List<GrantProgramGap> Find(
-        Grant grant, int criteriaTagCount, IEnumerable<GrantApplicationStage?> stepStages, int documentCount, int costItemCount)
+        Grant grant, int criteriaTagCount, IEnumerable<GrantApplicationStage?> stepStages, int documentCount, int costItemCount,
+        IEnumerable<GrantSystemPurpose> systemPurposes)
     {
         var gaps = GrantPublishRequirements.FindMissing(grant, criteriaTagCount)
             .Select(field => new GrantProgramGap(GrantProgramGapKind.MissingField, Field: field))
@@ -51,6 +59,8 @@ public static class GrantProgramGapFinder
 
         if (documentCount == 0) { gaps.Add(new GrantProgramGap(GrantProgramGapKind.NoDocuments)); }
         if (costItemCount == 0) { gaps.Add(new GrantProgramGap(GrantProgramGapKind.NoCostItems)); }
+        gaps.AddRange(RequiredSystems.Except(systemPurposes)
+            .Select(p => new GrantProgramGap(GrantProgramGapKind.NoSystem, Purpose: p)));
         return gaps;
     }
 }

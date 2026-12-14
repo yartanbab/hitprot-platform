@@ -1,0 +1,23 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model GrantIssuerDto
+@* Kurum ekleme ve düzenleme. Boş kimlik = yeni kurum. Issuer.js kaydeder. *@
+<form class="apya-gp-add" id="IssuerForm" data-id="@(Model.Id == Guid.Empty ? null : Model.Id)">
+    <div class="apya-gp-add-wide">
+        <label class="form-label" for="IssuerName">@L["Grants:Issuer:Name"]</label>
+        <input type="text" class="form-control form-control-sm" id="IssuerName" required maxlength="@GrantIssuerConsts.MaxNameLength" value="@Model.Name" />
+    </div>
+    <div>
+        <label class="form-label" for="IssuerKind">@L["Grants:Issuer:Kind"]</label>
+        <select class="form-select form-select-sm" id="IssuerKind">
+            @foreach (var kind in Enum.GetValues<GrantIssuerKind>())
+            {
+                <option value="@((int)kind)" selected="@(kind == Model.Kind)">@L["Grants:IssuerKind:" + kind]</option>
+            }
+        </select>
+    </div>
+    <button type="submit" class="btn btn-sm btn-primary">@L["Grants:Program:Fields:Save"]</button>
+</form>

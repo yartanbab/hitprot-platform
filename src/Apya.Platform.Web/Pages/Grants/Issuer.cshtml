@@ -1,0 +1,99 @@
+@page
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Apya.Platform.Web.Pages.Grants
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.IssuerModel
+@{
+    var issuer = Model.Issuer;
+    ViewBag.Title = L["Grants:Issuer:Title"].Value;
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/Program.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Grants/GrantSystems.js" />
+    <abp-script src="/Pages/Grants/Issuer.js" />
+}
+
+<div data-page-description="@L["Grants:Issuer:Description"]" class="apya-page apya-grant-scope">
+    <div class="apya-gp-stack" id="GrantIssuer" data-id="@issuer.Id">
+        <section class="card mb-0">
+            <div class="card-body">
+                <div class="apya-gf-top">
+                    <div class="apya-gf-title-box">
+                        <div class="apya-gf-title">@issuer.Name</div>
+                        <div class="apya-gf-meta">@L["Grants:IssuerKind:" + issuer.Kind] · @L["Grants:Issuer:ProgramCount", issuer.Programs.Count]</div>
+                    </div>
+                    <div class="apya-gp-state">
+                        @if (issuer.IsPendingApproval)
+                        {
+                            <span class="apya-chip apya-chip-warning">@L["Grants:Issuer:Pending"]</span>
+                        }
+                        @if (!issuer.CanEdit)
+                        {
+                            <span class="apya-gf-hint"><i class="fa fa-lock me-1" aria-hidden="true"></i>@L["Grants:Program:ReadOnly"]</span>
+                        }
+                        else
+                        {
+                            @if (issuer.IsPendingApproval)
+                            {
+                                <button type="button" class="btn btn-sm btn-primary" id="IssuerApprove">@L["Grants:Issuer:Approve"]</button>
+                            }
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" data-bs-target="#IssuerEdit"
+                                    aria-expanded="false" aria-controls="IssuerEdit">@L["Grants:Program:Fields:Edit"]</button>
+                        }
+                    </div>
+                </div>
+                @if (issuer.CanEdit)
+                {
+                    <div class="collapse" id="IssuerEdit">
+                        <partial name="_GrantIssuerForm" model="issuer" />
+                        @if (Model.Others.Count > 0)
+                        {
+                            <form class="apya-gp-add" id="IssuerMerge">
+                                <div class="apya-gp-add-wide">
+                                    <label class="form-label" for="MergeTarget">@L["Grants:Issuer:Merge:Label"]</label>
+                                    <select class="form-select form-select-sm" id="MergeTarget" required>
+                                        <option value="">@L["Grants:Issuer:Merge:Choose"]</option>
+                                        @foreach (var other in Model.Others)
+                                        {
+                                            <option value="@other.Id">@other.Name</option>
+                                        }
+                                    </select>
+                                    <div class="apya-gf-hint mt-1">@L["Grants:Issuer:Merge:Hint"]</div>
+                                </div>
+                                <button type="submit" class="btn btn-sm btn-outline-secondary">@L["Grants:Issuer:Merge"]</button>
+                            </form>
+                        }
+                        @if (issuer.Programs.Count == 0)
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-danger mt-3" id="IssuerDelete">@L["Grants:Issuer:Delete"]</button>
+                        }
+                    </div>
+                }
+            </div>
+        </section>
+
+        <partial name="_GrantSystems" model="new GrantSystemsViewModel(issuer.Systems, issuer.CanEdit, issuer.Id, IsProgram: false)" />
+
+        <section class="card mb-0">
+            <div class="card-body">
+                <h2 class="apya-overline mb-2">@L["Grants:Programs:Title"]</h2>
+                @if (issuer.Programs.Count == 0)
+                {
+                    <div class="apya-src-empty">@L["Grants:Issuer:NoPrograms"]</div>
+                }
+                else
+                {
+                    <partial name="_GrantProgramTable" model="issuer.Programs" />
+                }
+            </div>
+        </section>
+    </div>
+</div>

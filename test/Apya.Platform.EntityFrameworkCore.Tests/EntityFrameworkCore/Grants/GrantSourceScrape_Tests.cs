@@ -146,6 +146,22 @@ public class GrantSourceScrape_Tests : PlatformEntityFrameworkCoreTestBase
     }
 
     [Fact]
+    public async Task Kurum_adi_farkli_yazilmis_duyuru_ayni_programi_ikinci_kez_acmaz()
+    {
+        await WithUnitOfWorkAsync(async () =>
+        {
+            var existing = new Grant(Guid.NewGuid(), "Ar-Ge Destek Programı 2027", "TEST  KURUMU", 0m, 0);
+            await GetRequiredService<GrantIssuerManager>().LinkAsync(existing);
+            await Grants.InsertAsync(existing);
+            await Calls.InsertAsync(new GrantCall(Guid.NewGuid(), existing.Id, "2026/2", GrantCallStatus.Acik));
+        });
+        var sourceId = await CreateSourceAsync();
+
+        (await ScrapeAsync(sourceId)).NewCount.ShouldBe(0);
+        (await QueryAsync(() => Grants.CountAsync(g => g.Name == "Ar-Ge Destek Programı 2027"))).ShouldBe(1);
+    }
+
+    [Fact]
     public async Task Liste_sayfasi_acilmazsa_kosu_hatali_olur()
     {
         _fetcher.Pages.Remove(ListUrl);
