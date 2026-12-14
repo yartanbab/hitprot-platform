@@ -5,6 +5,7 @@ import { Hint } from './components/ui/Hint';
 import { EmptyState, useRetryFocus } from './components/ui/EmptyState';
 import { publicFormPath } from './lib/publicFormLink';
 import { CHOICE_SOURCES, CHOICE_SCOPES, sourceLabel } from './lib/formChoices';
+import { canTransfer } from './lib/transfer';
 import './index.css';
 
 const STATUS = {
@@ -129,7 +130,7 @@ function FormsList() {
           <p className="text-sm text-text-secondary">{loading || loadError ? '—' : `${forms.length} form`}</p>
         </div>
         <div className="flex items-center gap-2">
-          {abpAuth('Platform.DynamicAssets.Create') && <FormImportButton />}
+          {abpAuth('Platform.DynamicAssets.Create') && canTransfer('import') && <FormImportButton />}
           <a href="/DynamicAssets/Builder" className="rounded-xl bg-accent px-5 py-2.5 text-sm font-bold text-white shadow-sm transition hover:bg-accent-600">
             + Yeni Form
           </a>
@@ -207,7 +208,9 @@ function FormsList() {
                 {f.status === 1 && (
                   <a href={publicFormPath(f.slug)} target="_blank" rel="noreferrer" className="shrink-0 rounded-lg border border-default px-2.5 py-1.5 text-xs hover:bg-surface-sunken" title="Formu aç">↗</a>
                 )}
-                <a href={`/DynamicAssets?handler=Export&id=${f.id}`} download className="shrink-0 rounded-lg border border-default px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-sunken" title="Form tanımını .json olarak indir (yanıtlar dahil değil)">JSON</a>
+                {canTransfer('export') && (
+                  <a href={`/DynamicAssets?handler=Export&id=${f.id}`} download className="shrink-0 rounded-lg border border-default px-2.5 py-1.5 text-xs font-semibold text-text-secondary hover:bg-surface-sunken" title="Form tanımını .json olarak indir (yanıtlar dahil değil)">JSON</a>
+                )}
                 <button onClick={() => remove(f)} className="shrink-0 rounded-lg border border-negative-100 px-2.5 py-1.5 text-xs text-negative-500 hover:bg-negative-50">🗑</button>
                 <Hint placement="left" text="Formu siler ama mevcut yanıtları SİLMEZ — yanıtlar veritabanında kalır, sahipsiz kalır ve bir daha hiçbir ekrandan erişilemez." />
               </div>

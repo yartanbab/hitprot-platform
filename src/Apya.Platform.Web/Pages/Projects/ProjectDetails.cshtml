@@ -7,6 +7,8 @@
 @using Apya.Platform.Web.Pages.Shared
 @inject IAuthorizationService AuthorizationService
 @inject IHtmlLocalizer<PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
+@using Apya.Platform.Web.Transfer
 @model Apya.Platform.Web.Pages.Projects.ProjectDetailsModel
 @{
     ViewBag.Title = Model.Project?.Name;
@@ -90,6 +92,9 @@
     // Host kurumun projesinde görev oluşturamaz (yazma kurum filtresinden geçer): düğmeler basılmaz.
     var canCreateTasks = !Model.IsHostViewingTenantProject
         && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create);
+    // Aktarım yalnız host'ta (Transfer/TransferAccess).
+    var canExportTasks = canViewTasks && await TransferAccess.CanAsync(TransferDirection.Export);
+    var canImportTasks = canCreateTasks && await TransferAccess.CanAsync(TransferDirection.Import);
 }
 
 <style>
@@ -475,14 +480,17 @@
 
                 @* Görev listesinin aktarımı: /Tasks ekranının uçları, bu projeyle sınırlı.
                    data-transfer-export → ortak Aktar betiği altına "CSV'ye aktar" satırını ekler. *@
-                @if (canViewTasks)
+                @if (canExportTasks || canImportTasks)
                 {
                     <div class="apya-console-menu-head is-divided">Görevler</div>
-                    <button type="button" class="apya-console-menu-item" id="menu-export-tasks" data-transfer-export>
-                        <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
-                        @L["Export:ExcelButton"]
-                    </button>
-                    @if (canCreateTasks)
+                    @if (canExportTasks)
+                    {
+                        <button type="button" class="apya-console-menu-item" id="menu-export-tasks" data-transfer-export>
+                            <span class="apya-console-menu-icon"><i class="fa fa-file-excel" aria-hidden="true"></i></span>
+                            @L["Export:ExcelButton"]
+                        </button>
+                    }
+                    @if (canImportTasks)
                     {
                         <button type="button" class="apya-console-menu-item" id="menu-import-tasks">
                             <span class="apya-console-menu-icon"><i class="fa fa-file-import" aria-hidden="true"></i></span>

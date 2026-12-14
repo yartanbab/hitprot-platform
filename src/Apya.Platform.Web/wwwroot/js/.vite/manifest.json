@@ -162,6 +162,10 @@
     "file": "signalr-vendor-CjTpd8t3.js",
     "name": "signalr-vendor"
   },
+  "_transfer-B04-BlcL.js": {
+    "file": "transfer-B04-BlcL.js",
+    "name": "transfer"
+  },
   "_ui-vendor-UYevF8mE.js": {
     "file": "ui-vendor-UYevF8mE.js",
     "name": "ui-vendor",
@@ -276,7 +280,8 @@
       "_Dialog-BHF0cPzq.js",
       "_SkeletonShape-DUlYVhf6.js",
       "_ProcessRibbon-DDNyGTmM.js",
-      "_api-DzWAfcOg.js"
+      "_api-DzWAfcOg.js",
+      "_transfer-B04-BlcL.js"
     ]
   },
   "src/documents-upload.jsx": {
@@ -354,7 +359,8 @@
       "_httpClient-BNoyY5yK.js",
       "_Hint-BhMztyJX.js",
       "_publicFormLink-CJ_6ABDU.js",
-      "_formChoices-CDoZfRj7.js"
+      "_formChoices-CDoZfRj7.js",
+      "_transfer-B04-BlcL.js"
     ]
   },
   "src/project-panels.jsx": {
@@ -393,7 +399,8 @@
       "_index-DgpuJ91w.js",
       "_httpClient-BNoyY5yK.js",
       "_Hint-BhMztyJX.js",
-      "_formChoices-CDoZfRj7.js"
+      "_formChoices-CDoZfRj7.js",
+      "_transfer-B04-BlcL.js"
     ]
   },
   "src/task-detail.jsx": {

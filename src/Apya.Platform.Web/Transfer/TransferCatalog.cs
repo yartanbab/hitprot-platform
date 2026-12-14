@@ -107,7 +107,7 @@ public static class TransferCatalog
         new(M("ledger"), "Menu:Finance", "fa fa-scale-balanced", "/Finance?tab=gelir-gider", [Xlsx],
             [Out("/Finance/Index", "LedgerExcel")]),
         new(M("project-budget-report"), "Menu:Finance", "fa fa-chart-pie", "/Finance?tab=butce", [Xlsx, Pdf],
-            [Out("/Finance/Index", "BudgetExcel")]),
+            [Out("/Finance/Index", "BudgetExcel"), Out("/Finance/Index", "BudgetPdf")]),
 
         // ── Hibeler ──
         new(M("grant-calls"), "Menu:Grants:Group", "fa fa-bullhorn", "/Grants", Table,

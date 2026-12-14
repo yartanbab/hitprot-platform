@@ -231,17 +231,18 @@ public class GrantFile_Tests : PlatformWebTestBase
     {
         var (tenantId, _, _) = await SetupAsync(withApplication: false);
 
+        var interest = await GetResponseAsStringAsync("/Grants/Applications?handler=Excel&format=csv&filter=Ilgi");
+        var closed = await GetResponseAsStringAsync("/Grants/Applications?handler=Excel&format=csv&filter=Kapanan");
+
+        interest.ShouldContain("İlgi iletildi");
+        closed.ShouldNotContain("İlgi iletildi");
+
+        // Aktarım yalnız host'ta (2026-12-07): kurumun listesinde düğme yok, uç reddedilir.
         await WithTenantClientAsync(tenantId, async client =>
         {
-            var interest = await client.GetStringAsync("/Grants/MyApplications?handler=Excel&format=csv&filter=Ilgi");
-            var closed = await client.GetStringAsync("/Grants/MyApplications?handler=Excel&format=csv&filter=Kapanan");
-
-            interest.ShouldContain("İlgi;İlgi iletildi");
-            interest.ShouldContain("Danışmanda");
-            closed.ShouldNotContain("İlgi iletildi");
+            (await client.GetStringAsync("/Grants/MyApplications")).ShouldNotContain("GflExport");
+            (await client.GetAsync("/Grants/MyApplications?handler=Excel&format=csv&filter=Ilgi")).IsSuccessStatusCode.ShouldBeFalse();
         });
-
-        (await GetResponseAsStringAsync("/Grants/Applications?handler=Excel&format=csv&filter=Ilgi")).ShouldContain("İlgi iletildi");
     }
 
     /// <summary>Görüşme saati ve geri çekme artık dosyanın içinde; süreç açılınca düğmeler kalkar.</summary>

@@ -3,8 +3,13 @@
 @inject Microsoft.AspNetCore.Mvc.Localization.IHtmlLocalizer<Apya.Platform.Localization.PlatformResource> L
 @using Microsoft.AspNetCore.Authorization
 @inject IAuthorizationService AuthorizationService
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
+@using Apya.Platform.Web.Transfer
 @{
     ViewBag.PageTitle = "Gelirler (Faturasız / Hibe)";
+    // Aktarım yalnız host'ta (Transfer/TransferAccess).
+    var canExport = await TransferAccess.CanAsync(TransferDirection.Export);
+    var canImport = await TransferAccess.CanAsync(TransferDirection.Import);
 }
 @section scripts {
     <abp-script src="/Pages/Incomes/Index.js" />
@@ -19,15 +24,21 @@
                 <small class="text-muted">Hibe, bağış ve faturasız nakit gelir.</small>
             </abp-column>
             <abp-column size-md="_5" class="text-end">
-                <button type="button" id="IncomesExportExcel" data-transfer-export class="btn btn-outline-secondary btn-sm me-1">
-                    <i class="fa fa-file-excel"></i> @L["Export:ExcelButton"]
-                </button>
+                @if (canExport)
+                {
+                    <button type="button" id="IncomesExportExcel" data-transfer-export class="btn btn-outline-secondary btn-sm me-1">
+                        <i class="fa fa-file-excel"></i> @L["Export:ExcelButton"]
+                    </button>
+                }
                 @* Görme izni olan herkes bu sayfayı açar; giriş düğmeleri yalnız gelir girebilene. *@
                 @if (await AuthorizationService.IsGrantedAsync(Apya.Platform.Permissions.PlatformPermissions.Incomes.Create))
                 {
-                    <button type="button" id="IncomesImportExcel" class="btn btn-outline-secondary btn-sm me-1">
-                        <i class="fa fa-file-import"></i> @L["Import:ExcelButton"]
-                    </button>
+                    @if (canImport)
+                    {
+                        <button type="button" id="IncomesImportExcel" class="btn btn-outline-secondary btn-sm me-1">
+                            <i class="fa fa-file-import"></i> @L["Import:ExcelButton"]
+                        </button>
+                    }
                     <button id="NewIncomeButton" class="btn btn-primary btn-sm">
                         <i class="fa fa-plus"></i> Yeni Gelir
                     </button>

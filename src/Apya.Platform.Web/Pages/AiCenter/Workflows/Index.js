@@ -103,7 +103,8 @@ $(function () {
             '  </div>' +
             '  <div class="d-flex gap-1 flex-wrap">' +
             '    <button type="button" class="btn btn-sm btn-outline-secondary" id="WorkflowDetailRules"><i class="fa fa-list-check me-1"></i>Kurallar</button>' +
-            '    <a class="btn btn-sm btn-outline-secondary" id="WorkflowDetailExport" download href="' + abp.appPath + 'AiCenter/Workflows?handler=Export&id=' + d.id + '"><i class="fa fa-download me-1"></i>' + esc(l('Transfer:ExportJson')) + '</a>' +
+            // Aktarım yalnız host'ta: bayrağı tema başlığı yazar (Transfer/TransferAccess).
+            (!window.apyaTransfer || window.apyaTransfer.export ? '<a class="btn btn-sm btn-outline-secondary" id="WorkflowDetailExport" download href="' + abp.appPath + 'AiCenter/Workflows?handler=Export&id=' + d.id + '"><i class="fa fa-download me-1"></i>' + esc(l('Transfer:ExportJson')) + '</a>' : '') +
             (canManage ? '<button type="button" class="btn btn-sm btn-outline-secondary" id="WorkflowDetailEdit"><i class="fa fa-pencil me-1"></i>Düzenle</button>' : '') +
             (canManage ? '<button type="button" class="btn btn-sm btn-outline-danger" id="WorkflowDetailDelete"><i class="fa fa-trash me-1"></i>Sil</button>' : '') +
             '  </div>' +
