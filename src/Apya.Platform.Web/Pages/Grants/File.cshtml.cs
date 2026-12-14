@@ -60,6 +60,9 @@ public class FileModel : PlatformPageModel
     public GrantFileRecordDto? Record { get; private set; }
     public List<GrantFileRequirementDto>? Requirements { get; private set; }
 
+    /// <summary>Projeyi kuran onaylı sözleşme; başvurudan dönüştürülmüş eski dosyada null.</summary>
+    public GrantContractDto? Contract { get; private set; }
+
     public bool IsSectionEnabled => Header.Sections.First(s => s.Section == Section).IsEnabled;
 
     public async Task<IActionResult> OnGetAsync()
@@ -104,12 +107,17 @@ public class FileModel : PlatformPageModel
             case GrantFileSection.Belgeler:
                 Requirements = await _files.GetRequirementsAsync(key);
                 break;
+            case GrantFileSection.ProjePlani when Header.ProjectId.HasValue:
+                var contract = await _contracts.GetAsync(Header.ApplicationId!.Value);
+                Contract = contract.Status == GrantContractStatus.Onaylandi ? contract : null;
+                break;
         }
         return Page();
     }
 
     /// <summary>Sözleşmeyi ya da ekini yükler.</summary>
-    public async Task<IActionResult> OnPostUploadContractFileAsync(GrantContractFileKind kind, IFormFile? file)
+    public async Task<IActionResult> OnPostUploadContractFileAsync(
+        GrantContractFileKind kind, IFormFile? file, string? concurrencyStamp)
     {
         // İzin dosya diske yazılmadan ÖNCE sorulur; yoksa izinsiz yükleme önce yazılıp sonra silinirdi.
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
@@ -127,7 +135,8 @@ public class FileModel : PlatformPageModel
                 Kind = kind,
                 StoredFileName = storedFileName,
                 OriginalFileName = Path.GetFileName(file.FileName),
-                SizeBytes = file.Length
+                SizeBytes = file.Length,
+                ConcurrencyStamp = concurrencyStamp
             }));
         }
         catch
@@ -150,9 +159,9 @@ public class FileModel : PlatformPageModel
         return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
     }
 
-    public async Task<IActionResult> OnPostRemoveContractFileAsync(Guid fileId)
+    public async Task<IActionResult> OnPostRemoveContractFileAsync(Guid fileId, string? concurrencyStamp)
     {
-        var removed = await _contracts.RemoveFileAsync(fileId);
+        var removed = await _contracts.RemoveFileAsync(fileId, concurrencyStamp);
         // Diskten ancak kayıt gerçekten silinince: işlem geri alınırsa dosya yerinde kalmalı.
         _unitOfWorkManager.Current!.OnCompleted(() =>
         {

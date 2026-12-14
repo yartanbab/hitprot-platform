@@ -1,0 +1,180 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Apya.Platform.ProjectBudgets
+@using Apya.Platform.Projects
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.FileModel
+@* Sözleşmeden proje planı: dört adımlı sihirbaz. Satırları ve toplamları GrantPlan.js çizer. *@
+@{
+    string[] steps = ["Contract", "Budget", "Work", "Approve"];
+}
+<div id="GplLoadState"></div>
+<section class="card mb-0 d-none" id="GrantPlan" data-application-id="@Model.Header.ApplicationId"
+         data-max-depth="@ProjectBudgetConsts.MaxLineDepth">
+    <div class="card-body d-flex flex-column gap-3">
+        <div>
+            <h2 class="apya-overline mb-1">@L["Grants:File:Plan:Title"]</h2>
+            <p class="apya-gf-hint mb-0">@L["Grants:Plan:Lead"]</p>
+        </div>
+
+        <nav class="apya-wiz-steps" aria-label="@L["Grants:Plan:Steps"]">
+            @for (var i = 0; i < steps.Length; i++)
+            {
+                <button type="button" class="apya-wiz-step-chip" data-go="@(i + 1)">
+                    <span class="apya-wiz-step-no">@(i + 1)</span><span>@L["Grants:Plan:Step:" + steps[i]]</span>
+                </button>
+            }
+        </nav>
+
+        <fieldset class="apya-gpl-fields" id="GplFields">
+            @* 1 · Sözleşme *@
+            <div class="apya-wiz-step d-none" data-step="1">
+                <h3 class="apya-gpl-heading" tabindex="-1">@L["Grants:Plan:Step:Contract"]</h3>
+                <div>
+                    @foreach (var kind in Enum.GetValues<GrantContractFileKind>())
+                    {
+                        <div class="apya-gf-row">
+                            <span>@L["Grants:Plan:FileKind:" + kind]
+                                <span class="d-block apya-gf-hint">@L["Grants:Plan:FileNeed:" + kind]</span></span>
+                            <span class="apya-gpl-files" data-files="@((int)kind)"></span>
+                            <button type="button" class="btn btn-sm btn-outline-secondary" data-pick="@((int)kind)"
+                                    aria-label="@L["Grants:Plan:PickLabel", L["Grants:Plan:FileKind:" + kind].Value]">
+                                <i class="fa fa-upload me-1" aria-hidden="true"></i>@L["Grants:Plan:Pick"]</button>
+                        </div>
+                    }
+                    <input type="file" class="d-none" id="GplFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.jpg,.jpeg,.png" tabindex="-1" aria-hidden="true" />
+                    @Html.AntiForgeryToken()
+                </div>
+                <div class="apya-gpl-terms">
+                    <div>
+                        <label class="form-label" for="GplContractNo">@L["Grants:Plan:ContractNo"]</label>
+                        <input type="text" class="form-control" id="GplContractNo" data-term="contractNo" maxlength="@GrantContractConsts.MaxContractNoLength" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplSignedOn">@L["Grants:Plan:SignedOn"]</label>
+                        <input type="date" abp-data-datepicker="false" class="form-control" id="GplSignedOn" data-term="signedOn" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplStart">@L["Grants:Plan:StartDate"] <span aria-hidden="true">*</span></label>
+                        <input type="date" abp-data-datepicker="false" class="form-control" id="GplStart" data-term="startDate" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplEnd">@L["Grants:Plan:EndDate"] <span aria-hidden="true">*</span></label>
+                        <input type="date" abp-data-datepicker="false" class="form-control" id="GplEnd" data-term="endDate" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplCurrency">@L["Grants:Plan:Currency"]</label>
+                        <select class="form-select" id="GplCurrency" data-term="currency">
+                            @foreach (var code in GrantCurrencies.All) { <option value="@code">@code</option> }
+                        </select>
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplTotal">@L["Grants:Plan:TotalBudget"] <span aria-hidden="true">*</span></label>
+                        <input type="text" data-money-input min="0" class="form-control apya-numeric" id="GplTotal" data-term="totalBudget" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplGrant">@L["Grants:Plan:GrantAmount"]</label>
+                        <input type="text" data-money-input min="0" class="form-control apya-numeric" id="GplGrant" data-term="grantAmount" />
+                    </div>
+                    <div>
+                        <label class="form-label" for="GplRate">@L["Grants:Plan:SupportRate"]</label>
+                        <input type="text" data-money-input data-group="false" min="0" class="form-control apya-numeric" id="GplRate" data-term="supportRatePercent" />
+                    </div>
+                </div>
+                <p class="apya-gf-hint mb-0" id="GplTermsCheck" aria-live="polite"></p>
+                <div class="apya-side-note d-none" id="GplCurrencyNote">
+                    <i class="fa fa-triangle-exclamation mt-1" aria-hidden="true"></i><span></span>
+                </div>
+            </div>
+
+            @* 2 · Bütçe kalemleri *@
+            <div class="apya-wiz-step d-none" data-step="2">
+                <h3 class="apya-gpl-heading" tabindex="-1">@L["Grants:Plan:Step:Budget"]</h3>
+                <p class="apya-gf-hint mb-0">@L["Grants:Plan:BudgetHint"]</p>
+                <div class="apya-src-empty" id="GplLinesEmpty">@L["Grants:Plan:BudgetEmpty"]</div>
+                <table class="table table-sm align-middle mb-0 apya-gpl-table" id="GplLinesTable">
+                    <thead>
+                        <tr>
+                            <th scope="Column">@L["Grants:Plan:Col:Line"]</th>
+                            <th scope="Column" class="apya-gpl-money">@L["Grants:Plan:Col:Total"]</th>
+                            <th scope="Column" class="apya-gpl-money">@L["Grants:Plan:Col:Grant"]</th>
+                            <th scope="Column" class="apya-gpl-money">@L["Grants:Plan:Col:Own"]</th>
+                            <th scope="Column"><span class="visually-hidden">@L["Grants:Plan:Col:Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="GplLines"></tbody>
+                    <tfoot id="GplLineTotals"></tfoot>
+                </table>
+                <div class="apya-side-note d-none" id="GplDifference" aria-live="polite">
+                    <i class="fa fa-triangle-exclamation mt-1" aria-hidden="true"></i><span></span>
+                </div>
+                <div><button type="button" class="btn btn-sm btn-outline-primary" data-add="budgetLines">
+                    <i class="fa fa-plus me-1" aria-hidden="true"></i>@L["Grants:Plan:AddLine"]</button></div>
+            </div>
+
+            @* 3 · İş adımları ve görevler *@
+            <div class="apya-wiz-step d-none" data-step="3">
+                <h3 class="apya-gpl-heading" tabindex="-1">@L["Grants:Plan:Step:Work"]</h3>
+                <p class="apya-gf-hint mb-0">@L["Grants:Plan:WorkHint"]</p>
+                <h4 class="apya-overline mb-0">@L["Grants:Plan:WorkSteps"]</h4>
+                <div class="apya-src-empty" id="GplStepsEmpty">@L["Grants:Plan:StepsEmpty"]</div>
+                <table class="table table-sm align-middle mb-0 apya-gpl-table" id="GplStepsTable">
+                    <thead>
+                        <tr>
+                            <th scope="Column">@L["Grants:Plan:Col:Step"]</th>
+                            <th scope="Column" class="apya-gpl-date">@L["Grants:Plan:Col:Start"]</th>
+                            <th scope="Column" class="apya-gpl-date">@L["Grants:Plan:Col:End"]</th>
+                            <th scope="Column" class="apya-gpl-count">@L["Grants:Plan:Col:TaskCount"]</th>
+                            <th scope="Column"><span class="visually-hidden">@L["Grants:Plan:Col:Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="GplSteps"></tbody>
+                </table>
+                <div><button type="button" class="btn btn-sm btn-outline-primary" data-add="workSteps">
+                    <i class="fa fa-plus me-1" aria-hidden="true"></i>@L["Grants:Plan:AddStep"]</button></div>
+
+                <h4 class="apya-overline mb-0">@L["Grants:Plan:Tasks"]</h4>
+                <div class="apya-src-empty" id="GplTasksEmpty">@L["Grants:Plan:TasksEmpty"]</div>
+                <table class="table table-sm align-middle mb-0 apya-gpl-table" id="GplTasksTable">
+                    <thead>
+                        <tr>
+                            <th scope="Column">@L["Grants:Plan:Col:Task"]</th>
+                            <th scope="Column">@L["Grants:Plan:Col:Step"]</th>
+                            <th scope="Column" class="apya-gpl-date">@L["Grants:Plan:Col:End"]</th>
+                            <th scope="Column">@L["Grants:Plan:Col:Line"]</th>
+                            <th scope="Column"><span class="visually-hidden">@L["Grants:Plan:Col:Actions"]</span></th>
+                        </tr>
+                    </thead>
+                    <tbody id="GplTasks"></tbody>
+                </table>
+                <div><button type="button" class="btn btn-sm btn-outline-primary" data-add="tasks">
+                    <i class="fa fa-plus me-1" aria-hidden="true"></i>@L["Grants:Plan:AddTask"]</button></div>
+            </div>
+
+            @* 4 · Onay *@
+            <div class="apya-wiz-step d-none" data-step="4">
+                <h3 class="apya-gpl-heading" tabindex="-1">@L["Grants:Plan:Step:Approve"]</h3>
+                <div id="GplReview"></div>
+                <div class="d-none" id="GplReasonBox">
+                    <label class="form-label" for="GplReason">@L["Grants:Plan:DifferenceReason"] <span aria-hidden="true">*</span></label>
+                    <textarea class="form-control" id="GplReason" rows="2" maxlength="@GrantContractConsts.MaxDifferenceReasonLength"></textarea>
+                </div>
+                <div>
+                    <label class="form-label" for="GplProjectName">@L["Grants:Plan:ProjectName"] <span aria-hidden="true">*</span></label>
+                    <input type="text" class="form-control" id="GplProjectName" maxlength="@GrantContractConsts.MaxProjectNameLength" />
+                </div>
+                <div class="apya-side-note apya-side-note--quiet">
+                    <i class="fa fa-circle-info mt-1" aria-hidden="true"></i><span>@L["Grants:Plan:ApproveEffect"]</span>
+                </div>
+            </div>
+        </fieldset>
+
+        <div class="apya-gpl-actions">
+            <button type="button" class="btn btn-outline-secondary" id="GplBack">@L["Grants:Plan:Back"]</button>
+            <button type="button" class="btn btn-outline-secondary" id="GplSave">@L["Grants:Plan:SaveDraft"]</button>
+            <button type="button" class="btn btn-primary" id="GplNext"></button>
+            <button type="button" class="btn btn-primary" id="GplApprove">@L["Grants:Plan:Approve"]</button>
+        </div>
+    </div>
+</section>

@@ -27,5 +27,5 @@ public interface IGrantContractAppService : IApplicationService
     Task<GrantDocumentFileRefDto> GetFileRefAsync(Guid fileId);
 
     /// <summary>Dosyayı taslaktan çıkarır; diskteki kopyasını çağıran siler.</summary>
-    Task<GrantDocumentFileRefDto> RemoveFileAsync(Guid fileId);
+    Task<GrantDocumentFileRefDto> RemoveFileAsync(Guid fileId, string? concurrencyStamp);
 }

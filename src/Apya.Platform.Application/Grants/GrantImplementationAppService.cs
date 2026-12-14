@@ -50,6 +50,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
     private readonly IRepository<Expense, Guid> _expenseRepo;
     private readonly IRepository<FundingTranche, Guid> _fundingRepo;
     private readonly IRepository<GrantApplicationBudgetLine, Guid> _grantBudgetRepo;
+    private readonly IRepository<GrantContract, Guid> _contractRepo;
     private readonly ICurrentTenant _currentTenant;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
     private readonly GrantTrancheManager _trancheManager;
@@ -66,6 +67,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         IRepository<Expense, Guid> expenseRepo,
         IRepository<FundingTranche, Guid> fundingRepo,
         IRepository<GrantApplicationBudgetLine, Guid> grantBudgetRepo,
+        IRepository<GrantContract, Guid> contractRepo,
         ICurrentTenant currentTenant,
         IDataFilter<IMultiTenant> mtFilter,
         GrantTrancheManager trancheManager,
@@ -81,6 +83,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         _expenseRepo = expenseRepo;
         _fundingRepo = fundingRepo;
         _grantBudgetRepo = grantBudgetRepo;
+        _contractRepo = contractRepo;
         _currentTenant = currentTenant;
         _mtFilter = mtFilter;
         _trancheManager = trancheManager;
@@ -336,6 +339,16 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
             dto.ContractEnd = grant.ProjectDurationMonths.HasValue
                 ? dto.ContractStart?.AddMonths(grant.ProjectDurationMonths.Value)
                 : null;
+
+            // Onaylı plan varsa tarih sözleşmededir; yoksa (eski dosya) yukarıdaki tahmin kalır.
+            // Süzgeç kapalı ama başvuru çağırana göre okundu; sözleşme onun kaydıdır.
+            var contract = await _contractRepo.FirstOrDefaultAsync(
+                c => c.GrantApplicationId == application.Id && c.Status == GrantContractStatus.Onaylandi);
+            if (contract != null)
+            {
+                dto.ContractStart = contract.StartDate;
+                dto.ContractEnd = contract.EndDate;
+            }
         }
 
         // --- Dilimler ve tahsilat ---
