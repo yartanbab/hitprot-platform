@@ -10,8 +10,7 @@ $(function () {
     var stageKeys = apyaGrantStatus.stage.keys;
 
     var board = null;
-    var sortables = [];
-    // Süzgeç ve taşıma hatası sonrası yeniden yüklenir: yalnız son istek çizer.
+    // Süzgeç değişince yeniden yüklenir: yalnız son istek çizer.
     var nextLoad = apya.latest();
 
     function esc(t) { return $('<div>').text(t == null ? '' : t).html(); }
@@ -60,30 +59,6 @@ $(function () {
             '<span class="apya-pipe-col-count">' + col.cards.length + '</span></div>' +
             '<div class="apya-pipe-drop" data-col="' + esc(key) + '">' +
             col.cards.map(card).join('') + '</div></div>';
-    }
-
-    // ---------- Sürükle-bırak ----------
-    function wireSortables() {
-        sortables.forEach(function (s) { s.destroy(); });
-        sortables = [];
-
-        $('.apya-pipe-drop').each(function () {
-            sortables.push(new Sortable(this, {
-                group: 'pipeline',
-                animation: 150,
-                ghostClass: 'sortable-ghost',
-                onAdd: function (evt) {
-                    var key = $(evt.to).data('col').split(':');
-                    var input = { applicationId: $(evt.item).data('id') };
-                    if (key[0] === 'step') { input.stepId = key[1]; } else { input.stage = Number(key[1]); }
-
-                    service.move(input).then(function (dto) {
-                        board = dto; paint();
-                        abp.notify.success(l('Grants:Pipeline:Moved'));
-                    }).fail(function () { load(); });
-                }
-            }));
-        });
     }
 
     // ---------- Atama ----------
@@ -147,7 +122,6 @@ $(function () {
         $('#SumAmount').text(money(board.pipelineAmount) + ' ₺');
 
         fillConsultantFilter();
-        wireSortables();
     }
 
     // Yükleme hatası ABP penceresi değil satır içi kart (Faz 4 kararı 2); özetler "—" (yanlış "0" yok).

@@ -76,8 +76,6 @@ public partial class DemoWorldSeeder
         PlatformPermissions.DynamicAssets.Publish, PlatformPermissions.DynamicAssets.ViewResponses,
         PlatformPermissions.DynamicAssets.Export, PlatformPermissions.DynamicAssets.ManageCategories,
 
-        PlatformPermissions.Reports.Default,
-
         PlatformPermissions.Feedbacks.Default, PlatformPermissions.Feedbacks.Respond,
         PlatformPermissions.Feedbacks.Assign, PlatformPermissions.Feedbacks.Delete,
         PlatformPermissions.Feedbacks.Export, PlatformPermissions.Feedbacks.ManageSettings,
@@ -120,7 +118,6 @@ public partial class DemoWorldSeeder
         PlatformPermissions.DynamicAssets.Edit, PlatformPermissions.DynamicAssets.Publish,
         PlatformPermissions.DynamicAssets.ViewResponses, PlatformPermissions.DynamicAssets.Export,
 
-        PlatformPermissions.Reports.Default,
         PlatformPermissions.Feedbacks.Default, PlatformPermissions.Feedbacks.Respond,
         PlatformPermissions.Notifications.Default,
         PlatformPermissions.Calendars.Default, PlatformPermissions.Calendars.Connect,

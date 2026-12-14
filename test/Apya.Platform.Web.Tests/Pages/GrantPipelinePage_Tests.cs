@@ -63,14 +63,12 @@ public class GrantPipelinePage_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Pano_Sayfasi_Render_Oluyor()
+    public async Task Pano_Gizli_Adresi_Listeye_Yonlendirir()
     {
-        var html = await GetResponseAsStringAsync("/Grants/Pipeline");
+        var response = await Client.GetAsync("/Grants/Pipeline");
 
-        html.ShouldContain("apya-pipe-board");
-        html.ShouldContain("Boru hattındaki destek");
-        System.Text.RegularExpressions.Regex.IsMatch(html, @"Pipeline[^""]*\.js")
-            .ShouldBeTrue("sayfa demeti Pipeline.js içermeli");
+        ((int)response.StatusCode).ShouldBe(302);
+        response.Headers.Location!.ToString().ShouldBe("/Grants/Applications");
     }
 
     [Fact]
@@ -337,6 +335,27 @@ public class GrantPipelinePage_Tests : PlatformWebTestBase
         });
         cleared.Columns.SelectMany(c => c.Cards).Single(c => c.ApplicationId == applicationId)
             .AssignedUserId.ShouldBeNull();
+    }
+
+    /// <summary>Başvuru listesi: atama listede görünür, kaldırılınca düşer; danışman host kullanıcısıdır.</summary>
+    [Fact]
+    public async Task Liste_Atamalari_Atanan_Danismani_Doner()
+    {
+        var (_, applicationId, _) = await SetupAsync(withTemplate: false);
+        var initial = await _pipeline.GetAssignmentsAsync();
+        initial.Consultants.ShouldNotBeEmpty();
+        initial.Consultants.ShouldAllBe(c => c.Name.Length > 0);
+        var consultant = initial.Consultants[0];
+
+        await _pipeline.AssignAsync(new AssignGrantApplicationInput { ApplicationId = applicationId, UserId = consultant.UserId });
+        var after = await _pipeline.GetAssignmentsAsync();
+        var row = after.Assignments.Single(a => a.ApplicationId == applicationId);
+        row.UserId.ShouldBe(consultant.UserId);
+        row.UserName.ShouldBe(consultant.Name);
+        after.Consultants.Single(c => c.UserId == consultant.UserId).AssignedCount.ShouldBeGreaterThan(0);
+
+        await _pipeline.AssignAsync(new AssignGrantApplicationInput { ApplicationId = applicationId, UserId = null });
+        (await _pipeline.GetAssignmentsAsync()).Assignments.ShouldNotContain(a => a.ApplicationId == applicationId);
     }
 
     [Fact]

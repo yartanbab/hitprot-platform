@@ -18,4 +18,7 @@ public interface IGrantPipelineAppService : IApplicationService
 
     Task<GrantPipelineBoardDto> MoveAsync(MoveGrantApplicationInput input);
     Task<GrantPipelineBoardDto> AssignAsync(AssignGrantApplicationInput input);
+
+    /// <summary>Başvuru listesi için atamalar ve atanabilecek danışmanlar. Yalnız host görür.</summary>
+    Task<GrantApplicationAssignmentsDto> GetAssignmentsAsync();
 }

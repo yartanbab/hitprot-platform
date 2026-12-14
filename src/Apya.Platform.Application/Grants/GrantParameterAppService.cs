@@ -565,25 +565,42 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         }
     }
 
+    /// <summary>
+    /// 🔴 Şart silinip yeniden EKLENMEZ, adıyla eşlenip yerinde güncellenir: başvuruların evrak listesi
+    /// şartı kimliğiyle tanır (<see cref="GrantDocumentChecklistManager"/>). Kimlik her kayıtta değişince
+    /// hiçbir şart değişmese bile bütün başvurularda aynı evrak yeniden ekleniyordu.
+    /// </summary>
     private async Task SyncDocumentRequirementsAsync(Guid grantId, List<GrantDocumentRequirementDto> documents)
     {
-        var existing = await _documentRepo.GetListAsync(d => d.GrantId == grantId);
-        await _documentRepo.DeleteManyAsync(existing);
+        var unmatched = (await _documentRepo.GetListAsync(d => d.GrantId == grantId)).OrderBy(d => d.Order).ToList();
 
         var order = 0;
         foreach (var doc in documents.Where(d => !string.IsNullOrWhiteSpace(d.Name)))
         {
-            await _documentRepo.InsertAsync(
-                new GrantDocumentRequirement(GuidGenerator.Create(), grantId, order, doc.Name)
-                {
-                    Obligation = doc.Obligation,
-                    UploaderParty = doc.UploaderParty,
-                    RequiresESignature = doc.RequiresESignature,
-                    RequiresWetSignature = doc.RequiresWetSignature,
-                    RequiresStamp = doc.RequiresStamp
-                });
+            var requirement = unmatched.Find(r => r.Name == doc.Name.Trim());
+            var isNew = requirement == null;
+            requirement ??= new GrantDocumentRequirement(GuidGenerator.Create(), grantId, order, doc.Name);
+
+            requirement.Order = order;
+            requirement.Obligation = doc.Obligation;
+            requirement.UploaderParty = doc.UploaderParty;
+            requirement.RequiresESignature = doc.RequiresESignature;
+            requirement.RequiresWetSignature = doc.RequiresWetSignature;
+            requirement.RequiresStamp = doc.RequiresStamp;
+
+            if (isNew)
+            {
+                await _documentRepo.InsertAsync(requirement);
+            }
+            else
+            {
+                unmatched.Remove(requirement);
+                await _documentRepo.UpdateAsync(requirement);
+            }
             order++;
         }
+
+        await _documentRepo.DeleteManyAsync(unmatched);
     }
 
     private async Task SyncCostItemsAsync(Guid grantId, List<GrantEligibleCostItemDto> items)

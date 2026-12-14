@@ -1,6 +1,7 @@
 $(function () {
     var hostSvc = apya.platform.grants.grantApplicationHost;
     var fileSvc = apya.platform.grants.grantFile;
+    var pipelineSvc = apya.platform.grants.grantPipeline;
 
     var l = abp.localization.getResource('Platform');
 
@@ -10,6 +11,7 @@ $(function () {
     var trancheStatusLabels = apyaGrantStatus.tranche.keys.map(function (k) { return l('Grants:Tranche:' + k); });
 
     var advanceModal = new bootstrap.Modal(document.getElementById('AdvanceStageModal'));
+    var assignModal = new bootstrap.Modal(document.getElementById('AssignModal'));
     var trancheModal = new bootstrap.Modal(document.getElementById('TrancheModal'));
     var milestoneModal = new bootstrap.Modal(document.getElementById('MilestoneModal'));
 
@@ -18,6 +20,17 @@ $(function () {
     function fmtDate(v) { return v ? new Date(v).toLocaleDateString('tr-TR') : '—'; }
 
     var apps = {};
+    var consultants = null;   // null = atamalar yüklenemedi; düğme çizilmez
+    var assignments = {};
+
+    function assignButton(i) {
+        if (!consultants) { return ''; }
+        var current = assignments[i.applicationId];
+        var label = current ? l('Grants:DetailHost:Consultant', current.userName) : l('Grants:Pipeline:Assign');
+        return '<button type="button" class="btn btn-sm btn-link p-0 text-start apya-assign-btn" aria-label="' +
+            esc(i.firmName + ' · ' + label) + '"><i class="fa ' + (current ? 'fa-user' : 'fa-user-plus') +
+            ' me-1" aria-hidden="true"></i>' + esc(label) + '</button>';
+    }
 
     function trancheRow(a, t) {
         return '<div class="d-flex align-items-center justify-content-between gap-2 py-1 border-top small" data-tranche-id="' + t.id + '">' +
@@ -43,6 +56,7 @@ $(function () {
         return {
             amount: a.approvedAmount != null ? money(a.approvedAmount) : null,
             strong: true,
+            badge: assignButton(i),
             actions: '<button type="button" class="btn btn-sm btn-link apya-toggle-detail" aria-expanded="false">Detay ' +
                 '<i class="fa fa-chevron-down apya-expand-chevron ms-1" aria-hidden="true"></i></button>',
             panel:
@@ -82,11 +96,16 @@ $(function () {
         var isLatest = nextList();
         return Promise.all([
             Promise.resolve(hostSvc.getList({ abpHandleError: false })),
-            Promise.resolve(fileSvc.getList({ abpHandleError: false }))
+            Promise.resolve(fileSvc.getList({ abpHandleError: false })),
+            // Atamalar düşerse liste yine açılır, yalnız danışman düğmesi çıkmaz.
+            Promise.resolve(pipelineSvc.getAssignments({ abpHandleError: false })).then(null, function () { return null; })
         ]).then(function (results) {
             if (!isLatest()) { return; }
             apps = {};
             results[0].forEach(function (a) { apps[a.id] = a; });
+            assignments = {};
+            consultants = results[2] && results[2].consultants;
+            ((results[2] && results[2].assignments) || []).forEach(function (a) { assignments[a.applicationId] = a; });
             list.paint(results[1]);
         }, function (err) {
             if (!isLatest()) { return; }
@@ -129,6 +148,40 @@ $(function () {
             abp.notify.success('Aşama güncellendi.');
             loadList();
         });
+    });
+
+    // ---------- Danışman ata ----------
+    $('#AppList').on('click', '.apya-assign-btn', function () {
+        var a = appOf($(this).closest('.apya-gfl-item'));
+        var current = assignments[a.id];
+        var $select = $('#AssignSelect').empty()
+            .append($('<option>').val('').text(l('Grants:Dispatch:ConsultantNone')));
+        consultants.forEach(function (u) {
+            $select.append($('<option>').val(u.userId)
+                .text(u.name + ' · ' + l('Grants:File:List:ConsultantLoad', u.assignedCount)));
+        });
+        // Pasife alınmış danışman listede yoktur; seçili görünmezse kaydetmek atamayı sessizce silerdi.
+        if (current && !consultants.some(function (u) { return u.userId === current.userId; })) {
+            $select.append($('<option>').val(current.userId).text(current.userName));
+        }
+        $select.val(current ? current.userId : '');
+        $('#AssignAppId').val(a.id);
+        $('#AssignFile').text([a.tenantName, a.grantName, a.period].filter(Boolean).join(' · '));
+        assignModal.show();
+    });
+    $('#AssignForm').on('submit', function (e) {
+        e.preventDefault();
+        var id = $('#AssignAppId').val();
+        var userId = $('#AssignSelect').val() || null;
+        var current = assignments[id];
+        // Değişiklik yoksa süreç akışına boş kayıt düşmesin.
+        if (userId === (current ? current.userId : null)) { assignModal.hide(); return; }
+        var $submit = $(this).find('[type=submit]').prop('disabled', true);
+        pipelineSvc.assign({ applicationId: id, userId: userId }).then(function () {
+            assignModal.hide();
+            abp.notify.success(l(userId ? 'Grants:Pipeline:Assigned' : 'Grants:Pipeline:Unassigned'));
+            loadList();
+        }).always(function () { $submit.prop('disabled', false); });
     });
 
     // ---------- Dilim ----------

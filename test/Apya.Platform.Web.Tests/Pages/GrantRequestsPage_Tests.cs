@@ -37,7 +37,7 @@ public class GrantRequestsPage_Tests : PlatformWebTestBase
 
     /// <summary>
     /// K21 · Pano menüden kalktı: Başvurular listeyi açar, listede panoya bağlantı ve aşamayı elle
-    /// ilerleten düğme yoktur. Pano adresiyle açılırsa listeye dönüş yolu taşır.
+    /// ilerleten düğme yoktur; danışman ataması listededir. Pano adresi listeye yönlenir (GrantPipelinePage_Tests).
     /// </summary>
     [Fact]
     public async Task Basvurular_Listeyi_Acar_Panoya_Baglanti_Yok()
@@ -49,10 +49,7 @@ public class GrantRequestsPage_Tests : PlatformWebTestBase
         list.ShouldNotContain("/Grants/Pipeline");
         list.ShouldNotContain("apya-req-views");
         list.ShouldNotContain("apya-req-tabs");
-
-        var board = await GetResponseAsStringAsync("/Grants/Pipeline");
-        board.ShouldContain("apya-req-views");
-        board.ShouldContain("href=\"/Grants/Applications\"");
+        list.ShouldContain("id=\"AssignModal\"");
     }
 
     /// <summary>
