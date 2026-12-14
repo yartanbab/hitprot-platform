@@ -173,7 +173,7 @@ public class GrantEscalation_Tests : PlatformEntityFrameworkCoreTestBase
     }
 
     [Fact]
-    public async Task Gonderilip_ilerletilmeyen_basvuru_danisman_tarafina_hatirlatilir()
+    public async Task Gonderim_asamayi_ilerlettigi_icin_hatirlatma_beklemez()
     {
         var a = await WithUnitOfWorkAsync(ArrangeAsync);
         await WithUnitOfWorkAsync(async () =>
@@ -182,6 +182,26 @@ public class GrantEscalation_Tests : PlatformEntityFrameworkCoreTestBase
             {
                 var app = await _appRepo.GetAsync(a.ApplicationId);
                 app.Submit(Now.AddDays(-3));
+                await _appRepo.UpdateAsync(app, autoSave: true);
+            }
+        });
+
+        (await WithUnitOfWorkAsync(() => _manager.FindPendingAsync(
+            new Dictionary<GrantNotificationTrigger, int> { [GrantNotificationTrigger.ApplicationSubmitted] = 2 }, Now)))
+            .ShouldNotContain(p => p.EntityId == a.ApplicationId, "danışmanın yapacağı bir ilerletme kalmadı");
+    }
+
+    [Fact]
+    public async Task Onceden_gonderilip_ilerletilmemis_basvuru_danisman_tarafina_hatirlatilir()
+    {
+        var a = await WithUnitOfWorkAsync(ArrangeAsync);
+        await WithUnitOfWorkAsync(async () =>
+        {
+            using (_currentTenant.Change(a.Tenant))
+            {
+                var app = await _appRepo.GetAsync(a.ApplicationId);
+                app.Submit(Now.AddDays(-3));
+                app.AdvanceStage(GrantApplicationStage.Basvuru); // gönderimin aşamayı yazmadığı eski kayıt
                 await _appRepo.UpdateAsync(app, autoSave: true);
             }
         });

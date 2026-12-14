@@ -32,11 +32,16 @@
             <div class="d-flex align-items-center gap-2 flex-wrap">
                 <span class="apya-dh-meta apya-numeric flex-fill" id="HeaderMeta"></span>
                 <span class="apya-chip apya-numeric apya-chip-accent d-none" id="ScoreChip"></span>
-                <button type="button" class="btn btn-sm btn-primary" id="AdvanceBtn">
+                <button type="button" class="btn btn-sm btn-outline-secondary" id="AssignBtn" disabled>
+                    <i class="fa fa-user-tie me-1" aria-hidden="true"></i><span id="AssignBtnText">@L["Grants:Pipeline:Assign"]</span>
+                </button>
+                @* K21 · Adımı olaylar ilerletir; düğme gizli, işleyicisi duruyor. *@
+                <button type="button" class="btn btn-sm btn-primary d-none" id="AdvanceBtn">
                     <i class="fa fa-forward me-1"></i>@L["Grants:DetailHost:Advance"]
                 </button>
             </div>
             <div class="apya-dh-steps" id="Steps"></div>
+            <div class="apya-dh-hint d-none" id="StepsHint">@L["Grants:DetailHost:StepsHint"]</div>
             <div class="apya-dh-hint d-none" id="NoTemplate">@L["Grants:DetailHost:NoTemplate"]</div>
         </div>
     </div>

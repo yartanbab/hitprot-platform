@@ -143,12 +143,12 @@ public class GrantConversionPage_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Id_Verilmezse_Panoya_Yonlendirir()
+    public async Task Id_Verilmezse_Listeye_Yonlendirir()
     {
         var response = await Client.GetAsync("/Grants/Convert");
 
         ((int)response.StatusCode).ShouldBe(302);
-        response.Headers.Location!.ToString().ShouldContain("/Grants/Pipeline");
+        response.Headers.Location!.ToString().ShouldContain("/Grants/Applications");
     }
 
     [Fact]

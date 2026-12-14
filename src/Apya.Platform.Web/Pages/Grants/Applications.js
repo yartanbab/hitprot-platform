@@ -44,9 +44,7 @@ $(function () {
             amount: a.approvedAmount != null ? money(a.approvedAmount) : null,
             strong: true,
             actions: '<button type="button" class="btn btn-sm btn-link apya-toggle-detail" aria-expanded="false">Detay ' +
-                '<i class="fa fa-chevron-down apya-expand-chevron ms-1" aria-hidden="true"></i></button>' +
-                '<button type="button" class="btn btn-sm btn-outline-secondary apya-advance-btn">' +
-                '<i class="fa fa-forward me-1" aria-hidden="true"></i>Aşama İlerlet</button>',
+                '<i class="fa fa-chevron-down apya-expand-chevron ms-1" aria-hidden="true"></i></button>',
             panel:
                 '<div class="apya-gfl-panel apya-detail-panel d-none">' +
                 '  <div class="row g-3">' +
@@ -111,7 +109,7 @@ $(function () {
         if (opening) { renderDetail($row, appOf($row)); }
     });
 
-    // ---------- Aşama İlerlet ----------
+    // ---------- Aşama İlerlet (K21: satırdaki düğmesi kaldırıldı) ----------
     $('#AppList').on('click', '.apya-advance-btn', function () {
         var a = appOf($(this).closest('.apya-gfl-item'));
         $('#StageAppId').val(a.id);

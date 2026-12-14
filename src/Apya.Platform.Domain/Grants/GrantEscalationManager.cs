@@ -320,6 +320,8 @@ public class GrantEscalationManager : DomainService
                 && app.SubmittedAt is { } submittedAt
                 && submittedAt <= cutoff(GrantNotificationTrigger.ApplicationSubmitted)
                 && !decided.Contains(app.Id)
+                // Gönderim aşamayı kendisi ilerletir; iş yalnız ondan önce gönderilmiş kayıtta bekler.
+                && app.Stage == GrantApplicationStage.Basvuru
                 && !acts.Any(a => a.Kind == GrantActivityKind.StageMoved && a.CreationTime > submittedAt))
             {
                 result.Add(new GrantPendingAction(

@@ -22,8 +22,7 @@ public class GrantRequestsPage_Tests : PlatformWebTestBase
         html.ShouldContain("Fikir Havuzu");
         html.ShouldContain("href=\"/Grants/Ideas\"");
         // "Yürüyen başvuru" sekmesi kalktı. Ölçüt olarak o sekmenin SAYAÇ KANCASI aranıyor:
-        // serbest metin Shouldly'nin harf duyarsız karşılaştırmasında sayfa açıklamasıyla,
-        // "/Grants/Pipeline" adresi de kenar çubuğundaki yeni Başvurular menü öğesiyle
+        // serbest metin Shouldly'nin harf duyarsız karşılaştırmasında sayfa açıklamasıyla
         // yanlış eşleşiyor — kanca yalnız sekme şeridinde geçiyor.
         html.ShouldNotContain("data-request-count=\"running\"");
         html.ShouldContain("ConsultantFilter");
@@ -36,18 +35,24 @@ public class GrantRequestsPage_Tests : PlatformWebTestBase
         html.ShouldNotContain("apya-req-views");
     }
 
-    [Theory]
-    [InlineData("/Grants/Pipeline", "href=\"/Grants/Applications\"")]
-    [InlineData("/Grants/Applications", "href=\"/Grants/Pipeline\"")]
-    public async Task Pano_Ve_Liste_Basvurularin_Gorunum_Anahtarini_Tasir(string url, string otherView)
+    /// <summary>
+    /// K21 · Pano menüden kalktı: Başvurular listeyi açar, listede panoya bağlantı ve aşamayı elle
+    /// ilerleten düğme yoktur. Pano adresiyle açılırsa listeye dönüş yolu taşır.
+    /// </summary>
+    [Fact]
+    public async Task Basvurular_Listeyi_Acar_Panoya_Baglanti_Yok()
     {
-        var html = await GetResponseAsStringAsync(url);
+        var list = await GetResponseAsStringAsync("/Grants/Applications");
 
-        // 🔴 OPS-03: Başvurular ayrı menü öğesi oldu; pano ve liste onun İKİ GÖRÜNÜMÜ.
-        // Talepler'in sekme şeridi bu iki ekranda artık basılmaz.
-        html.ShouldContain("apya-req-views");
-        html.ShouldContain(otherView);
-        html.ShouldNotContain("apya-req-tabs");
+        Regex.IsMatch(list, "href=\"/Grants/Applications\"[^>]*id=\"MenuItem_Apya_Grants_Applications\"|id=\"MenuItem_Apya_Grants_Applications\"[^>]*href=\"/Grants/Applications\"")
+            .ShouldBeTrue("menü öğesi listeye gitmeli");
+        list.ShouldNotContain("/Grants/Pipeline");
+        list.ShouldNotContain("apya-req-views");
+        list.ShouldNotContain("apya-req-tabs");
+
+        var board = await GetResponseAsStringAsync("/Grants/Pipeline");
+        board.ShouldContain("apya-req-views");
+        board.ShouldContain("href=\"/Grants/Applications\"");
     }
 
     /// <summary>

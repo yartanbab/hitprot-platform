@@ -60,6 +60,7 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// </summary>
     public Guid? ProjectId { get; private set; }
 
+    /// <summary>Projesi kurulan başvuru onaylanmıştır; aşaması en az <see cref="GrantApplicationStage.Onay"/> olur.</summary>
     public void LinkToProject(Guid projectId)
     {
         if (ProjectId.HasValue)
@@ -67,6 +68,13 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
             throw new BusinessException(PlatformDomainErrorCodes.GrantApplicationAlreadyConverted);
         }
         ProjectId = projectId;
+        RaiseStageTo(GrantApplicationStage.Onay);
+    }
+
+    /// <summary>K21 · Aşamayı olaylar yazar; olay aşamayı yalnız ileri alır, daha ileri olanı geri çekmez.</summary>
+    private void RaiseStageTo(GrantApplicationStage stage)
+    {
+        if (Stage < stage) { Stage = stage; }
     }
 
     public void SetSuccessFee(decimal? percent)
@@ -218,7 +226,7 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
     }
 
-    /// <summary>Kuruma gönderim. İkinci kez gönderilemez.</summary>
+    /// <summary>Kuruma gönderim: aşama en az <see cref="GrantApplicationStage.Degerlendirme"/> olur. İkinci kez gönderilemez.</summary>
     public void Submit(DateTime now)
     {
         if (SubmittedAt.HasValue)
@@ -227,5 +235,6 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
         }
         SubmittedAt = now;
         CurrentStep = StepCount;
+        RaiseStageTo(GrantApplicationStage.Degerlendirme);
     }
 }
