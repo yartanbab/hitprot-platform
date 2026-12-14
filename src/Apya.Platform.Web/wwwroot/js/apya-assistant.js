@@ -4,7 +4,7 @@
    Tetikleyici: #ApyaAssistantTrigger (Theme/AssistantToggleViewComponent; yalnız
    kurum kullanıcısına basılır). Yoksa bu betik hiçbir şey yapmaz.
 
-   Cevap: apya.platform.assistant.assistant (AssistantAppService). Soru sistem
+   Cevap: AssistantAppService → apya.platform.assistant.assistant. Soru sistem
    dışına çıkmaz, sunucuda kaydedilmez.
 
    • Panel kipsizdir (arka plan kapanmaz): adımlar okunurken ekran kullanılabilir.
