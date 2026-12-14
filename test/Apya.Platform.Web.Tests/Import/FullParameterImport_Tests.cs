@@ -52,9 +52,11 @@ public abstract class FullImportTestBase : PlatformWebTestBase
         }
     }
 
+    private string Handler(string handler) => $"{Url}{(Url.Contains('?') ? '&' : '?')}handler={handler}";
+
     protected async Task<byte[]> ExportAsync()
     {
-        var response = await GetResponseAsync($"{Url}?handler=Export");
+        var response = await GetResponseAsync(Handler("Export"));
         return await response.Content.ReadAsByteArrayAsync();
     }
 
@@ -94,7 +96,7 @@ public abstract class FullImportTestBase : PlatformWebTestBase
         content.Add(part, "file", "aktarim.xlsx");
         content.Add(new StringContent(token.GetAttributeValue("value", "")), "__RequestVerificationToken");
 
-        using var request = new HttpRequestMessage(HttpMethod.Post, $"{Url}?handler={handler}") { Content = content };
+        using var request = new HttpRequestMessage(HttpMethod.Post, Handler(handler)) { Content = content };
         request.Headers.Add("X-Requested-With", "XMLHttpRequest");
         var response = await Client.SendAsync(request);
         var body = await response.Content.ReadAsStringAsync();
@@ -317,6 +319,89 @@ public class TaskFullImport_Tests : FullImportTestBase
         }));
         cancelled.GetProperty("ok").GetBoolean().ShouldBeFalse();
         Describe(cancelled).ShouldContain("yeni görev açılamaz");
+    }
+}
+
+/// <summary>
+/// Proje ekranından (<c>projectId</c>): host kurumun projesine bakarken yalnız o projenin görevleri
+/// aktarılır; boş Kiracı ve Proje hücresi bu projedir, başka proje / görev / kiracı satırı reddedilir.
+/// </summary>
+public class TaskFullImportProject_Tests : FullImportTestBase
+{
+    private Guid _projectId;
+
+    protected override string Url => $"/Tasks/FullImportModal?projectId={_projectId}";
+
+    [Fact]
+    public async Task Yalniz_projenin_gorevleri_aktarilir_bos_hucre_projeye_yazar_baska_proje_reddedilir()
+    {
+        var tenantId = await SeedTenantAsync();
+        await SeedTenantAsync("baska-" + Code);
+        _projectId = Guid.NewGuid();
+        var otherProjectId = Guid.NewGuid();
+        var taskId = Guid.NewGuid();
+        var otherTaskId = Guid.NewGuid();
+        await InTenantAsync(tenantId, async () =>
+        {
+            var projects = GetRequiredService<IRepository<Project, Guid>>();
+            await projects.InsertAsync(new Project(_projectId, tenantId, null, "Bu proje " + Code, "BP-" + Code, ""), autoSave: true);
+            await projects.InsertAsync(new Project(otherProjectId, tenantId, null, "Öbür proje " + Code, "OP-" + Code, ""), autoSave: true);
+
+            var tasks = GetRequiredService<IRepository<TaskItem, Guid>>();
+            var task = new TaskItem(taskId, "Bu projenin görevi " + Code, projectId: _projectId, tenantId: tenantId, now: DateTime.Now);
+            task.AssignNumber(1);
+            await tasks.InsertAsync(task, autoSave: true);
+            var other = new TaskItem(otherTaskId, "Öbür projenin görevi " + Code, projectId: otherProjectId, tenantId: tenantId, now: DateTime.Now);
+            other.AssignNumber(2);
+            await tasks.InsertAsync(other, autoSave: true);
+        });
+
+        // Host kurumun projesinde: ⋯ menüsünde tüm parametreli aktarım, basit içe aktarmanın yerine.
+        var page = await GetResponseAsStringAsync($"/Projects/ProjectDetails/{_projectId}");
+        page.ShouldContain("id=\"menu-full-export-tasks\"");
+        page.ShouldContain("id=\"menu-full-import-tasks\"");
+        page.ShouldNotContain("id=\"menu-import-tasks\"");
+
+        var file = await ExportAsync();
+        HasId(file, taskId).ShouldBeTrue();
+        HasId(file, otherTaskId).ShouldBeFalse();
+
+        var newTitle = "Projeye yeni " + Code;
+        ShouldBeDone(await PostAsync("Import", Edit(file, ws =>
+            ws.Cell(NextRow(ws), ColumnOf(ws, "Başlık")).Value = newTitle)), "Yeni: 1 · Güncellenen: 0");
+        await InTenantAsync(tenantId, async () =>
+        {
+            var created = await GetRequiredService<IRepository<TaskItem, Guid>>().SingleAsync(t => t.Title == newTitle);
+            created.ProjectId.ShouldBe(_projectId);
+            created.TenantId.ShouldBe(tenantId);
+        });
+
+        foreach (var edit in new Action<IXLWorksheet>[]
+                 {
+                     ws => // başka projeye yazılan yeni satır
+                     {
+                         var next = NextRow(ws);
+                         ws.Cell(next, ColumnOf(ws, "Başlık")).Value = "Kaçak";
+                         ws.Cell(next, ColumnOf(ws, "Proje")).Value = "OP-" + Code;
+                     },
+                     ws => // başka projenin görevi, kimliğiyle
+                     {
+                         var next = NextRow(ws);
+                         ws.Cell(next, 1).Value = otherTaskId.ToString();
+                         ws.Cell(next, ColumnOf(ws, "Başlık")).Value = "Öbür";
+                     },
+                     ws => // başka kiracı
+                     {
+                         var next = NextRow(ws);
+                         ws.Cell(next, ColumnOf(ws, "Başlık")).Value = "Kaçak";
+                         ws.Cell(next, ColumnOf(ws, "Kiracı")).Value = "baska-" + Code;
+                     }
+                 })
+        {
+            var result = await PostAsync("Preview", Edit(file, edit));
+            result.GetProperty("ok").GetBoolean().ShouldBeFalse();
+            Describe(result).ShouldContain("BP-" + Code);
+        }
     }
 }
 

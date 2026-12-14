@@ -6,6 +6,7 @@ using Apya.Platform.Notifications;
 using Apya.Platform.Permissions;
 using Apya.Platform.ProjectBudgets;
 using Apya.Platform.Projects;
+using Apya.Platform.Projects.Dtos;
 using Apya.Platform.Tasks;
 using Apya.Platform.Web.Export;
 using Apya.Platform.Web.Import;
@@ -37,6 +38,9 @@ public sealed class TaskFullImportLookups
 
     internal List<(Guid Id, string Name)> Tenants { get; init; } = [];
 
+    /// <summary>Proje ekranından açıldıysa o proje (kiracısıyla); aktarım yalnız onun görevleri.</summary>
+    internal ProjectDto? Project { get; init; }
+
     /// <summary>Kiracı (host: <see cref="Guid.Empty"/>) → seçenekler; görev izni kapalı kiracıda <c>null</c>.</summary>
     internal Dictionary<Guid, TaskTenantContext?> Contexts { get; } = [];
 
@@ -47,6 +51,8 @@ public sealed class TaskFullImportLookups
 /// Sistem yöneticisine özel toplu aktarım: görevlerin bütün parametreleri, kiracı seçilerek. Her satır
 /// kiracının bağlamında görev penceresinin servisinden geçer. Kiracının gizli görevleri çıktıya girmez
 /// ve güncellenemez (bürünme kuralıyla aynı). Yükleme bildirim üretmez (ürün kararı 2026-11-23).
+/// <c>projectId</c> ile (proje ekranının ⋯ menüsü) yalnız o projenin görevleri aktarılır: boş Kiracı
+/// ve Proje hücresi bu projeyi gösterir, başka projenin satırı reddedilir.
 /// </summary>
 [Authorize(PlatformPermissions.Tasks.Create)]
 public class FullImportModalModel : FullParameterImportPageModel<TaskFullImportLookups, TaskFullImportRow>
@@ -55,15 +61,20 @@ public class FullImportModalModel : FullParameterImportPageModel<TaskFullImportL
     private readonly IBoardColumnAppService _boardColumnAppService;
     private readonly IProjectBudgetAppService _budgetAppService;
     private readonly ITenantRepository _tenantRepository;
+    private readonly IProjectAppService _projectAppService;
 
     public FullImportModalModel(ITaskAppService taskAppService, IBoardColumnAppService boardColumnAppService,
-        IProjectBudgetAppService budgetAppService, ITenantRepository tenantRepository)
+        IProjectBudgetAppService budgetAppService, ITenantRepository tenantRepository, IProjectAppService projectAppService)
     {
         _taskAppService = taskAppService;
         _boardColumnAppService = boardColumnAppService;
         _budgetAppService = budgetAppService;
         _tenantRepository = tenantRepository;
+        _projectAppService = projectAppService;
     }
+
+    [BindProperty(SupportsGet = true)]
+    public Guid? ProjectId { get; set; }
 
     protected override string NameKey => "DataTransfer:Module:TasksFull";
 
@@ -81,18 +92,24 @@ public class FullImportModalModel : FullParameterImportPageModel<TaskFullImportL
     protected override void CompleteTemplate(XLWorkbook workbook, TaskFullImportLookups lookups)
         => lookups.Sheet.AddGuide(workbook);
 
-    /// <summary>Host ve bütün kiracıların görevleri, içe aktarmanın sütunlarıyla.</summary>
+    /// <summary>Host ve bütün kiracıların görevleri (ya da yalnız projenin), içe aktarmanın sütunlarıyla.</summary>
     public async Task<IActionResult> OnGetExportAsync()
     {
         var lookups = await LoadLookupsAsync();
+        var scope = lookups.Project;
         var rows = new List<TaskSheetRow>();
         if (!Request.Query.ContainsKey(TableExport.ColumnsQueryKey))
         {
-            foreach (var tenantId in new Guid?[] { null }.Concat(lookups.Tenants.Select(t => (Guid?)t.Id)))
+            var tenantIds = scope != null
+                ? new[] { scope.TenantId }
+                : new Guid?[] { null }.Concat(lookups.Tenants.Select(t => (Guid?)t.Id));
+            foreach (var tenantId in tenantIds)
             {
                 if (await ContextAsync(lookups, tenantId) is { } context)
                 {
-                    rows.AddRange(context.Tasks.Values.Select(t => new TaskSheetRow(t, context)));
+                    rows.AddRange(context.Tasks.Values
+                        .Where(t => scope == null || t.ProjectId == scope.Id)
+                        .Select(t => new TaskSheetRow(t, context)));
                 }
             }
         }
@@ -105,8 +122,10 @@ public class FullImportModalModel : FullParameterImportPageModel<TaskFullImportL
         var tenants = (await _tenantRepository.GetListAsync()).Select(t => (t.Id, t.Name)).ToList();
         return new TaskFullImportLookups
         {
-            Sheet = new TaskParameterSheet(L, tenants.Select(t => t.Name).ToList(), Clock.Now.Date),
-            Tenants = tenants
+            Sheet = new TaskParameterSheet(L, tenants.Select(t => t.Name).ToList(), Clock.Now.Date) { ProjectScope = ProjectId },
+            Tenants = tenants,
+            // Host okuması kiracı süzgecini kaldırır: kurumun projesi de kiracısıyla gelir.
+            Project = ProjectId is { } projectId ? await _projectAppService.GetAsync(projectId) : null
         };
     }
 
@@ -194,6 +213,16 @@ public class FullImportModalModel : FullParameterImportPageModel<TaskFullImportL
 
             tenantId = tenant.Id;
         }
+        else if (lookups.Project != null)
+        {
+            tenantId = lookups.Project.TenantId;
+        }
+
+        if (lookups.Project != null && tenantId != lookups.Project.TenantId)
+        {
+            row.Errors.Add(L["Import:Error:OtherProject", lookups.Project.Code]);
+            return new TaskFullImportRow();
+        }
 
         var context = await ContextAsync(lookups, tenantId);
         if (context == null)
@@ -226,6 +255,11 @@ public class FullImportModalModel : FullParameterImportPageModel<TaskFullImportL
         sheet.Target = context;
         sheet.RequestedColumn = null;
         var (input, unchanged) = sheet.Read(row, current);
+        if (lookups.Project is { } project && (input.ProjectId != project.Id || current != null && current.Task.ProjectId != project.Id))
+        {
+            row.Errors.Add(L["Import:Error:OtherProject", project.Code]);
+        }
+
         if (unchanged)
         {
             return new TaskFullImportRow { Id = id, TenantId = tenantId, Input = input, Unchanged = true };

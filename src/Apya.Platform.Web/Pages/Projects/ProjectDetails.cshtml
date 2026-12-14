@@ -95,6 +95,12 @@
     // Aktarım yalnız host'ta (Transfer/TransferAccess).
     var canExportTasks = canViewTasks && await TransferAccess.CanAsync(TransferDirection.Export);
     var canImportTasks = canCreateTasks && await TransferAccess.CanAsync(TransferDirection.Import);
+    // Tüm parametreli aktarım (Tasks/FullImportModal) kurumun projesinde de çalışır: satırlar projenin
+    // kiracısında yazılır. Varsa basit içe aktarmanın yerini alır.
+    var canFullTasks = await AuthorizationService.IsGrantedAsync(PlatformPermissions.DataTransfer.FullParameters)
+        && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Tasks.Create);
+    var canFullExportTasks = canFullTasks && canExportTasks;
+    var canFullImportTasks = canFullTasks && await TransferAccess.CanAsync(TransferDirection.Import);
 }
 
 <style>
@@ -480,7 +486,7 @@
 
                 @* Görev listesinin aktarımı: /Tasks ekranının uçları, bu projeyle sınırlı.
                    data-transfer-export → ortak Aktar betiği altına "CSV'ye aktar" satırını ekler. *@
-                @if (canExportTasks || canImportTasks)
+                @if (canExportTasks || canImportTasks || canFullImportTasks)
                 {
                     <div class="apya-console-menu-head is-divided">Görevler</div>
                     @if (canExportTasks)
@@ -490,7 +496,21 @@
                             @L["Export:ExcelButton"]
                         </button>
                     }
-                    @if (canImportTasks)
+                    @if (canFullExportTasks)
+                    {
+                        <button type="button" class="apya-console-menu-item" id="menu-full-export-tasks">
+                            <span class="apya-console-menu-icon"><i class="fa fa-file-export" aria-hidden="true"></i></span>
+                            @L["Export:FullButton"]
+                        </button>
+                    }
+                    @if (canFullImportTasks)
+                    {
+                        <button type="button" class="apya-console-menu-item" id="menu-full-import-tasks">
+                            <span class="apya-console-menu-icon"><i class="fa fa-file-import" aria-hidden="true"></i></span>
+                            @L["Import:FullButton"]
+                        </button>
+                    }
+                    else if (canImportTasks)
                     {
                         <button type="button" class="apya-console-menu-item" id="menu-import-tasks">
                             <span class="apya-console-menu-icon"><i class="fa fa-file-import" aria-hidden="true"></i></span>

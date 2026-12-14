@@ -92,6 +92,9 @@ internal sealed class TaskParameterSheet : ParameterSheet<TaskSheetRow, CreateUp
     /// <summary>Hücreye yazılan pano kolonu. Listeyi okumak varsayılan kolonları kurduğu için sayfa, yalnız gerekince çözer.</summary>
     public string? RequestedColumn { get; set; }
 
+    /// <summary>Proje ekranından açıldıysa o proje: boş Proje hücresi bu projeyi gösterir.</summary>
+    public Guid? ProjectScope { get; set; }
+
     protected override Guid IdOf(TaskSheetRow source) => source.Task.Id;
 
     protected override void Validate(ImportRow row, CreateUpdateTaskDto input)
@@ -135,9 +138,9 @@ internal sealed class TaskParameterSheet : ParameterSheet<TaskSheetRow, CreateUp
             (row, t) =>
             {
                 var text = row.Text(header);
-                t.ProjectId = text.Length > 0 && TryPick(row, header, text, Target.Projects, p => [p.Code, p.Name], out var match)
-                    ? match.Id
-                    : null;
+                t.ProjectId = text.Length == 0
+                    ? ProjectScope
+                    : TryPick(row, header, text, Target.Projects, p => [p.Code, p.Name], out var match) ? match.Id : null;
             });
     }
 
