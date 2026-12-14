@@ -31,6 +31,17 @@
     </div>
 </section>
 
+<section class="card mb-0">
+    <div class="card-body">
+        <h2 class="apya-overline mb-2">@L["Grants:File:Record:Program"]</h2>
+        <div class="apya-gf-row">
+            <span>@Model.Header.GrantName
+                <span class="d-block apya-gf-hint">@string.Join(" · ", new[] { Model.Header.Issuer, Model.Header.Period }.Where(t => !string.IsNullOrWhiteSpace(t)))</span></span>
+            <a class="btn btn-sm btn-outline-secondary" href="/Grants/Program?id=@Model.Header.GrantId">@L["Grants:Program:See"]</a>
+        </div>
+    </div>
+</section>
+
 @if (record.CanDeclare)
 {
     <section class="card mb-0">

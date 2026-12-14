@@ -88,6 +88,7 @@ $(function () {
         $('#GfMeta').text([model.issuer, model.period,
             model.callDeadline ? l('Grants:File:Deadline', date(model.callDeadline)) : null]
             .filter(Boolean).join(' · '));
+        $('#GfProgram').removeClass('d-none').attr('href', '/Grants/Program?id=' + model.grantId);
         $('#GfDetail').removeClass('d-none').text(l('Grants:File:Detail:' + keys.detail[model.detail]));
 
         paintSteps();

@@ -1,0 +1,91 @@
+/* Program künyesi (/Grants/Program) ve Programlar listesi. Başlık ve sekmeler GrantFile.css'ten gelir. */
+.apya-gp-state { display: flex; align-items: center; flex-wrap: wrap; gap: var(--apya-space-2); }
+/* Global a.btn sabit yükseklikte yazıyı üste yaslar. */
+.apya-gp-state a.btn,
+.tab-content a.btn { display: inline-flex; align-items: center; }
+
+.apya-gf-tab.active { border-bottom-color: var(--apya-accent-500); font-weight: var(--apya-weight-semibold); }
+
+/* Tema sekme içeriğine beyaz zemin, girdilere sabit açık zemin basar. */
+.apya-grant-scope .tab-content { background: transparent; box-shadow: none; }
+[data-theme="dark"] .apya-grant-scope :is(.form-control, .form-select) {
+    background-color: var(--apya-surface-base);
+    border-color: var(--apya-border-default);
+    color: var(--apya-text-primary);
+    color-scheme: dark;
+}
+
+.apya-gp-stack { display: flex; flex-direction: column; gap: var(--apya-space-5); }
+.apya-gp-ok { color: var(--apya-positive-600); }
+.apya-gp-lead { margin-bottom: var(--apya-space-3); white-space: pre-line; overflow-wrap: anywhere; color: var(--apya-text-secondary); }
+
+/* Tarih kolonu başlığıyla aynı hizada başlar; yüzde kolonu .text-end ile sağda kalır. */
+.apya-gp-table td.apya-numeric:not(.text-end) { text-align: start; }
+
+/* --- İsterler --- */
+.apya-gp-field {
+    display: grid;
+    grid-template-columns: minmax(0, 220px) minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--apya-space-2) var(--apya-space-3);
+    min-height: 44px;
+    padding: var(--apya-space-1) 0;
+    border-bottom: 1px solid var(--apya-border-subtle);
+    font-size: var(--apya-fs-sm);
+}
+
+.apya-gp-field:last-child { border-bottom: 0; }
+.apya-gp-label { color: var(--apya-text-secondary); }
+.apya-gp-value { overflow-wrap: anywhere; color: var(--apya-text-primary); }
+.apya-gp-value.is-empty { color: var(--apya-text-tertiary); }
+
+.apya-gp-form {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    grid-column: 2 / -1;
+    gap: var(--apya-space-2) var(--apya-space-3);
+    color: var(--apya-text-primary);
+}
+.apya-gp-form .form-control { width: 160px; }
+.apya-gp-form .form-select { width: auto; }
+
+/* --- Tablolar · LeptonX tablo rengi koyu temada dönmez. --- */
+.apya-gp-table { --bs-table-bg: transparent; --bs-table-color: var(--apya-text-primary); font-size: var(--apya-fs-sm); }
+.apya-gp-table th { font-size: var(--apya-fs-xs); font-weight: var(--apya-weight-semibold); color: var(--apya-text-secondary); white-space: nowrap; }
+.apya-gp-table td { color: var(--apya-text-primary); }
+
+/* Programlar: kurum tabloları alt alta aynı hizada dursun. */
+.apya-gp-programs { table-layout: fixed; min-width: 640px; }
+.apya-gp-programs th:nth-child(2) { width: 200px; }
+.apya-gp-programs th:nth-child(n+3) { width: 130px; }
+.apya-gp-programs td { overflow-wrap: anywhere; }
+
+/* --- Aşama / kurum başlığı --- */
+.apya-gp-phase {
+    display: flex;
+    align-items: center;
+    gap: var(--apya-space-2);
+    margin: var(--apya-space-4) 0 var(--apya-space-1);
+    font-size: var(--apya-fs-sm);
+    font-weight: var(--apya-weight-semibold);
+    color: var(--apya-text-primary);
+}
+
+.apya-gp-phase-no {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    border-radius: var(--apya-radius-full);
+    background: var(--apya-surface-sunken);
+    font-size: var(--apya-fs-xs);
+    color: var(--apya-text-secondary);
+}
+
+@media (max-width: 640px) {
+    .apya-gp-field { grid-template-columns: minmax(0, 1fr) auto; }
+    .apya-gp-label { grid-column: 1 / -1; font-size: var(--apya-fs-xs); }
+    .apya-gp-form { grid-column: 1 / -1; }
+}
