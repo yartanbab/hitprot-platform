@@ -65,6 +65,7 @@ public class GrantManagerDigest_Tests : PlatformEntityFrameworkCoreTestBase
             if (submitted)
             {
                 app.Submit(Now.AddDays(-3));
+                app.AdvanceStage(GrantApplicationStage.Basvuru); // gönderimin aşamayı yazmadığı eski kayıt
             }
             await GetRequiredService<IRepository<GrantApplication, Guid>>().InsertAsync(app, autoSave: true);
 

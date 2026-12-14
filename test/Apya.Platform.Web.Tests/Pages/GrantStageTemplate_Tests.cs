@@ -57,7 +57,7 @@ public class GrantStageTemplate_Tests : PlatformWebTestBase
         var html = await GetResponseAsStringAsync("/Grants/StageTemplates");
 
         html.ShouldContain("apya-tpl-layout");
-        html.ShouldContain("Pano Önizlemesi");
+        html.ShouldContain("Adım Önizlemesi");
         // Alan etiketleri artık kartla JS'te çiziliyor; sunucu boş durum metnini basar.
         html.ShouldContain("İlk aşamayı ekle");
         System.Text.RegularExpressions.Regex.IsMatch(html, @"StageTemplates[^""]*\.js")

@@ -1,6 +1,7 @@
 $(function () {
     var service = apya.platform.grants.grantApplicationDetail;
     var wizard = apya.platform.grants.grantApplicationWizard;
+    var pipeline = apya.platform.grants.grantPipeline;
     var l = abp.localization.getResource('Platform');
     var appId = $('.apya-page').data('application-id');
 
@@ -38,6 +39,7 @@ $(function () {
     function paintSteps() {
         var steps = model.steps || [];
         $('#NoTemplate').toggleClass('d-none', steps.length > 0);
+        $('#StepsHint').toggleClass('d-none', steps.length === 0);
         $('#Steps').html(steps.map(function (s, i) {
             return '<div class="apya-dh-step' + (s.isCurrent ? ' is-current' : (s.isDone ? ' is-done' : '')) + '">' +
                 '<span class="apya-dh-step-no">' + (i + 1) + (s.isDone ? ' ✓' : '') + '</span>' +
@@ -45,7 +47,7 @@ $(function () {
                 '<span class="apya-dh-step-no">' + esc(l('Grants:Party:' + partyKeys[s.owner])) + '</span>' +
                 '</div>';
         }).join(''));
-        // Şablon yoksa ilerletme yapılamaz; pano dört sabit aşamayı kullanır.
+        // Şablon yoksa ilerletilecek adım da yoktur.
         $('#AdvanceBtn').prop('disabled', steps.length === 0);
     }
 
@@ -172,6 +174,24 @@ $(function () {
         });
     });
 
+    // Danışman ataması: danışman listesi ve kayıt pano servisinden, tıklanınca okunur.
+    $('#AssignBtn').on('click', function () {
+        var $btn = $(this).prop('disabled', true);
+        pipeline.getBoard(model.grantCallId, null).then(function (board) {
+            var options = { '': l('Grants:Dispatch:ConsultantNone') };
+            (board.consultants || []).forEach(function (u) { options[u.userId] = u.name; });
+            return abp.message.prompt(l('Grants:Pipeline:AssignPrompt'), {
+                input: 'select', inputOptions: options, inputValue: model.assignedUserId || ''
+            });
+        }).then(function (userId) {
+            if (userId === null || userId === (model.assignedUserId || '')) { return; }
+            return pipeline.assign({ applicationId: appId, userId: userId || null }).then(function () {
+                abp.notify.success(l(userId ? 'Grants:Pipeline:Assigned' : 'Grants:Pipeline:Unassigned'));
+                return load();
+            });
+        }).always(function () { $btn.prop('disabled', false); });
+    });
+
     $('#SendMessageBtn').on('click', sendMessage);
     $('#MessageBody').on('keydown', function (e) { if (e.key === 'Enter') { sendMessage(); } });
 
@@ -246,6 +266,9 @@ $(function () {
             l('Grants:DetailHost:OpenedOn', date(model.openedAt))].filter(Boolean).join(' · '));
         $('#ScoreChip').toggleClass('d-none', model.matchScore == null)
             .text(l('Grants:DetailHost:Match', model.matchScore));
+        $('#AssignBtn').prop('disabled', false);
+        $('#AssignBtnText').text(model.assignedUserName
+            ? l('Grants:DetailHost:Consultant', model.assignedUserName) : l('Grants:Pipeline:Assign'));
 
         paintSteps();
         paintSections();

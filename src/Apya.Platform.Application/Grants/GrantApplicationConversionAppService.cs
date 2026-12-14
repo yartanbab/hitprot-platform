@@ -64,6 +64,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
     private readonly IDataFilter<IMultiTenant> _mtFilter;
     private readonly GrantActivityRecorder _activityRecorder;
     private readonly GrantNotificationDispatcher _notifyDispatcher;
+    private readonly GrantApplicationStepAligner _stepAligner;
 
     public GrantApplicationConversionAppService(
         IRepository<GrantApplication, Guid> appRepo,
@@ -88,7 +89,8 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         ICurrentTenant currentTenant,
         IDataFilter<IMultiTenant> mtFilter,
         GrantActivityRecorder activityRecorder,
-        GrantNotificationDispatcher notifyDispatcher)
+        GrantNotificationDispatcher notifyDispatcher,
+        GrantApplicationStepAligner stepAligner)
     {
         _appRepo = appRepo;
         _budgetRepo = budgetRepo;
@@ -113,6 +115,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         _mtFilter = mtFilter;
         _activityRecorder = activityRecorder;
         _notifyDispatcher = notifyDispatcher;
+        _stepAligner = stepAligner;
     }
 
     /// <summary>
@@ -332,6 +335,7 @@ public class GrantApplicationConversionAppService : PlatformAppService, IGrantAp
         }
 
         application.LinkToProject(result.ProjectId);
+        await _stepAligner.AlignToStageAsync(application);
         await _appRepo.UpdateAsync(application, autoSave: true);
 
         await AnnounceConversionAsync(application, grant, input.ProjectName, result);

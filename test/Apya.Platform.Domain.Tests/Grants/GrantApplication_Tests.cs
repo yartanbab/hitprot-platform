@@ -167,6 +167,31 @@ public class GrantApplication_Tests
         app.ApprovedAmount.ShouldBe(50000m, "reddedilen giriş mevcut tutarı bozmamalı");
     }
 
+    /// <summary>K21 · Aşamayı elle ilerleten düğme gizlendi; gönderim ve proje kurulması aşamayı kendisi yazar.</summary>
+    [Fact]
+    public void Gonderim_Ve_Proje_Asamayi_Ileri_Alir()
+    {
+        var app = NewApp();
+
+        app.Submit(DateTime.Now);
+        app.Stage.ShouldBe(GrantApplicationStage.Degerlendirme);
+
+        app.LinkToProject(Guid.NewGuid());
+        app.Stage.ShouldBe(GrantApplicationStage.Onay);
+    }
+
+    [Fact]
+    public void Olaylar_Daha_Ileri_Asamayi_Geri_Cekmez()
+    {
+        var app = NewApp();
+        app.AdvanceStage(GrantApplicationStage.Odeme);
+
+        app.Submit(DateTime.Now);
+        app.LinkToProject(Guid.NewGuid());
+
+        app.Stage.ShouldBe(GrantApplicationStage.Odeme);
+    }
+
     /// <summary>
     /// 🔴 DOM-01: Adım taşıma sabit aşamayı da yazar. Eskiden yalnız CurrentStepId
     /// değişiyordu; huni, "bugün", Hibe Yolculuğum ve Başvurularım Stage okuduğu için

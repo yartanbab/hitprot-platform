@@ -182,7 +182,8 @@ public class GrantDecisionEntry_Tests : PlatformWebTestBase
 
         await SaveAsync(applicationId, GrantDecisionOutcome.Reddedildi);
 
-        (await StageOfAsync(applicationId)).ShouldBe(GrantApplicationStage.Basvuru);
+        // Gönderimin yazdığı aşama olduğu gibi kalır.
+        (await StageOfAsync(applicationId)).ShouldBe(GrantApplicationStage.Degerlendirme);
     }
 
     /// <summary>

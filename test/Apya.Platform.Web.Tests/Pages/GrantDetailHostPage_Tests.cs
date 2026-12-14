@@ -85,12 +85,58 @@ public class GrantDetailHostPage_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Id_Verilmezse_Panoya_Yonlendirir()
+    public async Task Id_Verilmezse_Listeye_Yonlendirir()
     {
         var response = await Client.GetAsync("/Grants/DetailHost");
 
         ((int)response.StatusCode).ShouldBe(302);
-        response.Headers.Location!.ToString().ShouldContain("/Grants/Pipeline");
+        response.Headers.Location!.ToString().ShouldContain("/Grants/Applications");
+    }
+
+    /// <summary>
+    /// K21 · Aşamayı olaylar ilerletir, düğme gizlidir. Danışman ataması yalnız panodaydı; pano
+    /// menüden kalktığı için bu ekrana taşındı.
+    /// </summary>
+    [Fact]
+    public async Task Ilerlet_Gizli_Danisman_Atamasi_Gorunur()
+    {
+        var id = await SetupAsync();
+
+        var html = await GetResponseAsStringAsync($"/Grants/DetailHost?id={id}");
+
+        html.ShouldContain("d-none\" id=\"AdvanceBtn\"");
+        html.ShouldContain("id=\"AssignBtn\"");
+    }
+
+    /// <summary>
+    /// K21 · Adımı hiç yazılmamış başvuruda hizalama çalışmıyordu; ilerlet düğmesi gizlenince
+    /// şablonlu programda adım sonsuza dek ilk sırada kalırdı.
+    /// </summary>
+    [Fact]
+    public async Task Gonderim_Sablon_Adimini_Da_Ilerletir()
+    {
+        await SetupAsync();
+        var uowManager = GetRequiredService<IUnitOfWorkManager>();
+        var appRepo = GetRequiredService<IRepository<GrantApplication, Guid>>();
+        var stepRepo = GetRequiredService<IRepository<GrantStageTemplateStep, Guid>>();
+        Guid id;
+        using (var uow = uowManager.Begin(requiresNew: true))
+        {
+            var grant = (await GetRequiredService<IRepository<Grant, Guid>>().GetListAsync(g => g.StageTemplateId != null)).First();
+            var call = new GrantCall(Guid.NewGuid(), grant.Id, "2099/1", GrantCallStatus.Acik);
+            await GetRequiredService<IRepository<GrantCall, Guid>>().InsertAsync(call, autoSave: true);
+            var application = new GrantApplication(Guid.NewGuid(), null, call.Id);
+            await appRepo.InsertAsync(application, autoSave: true);
+            id = application.Id;
+            await uow.CompleteAsync();
+        }
+
+        await GetRequiredService<IGrantApplicationWizardAppService>().SubmitAsync(id);
+
+        using var readUow = uowManager.Begin(requiresNew: true);
+        var submitted = await appRepo.GetAsync(id);
+        submitted.Stage.ShouldBe(GrantApplicationStage.Degerlendirme);
+        (await stepRepo.GetAsync(submitted.CurrentStepId!.Value)).Stage.ShouldBe(GrantApplicationStage.Degerlendirme);
     }
 
     [Fact]

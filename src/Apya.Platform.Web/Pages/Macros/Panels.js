@@ -285,7 +285,7 @@
         },
         grantApplications: function () {
             return shellBadges().then(function (b) {
-                return b ? [{ count: b.pendingGrantApplications, titleKey: 'Macros:Pending:GrantApplications', href: '/Grants/Pipeline', tone: 'warning' }] : [];
+                return b ? [{ count: b.pendingGrantApplications, titleKey: 'Macros:Pending:GrantApplications', href: '/Grants/Applications', tone: 'warning' }] : [];
             });
         },
         grantToday: function () {

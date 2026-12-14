@@ -702,7 +702,7 @@ public class PlatformNavigationResolver : IScopedDependency
         // Aynı nesnenin aşamaları sekmeye indi: İlgi Talepleri + Ön Değerlendirme → Talepler ›
         // Yanıt bekleyen. 🔴 OPS-03: Fikir Havuzu da Talepler'in sekmesine indi (havuz fikri de
         // talep, yalnız çağrısız); BAŞVURU ise tersine üst seviyeye çıktı — ayrı nesne ve en
-        // yüksek kullanımlı yüzey. Pano/liste onun görünüm anahtarı (_ApplicationTabs). Günlük işte
+        // yüksek kullanımlı yüzey; hibe dosyaları listesini açar. Günlük işte
         // açılmayan aşama/bildirim şablonları Ayarlar › Hibe'de (PlatformAdminLinks).
         // 🔴 Talepler ve Raporlar YENİ adla doğar: eski adı taşısalardı menüsünü özelleştirmiş
         // kullanıcıda kayıtlı düzen onları eski yerinde tutardı.
@@ -724,9 +724,10 @@ public class PlatformNavigationResolver : IScopedDependency
         // kullanıcıda kayıtlı düzen onu eski yerinde tutardı — taşıma etkisiz kalırdı
         // (bkz. reference-shell-menu-layout-beats-code-move). Bedeli: o kullanıcıda öğe listenin
         // SONUNA düşer, tek sürüklemeyle yerine alınır.
-        // Varsayılan görünüm PANO: danışmanın günlük işi sütunlar arasında kart taşımak.
+        // K21 · Pano (/Grants/Pipeline) menüden kalktı: aşamayı olaylar ilerletir, kart taşımak değil.
+        // Sayfası adresiyle açılmaya devam eder.
         if (_currentTenant.Id == null && await _permission.IsGrantedAsync(PlatformPermissions.Grants.Edit))
-            grants.AddItem(new ApplicationMenuItem("Apya.Grants.Applications", l["Menu:Grants:Applications"], icon: "fa fa-folder-open", url: "/Grants/Pipeline"));
+            grants.AddItem(new ApplicationMenuItem("Apya.Grants.Applications", l["Menu:Grants:Applications"], icon: "fa fa-folder-open", url: "/Grants/Applications"));
         // 18c · Dönüşüm hunisi Raporlar'ın ilk ekranı. Kiracı verisini de saydığı için yalnız host.
         if (_currentTenant.Id == null && await _permission.IsGrantedAsync(PlatformPermissions.Grants.Edit))
             grants.AddItem(new ApplicationMenuItem("Apya.Grants.Reports", l["Menu:Grants:Reports"], icon: "fa fa-chart-column", url: "/Grants/Funnel"));

@@ -18,6 +18,6 @@ public class ConvertModel : PlatformPageModel
 
     public IActionResult OnGet()
     {
-        return Id == Guid.Empty ? Redirect("/Grants/Pipeline") : Page();
+        return Id == Guid.Empty ? Redirect("/Grants/Applications") : Page();
     }
 }

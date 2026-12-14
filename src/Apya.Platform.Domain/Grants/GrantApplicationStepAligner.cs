@@ -19,8 +19,8 @@ namespace Apya.Platform.Grants;
 ///
 /// <para>Kural: başvurunun adımı zaten o aşamaya eşliyse dokunulmaz (aynı aşamanın
 /// ayrıntısı korunur). Değilse o aşamaya eşlenen İLK adıma (sıraya göre) alınır — aşamaya
-/// yeni girilmiştir. Aşamaya eşlenen adım yoksa ya da başvuru şablonsuzsa hiçbir şey
-/// yapılmaz.</para>
+/// yeni girilmiştir; adımı hiç yazılmamış başvuru da aynı yoldan ilk adımını alır. Aşamaya
+/// eşlenen adım yoksa ya da program şablonsuzsa hiçbir şey yapılmaz.</para>
 /// </summary>
 public class GrantApplicationStepAligner : DomainService
 {
@@ -44,11 +44,6 @@ public class GrantApplicationStepAligner : DomainService
     /// <summary>Adım değiştiyse true. Kaydı ÇAĞIRAN günceller.</summary>
     public async Task<bool> AlignToStageAsync(GrantApplication application)
     {
-        if (!application.CurrentStepId.HasValue)
-        {
-            return false;
-        }
-
         // Çağrı, program ve şablon host kataloğudur; başvuru kiracı bağlamında da
         // işlenebildiği için okuma filtresi bilinçli kapatılır.
         using (_mtFilter.Disable())
@@ -70,7 +65,7 @@ public class GrantApplicationStepAligner : DomainService
                 .OrderBy(s => s.Order)
                 .ToList();
 
-            var current = steps.FirstOrDefault(s => s.Id == application.CurrentStepId.Value);
+            var current = steps.FirstOrDefault(s => s.Id == application.CurrentStepId);
             if (current?.Stage == application.Stage)
             {
                 return false;

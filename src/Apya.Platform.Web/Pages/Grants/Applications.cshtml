@@ -28,16 +28,11 @@
         </div>
     </div>
 
-    @* 22b · Liste, Talepler › Yürüyen başvuru sekmesinin liste görünümü. *@
-    <div class="apya-req-bar">
-        <partial name="_ApplicationTabs" model='"list"' />
-    </div>
-
     <div id="AppList">
         <partial name="_GrantFileList" model="true" />
     </div>
 
-@* ---- Aşama İlerlet modalı ---- *@
+@* ---- Aşama İlerlet modalı. K21 · Aşamayı olaylar ilerletir; açan düğme kaldırıldı, pencere duruyor. ---- *@
 <div class="modal fade" id="AdvanceStageModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog">
         <div class="modal-content">

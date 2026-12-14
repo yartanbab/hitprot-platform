@@ -49,6 +49,7 @@ public class GrantApplicationWizardAppService : PlatformAppService, IGrantApplic
     private readonly GrantNotificationDispatcher _notifyDispatcher;
     private readonly GrantActivityRecorder _activityRecorder;
     private readonly TenantDisplayNameResolver _displayNames;
+    private readonly GrantApplicationStepAligner _stepAligner;
 
     public GrantApplicationWizardAppService(
         IRepository<GrantApplication, Guid> appRepo,
@@ -64,7 +65,8 @@ public class GrantApplicationWizardAppService : PlatformAppService, IGrantApplic
         IRepository<GrantApplicationDocument, Guid> docRepo,
         GrantNotificationDispatcher notifyDispatcher,
         GrantActivityRecorder activityRecorder,
-        TenantDisplayNameResolver displayNames)
+        TenantDisplayNameResolver displayNames,
+        GrantApplicationStepAligner stepAligner)
     {
         _appRepo = appRepo;
         _budgetRepo = budgetRepo;
@@ -80,6 +82,7 @@ public class GrantApplicationWizardAppService : PlatformAppService, IGrantApplic
         _notifyDispatcher = notifyDispatcher;
         _activityRecorder = activityRecorder;
         _displayNames = displayNames;
+        _stepAligner = stepAligner;
     }
 
     /// <summary>Alan anahtarları — istemci ile sunucu aynı sözlüğü konuşur.</summary>
@@ -307,6 +310,7 @@ public class GrantApplicationWizardAppService : PlatformAppService, IGrantApplic
     private async Task SubmitCoreAsync(GrantApplication application, DateTime submittedAt)
     {
         application.Submit(submittedAt);
+        await _stepAligner.AlignToStageAsync(application);
         await _appRepo.UpdateAsync(application, autoSave: true);
 
         // Gönderilen başvuruda kilit tutmanın anlamı yok.

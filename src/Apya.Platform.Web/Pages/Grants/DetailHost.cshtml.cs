@@ -20,6 +20,6 @@ public class DetailHostModel : PlatformPageModel
     public IActionResult OnGet()
     {
         // Başvuru kimliği olmadan gösterilecek bir şey yok; pano listeler.
-        return Id == Guid.Empty ? Redirect("/Grants/Pipeline") : Page();
+        return Id == Guid.Empty ? Redirect("/Grants/Applications") : Page();
     }
 }
