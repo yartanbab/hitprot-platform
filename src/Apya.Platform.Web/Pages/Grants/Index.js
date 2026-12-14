@@ -8,9 +8,12 @@ $(function () {
     var sourceService = apya.platform.grants.grantSource;
     var l = abp.localization.getResource('Platform');
 
-    var canCreate = abp.auth.isGranted('Platform.Grants.Create');
-    var canEdit = abp.auth.isGranted('Platform.Grants.Edit');
-    var canDelete = abp.auth.isGranted('Platform.Grants.Delete');
+    // Katalog (program, çağrı, parametre) ayrıca "Künyeyi yönet" ister; firmalara gönderim danışman işidir, istemez.
+    var canManage = abp.auth.isGranted('Platform.Grants.ManageCatalog');
+    var canSend = abp.auth.isGranted('Platform.Grants.Create');
+    var canCreate = canManage && canSend;
+    var canEdit = canManage && abp.auth.isGranted('Platform.Grants.Edit');
+    var canDelete = canManage && abp.auth.isGranted('Platform.Grants.Delete');
 
     // Enum sıraları sunucudakiyle birebir: GrantCallStatus, GrantCallBoardTab.
     var ST = { Planlandi: 0, Acik: 1, Kapandi: 2, Taslak: 3 };
@@ -95,7 +98,7 @@ $(function () {
         if (c.status === ST.Taslak) {
             return canEdit ? '<a class="btn btn-sm btn-primary" href="' + paramsHref(c) + '">' + esc(l('Grants:Calls:CompleteParameters')) + '</a>' : '';
         }
-        if (c.status === ST.Acik && canCreate) {
+        if (c.status === ST.Acik && canSend) {
             return '<a class="btn btn-sm btn-outline-secondary" href="/Grants/Dispatch?id=' + c.grantCallId + '">' + esc(l('Grants:Calls:SendToFirms')) + '</a>';
         }
         return canEdit ? '<a class="btn btn-sm btn-outline-secondary" href="' + paramsHref(c) + '">' + esc(l('Grants:Calls:Parameters')) + '</a>' : '';

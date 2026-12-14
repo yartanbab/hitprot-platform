@@ -61,6 +61,8 @@ public class PlatformPermissionDefinitionProvider : PermissionDefinitionProvider
         grantsPermission.AddChild(PlatformPermissions.Grants.Create, L("Permission:Grants.Create"), MultiTenancySides.Host);
         grantsPermission.AddChild(PlatformPermissions.Grants.Edit,   L("Permission:Grants.Edit"),   MultiTenancySides.Host);
         grantsPermission.AddChild(PlatformPermissions.Grants.Delete, L("Permission:Grants.Delete"), MultiTenancySides.Host);
+        // Program künyesi: katalog uçları yukarıdaki izinlerin ÜSTÜNE bunu da ister (2026-12-14).
+        grantsPermission.AddChild(PlatformPermissions.Grants.ManageCatalog, L("Permission:Grants.ManageCatalog"), MultiTenancySides.Host);
         // Firma tarafının yazma izni (host'ta karşılığı Grants.Edit). Yalnız kiracıya görünür.
         grantsPermission.AddChild(PlatformPermissions.Grants.ManageApplications, L("Permission:Grants.ManageApplications"), MultiTenancySides.Tenant);
         // Kurumların izinle biriktirdiği öneri modeli verisi: yalnız sistem yöneticisi indirir.

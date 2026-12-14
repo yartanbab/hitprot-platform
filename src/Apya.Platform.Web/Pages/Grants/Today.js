@@ -45,7 +45,10 @@ $(function () {
     // Host'ta bu ekranlar Grants.Edit ister; yalnız görüntüleme izni olana satır bağlantısız çizilir (403'e götürmesin).
     var HOST_EDIT_ONLY = /^\/Grants\/(DetailHost|Leads|Parameters|Requests)\b/;
     function canOpen(target) {
-        return !(isHost && HOST_EDIT_ONLY.test(target) && !abp.auth.isGranted('Platform.Grants.Edit'));
+        if (!isHost) { return true; }
+        // Parametreler program künyesidir: Grants.Edit'in üstüne ManageCatalog ister.
+        if (/^\/Grants\/Parameters\b/.test(target) && !abp.auth.isGranted('Platform.Grants.ManageCatalog')) { return false; }
+        return !HOST_EDIT_ONLY.test(target) || abp.auth.isGranted('Platform.Grants.Edit');
     }
 
     function href(item) {

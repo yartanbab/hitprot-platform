@@ -445,6 +445,12 @@ public static class PlatformSettings
         public const string DocumentsTenantPermissionsGranted = Prefix + ".Backfills.DocumentsTenantPermissionsGranted";
 
         /// <summary>
+        /// "Künyeyi yönet" izni, hibe programı yazabilen host rol ve kullanıcılarına verildi mi.
+        /// Telafi BİR KEZ koşar: bilerek kaldırılan izin sonraki yayında geri gelmemeli.
+        /// </summary>
+        public const string GrantManageCatalogGranted = Prefix + ".Backfills.GrantManageCatalogGranted";
+
+        /// <summary>
         /// Paketlerin izin tavanına taşınmış geç eklenen izinlerin adları (virgülle). Tek "yapıldı"
         /// işareti yetmez: liste sürüm sürüm büyür, her izin BİR KEZ taşınır. Host'un paketten bilerek
         /// kaldırdığı izin sonraki yayında geri gelmemeli.

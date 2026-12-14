@@ -80,6 +80,7 @@ public class GrantParameterCriterionAppService : PlatformAppService, IGrantParam
         };
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task<GrantParameterCriteriaDto> AddAsync(AddGrantParameterCriterionDto input)
     {
         EnsureHost();
@@ -114,6 +115,7 @@ public class GrantParameterCriterionAppService : PlatformAppService, IGrantParam
         return await GetAsync(input.GrantId);
     }
 
+    [Authorize(PlatformPermissions.Grants.ManageCatalog)]
     public async Task DeleteAsync(Guid id)
     {
         EnsureHost();

@@ -18,8 +18,8 @@ namespace Apya.Platform.Grants;
 /// </summary>
 public class GrantScrapeDigestSender : DomainService
 {
-    /// <summary>PlatformPermissions.Grants.Edit — Domain sabite başvuramaz; değer eşitliği testle kilitli.</summary>
-    public const string RecipientPermission = "Platform.Grants.Edit";
+    /// <summary>PlatformPermissions.Grants.ManageCatalog (onay künye iznindedir) — Domain sabite başvuramaz; değer eşitliği testle kilitli.</summary>
+    public const string RecipientPermission = "Platform.Grants.ManageCatalog";
 
     private readonly IRepository<GrantCall, Guid> _callRepo;
     private readonly NotificationManager _notificationManager;

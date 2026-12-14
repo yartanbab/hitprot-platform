@@ -197,6 +197,9 @@ public class PlatformSettingDefinitionProvider : SettingDefinitionProvider
             new SettingDefinition(PlatformSettings.Backfills.GrantManageApplicationsGranted)
                 .WithProviders(GlobalSettingValueProvider.ProviderName));
         context.Add(
+            new SettingDefinition(PlatformSettings.Backfills.GrantManageCatalogGranted)
+                .WithProviders(GlobalSettingValueProvider.ProviderName));
+        context.Add(
             new SettingDefinition(PlatformSettings.Backfills.TenantRoleTemplatesCreated)
                 .WithProviders(GlobalSettingValueProvider.ProviderName));
         context.Add(
