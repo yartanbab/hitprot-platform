@@ -1,14 +1,20 @@
 using System;
 using System.Collections.Generic;
+using System.IO;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
+using Volo.Abp;
 using Volo.Abp.Domain.Entities;
+using Volo.Abp.Uow;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
+using Apya.Platform.Storage;
 using Apya.Platform.Web.Pages;
+using Apya.Platform.Web.Services;
 
 namespace Apya.Platform.Web.Pages.Grants;
 
@@ -20,10 +26,23 @@ namespace Apya.Platform.Web.Pages.Grants;
 public class FileModel : PlatformPageModel
 {
     private readonly IGrantFileAppService _files;
+    private readonly IGrantContractAppService _contracts;
+    private readonly IUploadedFileStorage _fileStorage;
+    private readonly IUploadedFileRootFolderProvider _rootFolderProvider;
+    private readonly IUnitOfWorkManager _unitOfWorkManager;
 
-    public FileModel(IGrantFileAppService files)
+    public FileModel(
+        IGrantFileAppService files,
+        IGrantContractAppService contracts,
+        IUploadedFileStorage fileStorage,
+        IUploadedFileRootFolderProvider rootFolderProvider,
+        IUnitOfWorkManager unitOfWorkManager)
     {
         _files = files;
+        _contracts = contracts;
+        _fileStorage = fileStorage;
+        _rootFolderProvider = rootFolderProvider;
+        _unitOfWorkManager = unitOfWorkManager;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -87,5 +106,59 @@ public class FileModel : PlatformPageModel
                 break;
         }
         return Page();
+    }
+
+    /// <summary>Sözleşmeyi ya da ekini yükler.</summary>
+    public async Task<IActionResult> OnPostUploadContractFileAsync(GrantContractFileKind kind, IFormFile? file)
+    {
+        // İzin dosya diske yazılmadan ÖNCE sorulur; yoksa izinsiz yükleme önce yazılıp sonra silinirdi.
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        if (file == null || file.Length == 0)
+        {
+            throw new UserFriendlyException(L["Grants:Contract:NoFile"]);
+        }
+
+        var storedFileName = await _fileStorage.StoreAsync(file);
+        try
+        {
+            return new JsonResult(await _contracts.RegisterFileAsync(new RegisterGrantContractFileInput
+            {
+                ApplicationId = Id ?? Guid.Empty,
+                Kind = kind,
+                StoredFileName = storedFileName,
+                OriginalFileName = Path.GetFileName(file.FileName),
+                SizeBytes = file.Length
+            }));
+        }
+        catch
+        {
+            _fileStorage.TryDelete(storedFileName);
+            throw;
+        }
+    }
+
+    public async Task<IActionResult> OnGetContractFileAsync(Guid fileId)
+    {
+        var reference = await _contracts.GetFileRefAsync(fileId);
+        var path = _rootFolderProvider.ResolveSafePath(reference.StoredFileName);
+        if (path == null || !System.IO.File.Exists(path))
+        {
+            return NotFound();
+        }
+
+        // İçerik türü tahmin edilmez: tarayıcı dosyayı çalıştırmasın, indirsin.
+        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
+    }
+
+    public async Task<IActionResult> OnPostRemoveContractFileAsync(Guid fileId)
+    {
+        var removed = await _contracts.RemoveFileAsync(fileId);
+        // Diskten ancak kayıt gerçekten silinince: işlem geri alınırsa dosya yerinde kalmalı.
+        _unitOfWorkManager.Current!.OnCompleted(() =>
+        {
+            _fileStorage.TryDelete(removed.StoredFileName);
+            return Task.CompletedTask;
+        });
+        return new JsonResult(await _contracts.GetAsync(Id ?? Guid.Empty));
     }
 }

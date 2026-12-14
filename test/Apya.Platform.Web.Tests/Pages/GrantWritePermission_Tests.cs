@@ -80,6 +80,14 @@ public class GrantWritePermission_Tests : PlatformWebTestBase
                 new SaveWizardTargetInput { ApplicationId = id, Name = "Hedef", TargetValue = 1m }));
             await Should.ThrowAsync<AbpAuthorizationException>(() => wizard.DeleteTargetAsync(id, Guid.NewGuid()));
 
+            var contracts = GetRequiredService<IGrantContractAppService>();
+            await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.SaveAsync(new SaveGrantContractInput { ApplicationId = id }));
+            await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.ApproveAsync(
+                new ApproveGrantContractInput { ApplicationId = id, ProjectName = "Proje" }));
+            await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.RegisterFileAsync(
+                new RegisterGrantContractFileInput { ApplicationId = id, StoredFileName = "a.pdf", OriginalFileName = "a.pdf" }));
+            await Should.ThrowAsync<AbpAuthorizationException>(() => contracts.RemoveFileAsync(id));
+
             // Karşı yön: görüntüleme yazma iznine bağlı değil.
             (await interests.GetMineAsync()).ShouldBeEmpty();
         }

@@ -40,7 +40,8 @@ public static class GrantNotificationTriggerRegistry
             [GrantNotificationTrigger.DocumentUploaded]          = NotificationType.GrantDocumentUploaded,
             [GrantNotificationTrigger.DocumentApproved]          = NotificationType.GrantDocumentApproved,
             [GrantNotificationTrigger.ManagerDigest]             = NotificationType.GrantManagerDigest,
-            [GrantNotificationTrigger.DecisionRecorded]          = NotificationType.GrantDecisionRecorded
+            [GrantNotificationTrigger.DecisionRecorded]          = NotificationType.GrantDecisionRecorded,
+            [GrantNotificationTrigger.ProjectPlanApproved]       = NotificationType.GrantProjectPlanApproved
         };
 
     /// <summary>
@@ -147,7 +148,10 @@ public static class GrantNotificationTriggerRegistry
                 ["{toplam}", "{en_eski_gün}", "{özet}", "{liste}"],
 
             [GrantNotificationTrigger.DecisionRecorded] =
-                ["{firma_adı}", "{çağrı_adı}", "{karar}"]
+                ["{firma_adı}", "{çağrı_adı}", "{karar}"],
+
+            [GrantNotificationTrigger.ProjectPlanApproved] =
+                ["{firma_adı}", "{çağrı_adı}", "{proje_adı}", "{proje_kodu}"]
         };
 
     /// <summary>Yalnız HOST'a (danışman ekibine) giden tetikleyiciler.</summary>
@@ -158,7 +162,8 @@ public static class GrantNotificationTriggerRegistry
         GrantNotificationTrigger.MeetingProposed,
         GrantNotificationTrigger.ConversionPending,
         GrantNotificationTrigger.IdeaShared,
-        GrantNotificationTrigger.DecisionRecorded
+        GrantNotificationTrigger.DecisionRecorded,
+        GrantNotificationTrigger.ProjectPlanApproved
     ];
 
     /// <summary>İki tarafa da (firma ve danışman) gidebilen tetikleyiciler; kalanı yalnız firmaya gider.</summary>

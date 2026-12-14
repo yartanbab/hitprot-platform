@@ -11,6 +11,7 @@ public static class GrantContractConsts
     /// <summary>Taslaktaki satır anahtarı; görev, kalemine ve iş adımına bununla bağlanır.</summary>
     public const int MaxKeyLength = 64;
     public const int MaxTaskTitleLength = 256;
+    public const int MaxProjectNameLength = 128;
 
     /// <summary>Belgeden okunan satırın alıntısı.</summary>
     public const int MaxExcerptLength = 500;

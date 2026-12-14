@@ -26,6 +26,7 @@ namespace Apya.Platform.ProjectBudgets;
 public class GrantSourceLinkBackfillDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
     private readonly IRepository<GrantApplication, Guid> _appRepository;
+    private readonly IRepository<GrantContract, Guid> _contractRepository;
     private readonly IRepository<GrantApplicationBudgetLine, Guid> _grantLineRepository;
     private readonly IRepository<GrantDisbursementTranche, Guid> _grantTrancheRepository;
     private readonly IRepository<ProjectBudgetLine, Guid> _projectLineRepository;
@@ -36,6 +37,7 @@ public class GrantSourceLinkBackfillDataSeedContributor : IDataSeedContributor, 
 
     public GrantSourceLinkBackfillDataSeedContributor(
         IRepository<GrantApplication, Guid> appRepository,
+        IRepository<GrantContract, Guid> contractRepository,
         IRepository<GrantApplicationBudgetLine, Guid> grantLineRepository,
         IRepository<GrantDisbursementTranche, Guid> grantTrancheRepository,
         IRepository<ProjectBudgetLine, Guid> projectLineRepository,
@@ -45,6 +47,7 @@ public class GrantSourceLinkBackfillDataSeedContributor : IDataSeedContributor, 
         ILogger<GrantSourceLinkBackfillDataSeedContributor> logger)
     {
         _appRepository = appRepository;
+        _contractRepository = contractRepository;
         _grantLineRepository = grantLineRepository;
         _grantTrancheRepository = grantTrancheRepository;
         _projectLineRepository = projectLineRepository;
@@ -73,6 +76,11 @@ public class GrantSourceLinkBackfillDataSeedContributor : IDataSeedContributor, 
         using (_mtFilter.Disable())
         {
             applications = await _appRepository.GetListAsync(a => a.ProjectId != null);
+
+            // Sözleşmeden kurulan proje başvuru bütçesinden doğmadı (K19): tutarı tesadüfen eşleşen kalem bağlanmaz.
+            var fromContract = (await _contractRepository.GetListAsync(c => c.Status == GrantContractStatus.Onaylandi))
+                .Select(c => c.GrantApplicationId).ToHashSet();
+            applications.RemoveAll(a => fromContract.Contains(a.Id));
             if (applications.Count == 0)
             {
                 return;

@@ -71,7 +71,7 @@ public class GrantSourceLinkBackfill_Tests : PlatformEntityFrameworkCoreTestBase
     /// <item>1. dilim sıra+tutar tutuyor; 2. dilimin tutarı projede değiştirilmiş.</item>
     /// </list>
     /// </summary>
-    private async Task<Fixture> CreateLegacyConversionAsync()
+    private async Task<Fixture> CreateLegacyConversionAsync(bool fromContract)
     {
         _currentTenant.Id.ShouldBeNull("katalog host bağlamında tohumlanmalı");
 
@@ -90,8 +90,13 @@ public class GrantSourceLinkBackfill_Tests : PlatformEntityFrameworkCoreTestBase
             await _projectRepository.InsertAsync(project, autoSave: true);
 
             var application = new GrantApplication(Guid.NewGuid(), tenantId, call.Id);
-            application.LinkToProject(project.Id);
             await _appRepository.InsertAsync(application, autoSave: true);
+            if (fromContract)
+            {
+                await ApproveContractAsync(application);
+            }
+            application.LinkToProject(project.Id);
+            await _appRepository.UpdateAsync(application, autoSave: true);
 
             async Task<Guid> GrantLineAsync(GrantCostItemKind kind, decimal amount)
             {
@@ -141,6 +146,23 @@ public class GrantSourceLinkBackfill_Tests : PlatformEntityFrameworkCoreTestBase
         }
     }
 
+    private async Task ApproveContractAsync(GrantApplication application)
+    {
+        await GetRequiredService<IRepository<GrantDecision, Guid>>().InsertAsync(new GrantDecision(
+            Guid.NewGuid(), application.TenantId, application.Id, GrantDecisionOutcome.Onaylandi, DateTime.Today, null, null),
+            autoSave: true);
+
+        var contract = await GetRequiredService<GrantContractManager>().StartAsync(application, "TRY");
+        contract.AddFile(Guid.NewGuid(), GrantContractFileKind.Sozlesme, "a.pdf", "a.pdf", 1, "Deneme");
+        contract.SetTerms(null, null, DateTime.Today, DateTime.Today.AddYears(1), "TRY", 1m, null, null);
+        contract.SetPlan(new GrantContractPlan
+        {
+            BudgetLines = [new GrantContractPlanBudgetLine { Key = "b1", Name = "Personel", Amount = 1m }]
+        });
+        contract.Approve(Guid.NewGuid(), "Deneme", GrantPartyRole.Firma, null, DateTime.Now);
+        await GetRequiredService<IRepository<GrantContract, Guid>>().UpdateAsync(contract, autoSave: true);
+    }
+
     private async Task<(ProjectBudgetLine[] Lines, FundingTranche[] Tranches)> ReadStoredAsync(Fixture f)
     {
         using var uow = _uowManager.Begin(requiresNew: true);
@@ -156,7 +178,7 @@ public class GrantSourceLinkBackfill_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Tekil_eslesen_baglanir_belirsiz_olan_bos_kalir()
     {
-        var f = await WithUnitOfWorkAsync(CreateLegacyConversionAsync);
+        var f = await WithUnitOfWorkAsync(() => CreateLegacyConversionAsync(fromContract: false));
 
         await WithUnitOfWorkAsync(() => _backfill.SeedAsync(new DataSeedContext()));
 
@@ -183,7 +205,7 @@ public class GrantSourceLinkBackfill_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Ikinci_tur_hicbir_seyi_degistirmez()
     {
-        var f = await WithUnitOfWorkAsync(CreateLegacyConversionAsync);
+        var f = await WithUnitOfWorkAsync(() => CreateLegacyConversionAsync(fromContract: false));
 
         await WithUnitOfWorkAsync(() => _backfill.SeedAsync(new DataSeedContext()));
         var first = await ReadStoredAsync(f);
@@ -197,11 +219,24 @@ public class GrantSourceLinkBackfill_Tests : PlatformEntityFrameworkCoreTestBase
             .ShouldBe(first.Tranches.OrderBy(t => t.Id).Select(t => t.SourceGrantTrancheId));
     }
 
+    /// <summary>Sözleşmeden kurulan proje başvuru bütçesinden doğmadı: tutarı eşleşen kalem bile bağlanmaz.</summary>
+    [Fact]
+    public async Task Sozlesmeden_kurulan_proje_baglanmaz()
+    {
+        var f = await WithUnitOfWorkAsync(() => CreateLegacyConversionAsync(fromContract: true));
+
+        await WithUnitOfWorkAsync(() => _backfill.SeedAsync(new DataSeedContext()));
+
+        var (lines, tranches) = await ReadStoredAsync(f);
+        lines.ShouldAllBe(l => l.SourceGrantLineId == null);
+        tranches.ShouldAllBe(t => t.SourceGrantTrancheId == null);
+    }
+
     /// <summary>Kiracı başına çağrıda tarama YAPILMAZ: aynı iş kiracı sayısı kadar tekrarlanırdı.</summary>
     [Fact]
     public async Task Kiraci_baglaminda_cagrilirsa_dokunmaz()
     {
-        var f = await WithUnitOfWorkAsync(CreateLegacyConversionAsync);
+        var f = await WithUnitOfWorkAsync(() => CreateLegacyConversionAsync(fromContract: false));
 
         await WithUnitOfWorkAsync(() => _backfill.SeedAsync(new DataSeedContext(f.TenantId)));
 

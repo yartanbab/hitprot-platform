@@ -1,3 +1,4 @@
+using System.Linq;
 using AutoMapper;
 using Apya.Platform.Projects;
 using Apya.Platform.Projects.Dtos;
@@ -61,6 +62,20 @@ namespace Apya.Platform
             CreateMap<GrantIssuerSystem, GrantSystemDto>().IncludeBase<GrantSystem, GrantSystemDto>();
             CreateMap<GrantProgramSystem, GrantSystemDto>().IncludeBase<GrantSystem, GrantSystemDto>();
             CreateMap<GrantProgramFile, GrantProgramFileDto>();
+
+            // Sözleşme ve proje planı taslağı
+            CreateMap<GrantContract, GrantContractDto>()
+                .ForMember(d => d.Plan, o => o.MapFrom(s => s.GetPlan()))
+                .ForMember(d => d.Files, o => o.MapFrom(s => s.Files.OrderBy(f => f.CreationTime)))
+                .ForMember(d => d.ProjectId, o => o.Ignore())
+                .ForMember(d => d.SuggestedProjectName, o => o.Ignore())
+                .ForMember(d => d.CanWrite, o => o.Ignore());
+            CreateMap<GrantContractFile, GrantContractFileDto>();
+            CreateMap<GrantContractPlan, GrantContractPlanDto>().ReverseMap();
+            CreateMap<GrantContractPlanBudgetLine, GrantContractPlanBudgetLineDto>().ReverseMap();
+            CreateMap<GrantContractPlanWorkStep, GrantContractPlanWorkStepDto>().ReverseMap();
+            CreateMap<GrantContractPlanTask, GrantContractPlanTaskDto>().ReverseMap();
+            CreateMap<GrantContractPlanSource, GrantContractPlanSourceDto>().ReverseMap();
 
             // Hibe Çağrısı (GrantCall) — GrantName MapToGetOutputDtoAsync'te doldurulur.
             // (Girdi→entity dönüşümü AppService'te MapToEntityAsync ile yapılır, AutoMapper değil.)
