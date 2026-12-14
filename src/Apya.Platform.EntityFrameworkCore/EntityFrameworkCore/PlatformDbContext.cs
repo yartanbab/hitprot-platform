@@ -149,6 +149,8 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<GrantApplicationBudgetLine> GrantApplicationBudgetLines { get; set; }
         public DbSet<GrantApplicationFieldLock> GrantApplicationFieldLocks { get; set; }
         public DbSet<GrantApplicationMessage> GrantApplicationMessages { get; set; }
+        public DbSet<GrantContract> GrantContracts { get; set; }
+        public DbSet<GrantContractFile> GrantContractFiles { get; set; }
         public DbSet<GrantApplicationDocument> GrantApplicationDocuments { get; set; }
         public DbSet<GrantApplicationDocumentVersion> GrantApplicationDocumentVersions { get; set; }
         public DbSet<GrantApplicationActivity> GrantApplicationActivities { get; set; }
@@ -1139,6 +1141,37 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.Body).IsRequired().HasMaxLength(1000);
                 b.HasOne<GrantApplication>().WithMany().HasForeignKey(x => x.GrantApplicationId).OnDelete(DeleteBehavior.Cascade);
                 b.HasIndex(x => new { x.GrantApplicationId, x.CreationTime });
+                // İlgiye FK yok: çağrıdan mesaja ikinci bir silme yolu açılır, SQL Server bunu reddeder.
+                b.HasIndex(x => x.GrantInterestId);
+            });
+
+            // --- Sözleşmeden proje planı ---
+
+            builder.Entity<GrantContract>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantContracts", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.ContractNo).HasMaxLength(GrantContractConsts.MaxContractNoLength);
+                b.Property(x => x.Currency).IsRequired().HasMaxLength(GrantCurrencies.MaxLength);
+                b.Property(x => x.TotalBudget).HasPrecision(18, 2);
+                b.Property(x => x.GrantAmount).HasPrecision(18, 2);
+                b.Property(x => x.SupportRatePercent).HasPrecision(5, 2);
+                b.Property(x => x.DifferenceReason).HasMaxLength(GrantContractConsts.MaxDifferenceReasonLength);
+                b.Property(x => x.ApprovedByName).HasMaxLength(GrantContractConsts.MaxUserNameLength);
+                b.HasOne<GrantApplication>().WithMany().HasForeignKey(x => x.GrantApplicationId).OnDelete(DeleteBehavior.Cascade);
+                b.HasIndex(x => x.GrantApplicationId).IsUnique()
+                    .HasFilter(isSqlServer ? "[IsDeleted] = 0" : "\"IsDeleted\" = false");
+            });
+
+            builder.Entity<GrantContractFile>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantContractFiles", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.StoredFileName).IsRequired().HasMaxLength(GrantContractConsts.MaxFileNameLength);
+                b.Property(x => x.OriginalFileName).IsRequired().HasMaxLength(GrantContractConsts.MaxFileNameLength);
+                b.Property(x => x.UploaderName).IsRequired().HasMaxLength(GrantContractConsts.MaxUserNameLength);
+                b.Property(x => x.ReadError).HasMaxLength(GrantContractConsts.MaxReadErrorLength);
+                b.HasOne<GrantContract>().WithMany(c => c.Files).HasForeignKey(x => x.GrantContractId).OnDelete(DeleteBehavior.Cascade);
             });
 
             // --- 2b · İki taraflı evrak takibi ---

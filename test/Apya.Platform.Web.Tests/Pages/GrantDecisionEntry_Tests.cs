@@ -163,7 +163,7 @@ public class GrantDecisionEntry_Tests : PlatformWebTestBase
     public async Task Onay_Karari_Asamayi_Onaya_Ilerletir(GrantDecisionOutcome outcome)
     {
         var (_, _, applicationId) = await ArrangeAsync();
-        (await StageOfAsync(applicationId)).ShouldBe(GrantApplicationStage.Basvuru);
+        (await StageOfAsync(applicationId)).ShouldBe(GrantApplicationStage.Degerlendirme);
 
         await SaveAsync(applicationId, outcome);
 

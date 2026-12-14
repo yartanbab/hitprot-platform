@@ -64,6 +64,12 @@ public class GrantDecision : FullAuditedAggregateRoot<Guid>, IMultiTenant
         AppealDeadline = appealDeadline;
     }
 
+    /// <summary>
+    /// Karar kabul mü. Sonucu güncellenmeden kabul edilmiş itiraz da kabul sayılır
+    /// (LIF-10 öncesi kayıtlar kararı "Reddedildi" bırakıyordu).
+    /// </summary>
+    public bool IsPositive => Outcome != GrantDecisionOutcome.Reddedildi || AppealAccepted == true;
+
     /// <summary>İtiraz penceresi <paramref name="today"/> itibarıyla açık mı.</summary>
     public bool IsAppealWindowOpen(DateTime today) =>
         Outcome == GrantDecisionOutcome.Reddedildi

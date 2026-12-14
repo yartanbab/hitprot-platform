@@ -123,6 +123,10 @@ public class PlatformEntityFrameworkCoreModule : AbpModule
             options.Entity<BudgetRevision>(o => o.DefaultWithDetailsFunc =
                 q => q.Include(x => x.Lines));
 
+            // GrantContract.Approve "imzalı sözleşme yüklendi mi" sorusunu Files'tan yanıtlar.
+            options.Entity<GrantContract>(o => o.DefaultWithDetailsFunc =
+                q => q.Include(x => x.Files));
+
             // FxRevaluationAppService.GetAsync includeDetails ile okuyor; kayıt
             // olmadan değerleme detayı SIFIR satır gösterip altında dolu bir
             // TOPLAM basıyordu (ölçüldü: 0 satır / 13.491.414,76 ₺).

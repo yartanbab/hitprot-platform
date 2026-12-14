@@ -122,8 +122,8 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
         // H-03 · Başvuru başına son mesajın göndereni (Bugün ekranıyla aynı okuma).
         var lastSenders = (await AsyncExecuter.ToListAsync(
                 (await LazyServiceProvider.LazyGetRequiredService<IRepository<GrantApplicationMessage, Guid>>().GetQueryableAsync())
-                .Where(m => appIds.Contains(m.GrantApplicationId))
-                .Select(m => new { m.GrantApplicationId, m.CreationTime, m.SenderRole })))
+                .Where(m => m.GrantApplicationId != null && appIds.Contains(m.GrantApplicationId.Value))
+                .Select(m => new { GrantApplicationId = m.GrantApplicationId!.Value, m.CreationTime, m.SenderRole })))
             .GroupBy(m => m.GrantApplicationId)
             .ToDictionary(g => g.Key, g => g.OrderByDescending(m => m.CreationTime).First().SenderRole);
 

@@ -380,8 +380,8 @@ public class GrantPipelineAppService : PlatformAppService, IGrantPipelineAppServ
             var today = Clock.Now.Date;
             // H-03 · Başvuru başına son mesajın tarafı (yalnız üç alan).
             var lastSenders = (await AsyncExecuter.ToListAsync((await _messageRepo.GetQueryableAsync())
-                    .Where(m => appIds.Contains(m.GrantApplicationId))
-                    .Select(m => new { m.GrantApplicationId, m.CreationTime, m.SenderRole })))
+                    .Where(m => m.GrantApplicationId != null && appIds.Contains(m.GrantApplicationId.Value))
+                    .Select(m => new { GrantApplicationId = m.GrantApplicationId!.Value, m.CreationTime, m.SenderRole })))
                 .GroupBy(r => r.GrantApplicationId)
                 .ToDictionary(g => g.Key, g => g.OrderByDescending(r => r.CreationTime).First().SenderRole);
 

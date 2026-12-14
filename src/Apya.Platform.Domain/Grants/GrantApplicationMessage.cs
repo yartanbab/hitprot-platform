@@ -15,7 +15,13 @@ namespace Apya.Platform.Grants;
 public class GrantApplicationMessage : CreationAuditedAggregateRoot<Guid>, IMultiTenant
 {
     public Guid? TenantId { get; set; }
-    public Guid GrantApplicationId { get; private set; }
+
+    /// <summary>Süreç açılmadan (ilgi aşamasında) yazılan mesajda null; süreç açılınca dolar.</summary>
+    public Guid? GrantApplicationId { get; private set; }
+
+    /// <summary>Mesajın yazıldığı ilgi kaydı (K16b); başvuru ekranından yazılan mesajda null.</summary>
+    public Guid? GrantInterestId { get; private set; }
+
     public Guid SenderUserId { get; private set; }
     public string SenderName { get; private set; } = null!;
 
