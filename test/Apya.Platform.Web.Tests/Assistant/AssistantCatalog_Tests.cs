@@ -31,6 +31,8 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
         }
 
         AssistantCatalog.Starters.ShouldAllBe(key => AssistantCatalog.Find(key) != null);
+        AssistantObstacles.All.Keys.ShouldAllBe(key => AssistantCatalog.Find(key) != null);
+        AssistantGlossary.All.SelectMany(t => t.Related).ShouldAllBe(key => AssistantCatalog.Find(key) != null);
     }
 
     [Fact]
@@ -59,7 +61,8 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     {
         var definitions = GetRequiredService<IPermissionDefinitionManager>();
         var permissions = AssistantCatalog.All.Select(q => q.Permission)
-            .Concat(AssistantTopic.All.Select(t => t.Permission)).OfType<string>().Distinct();
+            .Concat(AssistantTopic.All.Select(t => t.Permission)).OfType<string>()
+            .Concat(AssistantObstacles.All.Values.SelectMany(o => o.Permissions)).Distinct();
 
         foreach (var permission in permissions)
         {
@@ -74,9 +77,21 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     {
         var texts = Texts(language);
         var keys = AssistantCatalog.All.SelectMany(TextKeys)
-            .Concat(AssistantTopic.All.Select(t => t.TitleKey));
+            .Concat(AssistantTopic.All.Select(t => t.TitleKey))
+            .Concat(AssistantGlossary.All.SelectMany(t => new[] { t.TitleKey, t.MeaningKey }))
+            .Concat(Enum.GetNames<AssistantSmallTalk>().Select(name => AssistantPhrases.SmallTalkPrefix + name))
+            .Concat(AssistantObstacles.All.Values.SelectMany(o => o.Rules));
 
         keys.Where(key => !texts.TryGetValue(key, out var text) || string.IsNullOrWhiteSpace(text)).ShouldBeEmpty();
+    }
+
+    /// <summary>Hata metinleri asistanda olduğu gibi gösterilir; yer tutuculu metin ("{Max}") ham görünürdü.</summary>
+    [Fact]
+    public void Engel_metinlerinde_yer_tutucu_yok()
+    {
+        var texts = Texts("tr");
+
+        AssistantObstacles.All.Values.SelectMany(o => o.Rules).Where(key => texts[key].Contains('{')).ShouldBeEmpty();
     }
 
     /// <summary>Kataloğdan çıkan sorunun metni dosyada öksüz kalmasın.</summary>
@@ -84,7 +99,13 @@ public class AssistantCatalog_Tests : PlatformWebTestBase
     public void Katalogda_olmayan_sorunun_metni_kalmaz()
     {
         var known = AssistantCatalog.All.SelectMany(TextKeys).ToHashSet();
-        string[] prefixes = { AssistantQuestion.TitlePrefix, AssistantQuestion.AnswerPrefix, AssistantQuestion.ActionPrefix };
+        known.UnionWith(AssistantGlossary.All.SelectMany(t => new[] { t.TitleKey, t.MeaningKey }));
+        known.UnionWith(AssistantObstacles.All.Values.SelectMany(o => o.Rules));
+        string[] prefixes =
+        {
+            AssistantQuestion.TitlePrefix, AssistantQuestion.AnswerPrefix, AssistantQuestion.ActionPrefix,
+            AssistantTerm.TitlePrefix, AssistantTerm.MeaningPrefix, AssistantObstacles.RulePrefix
+        };
 
         Texts("tr").Keys.Where(k => prefixes.Any(p => k.StartsWith(p, StringComparison.Ordinal)) && !known.Contains(k)).ShouldBeEmpty();
     }

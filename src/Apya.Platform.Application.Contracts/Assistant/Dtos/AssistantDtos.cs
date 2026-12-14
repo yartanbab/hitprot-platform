@@ -23,7 +23,10 @@ public enum AssistantOutcome
     Forbidden = 5,
 
     /// <summary>Panelin açılışı.</summary>
-    Start = 6
+    Start = 6,
+
+    /// <summary>Açıklama: "neden yapamıyorum" ya da "ne demek". İlk satır sonuç, kalanı madde madde ayrıntı.</summary>
+    Explanation = 7
 }
 
 public class AskAssistantInput
