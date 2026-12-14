@@ -3,6 +3,8 @@ using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Dashboard;
 using Apya.Platform.Dashboard.Dtos;
+using Apya.Platform.Invoices;
+using Apya.Platform.Projects;
 using Apya.Platform.Tasks;
 using Microsoft.Extensions.Options;
 using Shouldly;
@@ -175,5 +177,83 @@ public class DashboardAppService_Tests : PlatformEntityFrameworkCoreTestBase
         var incomeExpense = await _dashboard.GetIncomeExpenseAsync(new DashboardQueryDto());
         incomeExpense.Locked.ShouldBeFalse();
         incomeExpense.Points.Count.ShouldBe(GetRequiredService<IOptions<DashboardOptions>>().Value.IncomeExpenseMonths);
+    }
+
+    private async Task<TaskItem> SeedStaleTaskAsync(string title, int idleDays, Guid? assigneeId = null)
+    {
+        var task = new TaskItem(Guid.NewGuid(), title, assigneeId: assigneeId,
+            tenantId: _currentTenant.Id, now: _clock.Now.AddDays(-idleDays))
+        {
+            CreationTime = _clock.Now.AddDays(-idleDays)
+        };
+        return await _taskRepository.InsertAsync(task, autoSave: true);
+    }
+
+    /// <summary>Kart listesi sınırla kısalır; özet şeridindeki sayı ve ortalama kısalmaz.</summary>
+    [Fact]
+    public async Task Ozet_sayilari_kart_listesinin_sinirina_takilmaz()
+    {
+        var limit = GetRequiredService<IOptions<DashboardOptions>>().Value.MaxListRows;
+
+        using (_currentTenant.Change(Guid.NewGuid()))
+        {
+            for (var i = 0; i < limit + 3; i++)
+            {
+                await SeedStaleTaskAsync($"atanmamış-{i}", idleDays: 40);
+            }
+
+            var project = new Project(Guid.NewGuid(), _currentTenant.Id, null, "Onay", "ONY-1", "");
+            await GetRequiredService<IRepository<Project, Guid>>().InsertAsync(project, autoSave: true);
+            for (var i = 0; i < limit + 2; i++)
+            {
+                var invoice = new Invoice(Guid.NewGuid(), _currentTenant.Id, project.Id, $"ONY-{i}",
+                    _clock.Now.Date, _clock.Now.Date.AddDays(30), 0m, "TRY", InvoiceDirection.Sales, null, null);
+                invoice.AddItem(Guid.NewGuid(), "Kalem", 1m, 100m);
+                await GetRequiredService<IRepository<Invoice, Guid>>().InsertAsync(invoice, autoSave: true);
+            }
+
+            var summary = await _dashboard.GetSummaryAsync(new DashboardQueryDto());
+
+            summary.Blocked.ShouldBe(limit + 3);
+            summary.BlockedAvgIdleDays.ShouldBe(40m);
+            summary.PendingApprovals.ShouldBe(limit + 2);
+            summary.PendingApprovalAmount.ShouldBe((limit + 2) * 100m);
+
+            (await _dashboard.GetBlockedTasksAsync()).Count.ShouldBe(limit);
+            (await _dashboard.GetPendingApprovalsAsync()).Items.Count.ShouldBe(limit);
+        }
+    }
+
+    /// <summary>
+    /// Bağımlılık yalnız öncül AÇIKSA tıkar; "bekleyen" sayısı da yalnız açık ardılları sayar.
+    /// </summary>
+    [Fact]
+    public async Task Tikanan_isler_yalniz_acik_bagimliliklari_sayar()
+    {
+        using (_currentTenant.Change(Guid.NewGuid()))
+        {
+            var links = GetRequiredService<IRepository<TaskDependency, Guid>>();
+            var someone = Guid.NewGuid();
+
+            var open = await SeedStaleTaskAsync("öncül açık", 30);
+            var done = await SeedStaleTaskAsync("öncül bitti", 30, someone);
+            done.ChangeStatus(Apya.Platform.Tasks.TaskStatus.Done, _clock.Now);
+            await _taskRepository.UpdateAsync(done, autoSave: true);
+
+            var waiting = await SeedStaleTaskAsync("açık öncülü bekliyor", 20, someone);
+            var free = await SeedStaleTaskAsync("öncülü bitmiş", 20, someone);
+
+            await links.InsertAsync(new TaskDependency(Guid.NewGuid(), waiting.Id, open.Id), autoSave: true);
+            await links.InsertAsync(new TaskDependency(Guid.NewGuid(), free.Id, done.Id), autoSave: true);
+            await links.InsertAsync(new TaskDependency(Guid.NewGuid(), done.Id, open.Id), autoSave: true);
+
+            var blocked = await _dashboard.GetBlockedTasksAsync();
+
+            blocked.Select(b => b.TaskId).ShouldBe(new[] { open.Id, waiting.Id });
+            blocked[0].BlockReason.ShouldBe(TaskBlockReason.Unassigned);
+            blocked[0].DependentCount.ShouldBe(1);
+            blocked[1].BlockReason.ShouldBe(TaskBlockReason.Dependency);
+            blocked[1].DependentCount.ShouldBe(0);
+        }
     }
 }

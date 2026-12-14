@@ -79,14 +79,14 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
         var today = Clock.Now.Date;
         var period = DashboardPeriod.Resolve(input.Range, Clock.Now);
 
-        var openTasks = await ListOpenTasksAsync(input.ProjectId);
+        var openTasks = await ListOpenTaskDatesAsync(input.ProjectId);
 
         var dueInPeriod = openTasks
-            .Where(t => t.DueDate!.Value.Date >= period.Start && t.DueDate.Value.Date < period.EndExclusive)
+            .Where(t => t.DueDate.Date >= period.Start && t.DueDate.Date < period.EndExclusive)
             .ToList();
 
         var weekStart = DashboardPeriod.StartOfWeek(today);
-        var overdue = openTasks.Where(t => t.DueDate!.Value.Date < today).ToList();
+        var overdue = openTasks.Where(t => t.DueDate.Date < today).ToList();
 
         var blocked = await ListBlockedAsync();
 
@@ -94,13 +94,14 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
         {
             DueThisPeriod = dueInPeriod.Count,
             DueThisWeek = dueInPeriod.Count(t =>
-                t.DueDate!.Value.Date >= weekStart && t.DueDate.Value.Date < weekStart.AddDays(7)),
+                t.DueDate.Date >= weekStart && t.DueDate.Date < weekStart.AddDays(7)),
             Overdue = overdue.Count,
             OldestOverdueDays = overdue.Count == 0
                 ? null
-                : overdue.Max(t => (int)(today - t.DueDate!.Value.Date).TotalDays),
+                : overdue.Max(t => (int)(today - t.DueDate.Date).TotalDays),
             OverdueProjectCount = overdue.Where(t => t.ProjectId.HasValue)
                 .Select(t => t.ProjectId!.Value).Distinct().Count(),
+            // Sayı kart listesinin sınırına (MaxListRows) takılmaz; liste kısalır, sayı kısalmaz.
             Blocked = blocked.Count,
             BlockedAvgIdleDays = blocked.Count == 0
                 ? 0m
@@ -112,7 +113,10 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
         // Onay kuyruğu — Platform.Invoices yoksa sorgu ATILMAZ, alanlar null kalır.
         if (await AuthorizationService.IsGrantedAsync(PlatformPermissions.Invoices.Default))
         {
-            var drafts = await ListDraftInvoicesAsync(input.ProjectId);
+            // Sayı ve tutar TÜM taslaklardan gelir; kart listesi gibi MaxListRows ile kesilmez.
+            var drafts = await AsyncExecuter.ToListAsync(
+                (await DraftInvoicesAsync(input.ProjectId))
+                    .Select(i => new { i.TotalAmount, i.CreationTime }));
             dto.PendingApprovals = drafts.Count;
             dto.PendingApprovalAmount = drafts.Sum(i => i.TotalAmount);
             dto.PendingApprovalAvgAgeHours = drafts.Count == 0
@@ -132,13 +136,13 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
         return dto;
     }
 
-    private static List<int> BuildDueTrend(List<TaskItem> dueInPeriod, DashboardPeriod period)
+    private static List<int> BuildDueTrend(List<OpenTaskDate> dueInPeriod, DashboardPeriod period)
     {
         var days = Math.Max(period.DayCount, 1);
         var trend = new int[days];
         foreach (var task in dueInPeriod)
         {
-            var index = (int)(task.DueDate!.Value.Date - period.Start).TotalDays;
+            var index = (int)(task.DueDate.Date - period.Start).TotalDays;
             if (index >= 0 && index < days) trend[index]++;
         }
         return trend.ToList();
@@ -298,7 +302,8 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
             return new PendingApprovalListDto { Locked = true };
         }
 
-        var drafts = await ListDraftInvoicesAsync(null);
+        var drafts = await AsyncExecuter.ToListAsync(
+            (await DraftInvoicesAsync(null)).OrderBy(i => i.CreationTime).Take(_options.MaxListRows));
         var users = await GetUserLabelsAsync(drafts.Select(i => i.CreatorId));
 
         var items = drafts.Select(i => new PendingApprovalDto
@@ -320,7 +325,8 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
 
     // ─────────────────────────── Tıkanan işler ───────────────────────────
 
-    public async Task<List<BlockedTaskDto>> GetBlockedTasksAsync() => await ListBlockedAsync();
+    public async Task<List<BlockedTaskDto>> GetBlockedTasksAsync()
+        => (await ListBlockedAsync()).Take(_options.MaxListRows).ToList();
 
     /// <summary>
     /// Başlığı EKRANA giden görev listelerinin kaynağı (teslimler, tıkanan işler): görev
@@ -337,40 +343,53 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
             await _taskRepo.GetQueryableAsync(), isImpersonated, canManageTeam, CurrentUser.Id);
     }
 
+    /// <summary>Tıkanan işlerin TAMAMI, en uzun bekleyen önce. Kart listesi çağıranda kısaltılır.</summary>
     private async Task<List<BlockedTaskDto>> ListBlockedAsync()
     {
         var now = Clock.Now;
         var staleBefore = now.AddDays(-_options.StaleAfterDays);
 
-        var stale = await AsyncExecuter.ToListAsync(
-            (await VisibleTasksAsync())
-                .Where(t => t.Status != TaskStatusEnum.Done
-                            && t.Status != TaskStatusEnum.Cancelled
-                            && (t.LastModificationTime ?? t.CreationTime) < staleBefore));
+        var staleQuery = (await VisibleTasksAsync())
+            .Where(t => t.Status != TaskStatusEnum.Done
+                        && t.Status != TaskStatusEnum.Cancelled
+                        && (t.LastModificationTime ?? t.CreationTime) < staleBefore);
+
+        var stale = await AsyncExecuter.ToListAsync(staleQuery.Select(t => new
+        {
+            t.Id, t.Number, t.Title, t.Status, t.AssigneeId,
+            LastTouchedAt = t.LastModificationTime ?? t.CreationTime
+        }));
 
         if (stale.Count == 0) return new List<BlockedTaskDto>();
 
-        var staleIds = stale.Select(t => t.Id).ToList();
+        // Bağımlılıklar iki yönde de veritabanında süzülür: açık görevlerin tüm kimlikleri
+        // belleğe çekilmez, bekleyen görev kimlikleri sorguya parametre olarak yazılmaz.
+        var staleIds = staleQuery.Select(t => t.Id);
+        var openTaskIds = (await _taskRepo.GetQueryableAsync())
+            .Where(t => t.Status != TaskStatusEnum.Done && t.Status != TaskStatusEnum.Cancelled)
+            .Select(t => t.Id);
+        var dependencies = await _dependencyRepo.GetQueryableAsync();
 
-        // Bağımlılıklar tek sorguda; hem "benim beklediğim" hem "beni bekleyen" yön.
-        var dependencies = await AsyncExecuter.ToListAsync(
-            (await _dependencyRepo.GetQueryableAsync())
-                .Where(d => staleIds.Contains(d.TaskId) || staleIds.Contains(d.PredecessorTaskId)));
+        var waitingOnOpenTask = (await AsyncExecuter.ToListAsync(
+                dependencies
+                    .Where(d => staleIds.Contains(d.TaskId) && openTaskIds.Contains(d.PredecessorTaskId))
+                    .Select(d => d.TaskId)
+                    .Distinct()))
+            .ToHashSet();
 
-        var openTaskIds = (await AsyncExecuter.ToListAsync(
-            (await _taskRepo.GetQueryableAsync())
-                .Where(t => t.Status != TaskStatusEnum.Done && t.Status != TaskStatusEnum.Cancelled)
-                .Select(t => t.Id))).ToHashSet();
+        var openDependentCounts = (await AsyncExecuter.ToListAsync(
+                dependencies
+                    .Where(d => staleIds.Contains(d.PredecessorTaskId) && openTaskIds.Contains(d.TaskId))
+                    .GroupBy(d => d.PredecessorTaskId)
+                    .Select(g => new { TaskId = g.Key, Count = g.Count() })))
+            .ToDictionary(x => x.TaskId, x => x.Count);
 
         var result = new List<BlockedTaskDto>();
         foreach (var task in stale)
         {
-            var hasOpenPredecessor = dependencies
-                .Any(d => d.TaskId == task.Id && openTaskIds.Contains(d.PredecessorTaskId));
-
             TaskBlockReason? reason =
                 task.Status == TaskStatusEnum.InReview ? TaskBlockReason.WaitingReview
-                : hasOpenPredecessor ? TaskBlockReason.Dependency
+                : waitingOnOpenTask.Contains(task.Id) ? TaskBlockReason.Dependency
                 : !task.AssigneeId.HasValue ? TaskBlockReason.Unassigned
                 : null;
 
@@ -382,15 +401,13 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
                 Code = $"#{task.Number}",
                 Title = task.Title,
                 BlockReason = reason.Value,
-                IdleDays = (int)(now.Date - (task.LastModificationTime ?? task.CreationTime).Date).TotalDays,
-                DependentCount = dependencies
-                    .Count(d => d.PredecessorTaskId == task.Id && openTaskIds.Contains(d.TaskId))
+                IdleDays = (int)(now.Date - task.LastTouchedAt.Date).TotalDays,
+                DependentCount = openDependentCounts.GetValueOrDefault(task.Id)
             });
         }
 
         return result
             .OrderByDescending(b => b.IdleDays)
-            .Take(_options.MaxListRows)
             .ToList();
     }
 
@@ -681,7 +698,10 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
 
     // ─────────────────────────── Ortak yardımcılar ───────────────────────────
 
-    private async Task<List<TaskItem>> ListOpenTasksAsync(Guid? projectId)
+    /// <summary>Özet sayımlarının tek ihtiyacı: son tarih ve proje. Görevin geri kalanı okunmaz.</summary>
+    private sealed record OpenTaskDate(DateTime DueDate, Guid? ProjectId);
+
+    private async Task<List<OpenTaskDate>> ListOpenTaskDatesAsync(Guid? projectId)
     {
         var query = (await _taskRepo.GetQueryableAsync())
             .Where(t => t.DueDate != null
@@ -693,10 +713,11 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
             query = query.Where(t => t.ProjectId == projectId.Value);
         }
 
-        return await AsyncExecuter.ToListAsync(query);
+        return await AsyncExecuter.ToListAsync(
+            query.Select(t => new OpenTaskDate(t.DueDate!.Value, t.ProjectId)));
     }
 
-    private async Task<List<Invoice>> ListDraftInvoicesAsync(Guid? projectId)
+    private async Task<IQueryable<Invoice>> DraftInvoicesAsync(Guid? projectId)
     {
         var query = (await _invoiceRepo.GetQueryableAsync())
             .Where(i => i.Status == InvoiceStatus.Draft);
@@ -706,8 +727,7 @@ public class DashboardAppService : PlatformAppService, IDashboardAppService
             query = query.Where(i => i.ProjectId == projectId.Value);
         }
 
-        return await AsyncExecuter.ToListAsync(
-            query.OrderBy(i => i.CreationTime).Take(_options.MaxListRows));
+        return query;
     }
 
     private async Task<(decimal Spent, decimal Total)> GetBudgetTotalsAsync(Guid? projectId)
