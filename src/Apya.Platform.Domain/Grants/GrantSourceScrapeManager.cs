@@ -46,6 +46,7 @@ public class GrantSourceScrapeManager : DomainService
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly GrantDraftManager _draftManager;
     private readonly IRepository<GrantCriteriaTag, Guid> _criteriaRepo;
+    private readonly GrantIssuerManager _issuers;
 
     public GrantSourceScrapeManager(
         IGrantPageFetcher fetcher,
@@ -54,7 +55,8 @@ public class GrantSourceScrapeManager : DomainService
         IRepository<GrantCall, Guid> callRepo,
         IRepository<Grant, Guid> grantRepo,
         GrantDraftManager draftManager,
-        IRepository<GrantCriteriaTag, Guid> criteriaRepo)
+        IRepository<GrantCriteriaTag, Guid> criteriaRepo,
+        GrantIssuerManager issuers)
     {
         _fetcher = fetcher;
         _sourceRepo = sourceRepo;
@@ -63,6 +65,7 @@ public class GrantSourceScrapeManager : DomainService
         _grantRepo = grantRepo;
         _draftManager = draftManager;
         _criteriaRepo = criteriaRepo;
+        _issuers = issuers;
     }
 
     public async Task<GrantScrapeOutcome> ScrapeAsync(GrantSource source, IGrantScrapeAi ai, CancellationToken cancellationToken = default)
@@ -298,8 +301,11 @@ public class GrantSourceScrapeManager : DomainService
             period = null; // GrantDraftManager son tarihten türetir
         }
 
-        // Aynı kurumun aynı adlı programı: yeni dönem ya da mükerrer.
-        var sameIssuer = await _grantRepo.GetListAsync(g => g.Issuer == issuer, cancellationToken: cancellationToken);
+        // Aynı kurumun aynı adlı programı: yeni dönem ya da mükerrer. Kurum kaydı, duyuruda farklı
+        // yazılmış adı da tanır; metinle karşılaştırmak aynı programı ikinci kez açardı.
+        var issuerId = (await _issuers.FindByNameAsync(issuer))?.Id;
+        var sameIssuer = await _grantRepo.GetListAsync(
+            g => g.Issuer == issuer || (issuerId != null && g.IssuerId == issuerId), cancellationToken: cancellationToken);
         var existing = sameIssuer.FirstOrDefault(g => Normalize(g.Name) == Normalize(name));
         if (existing != null)
         {

@@ -13,6 +13,7 @@ public class GrantProgramProfileDto
     public Guid GrantId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Issuer { get; set; } = string.Empty;
+    public Guid? IssuerId { get; set; }
     public string? Description { get; set; }
     public string? SourceUrl { get; set; }
 
@@ -50,6 +51,9 @@ public class GrantProgramProfileDto
     /// <summary>Künye eksikleri; firmada boş.</summary>
     public List<GrantProgramGapDto> Gaps { get; set; } = new();
 
+    /// <summary>Programda geçerli adresler: kurumdan gelenler ve programa özgü olanlar.</summary>
+    public List<GrantSystemDto> Systems { get; set; } = new();
+
     // --- Yapılacaklar ---
     public string? StageTemplateName { get; set; }
 
@@ -80,6 +84,9 @@ public class GrantProgramGapDto
 
     /// <summary>Yapılacağı olmayan aşama; yalnız <see cref="GrantProgramGapKind.NoTasksInPhase"/>.</summary>
     public GrantFilePhase? Phase { get; set; }
+
+    /// <summary>Adresi olmayan amaç; yalnız <see cref="GrantProgramGapKind.NoSystem"/>.</summary>
+    public GrantSystemPurpose? Purpose { get; set; }
 }
 
 public class GrantProgramStepDto
@@ -99,6 +106,7 @@ public class GrantProgramListItemDto
     public Guid GrantId { get; set; }
     public string Name { get; set; } = string.Empty;
     public string Issuer { get; set; } = string.Empty;
+    public Guid? IssuerId { get; set; }
     public string? OpenPeriod { get; set; }
     public DateTime? Deadline { get; set; }
     public int GapCount { get; set; }

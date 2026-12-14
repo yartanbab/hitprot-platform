@@ -33,6 +33,8 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
     private readonly IRepository<GrantStageTemplateStep, Guid> _stepRepo;
     private readonly IRepository<GrantApplication, Guid> _applicationRepo;
     private readonly IRepository<GrantInterest, Guid> _interestRepo;
+    private readonly IRepository<GrantIssuerSystem, Guid> _issuerSystemRepo;
+    private readonly IRepository<GrantProgramSystem, Guid> _programSystemRepo;
     private readonly TenantDisplayNameResolver _displayNames;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
 
@@ -46,6 +48,8 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         IRepository<GrantStageTemplateStep, Guid> stepRepo,
         IRepository<GrantApplication, Guid> applicationRepo,
         IRepository<GrantInterest, Guid> interestRepo,
+        IRepository<GrantIssuerSystem, Guid> issuerSystemRepo,
+        IRepository<GrantProgramSystem, Guid> programSystemRepo,
         TenantDisplayNameResolver displayNames,
         IDataFilter<IMultiTenant> mtFilter)
     {
@@ -58,6 +62,8 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         _stepRepo = stepRepo;
         _applicationRepo = applicationRepo;
         _interestRepo = interestRepo;
+        _issuerSystemRepo = issuerSystemRepo;
+        _programSystemRepo = programSystemRepo;
         _displayNames = displayNames;
         _mtFilter = mtFilter;
     }
@@ -94,6 +100,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
             GrantId = grant.Id,
             Name = grant.Name,
             Issuer = grant.Issuer,
+            IssuerId = isHost ? grant.IssuerId : null,
             Description = grant.Description,
             SourceUrl = grant.SourceUrl,
             OpenPeriod = open?.Period,
@@ -144,6 +151,11 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                 (await _costItemRepo.GetListAsync(c => c.GrantId == grantId && c.TenantId == null))
                     .OrderBy(c => c.Kind).ToList());
 
+            var systems = GrantSystemResolver.Resolve(
+                await _issuerSystemRepo.GetListAsync(s => s.IssuerId == grant.IssuerId && s.TenantId == null),
+                await _programSystemRepo.GetListAsync(s => s.GrantId == grantId && s.TenantId == null));
+            dto.Systems = ObjectMapper.Map<List<GrantSystem>, List<GrantSystemDto>>(systems);
+
             var steps = new List<GrantStageTemplateStep>();
             if (grant.StageTemplateId is { } templateId)
             {
@@ -167,8 +179,9 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
             if (isHost)
             {
                 dto.Gaps = GrantProgramGapFinder
-                    .Find(grant, tags.Count, steps.Select(s => s.Stage), dto.Documents.Count, dto.CostItems.Count)
-                    .Select(g => new GrantProgramGapDto { Kind = g.Kind, Field = g.Field, Phase = g.Phase })
+                    .Find(grant, tags.Count, steps.Select(s => s.Stage), dto.Documents.Count, dto.CostItems.Count,
+                        systems.Select(s => s.Purpose))
+                    .Select(g => new GrantProgramGapDto { Kind = g.Kind, Field = g.Field, Phase = g.Phase, Purpose = g.Purpose })
                     .ToList();
             }
         }
@@ -196,6 +209,8 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         var tagCounts = (await _criteriaRepo.GetListAsync(t => t.TenantId == null)).CountBy(t => t.GrantId).ToDictionary();
         var documentCounts = (await _documentRepo.GetListAsync(d => d.TenantId == null)).CountBy(d => d.GrantId).ToDictionary();
         var costCounts = (await _costItemRepo.GetListAsync(c => c.TenantId == null)).CountBy(c => c.GrantId).ToDictionary();
+        var issuerSystems = (await _issuerSystemRepo.GetListAsync()).ToLookup(s => s.IssuerId, s => s.Purpose);
+        var programSystems = (await _programSystemRepo.GetListAsync()).ToLookup(s => s.GrantId, s => s.Purpose);
         var stagesByTemplate = (await _stepRepo.GetListAsync()).ToLookup(s => s.StageTemplateId, s => s.Stage);
 
         return grants.Select(grant =>
@@ -206,6 +221,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                     GrantId = grant.Id,
                     Name = grant.Name,
                     Issuer = grant.Issuer.Trim(),
+                    IssuerId = grant.IssuerId,
                     OpenPeriod = open?.Period,
                     Deadline = open?.Deadline,
                     GapCount = GrantProgramGapFinder.Find(
@@ -213,7 +229,8 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                         tagCounts.GetValueOrDefault(grant.Id),
                         stagesByTemplate[grant.StageTemplateId ?? Guid.Empty],
                         documentCounts.GetValueOrDefault(grant.Id),
-                        costCounts.GetValueOrDefault(grant.Id)).Count
+                        costCounts.GetValueOrDefault(grant.Id),
+                        issuerSystems[grant.IssuerId ?? Guid.Empty].Concat(programSystems[grant.Id])).Count
                 };
             })
             .OrderBy(p => p.Issuer, TurkishOrder)

@@ -1,0 +1,31 @@
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model List<GrantProgramListItemDto>
+@* Program satırları: Programlar listesinde ve kurum sayfasında aynı. *@
+<div class="table-responsive">
+    <table class="table table-sm align-middle mb-0 apya-gp-table apya-gp-programs">
+        <thead>
+            <tr>
+                <th scope="Column">@L["Grants:Programs:Col:Program"]</th>
+                <th scope="Column">@L["Grants:Programs:Col:OpenPeriod"]</th>
+                <th scope="Column">@L["Grants:Field:Deadline"]</th>
+                <th scope="Column">@L["Grants:Programs:Col:Profile"]</th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var program in Model)
+            {
+                <tr data-name="@program.Name">
+                    <td><a href="/Grants/Program?id=@program.GrantId">@program.Name</a></td>
+                    <td>@(program.OpenPeriod ?? "—")</td>
+                    <td class="apya-numeric">@(program.Deadline?.ToString("dd.MM.yyyy") ?? "—")</td>
+                    <td>
+                        <span class="apya-chip apya-chip-@(program.GapCount == 0 ? "positive" : "warning")">@(program.GapCount == 0 ? L["Grants:Programs:Complete"] : L["Grants:Program:Gaps", program.GapCount])</span>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+</div>

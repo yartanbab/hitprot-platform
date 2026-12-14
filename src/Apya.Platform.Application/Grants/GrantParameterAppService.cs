@@ -43,6 +43,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
     private readonly GrantMatchManager _matcher;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
     private readonly GrantCallAnnouncer _announcer;
+    private readonly GrantIssuerManager _issuers;
 
     public GrantParameterAppService(
         IRepository<Grant, Guid> grantRepo,
@@ -58,7 +59,8 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         ITenantRepository tenantRepo,
         GrantMatchManager matcher,
         IDataFilter<IMultiTenant> mtFilter,
-        GrantCallAnnouncer announcer)
+        GrantCallAnnouncer announcer,
+        GrantIssuerManager issuers)
     {
         _grantRepo = grantRepo;
         _criteriaRepo = criteriaRepo;
@@ -74,6 +76,7 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         _matcher = matcher;
         _mtFilter = mtFilter;
         _announcer = announcer;
+        _issuers = issuers;
     }
 
     public async Task<GrantParameterDto> GetAsync(Guid id)
@@ -130,6 +133,8 @@ public class GrantParameterAppService : ApplicationService, IGrantParameterAppSe
         // Description da NOT NULL — boş metne düşürülür.
         grant.MaxAmount ??= 0m;
         grant.Description ??= string.Empty;
+        // Yeni kurum kaydı açılırsa program da veritabanına iner: zorunlu alanlar önce tamamlanır.
+        await _issuers.LinkAsync(grant);
 
         await _grantRepo.UpdateAsync(grant, autoSave: true);
         await SyncCriteriaTagsAsync(id, input.CriteriaTags);

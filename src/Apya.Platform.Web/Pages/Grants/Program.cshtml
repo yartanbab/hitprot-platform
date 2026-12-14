@@ -1,6 +1,7 @@
 @page
 @using Apya.Platform.Grants
 @using Apya.Platform.Localization
+@using Apya.Platform.Web.Pages.Grants
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<PlatformResource> L
 @model Apya.Platform.Web.Pages.Grants.ProgramModel
@@ -34,6 +35,7 @@
 
 @section scripts {
     <abp-script src="/Pages/Grants/Program.js" />
+    <abp-script src="/Pages/Grants/GrantSystems.js" />
 }
 
 <div data-page-description="@L["Grants:Program:Description"]" class="apya-page apya-grant-scope">
@@ -43,7 +45,15 @@
                 <div class="apya-gf-title-box">
                     <div class="apya-gf-title">@program.Name</div>
                     <div class="apya-gf-meta">
-                        @program.Issuer ·
+                        @if (program.IssuerId is { } issuerId)
+                        {
+                            <a href="/Grants/Issuer?id=@issuerId">@program.Issuer</a>
+                        }
+                        else
+                        {
+                            @program.Issuer
+                        }
+                        ·
                         @(program.OpenPeriod == null ? L["Grants:Program:NoOpenPeriod"] : L["Grants:Program:OpenPeriod", program.OpenPeriod])
                         @if (program.FileCount is { } files)
                         {
@@ -213,6 +223,11 @@
                     </section>
                 }
             </div>
+        </div>
+
+        @* ---------------------------------------------------------------- Adresler *@
+        <div class="@PaneClass("systems")" id="GpPane-systems" role="tabpanel" aria-labelledby="GpTab-systems" tabindex="0">
+            <partial name="_GrantSystems" model="new GrantSystemsViewModel(program.Systems, program.CanEdit, program.GrantId, IsProgram: true)" />
         </div>
 
         @* ---------------------------------------------------------------- Yapılacaklar *@

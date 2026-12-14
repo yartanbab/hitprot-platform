@@ -16,5 +16,8 @@ public enum GrantProgramGapKind
     NoDocuments = 3,
 
     /// <summary>Desteklenen harcama kalemi girilmemiş.</summary>
-    NoCostItems = 4
+    NoCostItems = 4,
+
+    /// <summary>Başvuru, yürütme ya da raporlama için adres yok: danışan işi nerede yapacağını göremez.</summary>
+    NoSystem = 5
 }

@@ -10,7 +10,8 @@ $(function () {
             $rows.each(function () {
                 $(this).toggleClass('d-none', !issuerMatches && !fold(this.dataset.name).includes(term));
             });
-            $(this).toggleClass('d-none', $rows.not('.d-none').length === 0);
+            // Programı olmayan kurum yalnız kendi adıyla bulunur.
+            $(this).toggleClass('d-none', !issuerMatches && $rows.not('.d-none').length === 0);
         });
         $('#ProgramsEmpty').toggleClass('d-none', $('[data-issuer]').not('.d-none').length > 0);
     });

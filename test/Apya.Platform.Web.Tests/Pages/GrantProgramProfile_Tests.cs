@@ -53,6 +53,7 @@ public class GrantProgramProfile_Tests : PlatformWebTestBase
             StageTemplateId = template.Id,
             Objective = "Amac korunur"
         };
+        await GetRequiredService<GrantIssuerManager>().LinkAsync(grant);
         await GetRequiredService<IRepository<Grant, Guid>>().InsertAsync(grant, autoSave: true);
         await GetRequiredService<IRepository<GrantCriteriaTag, Guid>>()
             .InsertAsync(new GrantCriteriaTag(Guid.NewGuid(), grant.Id, GrantCriteriaKind.Sektor, "Egitim"));
@@ -109,7 +110,10 @@ public class GrantProgramProfile_Tests : PlatformWebTestBase
         // Değerlendirme, Raporlama ve Kapanış eksik sayılmaz; "belirtilmemiş" işaretli süre de eksik değildir.
         program.Gaps.Select(g => (g.Kind, g.Phase)).ShouldBe([
             (GrantProgramGapKind.NoTasksInPhase, GrantFilePhase.Uygulama),
-            (GrantProgramGapKind.NoCostItems, null)]);
+            (GrantProgramGapKind.NoCostItems, null),
+            (GrantProgramGapKind.NoSystem, null),
+            (GrantProgramGapKind.NoSystem, null),
+            (GrantProgramGapKind.NoSystem, null)]);
 
         var row = (await _programs.GetListAsync()).Single(p => p.GrantId == grantId);
         row.GapCount.ShouldBe(program.Gaps.Count, "liste ile künye aynı sayıyı gösterir");
@@ -126,6 +130,7 @@ public class GrantProgramProfile_Tests : PlatformWebTestBase
             var program = await _programs.GetAsync(grantId);
 
             program.CanEdit.ShouldBeFalse();
+            program.IssuerId.ShouldBeNull("kurum kaydı merkezindir; firma yalnız adını görür");
             program.FileCount.ShouldBeNull();
             program.Gaps.ShouldBeEmpty();
             program.StageTemplateProgramCount.ShouldBe(0);
