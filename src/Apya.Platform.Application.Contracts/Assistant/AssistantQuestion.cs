@@ -20,7 +20,7 @@ public sealed class AssistantQuestion
     public required IReadOnlyList<string> Phrases { get; init; }
 
     /// <summary>Cevabın düğmesinin gittiği adres.</summary>
-    public required string Url { get; init; }
+    public required string? Url { get; init; }
 
     /// <summary>Adres bir pencere mi (ABP ModalManager), sayfa mı.</summary>
     public bool IsModal { get; init; }

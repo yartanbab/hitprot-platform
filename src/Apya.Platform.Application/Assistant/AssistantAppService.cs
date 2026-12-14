@@ -83,6 +83,8 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
             return answer;
         }
 
+        if (match.AsksPage) { return await PageAsync(AssistantTopic.Of(match.Topics[0])); }
+
         var records = await FindRecordsAsync(match.UnknownWords);
         if (match.Kind == AssistantMatchKind.Candidates)
         {
@@ -117,7 +119,9 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
             Message = L[question.TitleKey],
             Steps = live ?? L[question.AnswerKey].Value.Split('\n').ToList(),
             IsLive = live != null,
-            Action = new AssistantActionDto { Label = L[question.ActionKey], Url = question.Url, IsModal = question.IsModal },
+            Action = question.Url == null
+                ? null
+                : new AssistantActionDto { Label = L[question.ActionKey], Url = question.Url, IsModal = question.IsModal },
             Options = await ToOptionsAsync(question.Related, MaxOptions),
             Context = ToContext(topics)
         };
@@ -137,6 +141,24 @@ public class AssistantAppService : PlatformAppService, IAssistantAppService
                 : null,
             Options = await ToOptionsAsync(QuestionsAbout(topic.Concept), MaxOptions),
             Records = records
+        };
+    }
+
+    /// <summary>"Faturalar nerede": cevap konunun sayfasıdır, altında o konunun soruları durur.</summary>
+    private async Task<AssistantReplyDto> PageAsync(AssistantTopic topic)
+    {
+        var title = L[topic.TitleKey].Value;
+        if (!await CanUseAsync(topic.Permission))
+        {
+            return new AssistantReplyDto { Outcome = AssistantOutcome.Forbidden, Message = L["Assistant:TopicPage:Forbidden", title] };
+        }
+
+        return new AssistantReplyDto
+        {
+            Outcome = AssistantOutcome.Candidates,
+            Message = L["Assistant:TopicPage", title],
+            Action = new AssistantActionDto { Label = L["Assistant:OpenPage", title], Url = topic.Url },
+            Options = await ToOptionsAsync(QuestionsAbout(topic.Concept), MaxOptions)
         };
     }
 

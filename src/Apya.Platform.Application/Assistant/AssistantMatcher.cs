@@ -39,6 +39,9 @@ public sealed class AssistantMatch
 
     /// <summary>Yazım hatası düzeltilerek anlaşıldı.</summary>
     public required bool Corrected { get; init; }
+
+    /// <summary>Yalnız yeri soruluyor ("faturalar nerede"): konunun sayfası cevabın kendisidir.</summary>
+    public required bool AsksPage { get; init; }
 }
 
 /// <summary>
@@ -71,9 +74,19 @@ public sealed class AssistantMatcher
     /// <summary>Önceki sorudan ya da sayfadan gelen konu, yazılmış konudan biraz zayıftır.</summary>
     private const double InheritedStrength = 0.9;
 
+    /// <summary>Sil, taşı, paylaş… istendi ama soruda yok: "yüklediğim evrakı kaldır" yükleme sorusu değildir.</summary>
+    private const double MissingActionFactor = 0.5;
+
+    /// <summary>İki kelimelik kökte bağışlanan hata.</summary>
+    private const double SpanningTypo = 1;
+
     private static readonly Regex RepeatedLetters = new(@"(.)\1{2,}", RegexOptions.Compiled);
 
-    private static readonly AssistantConcept[] NeverGuessedActions = { AssistantConcept.Delete, AssistantConcept.Print };
+    private static readonly AssistantConcept[] NeverGuessedActions =
+    {
+        AssistantConcept.Delete, AssistantConcept.Print, AssistantConcept.Export, AssistantConcept.Import, AssistantConcept.Share,
+        AssistantConcept.Copy, AssistantConcept.Move, AssistantConcept.Undo, AssistantConcept.Close, AssistantConcept.Change
+    };
 
     private readonly List<(AssistantQuestion Question, List<HashSet<AssistantConcept>> Phrases, HashSet<AssistantConcept> Concepts)> _questions;
     private readonly Dictionary<AssistantConcept, double> _weights;
@@ -110,19 +123,24 @@ public sealed class AssistantMatcher
         }
 
         var ranking = _questions
-            .Select(q => new AssistantScore(q.Question, q.Phrases.Max(p => Score(p, sentence))))
+            .Select(q => new AssistantScore(q.Question,
+                q.Phrases.Max(p => Score(p, sentence)) * (LacksAction(sentence, q.Concepts) ? MissingActionFactor : 1)))
             .OrderByDescending(s => s.Value)
             .ToList();
         var topics = concepts.Keys.Where(AssistantVocabulary.IsTopic)
             .OrderByDescending(c => _weights[c] * concepts[c]).ToList();
 
+        var asksPage = sentence.UnknownWords.Count == 0 && topics.Count == 1
+                       && concepts.Count == 2 && concepts.ContainsKey(AssistantConcept.See);
+
         return new AssistantMatch
         {
-            Kind = Decide(sentence, ranking, topics.Count > 0),
+            Kind = Decide(sentence, ranking, topics.Count > 0, asksPage),
             Ranking = ranking,
             Topics = topics,
             UnknownWords = sentence.UnknownWords,
-            Corrected = sentence.Corrected
+            Corrected = sentence.Corrected,
+            AsksPage = asksPage
         };
     }
 
@@ -130,15 +148,29 @@ public sealed class AssistantMatcher
     public IReadOnlyList<AssistantConcept> TopicsOf(AssistantQuestion question)
         => _questions.First(q => q.Question == question).Concepts.Where(AssistantVocabulary.IsTopic).ToList();
 
-    private AssistantMatchKind Decide(Sentence sentence, List<AssistantScore> ranking, bool hasTopic)
+    private AssistantMatchKind Decide(Sentence sentence, List<AssistantScore> ranking, bool hasTopic, bool asksPage)
     {
         var best = ranking[0];
         var bestConcepts = _questions.First(q => q.Question == best.Question).Concepts;
 
+        // "Faturayı kopyala" → "görevi kopyala" yalnız eylemi tutturdu; başka konunun cevabı önerilmez.
+        if (hasTopic && bestConcepts.Any(AssistantVocabulary.IsTopic)
+            && !bestConcepts.Any(c => AssistantVocabulary.IsTopic(c) && sentence.Concepts.ContainsKey(c)))
+        {
+            return AssistantMatchKind.Topic;
+        }
+
         // "Gideri sil" sorusuna "gider ekle" cevabı verilmez: karşılığı olmayan eylem tahmin edilmez.
-        if (NeverGuessedActions.Any(a => sentence.Concepts.ContainsKey(a) && !bestConcepts.Contains(a)))
+        if (LacksAction(sentence, bestConcepts))
         {
             return hasTopic ? AssistantMatchKind.Topic : AssistantMatchKind.Unknown;
+        }
+
+        // "Giderler nerede" sorusuna "gider ekle" değil, giderler sayfası verilir.
+        var isNamed = IsNamedByTopics(best.Question, sentence);
+        if (asksPage && !isNamed && !_questions.First(q => q.Question == best.Question).Phrases.Any(p => p.SetEquals(sentence.Concepts.Keys)))
+        {
+            return AssistantMatchKind.Candidates;
         }
 
         // Yalnız tahminle (yazım hatası payıyla) tanınan kelime var ve tanınmayanlar ondan az değilse güvenilmez.
@@ -148,7 +180,13 @@ public sealed class AssistantMatcher
             return AssistantMatchKind.Unknown;
         }
 
-        if (IsCertain(sentence, hasTopic, best) && (ranking.Count == 1 || best.Value - ranking[1].Value >= AnswerMargin))
+        // "Geciken ödeme": konu yazılmadı, tanınan bir istek de bu soruda yok → "geciken görevler" kesin değildir.
+        if (!hasTopic && sentence.Concepts.Keys.Any(c => !bestConcepts.Contains(c)) && best.Value >= CandidateScore)
+        {
+            return AssistantMatchKind.Candidates;
+        }
+
+        if (IsCertain(sentence, hasTopic, isNamed, best) && (ranking.Count == 1 || best.Value - ranking[1].Value >= AnswerMargin))
         {
             return AssistantMatchKind.Answer;
         }
@@ -158,16 +196,33 @@ public sealed class AssistantMatcher
         return hasTopic ? AssistantMatchKind.Topic : AssistantMatchKind.Unknown;
     }
 
-    private static bool IsCertain(Sentence sentence, bool hasTopic, AssistantScore best)
+    /// <summary>Konunun adı tek başına bu sorunun yazılışıdır: "kvkk", "kısayol", "çıkış".</summary>
+    private bool IsNamedByTopics(AssistantQuestion question, Sentence sentence)
+    {
+        var topics = sentence.Concepts.Keys.Where(c => c != AssistantConcept.See).ToHashSet();
+        return topics.Count > 0 && topics.All(AssistantVocabulary.IsTopic)
+               && _questions.First(q => q.Question == question).Phrases.Any(p => p.SetEquals(topics));
+    }
+
+    private static bool IsCertain(Sentence sentence, bool hasTopic, bool isNamed, AssistantScore best)
     {
         // "Bugün hava nasıl": konu yok, tanınmayan kelime var → "bugün" tek başına cevap seçtirmez.
         if (!hasTopic && sentence.UnknownWords.Count > 0) { return false; }
+
+        // Hepsi tahminle tanındı, konu da yok ("sunucu hatası" → sonuç + hafta): sorulur.
+        if (!hasTopic && sentence.Concepts.Values.All(v => v < 1)) { return false; }
+
+        // "Gideri taımak": konu tanındı ama yanındaki kelime tanınmadı; istek o kelimede olabilir.
+        if (!isNamed && sentence.UnknownWords.Count > 0 && sentence.Concepts.Keys.All(AssistantVocabulary.IsTopic)) { return false; }
 
         // "Görev": yalnız konu adı. Hazır yazılış değilse ("takvim", "bütçe") ne istendiği sorulur.
         if (sentence.Concepts.Keys.All(AssistantVocabulary.IsTopic) && best.Value < ExactTopicScore) { return false; }
 
         return best.Value >= AnswerScore;
     }
+
+    private static bool LacksAction(Sentence sentence, HashSet<AssistantConcept> concepts)
+        => NeverGuessedActions.Any(a => sentence.Concepts.ContainsKey(a) && !concepts.Contains(a));
 
     private double Score(HashSet<AssistantConcept> phrase, Sentence sentence)
     {
@@ -198,22 +253,18 @@ public sealed class AssistantMatcher
             var (raw, word) = words[i];
             (AssistantConcept Concept, double Distance)? found = null;
 
-            // "ne" dolgu kelimedir ama "ne demek" sorusunu da taşır.
-            if (!AssistantVocabulary.IsExactFiller(word) || word == "ne")
+            if (!AssistantVocabulary.IsExactFiller(word))
             {
                 found = FindConcept(word);
                 if (found is { Distance: > 0 } && AssistantVocabulary.IsFiller(word)) { found = null; }
             }
 
-            // Bölünmüş kelime: "fat ura".
-            if (found is not { Distance: 0 } && i + 1 < words.Count && !AssistantVocabulary.IsExactFiller(word))
+            // Bölünmüş kelime ("fat ura") ya da iki kelimelik kök ("geri bildirim", "alt görev").
+            if (i + 1 < words.Count && !AssistantVocabulary.IsExactFiller(word)
+                && FindSpanning(word, words[i + 1].Folded) is { } whole)
             {
-                var joined = word + words[i + 1].Folded;
-                if (joined.Length >= 5 && FindConcept(joined) is { Distance: 0 } whole)
-                {
-                    found = whole;
-                    i++;
-                }
+                found = whole;
+                i++;
             }
 
             if (found is { } match)
@@ -268,6 +319,28 @@ public sealed class AssistantMatcher
                 bestRank = rank;
                 best = (root.Concept, distance);
             }
+        }
+
+        // "ilgilnmiyorum": kök "ilgi" tutar, oysa istek tersidir.
+        return best is { Concept: AssistantConcept.Interest } interest && AssistantVocabulary.IsNegated(word)
+            ? (AssistantConcept.Dismiss, interest.Distance)
+            : best;
+    }
+
+    /// <summary>
+    /// İki kelimeyi birlikte kapsayan kök; "gelir gider" gibi yalnız ilkine uyan kök sayılmaz. Kök ikinci
+    /// kelimeden de yeterince taşıyorsa bir yazım hatası bağışlanır: "alt grev", "yapy zeka".
+    /// </summary>
+    private static (AssistantConcept Concept, double Distance)? FindSpanning(string first, string second)
+    {
+        var joined = first + second;
+        if (joined.Length < 5) { return null; }
+
+        (AssistantConcept Concept, double Distance)? best = null;
+        foreach (var root in AssistantVocabulary.Roots.Where(r => r.Text.Length > first.Length))
+        {
+            if (DistanceTo(root, joined) is not { } distance || distance >= (best?.Distance ?? double.MaxValue)) { continue; }
+            if (distance == 0 || (distance <= SpanningTypo && root.Text.Length > first.Length + 2)) { best = (root.Concept, distance); }
         }
 
         return best;

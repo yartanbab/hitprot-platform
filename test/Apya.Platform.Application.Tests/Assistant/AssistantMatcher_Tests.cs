@@ -40,7 +40,9 @@ public class AssistantMatcher_Tests
             else if (match.Kind == AssistantMatchKind.Candidates && match.Ranking.Take(3).Any(s => s.Question.Key == key))
             {
                 offered++;
+                if (sentences.Count < 1000) { _output.WriteLine($"  soruldu: {text} → {best} (beklenen {key})"); }
             }
+            else if (sentences.Count < 1000) { _output.WriteLine($"  BULUNAMADI: {text} → {match.Kind} {best} (beklenen {key})"); }
         }
 
         var n = (double)sentences.Count;
@@ -54,8 +56,8 @@ public class AssistantMatcher_Tests
     {
         var rates = Measure("temiz", AssistantSentences.Clean);
 
-        rates.Direct.ShouldBeGreaterThanOrEqualTo(0.93);
-        rates.Offered.ShouldBeGreaterThanOrEqualTo(0.98);
+        rates.Direct.ShouldBeGreaterThanOrEqualTo(0.96);
+        rates.Offered.ShouldBeGreaterThanOrEqualTo(0.99);
         rates.Wrong.ShouldBe(0);
     }
 
@@ -73,8 +75,8 @@ public class AssistantMatcher_Tests
     }
 
     [Theory]
-    [InlineData(1, 0.88, 0.95)]
-    [InlineData(2, 0.83, 0.91)]
+    [InlineData(1, 0.90, 0.95)]
+    [InlineData(2, 0.84, 0.91)]
     public void Yazim_hatasi_dogru_cevabi_engellemez(int typos, double minDirect, double minOffered)
     {
         var generator = new TypoGenerator(seed: 7);
@@ -129,11 +131,11 @@ public class AssistantMatcher_Tests
         match.Ranking[0].Question.Key.ShouldBe(expected);
     }
 
-    /// <summary>"Faturayı sil" sorusuna "fatura ekle" cevabı vermek, hiç cevap vermemekten kötüdür.</summary>
+    /// <summary>"Faturayı kopyala" sorusuna "fatura ekle" cevabı vermek, hiç cevap vermemekten kötüdür.</summary>
     [Theory]
-    [InlineData("fatura nasıl silinir", AssistantConcept.Invoice)]
-    [InlineData("gideri sil", AssistantConcept.Expense)]
-    [InlineData("belge yazdır", AssistantConcept.Document)]
+    [InlineData("faturayı kopyala", AssistantConcept.Invoice)]
+    [InlineData("gideri paylaş", AssistantConcept.Expense)]
+    [InlineData("proje yazdır", AssistantConcept.Project)]
     public void Karsiligi_olmayan_eylem_konu_kartina_duser(string text, AssistantConcept topic)
     {
         var match = Matcher.Match(text);
@@ -176,59 +178,6 @@ public class AssistantMatcher_Tests
             foreach (var phrase in question.Phrases)
             {
                 Matcher.Match(phrase).Ranking[0].Question.Key.ShouldBe(question.Key, phrase);
-            }
-        }
-    }
-
-    /// <summary>Sabit tohumlu yazım hatası üreteci: harf düşürme, yanındaki tuşa basma, yer değiştirme, çift basma.</summary>
-    private sealed class TypoGenerator
-    {
-        private static readonly Dictionary<char, string> Neighbours = new()
-        {
-            ['a'] = "sq", ['s'] = "ad", ['d'] = "sf", ['f'] = "dg", ['g'] = "fh", ['h'] = "gj", ['j'] = "hk", ['k'] = "jl",
-            ['l'] = "ki", ['e'] = "wr", ['r'] = "et", ['t'] = "ry", ['y'] = "tu", ['u'] = "yi", ['i'] = "uo", ['o'] = "ip",
-            ['p'] = "o", ['b'] = "vn", ['n'] = "bm", ['m'] = "n", ['v'] = "cb", ['c'] = "xv", ['z'] = "x"
-        };
-
-        private long _seed;
-
-        public TypoGenerator(long seed) => _seed = seed;
-
-        private int Next(int max)
-        {
-            _seed = (_seed * 1103515245 + 12345) % 2147483648;
-            return (int)(_seed * (double)max / 2147483648);
-        }
-
-        public string Damage(string text, int typos)
-        {
-            var words = text.Split(' ');
-            var candidates = Enumerable.Range(0, words.Length).Where(i => words[i].Length >= 5).ToList();
-            for (var n = 0; n < typos && candidates.Count > 0; n++)
-            {
-                var pick = Next(candidates.Count);
-                var index = candidates[pick];
-                candidates.RemoveAt(pick);
-                words[index] = DamageWord(words[index]);
-            }
-
-            return string.Join(' ', words);
-        }
-
-        private string DamageWord(string word)
-        {
-            var at = 1 + Next(Math.Min(word.Length, 6) - 1);
-            switch (Next(4))
-            {
-                case 0:
-                    return word.Remove(at, 1);
-                case 1:
-                    var near = Neighbours.GetValueOrDefault(AssistantVocabulary.Fold(word[at].ToString())[0], "e");
-                    return word.Remove(at, 1).Insert(at, near[Next(near.Length)].ToString());
-                case 2 when at + 1 < word.Length:
-                    return word[..at] + word[at + 1] + word[at] + word[(at + 2)..];
-                default:
-                    return word.Insert(at, word[at].ToString());
             }
         }
     }
