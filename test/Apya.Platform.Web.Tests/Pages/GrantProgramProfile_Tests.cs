@@ -107,9 +107,11 @@ public class GrantProgramProfile_Tests : PlatformWebTestBase
         program.Documents.Single().Name.ShouldBe("Vergi levhasi");
         program.Sectors.ShouldBe(["Egitim"]);
 
-        // Değerlendirme, Raporlama ve Kapanış eksik sayılmaz; "belirtilmemiş" işaretli süre de eksik değildir.
+        // Değerlendirme eksik sayılmaz; "belirtilmemiş" işaretli süre de eksik değildir.
         program.Gaps.Select(g => (g.Kind, g.Phase)).ShouldBe([
             (GrantProgramGapKind.NoTasksInPhase, GrantFilePhase.Uygulama),
+            (GrantProgramGapKind.NoTasksInPhase, GrantFilePhase.Raporlama),
+            (GrantProgramGapKind.NoTasksInPhase, GrantFilePhase.Kapanis),
             (GrantProgramGapKind.NoCostItems, null),
             (GrantProgramGapKind.NoSystem, null),
             (GrantProgramGapKind.NoSystem, null),

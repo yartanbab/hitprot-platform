@@ -19,6 +19,7 @@
 @section scripts {
     <abp-script src="/Pages/Grants/GrantSystems.js" />
     <abp-script src="/Pages/Grants/Issuer.js" />
+    <abp-script src="/Pages/Grants/GrantProgramTasks.js" />
 }
 
 <div data-page-description="@L["Grants:Issuer:Description"]" class="apya-page apya-grant-scope">
@@ -92,6 +93,22 @@
                 else
                 {
                     <partial name="_GrantProgramTable" model="issuer.Programs" />
+                }
+                @if (Model.Templates.Count > 0)
+                {
+                    <form class="apya-gp-add" id="IssuerTemplateForm" data-count="@issuer.ProgramsWithoutTemplate">
+                        <div class="apya-gp-add-wide">
+                            <label class="form-label" for="IssuerTemplate">@L["Grants:Program:Tasks:Template"]</label>
+                            <select class="form-select form-select-sm" id="IssuerTemplate">
+                                @foreach (var template in Model.Templates)
+                                {
+                                    <option value="@template.Id" data-name="@template.Name">@template.Name · @L["Grants:Program:Tasks:Count", template.Steps.Count]</option>
+                                }
+                            </select>
+                            <div class="apya-gf-hint mt-1">@L["Grants:Issuer:Tasks:Hint", issuer.ProgramsWithoutTemplate]</div>
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">@L["Grants:Issuer:Tasks:Use"]</button>
+                    </form>
                 }
             </div>
         </section>

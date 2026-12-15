@@ -3,14 +3,36 @@
 @using Apya.Platform.Localization
 @using Microsoft.AspNetCore.Mvc.Localization
 @inject IHtmlLocalizer<PlatformResource> L
-@model GrantProgramProfileDto
-@* Program künyesi · Yapılacaklar: aşama şablonunun adımları, dosyanın altı aşamasına gruplu. *@
+@model Apya.Platform.Web.Pages.Grants.GrantProgramTasksViewModel
+@{
+    var program = Model.Program;
+    var hasTemplate = program.StageTemplateName != null;
+}
+@* Program künyesi · Yapılacaklar: aşama şablonunun işleri, dosyanın altı aşamasına gruplu. *@
 @functions {
-    private void Step(GrantProgramStepDto step)
+    private void Step(GrantProgramStepDto step, bool isFirst, bool isLast)
     {
         <div class="apya-gf-row">
             <span>
-                @step.Name
+                <span class="apya-gp-value">@step.Name</span>
+                @if (step.SystemPurpose != null)
+                {
+                    <span class="d-block apya-gf-hint">
+                        @L["Grants:Program:Tasks:Where"]
+                        @if (step.SystemName == null)
+                        {
+                            @L["Grants:Program:Tasks:NoAddress", L["Grants:SystemPurpose:" + step.SystemPurpose].Value]
+                        }
+                        else if (step.SystemUrl == null)
+                        {
+                            @step.SystemName
+                        }
+                        else
+                        {
+                            <a href="@step.SystemUrl" target="_blank" rel="noopener noreferrer">@step.SystemName<i class="fa fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                        }
+                    </span>
+                }
                 @if (!string.IsNullOrWhiteSpace(step.Note))
                 {
                     <span class="d-block apya-gf-hint">@step.Note</span>
@@ -24,30 +46,76 @@
                     <span class="d-block apya-gf-hint">@L["Grants:Program:Tasks:Completion", step.CompletionCondition]</span>
                 }
             </span>
-            <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + step.Owner]</span>
+            <span class="apya-gp-task-side">
+                <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + step.Owner]</span>
+                @if (Model.Program.CanEdit)
+                {
+                    <span class="apya-gp-task-actions" data-step="@step.Id" data-name="@step.Name" data-phase="@((int?)step.Phase)"
+                          data-owner="@((int)step.Owner)" data-system="@((int?)step.SystemPurpose)">
+                        <button type="button" class="btn btn-sm btn-link" data-move-step="up" disabled="@isFirst"
+                                aria-label="@L["Grants:Program:Tasks:MoveUp", step.Name]"><i class="fa fa-arrow-up" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-link" data-move-step="down" disabled="@isLast"
+                                aria-label="@L["Grants:Program:Tasks:MoveDown", step.Name]"><i class="fa fa-arrow-down" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-link" data-edit-step
+                                aria-label="@L["Grants:Program:Fields:EditLabel", step.Name]">@L["Grants:Program:Fields:Edit"]</button>
+                        <button type="button" class="btn btn-sm btn-link" data-remove-step
+                                aria-label="@L["Grants:Systems:RemoveLabel", step.Name]">@L["Grants:Systems:Remove"]</button>
+                    </span>
+                }
+            </span>
         </div>
     }
+
+    private void Steps(List<GrantProgramStepDto> steps)
+    {
+        for (var i = 0; i < steps.Count; i++) { Step(steps[i], i == 0, i == steps.Count - 1); }
+    }
 }
-<section class="card mb-0">
+<section class="card mb-0" id="GrantProgramTasks">
     <div class="card-body">
         <div class="apya-gf-top mb-2">
             <div class="apya-gf-title-box">
                 <h2 class="apya-overline mb-1">@L["Grants:Program:Tasks:Title"]</h2>
                 <p class="apya-gf-hint mb-0">@L["Grants:Program:Tasks:Hint"]</p>
             </div>
-            @if (Model.CanEdit && Model.StageTemplateName != null)
+            @if (program.CanEdit && hasTemplate)
             {
                 <a class="btn btn-sm btn-outline-secondary" href="/Grants/StageTemplates">@L["Grants:Program:Tasks:EditTemplate"]</a>
             }
         </div>
-        @if (Model.StageTemplateProgramCount > 1)
+        @if (program.StageTemplateProgramCount > 1)
         {
             <div class="apya-side-note apya-side-note--quiet mb-2">
                 <i class="fa fa-circle-info mt-1" aria-hidden="true"></i>
-                <span>@L["Grants:Program:Tasks:Shared", Model.StageTemplateName!, Model.StageTemplateProgramCount]</span>
+                <span>
+                    @L["Grants:Program:Tasks:Shared", program.StageTemplateName!, program.StageTemplateProgramCount]
+                    @if (program.CanEdit)
+                    {
+                        <button type="button" class="btn btn-sm btn-link" id="TaskCopyTemplate">@L["Grants:Program:Tasks:Copy"]</button>
+                    }
+                </span>
             </div>
         }
-        @if (Model.Steps.Count == 0)
+        @if (program.CanEdit && !hasTemplate)
+        {
+            <p class="mb-0">@L["Grants:Program:Tasks:Start"]</p>
+            @if (Model.Templates.Count > 0)
+            {
+                <form class="apya-gp-add" id="TaskTemplateForm">
+                    <div class="apya-gp-add-wide">
+                        <label class="form-label" for="TaskTemplate">@L["Grants:Program:Tasks:Template"]</label>
+                        <select class="form-select form-select-sm" id="TaskTemplate">
+                            @foreach (var template in Model.Templates)
+                            {
+                                <option value="@template.Id">@template.Name · @L["Grants:Program:Tasks:Count", template.Steps.Count]</option>
+                            }
+                        </select>
+                    </div>
+                    <button type="submit" class="btn btn-sm btn-primary">@L["Grants:Program:Tasks:UseTemplate"]</button>
+                </form>
+            }
+        }
+        else if (program.Steps.Count == 0)
         {
             <div class="apya-src-empty">@L["Grants:Program:Tasks:Empty"]</div>
         }
@@ -55,21 +123,60 @@
         {
             foreach (var phase in Enum.GetValues<GrantFilePhase>())
             {
-                var steps = Model.Steps.Where(s => s.Phase == phase).ToList();
+                var steps = program.Steps.Where(s => s.Phase == phase).ToList();
                 <h3 class="apya-gp-phase"><span class="apya-gp-phase-no" aria-hidden="true">@((int)phase + 1)</span>@L["Grants:File:Phase:" + phase]</h3>
                 if (steps.Count == 0)
                 {
                     <p class="apya-gf-hint mb-0">@L[phase == GrantFilePhase.Degerlendirme ? "Grants:Program:Tasks:PhaseWaiting" : "Grants:Program:Tasks:PhaseEmpty"]</p>
                 }
-                foreach (var step in steps) { Step(step); }
+                Steps(steps);
             }
 
-            var unmapped = Model.Steps.Where(s => s.Phase == null).ToList();
+            var unmapped = program.Steps.Where(s => s.Phase == null).ToList();
             if (unmapped.Count > 0)
             {
                 <h3 class="apya-gp-phase">@L["Grants:Program:Tasks:Unmapped"]</h3>
-                foreach (var step in unmapped) { Step(step); }
+                Steps(unmapped);
             }
+        }
+        @if (program.CanEdit)
+        {
+            <form class="apya-gp-add" id="TaskForm">
+                <div class="apya-gp-add-wide">
+                    <label class="form-label" for="TaskName">@L["Grants:Program:Tasks:Name"]</label>
+                    <input type="text" class="form-control form-control-sm" id="TaskName" required maxlength="96" />
+                </div>
+                <div>
+                    <label class="form-label" for="TaskPhase">@L["Grants:ProgramFiles:Col:Phase"]</label>
+                    <select class="form-select form-select-sm" id="TaskPhase">
+                        @foreach (var phase in Enum.GetValues<GrantFilePhase>())
+                        {
+                            <option value="@((int)phase)">@L["Grants:File:Phase:" + phase]</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="TaskSystem">@L["Grants:Program:Tasks:System"]</label>
+                    <select class="form-select form-select-sm" id="TaskSystem">
+                        <option value="">@L["Grants:Program:Tasks:NoSystem"]</option>
+                        @foreach (var purpose in Enum.GetValues<GrantSystemPurpose>())
+                        {
+                            <option value="@((int)purpose)">@L["Grants:SystemPurpose:" + purpose]</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="TaskOwner">@L["Grants:Program:Tasks:Owner"]</label>
+                    <select class="form-select form-select-sm" id="TaskOwner">
+                        @foreach (var party in Enum.GetValues<GrantPartyRole>())
+                        {
+                            <option value="@((int)party)">@L["Grants:Party:" + party]</option>
+                        }
+                    </select>
+                </div>
+                <button type="submit" class="btn btn-sm btn-primary" id="TaskSubmit">@L["Grants:Program:Tasks:Add"]</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="TaskCancel">@L["Grants:Program:Fields:Cancel"]</button>
+            </form>
         }
     </div>
 </section>

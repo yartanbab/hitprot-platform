@@ -3,7 +3,6 @@ using System.Collections.Generic;
 using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
-using Volo.Abp.Application.Services;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
@@ -26,7 +25,7 @@ namespace Apya.Platform.Grants;
 /// <see cref="GrantNextAction"/> + sayı döner, metni istemci yerelleştirir.</para>
 /// </summary>
 [Authorize(PlatformPermissions.Grants.Default)]
-public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplicationsAppService
+public class GrantMyApplicationsAppService : PlatformAppService, IGrantMyApplicationsAppService
 {
     private readonly IRepository<GrantApplication, Guid> _appRepo;
     private readonly IRepository<GrantApplicationBudgetLine, Guid> _budgetRepo;
@@ -36,7 +35,6 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
     private readonly IRepository<GrantCall, Guid> _callRepo;
     private readonly IRepository<Grant, Guid> _grantRepo;
     private readonly IRepository<GrantEligibleCostItem, Guid> _costItemRepo;
-    private readonly IRepository<GrantStageTemplateStep, Guid> _stepRepo;
     private readonly IIdentityUserRepository _userRepo;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
 
@@ -49,7 +47,6 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
         IRepository<GrantCall, Guid> callRepo,
         IRepository<Grant, Guid> grantRepo,
         IRepository<GrantEligibleCostItem, Guid> costItemRepo,
-        IRepository<GrantStageTemplateStep, Guid> stepRepo,
         IIdentityUserRepository userRepo,
         IDataFilter<IMultiTenant> mtFilter)
     {
@@ -61,7 +58,6 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
         _callRepo = callRepo;
         _grantRepo = grantRepo;
         _costItemRepo = costItemRepo;
-        _stepRepo = stepRepo;
         _userRepo = userRepo;
         _mtFilter = mtFilter;
     }
@@ -88,7 +84,6 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
         List<GrantCall> calls;
         Dictionary<Guid, Grant> grants;
         Dictionary<Guid, List<GrantEligibleCostItem>> costItems;
-        Dictionary<Guid, List<GrantStageTemplateStep>> steps;
 
         using (_mtFilter.Disable())
         {
@@ -98,15 +93,6 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
                 .ToDictionary(g => g.Id);
             costItems = (await _costItemRepo.GetListAsync(c => grantIds.Contains(c.GrantId) && c.TenantId == null))
                 .GroupBy(c => c.GrantId).ToDictionary(g => g.Key, g => g.ToList());
-
-            var templateIds = grants.Values
-                .Where(g => g.StageTemplateId.HasValue)
-                .Select(g => g.StageTemplateId!.Value).Distinct().ToList();
-            steps = templateIds.Count == 0
-                ? new Dictionary<Guid, List<GrantStageTemplateStep>>()
-                : (await _stepRepo.GetListAsync(s => templateIds.Contains(s.StageTemplateId) && s.TenantId == null))
-                    .GroupBy(s => s.StageTemplateId)
-                    .ToDictionary(g => g.Key, g => g.OrderBy(s => s.Order).ToList());
         }
 
         // Danışman adları: host kullanıcılarıdır, kiracı sorgulayamaz — filtre kapalı okunur.
@@ -158,25 +144,9 @@ public class GrantMyApplicationsAppService : ApplicationService, IGrantMyApplica
                 row.AssignedUserName = consultants.GetValueOrDefault(application.AssignedUserId.Value);
             }
 
-            // --- Aşama adı ve ilerleme ---
-            var templateSteps = grant?.StageTemplateId != null
-                ? steps.GetValueOrDefault(grant.StageTemplateId.Value, new())
-                : new List<GrantStageTemplateStep>();
-
-            if (templateSteps.Count > 0)
-            {
-                var index = application.CurrentStepId.HasValue
-                    ? templateSteps.FindIndex(s => s.Id == application.CurrentStepId.Value)
-                    : 0;
-                if (index < 0) { index = 0; }
-                row.StageName = templateSteps[index].Name;
-                row.ProgressPercent = (int)Math.Round((index + 1) * 100.0 / templateSteps.Count);
-            }
-            else
-            {
-                // Şablon yoksa dört sabit aşama; adını istemci yerelleştirir.
-                row.ProgressPercent = (int)Math.Round(((int)application.Stage + 1) * 100.0 / 4);
-            }
+            // Şablon adımı bir İŞTİR, aşama adı değildir; ad hibe dosyasındaki aşamadır.
+            row.StageName = L["Grants:File:Phase:" + GrantStageMapping.PhaseOf(application.Stage)];
+            row.ProgressPercent = (int)Math.Round(((int)application.Stage + 1) * 100.0 / 4);
 
             // --- Tutar ---
             if (application.ApprovedAmount is > 0)

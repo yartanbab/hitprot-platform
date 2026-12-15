@@ -94,11 +94,20 @@ public class GrantProgramGapDto
 
 public class GrantProgramStepDto
 {
+    public Guid Id { get; set; }
+
     /// <summary>Adım bir aşamaya eşlenmemişse null.</summary>
     public GrantFilePhase? Phase { get; set; }
     public string Name { get; set; } = string.Empty;
     public string? Note { get; set; }
     public GrantPartyRole Owner { get; set; }
+
+    /// <summary>İşin yapıldığı kurum sistemi; null = gerekmiyor.</summary>
+    public GrantSystemPurpose? SystemPurpose { get; set; }
+
+    /// <summary>O amaçla programda geçerli sistemin adı; adres tanımlı değilse null.</summary>
+    public string? SystemName { get; set; }
+    public string? SystemUrl { get; set; }
     public string? RequiredDocumentsNote { get; set; }
     public string? CompletionCondition { get; set; }
 }

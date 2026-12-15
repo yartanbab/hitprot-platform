@@ -3,9 +3,9 @@ $(function () {
     var l = abp.localization.getResource('Platform');
 
     var partyKeys = ['Firma', 'Danisman', 'Ortak', 'Kurum'];
-    // 🔴 Aşama adları SUNUCUDAN (_StatusMap → apyaGrantStatus.stage.keys). Elle dizi
-    // yazılsaydı enum değişince ekranda ham anahtar görünürdü; sözleşme testi bunu kilitliyor.
-    var stageKeys = (window.apyaGrantStatus && apyaGrantStatus.stage && apyaGrantStatus.stage.keys) || [];
+    // Aşama ve sistem adları SUNUCUDAN (<template>); elle dizi yazılsaydı enum değişince kayardı.
+    var phaseOptions = $('#TplPhaseOptions').html();
+    var systemOptions = $('#TplSystemOptions').html();
 
     var templates = [];
     var activeId = null;
@@ -49,16 +49,10 @@ $(function () {
                 esc(l('Grants:Party:' + k)) + '</option>';
         }).join('');
 
-        // 🔴 DOM-01: Aşama eşlemesi. Pano bu adımlarda kalır ama huni, "bugün",
-        // Hibe Yolculuğum ve Başvurularım dört değerli sabit aşamayı okur; adım taşıma
-        // Stage'i buradan türetir. Boş seçenek YOK: eşlenmemiş adım o ekranları yine
-        // yerinde bırakırdı, sunucu da boş gelirse ada/konuma göre varsayılan atar.
-        var stage = stageKeys.map(function (k, i) {
-            return '<option value="' + i + '"' + (s.stage === i ? ' selected' : '') + '>' +
-                esc(l('Grants:Stage:' + k)) + '</option>';
-        }).join('');
-
-        // Kart: üstte ad + sahibi + sil, altta etiketli dört alan. Evrak ve koşul
+        // 🔴 DOM-01: Aşama eşlemesi. Huni, "bugün", Hibe Yolculuğum ve Başvurularım dört
+        // değerli sabit aşamayı okur; sunucu onu buradaki altı aşamadan türetir. Boş seçenek
+        // YOK: eşlenmemiş adım o ekranları yerinde bırakırdı.
+        // Kart: üstte ad + sahibi + sil, altta etiketli alanlar. Evrak ve koşul
         // textarea — uzun metin kırpılmaz, sarar.
         return $(
             '<div class="apya-tpl-row apya-tpl-step">' +
@@ -80,7 +74,11 @@ $(function () {
             '    <div class="apya-tpl-fields">' +
             '      <label class="apya-tpl-field">' +
             '        <span class="apya-tpl-label">' + esc(l('Grants:StageTemplates:Col:StageMap')) + '</span>' +
-            '        <select class="form-select apya-tpl-stage">' + stage + '</select>' +
+            '        <select class="form-select apya-tpl-stage">' + phaseOptions + '</select>' +
+            '      </label>' +
+            '      <label class="apya-tpl-field">' +
+            '        <span class="apya-tpl-label">' + esc(l('Grants:Program:Tasks:System')) + '</span>' +
+            '        <select class="form-select apya-tpl-system">' + systemOptions + '</select>' +
             '      </label>' +
             '      <label class="apya-tpl-field">' +
             '        <span class="apya-tpl-label">' + esc(l('Grants:StageTemplates:Col:Documents')) + '</span>' +
@@ -111,6 +109,8 @@ $(function () {
             // tırnak/işaretler markup'ı bozardı.
             .find('.apya-tpl-step-name').val(s.name || '').end()
             .find('.apya-tpl-note').val(s.note || '').end()
+            .find('.apya-tpl-stage').val(s.phase == null ? 0 : s.phase).end()
+            .find('.apya-tpl-system').val(s.systemPurpose == null ? '' : s.systemPurpose).end()
             .find('.apya-tpl-docs').val(s.requiredDocumentsNote || '').end()
             .find('.apya-tpl-completion').val(s.completionCondition || '').end()
             .find('.apya-tpl-days').val(s.reminderDays == null ? '' : s.reminderDays).end();
@@ -141,12 +141,13 @@ $(function () {
         if (!t) { return; }
 
         var $board = $('#TplBoard').empty();
+        var phaseNames = $('<select>').html(phaseOptions).find('option').map(function () { return $(this).text(); }).get();
         collectSteps().forEach(function (s, i) {
             $board.append(
                 '<div class="apya-tpl-column"><span class="apya-tpl-column-num">' + (i + 1) + '</span>' +
                 '<span class="apya-tpl-column-name">' + esc(s.name) + '</span>' +
                 '<span class="apya-tpl-column-owner">' + esc(l('Grants:Party:' + partyKeys[s.owner])) +
-                (stageKeys[s.stage] ? ' · ' + esc(l('Grants:Stage:' + stageKeys[s.stage])) : '') +
+                ' · ' + esc(phaseNames[s.phase]) +
                 '</span></div>');
         });
 
@@ -185,7 +186,8 @@ $(function () {
                 name: $r.find('.apya-tpl-step-name').val(),
                 note: $r.find('.apya-tpl-note').val(),
                 owner: Number($r.find('.apya-tpl-owner').val()),
-                stage: num($r.find('.apya-tpl-stage').val()),
+                phase: num($r.find('.apya-tpl-stage').val()),
+                systemPurpose: num($r.find('.apya-tpl-system').val()),
                 requiredDocumentsNote: $r.find('.apya-tpl-docs').val(),
                 completionCondition: $r.find('.apya-tpl-completion').val(),
                 reminderDays: num($r.find('.apya-tpl-days').val())
@@ -206,7 +208,7 @@ $(function () {
 
     // ---------- Aşama ekle / sil / sırala ----------
     $('#TplAddStep, #TplAddFirstStep').on('click', function () {
-        var $row = stepRow({ owner: 2, stage: 1 });
+        var $row = stepRow({ owner: 2, phase: 1 });
         $('#TplSteps').append($row);
         $('#TplStepsEmpty').addClass('d-none');
         refreshStepMeta();

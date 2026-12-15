@@ -13,13 +13,11 @@ public record GrantProgramGap(
 /// </summary>
 public static class GrantProgramGapFinder
 {
-    /// <summary>
-    /// Yapılacak beklenen aşamalar. Değerlendirme yok: o aşamada danışandan iş beklenmez. Raporlama ve
-    /// Kapanış yok: şablon adımı bugün o aşamalara bağlanamıyor.
-    /// </summary>
+    /// <summary>Yapılacak beklenen aşamalar. Değerlendirme yok: o aşamada danışandan iş beklenmez.</summary>
     private static readonly GrantFilePhase[] PhasesWithTasks =
     {
-        GrantFilePhase.Basvuru, GrantFilePhase.Sozlesme, GrantFilePhase.Uygulama
+        GrantFilePhase.Basvuru, GrantFilePhase.Sozlesme, GrantFilePhase.Uygulama,
+        GrantFilePhase.Raporlama, GrantFilePhase.Kapanis
     };
 
     /// <summary>Danışanın iş yaptığı sistemler. Duyuru adresi programın resmî kaynağıdır, ayrıca aranmaz.</summary>
@@ -28,18 +26,8 @@ public static class GrantProgramGapFinder
         GrantSystemPurpose.Basvuru, GrantSystemPurpose.Yurutme, GrantSystemPurpose.Raporlama
     };
 
-    /// <summary>Şablon adımının dört değerli aşaması, dosyanın altı aşamasından hangisine düşer.</summary>
-    public static GrantFilePhase? PhaseOf(GrantApplicationStage? stage) => stage switch
-    {
-        GrantApplicationStage.Basvuru => GrantFilePhase.Basvuru,
-        GrantApplicationStage.Degerlendirme => GrantFilePhase.Degerlendirme,
-        GrantApplicationStage.Onay => GrantFilePhase.Sozlesme,
-        GrantApplicationStage.Odeme => GrantFilePhase.Uygulama,
-        _ => null
-    };
-
     public static List<GrantProgramGap> Find(
-        Grant grant, int criteriaTagCount, IEnumerable<GrantApplicationStage?> stepStages, int documentCount, int costItemCount,
+        Grant grant, int criteriaTagCount, IEnumerable<GrantFilePhase?> stepPhases, int documentCount, int costItemCount,
         IEnumerable<GrantSystemPurpose> systemPurposes)
     {
         var gaps = GrantPublishRequirements.FindMissing(grant, criteriaTagCount)
@@ -52,7 +40,7 @@ public static class GrantProgramGapFinder
         }
         else
         {
-            var filled = stepStages.Select(PhaseOf).ToHashSet();
+            var filled = stepPhases.ToHashSet();
             gaps.AddRange(PhasesWithTasks.Where(p => !filled.Contains(p))
                 .Select(p => new GrantProgramGap(GrantProgramGapKind.NoTasksInPhase, Phase: p)));
         }

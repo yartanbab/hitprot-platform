@@ -32,11 +32,11 @@ public class GrantMyApplicationRowDto
     public string Issuer { get; set; } = null!;
     public string? Period { get; set; }
 
-    /// <summary>Şablon adımı; yoksa dört sabit aşamadan biri gösterilir.</summary>
+    /// <summary>Hibe dosyasındaki aşamanın adı (yerelleştirilmiş).</summary>
     public string? StageName { get; set; }
     public GrantApplicationStage Stage { get; set; }
 
-    /// <summary>Aşama ilerlemesi (%) — şablon varsa adım sırasından, yoksa enumdan.</summary>
+    /// <summary>Aşama ilerlemesi (%).</summary>
     public int ProgressPercent { get; set; }
 
     /// <summary>Talep edilen destek; onaylandıysa onaylanan tutar.</summary>

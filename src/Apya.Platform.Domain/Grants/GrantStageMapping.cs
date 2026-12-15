@@ -59,5 +59,24 @@ public static class GrantStageMapping
         return (GrantApplicationStage)Math.Clamp(bucket, 0, StageCount - 1);
     }
 
+    /// <summary>Dört değerli aşamanın hibe dosyasındaki karşılığı.</summary>
+    public static GrantFilePhase? PhaseOf(GrantApplicationStage? stage) => stage switch
+    {
+        GrantApplicationStage.Basvuru => GrantFilePhase.Basvuru,
+        GrantApplicationStage.Degerlendirme => GrantFilePhase.Degerlendirme,
+        GrantApplicationStage.Onay => GrantFilePhase.Sozlesme,
+        GrantApplicationStage.Odeme => GrantFilePhase.Uygulama,
+        _ => null
+    };
+
+    /// <summary>Dosya aşamasının dört değerli karşılığı; Uygulama ve sonrası Ödeme'dir.</summary>
+    public static GrantApplicationStage StageOf(GrantFilePhase phase) => phase switch
+    {
+        GrantFilePhase.Basvuru => GrantApplicationStage.Basvuru,
+        GrantFilePhase.Degerlendirme => GrantApplicationStage.Degerlendirme,
+        GrantFilePhase.Sozlesme => GrantApplicationStage.Onay,
+        _ => GrantApplicationStage.Odeme
+    };
+
     private const int StageCount = 4;
 }

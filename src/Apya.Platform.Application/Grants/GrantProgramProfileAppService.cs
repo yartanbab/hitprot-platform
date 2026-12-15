@@ -168,14 +168,22 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
             {
                 dto.StageTemplateName = (await _templateRepo.FindAsync(templateId))?.Name;
                 steps = (await _stepRepo.GetListAsync(s => s.StageTemplateId == templateId)).OrderBy(s => s.Order).ToList();
-                dto.Steps = steps.Select(s => new GrantProgramStepDto
+                dto.Steps = steps.Select(s =>
                 {
-                    Phase = GrantProgramGapFinder.PhaseOf(s.Stage),
-                    Name = s.Name,
-                    Note = s.Note,
-                    Owner = s.Owner,
-                    RequiredDocumentsNote = s.RequiredDocumentsNote,
-                    CompletionCondition = s.CompletionCondition
+                    var system = s.SystemPurpose == null ? null : systems.FirstOrDefault(x => x.Purpose == s.SystemPurpose);
+                    return new GrantProgramStepDto
+                    {
+                        Id = s.Id,
+                        Phase = s.FilePhase,
+                        Name = s.Name,
+                        Note = s.Note,
+                        Owner = s.Owner,
+                        SystemPurpose = s.SystemPurpose,
+                        SystemName = system?.Name,
+                        SystemUrl = system?.Url,
+                        RequiredDocumentsNote = s.RequiredDocumentsNote,
+                        CompletionCondition = s.CompletionCondition
+                    };
                 }).ToList();
                 if (isHost)
                 {
@@ -186,7 +194,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
             if (isHost)
             {
                 dto.Gaps = GrantProgramGapFinder
-                    .Find(grant, tags.Count, steps.Select(s => s.Stage), dto.Documents.Count, dto.CostItems.Count,
+                    .Find(grant, tags.Count, steps.Select(s => s.FilePhase), dto.Documents.Count, dto.CostItems.Count,
                         systems.Select(s => s.Purpose))
                     .Select(g => new GrantProgramGapDto { Kind = g.Kind, Field = g.Field, Phase = g.Phase, Purpose = g.Purpose })
                     .ToList();
@@ -218,7 +226,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         var costCounts = (await _costItemRepo.GetListAsync(c => c.TenantId == null)).CountBy(c => c.GrantId).ToDictionary();
         var issuerSystems = (await _issuerSystemRepo.GetListAsync()).ToLookup(s => s.IssuerId, s => s.Purpose);
         var programSystems = (await _programSystemRepo.GetListAsync()).ToLookup(s => s.GrantId, s => s.Purpose);
-        var stagesByTemplate = (await _stepRepo.GetListAsync()).ToLookup(s => s.StageTemplateId, s => s.Stage);
+        var phasesByTemplate = (await _stepRepo.GetListAsync()).ToLookup(s => s.StageTemplateId, s => s.FilePhase);
 
         return grants.Select(grant =>
             {
@@ -234,7 +242,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                     GapCount = GrantProgramGapFinder.Find(
                         grant,
                         tagCounts.GetValueOrDefault(grant.Id),
-                        stagesByTemplate[grant.StageTemplateId ?? Guid.Empty],
+                        phasesByTemplate[grant.StageTemplateId ?? Guid.Empty],
                         documentCounts.GetValueOrDefault(grant.Id),
                         costCounts.GetValueOrDefault(grant.Id),
                         issuerSystems[grant.IssuerId ?? Guid.Empty].Concat(programSystems[grant.Id])).Count

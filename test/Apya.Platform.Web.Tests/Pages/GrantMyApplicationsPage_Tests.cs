@@ -124,6 +124,7 @@ public class GrantMyApplicationsPage_Tests : PlatformWebTestBase
         var row = dto.Items.Single();
         row.IsApprovedAmount.ShouldBeTrue();
         row.Amount.ShouldBe(1_500_000m);
+        row.StageName.ShouldBe(GetRequiredService<Microsoft.Extensions.Localization.IStringLocalizer<Apya.Platform.Localization.PlatformResource>>()["Grants:File:Phase:Sozlesme"].Value, "aşama adı hibe dosyasındaki addır, şablon işinin adı değil");
     }
 
     [Fact]

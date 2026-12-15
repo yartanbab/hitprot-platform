@@ -14,7 +14,6 @@
 
 @section scripts {
     <script src="~/libs/sortablejs/Sortable.min.js"></script>
-    <partial name="_StatusMap" />
     <abp-script src="/Pages/Grants/StageTemplates.js" />
 }
 
@@ -119,6 +118,21 @@
             </div>
         </aside>
     </div>
+
+    @* Adım kartlarının seçenekleri (StageTemplates.js); adlar enum'dan gelir, betikte elle yazılmaz. *@
+    <template id="TplPhaseOptions">
+        @foreach (var phase in Enum.GetValues<Apya.Platform.Grants.GrantFilePhase>())
+        {
+            <option value="@((int)phase)">@L["Grants:File:Phase:" + phase]</option>
+        }
+    </template>
+    <template id="TplSystemOptions">
+        <option value="">@L["Grants:Program:Tasks:NoSystem"]</option>
+        @foreach (var purpose in Enum.GetValues<Apya.Platform.Grants.GrantSystemPurpose>())
+        {
+            <option value="@((int)purpose)">@L["Grants:SystemPurpose:" + purpose]</option>
+        }
+    </template>
 
     <div id="TplEmpty" class="d-none text-center pb-5">
         @* Eylem partial'ın yuvasında (CON-14); id JS kancasıdır (StageTemplates.js #TplEmptyNewBtn). *@
