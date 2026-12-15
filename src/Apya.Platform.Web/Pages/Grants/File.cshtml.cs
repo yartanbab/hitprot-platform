@@ -13,8 +13,10 @@ using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
 using Apya.Platform.Storage;
+using Apya.Platform.Web.Export;
 using Apya.Platform.Web.Pages;
 using Apya.Platform.Web.Services;
+using Apya.Platform.Web.Transfer;
 
 namespace Apya.Platform.Web.Pages.Grants;
 
@@ -169,5 +171,55 @@ public class FileModel : PlatformPageModel
             return Task.CompletedTask;
         });
         return new JsonResult(await _contracts.GetAsync(Id ?? Guid.Empty));
+    }
+
+    /// <summary>Proje planının boş Excel şablonu. Plan uçları yalnız danışman hesabında çalışır (TransferCatalog).</summary>
+    public IActionResult OnGetPlanTemplate()
+        => PlanFile(new GrantContractPlanDto(), $"{L["Import:Template"]}_{L["DataTransfer:Module:GrantProjectPlan"]}");
+
+    /// <summary>Kayıtlı taslağın satırlarıyla dolu şablon; düzenlenip geri alınabilir.</summary>
+    public async Task<IActionResult> OnGetPlanExcelAsync()
+    {
+        var plan = (await _contracts.GetAsync(Id ?? Guid.Empty)).Plan;
+        var count = plan.BudgetLines.Count + plan.WorkSteps.Count + plan.Tasks.Count;
+        TransferReport.Set(HttpContext, new TransferReport { TotalRows = count, SucceededRows = count });
+        return PlanFile(plan, L["DataTransfer:Module:GrantProjectPlan"]);
+    }
+
+    private FileContentResult PlanFile(GrantContractPlanDto plan, string name)
+        => File(new GrantPlanWorkbook(L).Build(plan), ExcelTable.ContentType, ExcelTable.FileName(name, Clock.Now));
+
+    /// <summary>
+    /// Dosyadaki satırları taslaktakilerin yerine koyar. Hatalı tek satır bile varsa hiçbir şey yazılmaz;
+    /// hatalar sayfa ve satır numarasıyla döner.
+    /// </summary>
+    public async Task<IActionResult> OnPostImportPlanAsync(IFormFile? file, string? concurrencyStamp)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        if (file == null || file.Length == 0)
+        {
+            throw new UserFriendlyException(L["Grants:Contract:NoFile"]);
+        }
+
+        await using var stream = file.OpenReadStream();
+        var (plan, rows, errors) = new GrantPlanWorkbook(L).Read(stream);
+        var failed = errors.Where(e => e.Row != null).Select(e => (e.Sheet, e.Row)).Distinct().Count();
+        TransferReport.Set(HttpContext, new TransferReport
+        {
+            FileName = Path.GetFileName(file.FileName), Format = TransferReport.FormatOf(file.FileName),
+            TotalRows = rows, SucceededRows = errors.Count == 0 ? rows : 0, FailedRows = failed
+        });
+        if (errors.Count > 0)
+        {
+            return new JsonResult(new { ok = false, message = L["Grants:Plan:Excel:HasErrors"].Value, errors });
+        }
+
+        var contract = await _contracts.ReplacePlanAsync(Id ?? Guid.Empty, plan, concurrencyStamp);
+        return new JsonResult(new
+        {
+            ok = true,
+            message = L["Grants:Plan:Excel:Done", plan.BudgetLines.Count, plan.WorkSteps.Count, plan.Tasks.Count].Value,
+            contract
+        });
     }
 }

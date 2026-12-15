@@ -10,7 +10,7 @@ namespace Apya.Platform.Web.Import;
 
 /// <summary>
 /// İçe aktarılan dosyanın hücre ızgarası (satır ve sütun 1 tabanlı, 1. satır başlık): Excel'in ilk
-/// sayfası ya da CSV'nin tamamı. Okuyucu (<see cref="ExcelImport.Read"/>) biçimi bilmez.
+/// (ya da verilen) sayfası ya da CSV'nin tamamı. Okuyucu (<see cref="ExcelImport.Read"/>) biçimi bilmez.
 /// </summary>
 internal abstract class ImportTable : IDisposable
 {
@@ -38,7 +38,7 @@ internal abstract class ImportTable : IDisposable
         {
             try
             {
-                return new XlsxTable(new XLWorkbook(new MemoryStream(bytes)));
+                return new XlsxTable(new XLWorkbook(new MemoryStream(bytes)).Worksheet(1));
             }
             catch (Exception)
             {
@@ -49,15 +49,16 @@ internal abstract class ImportTable : IDisposable
         return CsvTable.Parse(bytes);
     }
 
+    /// <summary>Çok sayfalı kitabın bir sayfası; kapatılınca kitabı da kapatır.</summary>
+    public static ImportTable Of(IXLWorksheet sheet) => new XlsxTable(sheet);
+
     private sealed class XlsxTable : ImportTable
     {
-        private readonly XLWorkbook _workbook;
         private readonly IXLWorksheet _sheet;
 
-        public XlsxTable(XLWorkbook workbook)
+        public XlsxTable(IXLWorksheet sheet)
         {
-            _workbook = workbook;
-            _sheet = workbook.Worksheet(1);
+            _sheet = sheet;
             LastColumn = _sheet.LastColumnUsed()?.ColumnNumber() ?? 0;
             LastRow = _sheet.LastRowUsed()?.RowNumber() ?? 1;
         }
@@ -78,7 +79,7 @@ internal abstract class ImportTable : IDisposable
 
         public override string Text(int row, int column) => _sheet.Cell(row, column).GetString();
 
-        public override void Dispose() => _workbook.Dispose();
+        public override void Dispose() => _sheet.Workbook.Dispose();
     }
 
     /// <summary>

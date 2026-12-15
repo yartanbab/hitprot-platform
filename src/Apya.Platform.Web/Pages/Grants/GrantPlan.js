@@ -70,8 +70,8 @@ $(function () {
 
     /* ---------- Kayıt ---------- */
     function busy(isBusy) {
-        $root.attr('aria-busy', isBusy ? 'true' : 'false').find('.apya-gpl-actions .btn, [data-go], [data-pick]').prop('disabled', isBusy);
-        if (!isBusy) { paintActions(); }
+        $root.attr('aria-busy', isBusy ? 'true' : 'false').find('.apya-gpl-actions .btn, [data-go], [data-pick], #GplExcel button').prop('disabled', isBusy);
+        if (!isBusy) { paintActions(); paintExcel(); }
     }
 
     // Değişiklik yoksa yalnız kalınan adım yazılır; hiç açılmamış taslak boşuna açılmaz.
@@ -163,7 +163,15 @@ $(function () {
     });
 
     /* ---------- Dosyalar ---------- */
-    function post(handler, fields) {
+    // Kaydedilmemiş alanlar yerinde kalır: yalnız dosyalar ve damga yenilenir.
+    function acceptFiles(dto) {
+        model.id = dto.id;
+        model.files = dto.files;
+        model.concurrencyStamp = dto.concurrencyStamp;
+        paintFiles();
+    }
+
+    function post(handler, fields, done, failText) {
         var form = new FormData();
         $.each(fields, function (name, value) { if (value != null) { form.append(name, value); } });
         if (model.concurrencyStamp) { form.append('concurrencyStamp', model.concurrencyStamp); }
@@ -173,15 +181,9 @@ $(function () {
         $.ajax({
             url: '/Grants/File?handler=' + handler + '&id=' + applicationId,
             type: 'POST', data: form, processData: false, contentType: false
-        }).done(function (dto) {
-            // Kaydedilmemiş alanlar yerinde kalır: yalnız dosyalar ve damga yenilenir.
-            model.id = dto.id;
-            model.files = dto.files;
-            model.concurrencyStamp = dto.concurrencyStamp;
-            paintFiles();
-        }).fail(function (xhr) {
+        }).done(done).fail(function (xhr) {
             // Ham gövde basılmaz; oturum hatasında merkezi pencere (null).
-            var message = apya.ajaxErrors.message(xhr, l('Grants:ProgramFiles:UploadFailed'));
+            var message = apya.ajaxErrors.message(xhr, l(failText));
             if (message) { abp.message.error(message); }
         }).always(function () { busy(false); });
     }
@@ -193,11 +195,58 @@ $(function () {
     }).on('click', '[data-remove-file]', function () {
         var fileId = $(this).data('remove-file');
         abp.message.confirm(l('Grants:Plan:RemoveFileConfirm')).then(function (confirmed) {
-            if (confirmed) { post('RemoveContractFile', { fileId: fileId }); }
+            if (confirmed) { post('RemoveContractFile', { fileId: fileId }, acceptFiles, 'Grants:ProgramFiles:UploadFailed'); }
         });
     });
     $('#GplFile').on('change', function () {
-        if (this.files.length) { post('UploadContractFile', { kind: pickedKind, file: this.files[0] }); }
+        if (this.files.length) {
+            post('UploadContractFile', { kind: pickedKind, file: this.files[0] }, acceptFiles, 'Grants:ProgramFiles:UploadFailed');
+        }
+    });
+
+    /* ---------- Excel (yalnız danışman hesabında basılır) ---------- */
+    function rowCount() { return model.plan.budgetLines.length + model.plan.workSteps.length + model.plan.tasks.length; }
+
+    function paintExcel() {
+        $('#GplExcel').toggleClass('d-none', step !== 2 && step !== 3);
+        $('#GplExcelExport').prop('disabled', !rowCount());
+    }
+
+    function paintExcelErrors(result) {
+        $('#GplExcelErrors').toggleClass('d-none', !result).html(!result ? '' :
+            '<p class="mb-1 fw-semibold">' + esc(result.message) + '</p><ul class="mb-0">' + result.errors.map(function (e) {
+                var place = e.row ? l('Grants:Plan:Excel:RowLabel', e.sheet, e.row) : e.sheet;
+                return '<li>' + (place ? '<span class="fw-semibold">' + esc(place) + ':</span> ' : '') + esc(e.message) + '</li>';
+            }).join('') + '</ul>');
+        if (result) { $('#GplExcelErrors').trigger('focus'); }
+    }
+
+    function importExcel(file) {
+        post('ImportPlan', { file: file }, function (result) {
+            paintExcelErrors(result.ok ? null : result);
+            if (!result.ok) { return; }
+            accept(result.contract);
+            apya.dirtyGuard.reset($root[0]);
+            paint();
+            abp.notify.success(result.message);
+        }, 'Grants:Plan:Excel:Failed');
+    }
+
+    // Dosya sunucudaki taslaktan üretilir: ekrandaki değişiklik önce kaydedilir.
+    $('#GplExcelExport').on('click', function () {
+        save(step).then(function () {
+            paint();
+            if (rowCount()) { location.href = '/Grants/File?handler=PlanExcel&id=' + applicationId; }
+        }, ignore);
+    });
+    $('#GplExcelPick').on('click', function () { $('#GplExcelFile').val('').trigger('click'); });
+    $('#GplExcelFile').on('change', function () {
+        var file = this.files[0];
+        if (!file) { return; }
+        var plan = model.plan;
+        (rowCount() ? abp.message.confirm(l('Grants:Plan:Excel:ReplaceConfirm',
+            plan.budgetLines.length, plan.workSteps.length, plan.tasks.length, file.name)) : Promise.resolve(true))
+            .then(function (confirmed) { if (confirmed) { importExcel(file); } });
     });
 
     /* ---------- Satırlar ---------- */
@@ -346,7 +395,10 @@ $(function () {
         return 'n' + n;
     }
 
-    function repaintStep() { (step === 2 ? paintLines : paintWork)(); }
+    function repaintStep() {
+        (step === 2 ? paintLines : paintWork)();
+        paintExcel();
+    }
     function focusRow(key) {
         $root.find('tr[data-key]:visible').filter(function () { return $(this).attr('data-key') === key; }).last()
             .find('[data-f]').first().trigger('focus');
@@ -480,6 +532,7 @@ $(function () {
         if (step === 2) { paintLines(); }
         if (step === 3) { paintWork(); }
         if (step === 4) { paintReview(); }
+        paintExcel();
         paintActions();
     }
 

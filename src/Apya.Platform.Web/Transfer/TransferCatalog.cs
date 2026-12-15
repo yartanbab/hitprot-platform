@@ -124,6 +124,9 @@ public static class TransferCatalog
         new(M("grant-applications"), "Menu:Grants:Group", "fa fa-file-signature", "/Grants/Applications", Table,
             [Out("/Grants/Applications")],
             ExportUrl: "/Grants/Applications?handler=Excel"),
+        // Hangi dosyanın planı olduğu bilinmeden indirilemez: çalışma alanından yalnız listeye gidilir.
+        new(M("grant-project-plan"), "Menu:Grants:Group", "fa fa-list-check", "/Grants/Applications", [Xlsx],
+            [Out("/Grants/File", "PlanExcel"), In("/Grants/File", "PlanTemplate"), In("/Grants/File", "ImportPlan")]),
         // Ekrandaki süzülmüş kartlar gönderilir; doğrudan adresi yok.
         new(M("grant-feed"), "Menu:Grants:Group", "fa fa-bullseye", "/Grants", Table,
             [Out("/Grants/Index", "FeedExcel")]),

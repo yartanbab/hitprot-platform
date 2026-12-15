@@ -70,6 +70,8 @@ public static class DataTransferModules
         // Kurumların Kurumsal Veriler'i (kayıt listeleri ayrı sayfalarda): yalnız sistem yöneticisi.
         new("firm-data-full", "DataTransfer:Module:FirmDataFull", Host, PlatformPermissions.DataTransfer.FullParameters, PlatformPermissions.DataTransfer.FullParameters),
         new("grant-applications", "Export:GrantApplications:Name", Host, PlatformPermissions.Grants.Edit),
+        // Sözleşmeden proje planının taslağı (hibe dosyasındaki sihirbaz); projeye onayla yazılır.
+        new("grant-project-plan", "DataTransfer:Module:GrantProjectPlan", Host, PlatformPermissions.Grants.Edit, PlatformPermissions.Grants.Edit),
         new("grant-feed", "Export:GrantFeed:Name", Tenant, PlatformPermissions.Grants.Default),
         new("my-grant-applications", "Export:MyGrantApplications:Name", Tenant, PlatformPermissions.Grants.Default),
         new("grant-stage-templates", "DataTransfer:Module:GrantStageTemplates", Host, PlatformPermissions.Grants.ManageCatalog, PlatformPermissions.Grants.ManageCatalog),
