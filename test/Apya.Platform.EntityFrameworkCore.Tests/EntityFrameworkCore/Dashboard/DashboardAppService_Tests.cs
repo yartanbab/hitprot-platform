@@ -9,6 +9,7 @@ using Apya.Platform.Tasks;
 using Microsoft.Extensions.Options;
 using Shouldly;
 using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Identity;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
 using Xunit;
@@ -233,7 +234,11 @@ public class DashboardAppService_Tests : PlatformEntityFrameworkCoreTestBase
         using (_currentTenant.Change(Guid.NewGuid()))
         {
             var links = GetRequiredService<IRepository<TaskDependency, Guid>>();
+            // Atanan kişi gerçek bir kullanıcı olmalı: görevin AssigneeId alanı yabancı anahtardır.
             var someone = Guid.NewGuid();
+            await GetRequiredService<IIdentityUserRepository>().InsertAsync(
+                new IdentityUser(someone, "tikanan-" + someone.ToString("N")[..8],
+                    $"tikanan-{someone:N}@apya.test", _currentTenant.Id), autoSave: true);
 
             var open = await SeedStaleTaskAsync("öncül açık", 30);
             var done = await SeedStaleTaskAsync("öncül bitti", 30, someone);
