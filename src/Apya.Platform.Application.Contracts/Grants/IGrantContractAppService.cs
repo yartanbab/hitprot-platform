@@ -17,6 +17,9 @@ public interface IGrantContractAppService : IApplicationService
     /// <summary>Sözleşme bilgilerini ve plan taslağını bütün olarak kaydeder. Projeye hiçbir şey yazılmaz.</summary>
     Task<GrantContractDto> SaveAsync(SaveGrantContractInput input);
 
+    /// <summary>Yalnız plan satırlarını değiştirir (Excel'den alma); sözleşme bilgileri ve kalınan adım aynı kalır.</summary>
+    Task<GrantContractDto> ReplacePlanAsync(Guid applicationId, GrantContractPlanDto plan, string? concurrencyStamp);
+
     /// <summary>Planı onaylar ve projeyi kurar; ikisi tek işlemdir.</summary>
     Task<GrantContractApprovalResultDto> ApproveAsync(ApproveGrantContractInput input);
 

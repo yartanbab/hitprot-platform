@@ -3,7 +3,9 @@
 @using Apya.Platform.ProjectBudgets
 @using Apya.Platform.Projects
 @using Microsoft.AspNetCore.Mvc.Localization
+@using Apya.Platform.Web.Transfer
 @inject IHtmlLocalizer<PlatformResource> L
+@inject TransferAccess TransferAccess
 @model Apya.Platform.Web.Pages.Grants.FileModel
 @* Sözleşmeden proje planı: dört adımlı sihirbaz. Satırları ve toplamları GrantPlan.js çizer. *@
 @{
@@ -28,6 +30,30 @@
         </nav>
 
         <fieldset class="apya-gpl-fields" id="GplFields">
+            @* Excel · aktarım yalnız danışman hesabında (Transfer/TransferAccess); 2. ve 3. adımda görünür. *@
+            @if (await TransferAccess.CanAsync(TransferDirection.Import))
+            {
+                <div class="apya-gpl-excel d-none" id="GplExcel">
+                    <div class="apya-gpl-excel-text">
+                        <h3 class="apya-overline mb-0">@L["Grants:Plan:Excel:Title"]</h3>
+                        <p class="apya-gf-hint mb-0">@L["Grants:Plan:Excel:Lead"]</p>
+                    </div>
+                    <div class="apya-gpl-excel-buttons">
+                        <a class="btn btn-sm btn-outline-secondary" href="/Grants/File?handler=PlanTemplate">
+                            <i class="fa fa-file-excel me-1" aria-hidden="true"></i>@L["Grants:Plan:Excel:Blank"]</a>
+                        @if (await TransferAccess.CanAsync(TransferDirection.Export))
+                        {
+                            <button type="button" class="btn btn-sm btn-outline-secondary" id="GplExcelExport">
+                                <i class="fa fa-download me-1" aria-hidden="true"></i>@L["Grants:Plan:Excel:Filled"]</button>
+                        }
+                        <button type="button" class="btn btn-sm btn-outline-primary" id="GplExcelPick">
+                            <i class="fa fa-file-import me-1" aria-hidden="true"></i>@L["Grants:Plan:Excel:Import"]</button>
+                    </div>
+                    <input type="file" class="d-none" id="GplExcelFile" accept=".xlsx" tabindex="-1" aria-hidden="true" />
+                    <div class="apya-gpl-excel-errors d-none" id="GplExcelErrors" role="alert" tabindex="-1"></div>
+                </div>
+            }
+
             @* 1 · Sözleşme *@
             <div class="apya-wiz-step d-none" data-step="1">
                 <h3 class="apya-gpl-heading" tabindex="-1">@L["Grants:Plan:Step:Contract"]</h3>

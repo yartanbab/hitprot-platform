@@ -99,6 +99,16 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
         });
     }
 
+    // Satırları dosyadan okuyan sayfa çağırır; uzaktan kayıt SaveAsync'tir.
+    [RemoteService(IsEnabled = false)]
+    public async Task<GrantContractDto> ReplacePlanAsync(Guid applicationId, GrantContractPlanDto plan, string? concurrencyStamp)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        var application = await GetApplicationAsync(applicationId);
+        return await ChangeAsync(application, concurrencyStamp,
+            contract => contract.SetPlan(ObjectMapper.Map<GrantContractPlanDto, GrantContractPlan>(plan)));
+    }
+
     public async Task<GrantContractApprovalResultDto> ApproveAsync(ApproveGrantContractInput input)
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);

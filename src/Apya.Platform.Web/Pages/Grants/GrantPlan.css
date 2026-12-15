@@ -17,6 +17,22 @@
 .apya-gpl-files { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
 .apya-gpl-file { display: flex; align-items: center; gap: var(--apya-space-2); }
 
+.apya-gpl-excel {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--apya-space-3);
+    padding: var(--apya-space-3);
+    margin-bottom: var(--apya-space-3);
+    border: 1px solid var(--apya-border-default);
+    border-radius: var(--apya-radius-md);
+}
+.apya-gpl-excel-text { flex: 1 1 320px; }
+.apya-gpl-excel-buttons { display: flex; flex-wrap: wrap; gap: var(--apya-space-2); }
+.apya-gpl-excel-buttons .btn { display: inline-flex; align-items: center; }
+.apya-gpl-excel-errors { flex: 1 1 100%; max-height: 260px; overflow-y: auto; color: var(--apya-negative-700); }
+.apya-gpl-excel-errors:focus { outline: none; }
+
 /* Ortak tablo kuralı satırı sabit yükseklikte ve dikey boşluksuz tutar; burada hücrede alan var. */
 #GrantPlan .apya-gpl-table td { height: auto; padding-block: 6px; }
 .apya-gpl-table .form-control,

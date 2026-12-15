@@ -177,19 +177,31 @@ internal static class ExcelImport
     public static ImportSheet Read(Stream stream, IReadOnlyList<ImportColumn> columns, IStringLocalizer l,
         IReadOnlyDictionary<string, string>? aliases = null)
     {
+        using var table = ImportTable.Open(stream);
+        if (table == null)
+        {
+            return new ImportSheet(columns.Select(c => c.Header).ToList(), [], [l["Import:Error:NotExcel"]]);
+        }
+
+        var sheet = Read(table, columns, l, aliases);
+        if (sheet.Errors.Count == 0 && sheet.Rows.Count == 0)
+        {
+            sheet.Errors.Add(l["Import:Error:NoRows"]);
+        }
+
+        return sheet;
+    }
+
+    /// <summary>Açılmış tabloyu okur; satırsız tablo hata değildir.</summary>
+    public static ImportSheet Read(ImportTable table, IReadOnlyList<ImportColumn> columns, IStringLocalizer l,
+        IReadOnlyDictionary<string, string>? aliases = null)
+    {
         var headers = columns.Select(c => c.Header).ToList();
         var rows = new List<ImportRow>();
         var errors = new List<string>();
 
         // Şablon seçildiyse sütun dosyada şablondaki başlığıyla aranır; bulunamazsa standart başlığıyla.
         string FileHeader(ImportColumn column) => aliases != null && aliases.TryGetValue(column.Header, out var alias) ? alias : column.Header;
-
-        using var table = ImportTable.Open(stream);
-        if (table == null)
-        {
-            errors.Add(l["Import:Error:NotExcel"]);
-            return new ImportSheet(headers, rows, errors);
-        }
 
         var positions = new Dictionary<string, int>();
         for (var c = 1; c <= table.LastColumn; c++)
@@ -228,11 +240,6 @@ internal static class ExcelImport
             }
 
             rows.Add(new ImportRow(r, cells));
-        }
-
-        if (rows.Count == 0)
-        {
-            errors.Add(l["Import:Error:NoRows"]);
         }
 
         return new ImportSheet(headers, rows, errors);

@@ -161,7 +161,7 @@ internal static class ExcelTable
         _ => value.ToString() ?? string.Empty
     };
 
-    private static void Write(IXLCell cell, object? value, string? format)
+    internal static void Write(IXLCell cell, object? value, string? format)
     {
         switch (value)
         {
