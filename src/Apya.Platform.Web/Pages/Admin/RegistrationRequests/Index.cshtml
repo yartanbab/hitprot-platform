@@ -134,6 +134,7 @@
                     @foreach (var item in Model.Items)
                     {
                         var detailId = "registration-detail-" + item.Id;
+                        var inviteDaysLeft = Model.InviteDaysLeft(item);
                         <tr>
                             <td class="text-nowrap">
                                 @item.CreationTime.ToString("dd.MM.yyyy HH:mm")<br />
@@ -142,10 +143,22 @@
                             <td>
                                 @item.CompanyName<br />
                                 <span class="text-muted small">@L["RegistrationRequest:CompanyType:" + item.CompanyType]</span>
+                                @if (item.TaxNumberInUse)
+                                {
+                                    <br />
+                                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"
+                                          title="@L["RegistrationRequest:Admin:TaxNumberInUse:Hint"].Value">@L["RegistrationRequest:Admin:TaxNumberInUse"]</span>
+                                }
                             </td>
                             <td>
                                 @item.FullName<br />
                                 <span class="text-muted small">@item.AuthorizedTitle</span>
+                                @if (item.EmailInUse)
+                                {
+                                    <br />
+                                    <span class="badge bg-danger-subtle text-danger-emphasis border border-danger-subtle"
+                                          title="@L["RegistrationRequest:Admin:EmailInUse:Hint"].Value">@L["RegistrationRequest:Admin:EmailInUse"]</span>
+                                }
                             </td>
                             <td>
                                 <span class="badge bg-light text-dark border">
@@ -163,6 +176,15 @@
                                 <span class="badge @Apya.Platform.Web.Pages.Admin.RegistrationRequests.IndexModel.StatusBadgeClass(item.Status)">
                                     @L["RegistrationRequest:Status:" + item.Status]
                                 </span>
+                                @if (inviteDaysLeft.HasValue)
+                                {
+                                    <br />
+                                    <span class="badge @(inviteDaysLeft < 0 ? "bg-danger" : "bg-warning text-dark")">
+                                        @(inviteDaysLeft < 0 ? L["RegistrationRequest:Admin:InviteExpired"]
+                                            : inviteDaysLeft == 0 ? L["RegistrationRequest:Admin:InviteExpiresToday"]
+                                            : L["RegistrationRequest:Admin:InviteExpiresInDays", inviteDaysLeft.Value])
+                                    </span>
+                                }
                             </td>
                             <td class="text-end">
                                 <button class="btn btn-sm btn-outline-secondary" type="button"
@@ -343,7 +365,7 @@
                                                         {
                                                             <div class="small text-muted mb-2">
                                                                 Davet bağlantısı @item.InviteIssuedAt!.Value.ToString("dd.MM.yyyy HH:mm") tarihinde üretildi,
-                                                                @item.InviteExpiresAt!.Value.ToString("dd.MM.yyyy") tarihine kadar geçerli.
+                                                                @item.InviteExpiresAt!.Value.ToString("dd.MM.yyyy") @(inviteDaysLeft < 0 ? "tarihinde süresi doldu." : "tarihine kadar geçerli.")
                                                                 Bağlantı bir daha gösterilemez; kayıpsa yenisini üretin (eskisi geçersizleşir).
                                                             </div>
                                                         }

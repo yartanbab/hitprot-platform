@@ -173,7 +173,9 @@ namespace Apya.Platform
             // --- KAYIT TALEBİ (REGISTRATION REQUESTS) MODÜLÜ ---
             // EffectivePlan entity'de hesaplanır (ApprovedPlan ?? RequestedPlan); DTO'da
             // düz alan olarak taşınır ki panel ve sözleşme aynı değeri okusun.
-            CreateMap<Apya.Platform.RegistrationRequests.RegistrationRequest, Apya.Platform.RegistrationRequests.Dtos.RegistrationRequestDto>();
+            CreateMap<Apya.Platform.RegistrationRequests.RegistrationRequest, Apya.Platform.RegistrationRequests.Dtos.RegistrationRequestDto>()
+                .ForMember(d => d.TaxNumberInUse, o => o.Ignore())
+                .ForMember(d => d.EmailInUse, o => o.Ignore());
         }
     }
 }

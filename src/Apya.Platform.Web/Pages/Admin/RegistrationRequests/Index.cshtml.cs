@@ -181,6 +181,15 @@ public class IndexModel : PlatformPageModel
         {
             TempData["InviteError"] = "Davet bağlantısı yalnız ONAYLANMIŞ talep için üretilebilir. Önce durumu \"Onaylandı\" yapın.";
         }
+        // K-03 · Çakışma hata sayfasına düşmesin: karar kaydedilir, davetin neden üretilmediği söylenir.
+        catch (BusinessException ex) when (ex.Code == "Platform:Error:TaxNumberAlreadyExists")
+        {
+            TempData["InviteError"] = L["RegistrationRequest:Admin:InviteBlocked:TaxNumber", ex.Data["TaxNumber"]!].Value;
+        }
+        catch (BusinessException ex) when (ex.Code == PlatformDomainErrorCodes.TenantAdminEmailAlreadyInUse)
+        {
+            TempData["InviteError"] = L["RegistrationRequest:Admin:InviteBlocked:Email", ex.Data["Email"]!].Value;
+        }
     }
 
     private async Task LoadAsync()
@@ -201,6 +210,30 @@ public class IndexModel : PlatformPageModel
         Items = result.Items;
         TotalCount = result.TotalCount;
         Summary = await _registrationRequestAppService.GetSummaryAsync();
+    }
+
+    /// <summary>Bekleyen davetin bitmesine bu kadar gün kala listede uyarı çıkar.</summary>
+    public const int InviteWarningDays = 7;
+
+    /// <summary>
+    /// K-03 · Yanıtlanmamış davetin kalan günü: süresi dolduysa negatif, bugün bitiyorsa 0. Bekleyen davet
+    /// yoksa ya da bitişe <see cref="InviteWarningDays"/> günden çok varsa <c>null</c> (uyarı gerekmez).
+    /// </summary>
+    public int? InviteDaysLeft(RegistrationRequestDto item)
+    {
+        if (!item.HasPendingInvite || item.Status != RegistrationRequestStatus.AwaitingProtocol
+            || !item.InviteExpiresAt.HasValue)
+        {
+            return null;
+        }
+
+        if (item.InviteExpiresAt.Value <= Clock.Now)
+        {
+            return -1;
+        }
+
+        var days = (item.InviteExpiresAt.Value.Date - Clock.Now.Date).Days;
+        return days <= InviteWarningDays ? days : null;
     }
 
     /// <summary>Rozet rengi — bekleyen göze çarpsın, sonuçlanan sönsün.</summary>

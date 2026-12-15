@@ -132,6 +132,15 @@ public class RegistrationRequestDto : EntityDto<Guid>
 
     /// <summary>Davet üretilmiş ve henüz kullanılmamış mı?</summary>
     public bool HasPendingInvite => InviteIssuedAt.HasValue && !InviteUsedAt.HasValue;
+
+    /// <summary>
+    /// K-03 · Vergi numarası başka bir müşteride kayıtlı. Yalnız LİSTEDE ve süreci açık taleplerde doldurulur;
+    /// davet üretimini durduran kuralın erken uyarısıdır.
+    /// </summary>
+    public bool TaxNumberInUse { get; set; }
+
+    /// <summary>K-03 · Yetkili e-postası başka bir hesapta kullanılıyor. <see cref="TaxNumberInUse"/> ile aynı kapsam.</summary>
+    public bool EmailInUse { get; set; }
 }
 
 /// <summary>

@@ -70,6 +70,17 @@ public class RegistrationRequestModel : PlatformPageModel
             ModelState.AddModelError(nameof(AcceptKvkk), L["RegistrationRequest:KvkkRequired"].Value);
         }
 
+        // K-03 · Şirketin numarası VKN ya da TCKN'dir: yanlış yazılan numara protokole ve müşteri kaydına
+        // kadar taşınıyordu. Dernek, vakıf ve diğer türler kütük numarası yazabilir; onlarda biçim aranmaz.
+        if (Input.CompanyType is CompanyType.Company or CompanyType.SoleProprietorship
+            && !Input.TaxNumber.IsNullOrWhiteSpace()
+            && !TaxIdentityNumber.IsValid(Input.TaxNumber))
+        {
+            ModelState.AddModelError(
+                $"{nameof(Input)}.{nameof(Input.TaxNumber)}",
+                L["RegistrationRequest:TaxNumberInvalid"].Value);
+        }
+
         if (!ModelState.IsValid)
         {
             return await RedisplayAsync();

@@ -7,6 +7,9 @@ using Shouldly;
 using Volo.Abp;
 using Volo.Abp.Validation;
 using Xunit;
+using System.Linq;
+using Volo.Abp.Domain.Repositories;
+using Volo.Abp.Identity;
 
 namespace Apya.Platform.EntityFrameworkCore.RegistrationRequests;
 
@@ -311,5 +314,56 @@ public class RegistrationRequestAppService_Tests : PlatformEntityFrameworkCoreTe
         var id = await _registrationRequestAppService.CreateAsync(NewInput(ipAddress: freshIp));
 
         id.ShouldNotBe(Guid.Empty);
+    }
+
+    /// <summary>
+    /// K-03 · Çakışma eskiden ancak davet üretilirken hata olarak çıkıyordu; host karar verirken listede görmeli.
+    /// </summary>
+    [Fact]
+    public async Task Liste_vergi_no_ve_eposta_cakismasini_isaretler()
+    {
+        var taxNumber = Guid.NewGuid().ToString("N")[..10];
+        var email = $"Cakisan-{Guid.NewGuid():N}@ornek.com";
+        var marker = $"Çakışma {Guid.NewGuid():N}";
+
+        var clean = NewInput();
+        clean.CompanyName = marker;
+        clean.TaxNumber = Guid.NewGuid().ToString("N")[..10];
+        var cleanId = await _registrationRequestAppService.CreateAsync(clean);
+
+        var conflicting = NewInput(email: email);
+        conflicting.CompanyName = marker;
+        conflicting.TaxNumber = taxNumber;
+        var conflictingId = await _registrationRequestAppService.CreateAsync(conflicting);
+
+        // Talep geldikten SONRA aynı numara ve adresle bir müşteri açılıyor.
+        await WithUnitOfWorkAsync(async () =>
+        {
+            await GetRequiredService<IRepository<TenantProfile, Guid>>().InsertAsync(
+                new TenantProfile(Guid.NewGuid(), Guid.NewGuid(), CompanyType.Company, taxNumber, "info@ornek.com"),
+                autoSave: true);
+            (await GetRequiredService<IdentityUserManager>().CreateAsync(
+                new IdentityUser(Guid.NewGuid(), $"u{Guid.NewGuid():N}", email.ToLowerInvariant()), "1q2w3E*Aa")).Succeeded.ShouldBeTrue();
+        });
+
+        var list = (await _registrationRequestAppService.GetListAsync(new RegistrationRequestListFilterDto { Filter = marker })).Items;
+
+        var conflict = list.Single(r => r.Id == conflictingId);
+        conflict.TaxNumberInUse.ShouldBeTrue();
+        conflict.EmailInUse.ShouldBeTrue();
+
+        var untouched = list.Single(r => r.Id == cleanId);
+        untouched.TaxNumberInUse.ShouldBeFalse();
+        untouched.EmailInUse.ShouldBeFalse();
+
+        // Kapanmış talepte uyarının işi yok.
+        await _registrationRequestAppService.UpdateAsync(conflictingId, new UpdateRegistrationRequestDto
+        {
+            Status = RegistrationRequestStatus.Closed
+        });
+        var closed = (await _registrationRequestAppService.GetListAsync(new RegistrationRequestListFilterDto { Filter = marker }))
+            .Items.Single(r => r.Id == conflictingId);
+        closed.TaxNumberInUse.ShouldBeFalse();
+        closed.EmailInUse.ShouldBeFalse();
     }
 }
