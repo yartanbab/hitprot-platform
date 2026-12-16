@@ -69,8 +69,10 @@ public class ProtocolRenderer_Tests
             NewRequest(), "APYA-PRT-2026-0003", SalesPlan.Standard, 12_000m,
             ServiceAgreementConsts.DefaultSuccessFeePercent, DateTime.Now, "198.51.100.7");
 
-        // Bedeli sessizce düşüren bir müdahale.
-        var tampered = html.Replace("12.000,00", "1.000,00");
+        // Seçilen paketi sessizce değiştiren bir müdahale.
+        var tampered = html.Replace(
+            "<strong>Seçilen Paket:</strong> Standart Paket",
+            "<strong>Seçilen Paket:</strong> Kurumsal Paket");
         tampered.ShouldNotBe(html);
 
         Renderer.VerifyHash(tampered, hash).ShouldBeFalse();
@@ -93,15 +95,17 @@ public class ProtocolRenderer_Tests
         html.ShouldContain("&lt;script&gt;");
     }
 
-    /// <summary>Bedel girilmemişse metne rakam UYDURULMAZ.</summary>
+    /// <summary>Protokol metni bedel GÖSTERMEZ — tanımlı olsa da (APL-1277).</summary>
     [Fact]
-    public void Bedelsiz_sozlesmede_rakam_uydurulmaz()
+    public void Protokol_bedel_gostermez()
     {
         var (html, _) = Renderer.RenderApproved(
-            NewRequest(), "APYA-PRT-2026-0005", SalesPlan.Joint, null,
+            NewRequest(), "APYA-PRT-2026-0005", SalesPlan.Joint, 24_000m,
             ServiceAgreementConsts.DefaultSuccessFeePercent, DateTime.Now, null);
 
-        html.ShouldContain("Taraflarca ayrıca belirlenecektir");
+        html.ShouldNotContain("24.000");
+        html.ShouldNotContain("TL + KDV");
+        html.ShouldNotContain("Lisans/Kullanım Bedeli");
         html.ShouldContain("Ortak Paket Sistemi");
     }
 
