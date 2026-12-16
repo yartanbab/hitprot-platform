@@ -94,8 +94,7 @@ ortamda seçerek onaylamıştır. Paketlere ilişkin operasyonel haklar ve kapsa
 </tbody>
 </table>
 
-<p class="apya-doc__highlight"><strong>Seçilen Paket:</strong> {{SECILEN_PAKET_ADI}} &nbsp;|&nbsp;
-<strong>Yıllık Lisans/Kullanım Bedeli:</strong> {{PAKET_BEDELI}}</p>
+<p class="apya-doc__highlight"><strong>Seçilen Paket:</strong> {{SECILEN_PAKET_ADI}}</p>
 
 <h2>Madde 4 – Lisanslama, Fikri Haklar ve Çalışma Usulleri</h2>
 <ol>

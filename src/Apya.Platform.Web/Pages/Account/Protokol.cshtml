@@ -26,11 +26,7 @@
     <dd>@Model.Invite.FullName · @Model.Invite.AuthorizedTitle</dd>
     <dt>@L["Protokol:Plan"]</dt>
     <dd>@Model.Invite.PlanName</dd>
-    @if (Model.Invite.Amount.HasValue)
-    {
-        <dt>@L["Protokol:Amount"]</dt>
-        <dd>@Model.Invite.Amount.Value.ToString("N2") TL + KDV</dd>
-    }
+    @* Bedel protokolde ve bu özette GÖSTERİLMEZ (2026-12-16 kararı, APL-1277). *@
 </dl>
 
 @if (Model.Invite.RequiresSecondTenant)
