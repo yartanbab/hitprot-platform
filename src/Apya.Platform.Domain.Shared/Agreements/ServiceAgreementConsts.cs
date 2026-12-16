@@ -11,7 +11,7 @@ public static class ServiceAgreementConsts
     /// metne dayandığı yalnız bu alandan okunur. <see cref="Apya.Platform.Consents.ConsentConsts.ServiceAgreementPolicyVersion"/>
     /// ile aynı tutulur.
     /// </summary>
-    public const string TemplateVersion = "protokol-v1";
+    public const string TemplateVersion = "protokol-v2";
 
     /// <summary>Sözleşme numarasının ön eki (protokol başlığı: "APYA-PRT-{{PROTOKOL_NO}}").</summary>
     public const string NumberPrefix = "APYA-PRT-";

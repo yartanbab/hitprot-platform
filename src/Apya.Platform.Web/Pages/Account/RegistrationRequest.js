@@ -166,9 +166,7 @@
             var nameText = planName
                 ? planName.textContent.replace(planTag ? planTag.textContent : '', '').trim()
                 : plan.value;
-            var planPrice = card.querySelector('.apya-wiz__plan-price');
-            appendRow(summary, 'Seçilen paket',
-                planPrice ? nameText + ' — ' + planPrice.textContent.trim() : nameText);
+            appendRow(summary, 'Seçilen paket', nameText);
         }
 
         var fields = form.querySelectorAll('[data-wizard-panel="2"] .apya-auth__input, [data-wizard-panel="3"] .apya-auth__input');

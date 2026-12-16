@@ -211,8 +211,7 @@ public class PackageAppService : PlatformAppService, IPackageAppService
 
             // Tanımsız bedel 0 olarak döner: ekran boş kutu gösterir, "0 TL" değil.
             StandardPlanPrice = await _pricing.GetPriceOrNullAsync(SalesPlan.Standard) ?? 0m,
-            CorporatePlanPrice = await _pricing.GetPriceOrNullAsync(SalesPlan.Corporate) ?? 0m,
-            JointPlanPrice = await _pricing.GetPriceOrNullAsync(SalesPlan.Joint) ?? 0m
+            CorporatePlanPrice = await _pricing.GetPriceOrNullAsync(SalesPlan.Corporate) ?? 0m
         };
     }
 
@@ -258,7 +257,6 @@ public class PackageAppService : PlatformAppService, IPackageAppService
         // yazılır — "12000.50" olarak saklanmazsa okurken bin kat sapar.
         await SetPriceAsync(SalesPlan.Standard, input.StandardPlanPrice);
         await SetPriceAsync(SalesPlan.Corporate, input.CorporatePlanPrice);
-        await SetPriceAsync(SalesPlan.Joint, input.JointPlanPrice);
     }
 
     private Task SetPriceAsync(SalesPlan plan, decimal price)

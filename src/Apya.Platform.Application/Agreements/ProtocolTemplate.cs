@@ -89,9 +89,8 @@ ortamda seçerek onaylamıştır. Paketlere ilişkin operasyonel haklar ve kapsa
 <table class="apya-doc__table">
 <thead><tr><th>Paket Adı</th><th>Kullanıcı &amp; Kurum Kotası</th><th>Proje Yönetim Kapasitesi</th><th>Dahil Olan Modüller ve Hizmetler</th></tr></thead>
 <tbody>
-<tr><td>Standart Paket</td><td>1 Kurum / 2 Tanımlı Kullanıcı</td><td>2 Proje Geliştirme ve Yönetimi</td><td>Kurum Proje Geliştirme Kartı, temel hibe içerik ve duyuru bülteni, görev ve takvim yönetimi.</td></tr>
-<tr><td>Kurumsal Paket (Popüler)</td><td>1 Kurum / 10 Tanımlı Kullanıcı</td><td>5 Proje Geliştirme ve Yönetimi</td><td>Tüm Standart hakları, Yapay Zekâ Destekli Hibe Eşleştirme ve Ön Değerlendirme, Gelişmiş Raporlama Desteği, Bütçe-Kasa Entegrasyonu.</td></tr>
-<tr><td>Ortak Paket Sistemi</td><td>2 Kurum / 4 Kullanıcı (isteğe bağlı ek kurum ilavesi)</td><td>2 + 2 Proje Geliştirme ve Yönetimi</td><td>Tüm Standart hakları, çoklu tüzel kişilik koordinasyonu, Ortak Proje ve Fon Havuz Erişimi, konsorsiyum proje yönetimi.</td></tr>
+<tr><td>Standart Paket</td><td>1 Kurum / 2 Tanımlı Kullanıcı</td><td>1 Proje Geliştirme ve Yönetimi</td><td>Kurum Proje Geliştirme Kartı, temel hibe içerik ve duyuru bülteni, görev ve takvim yönetimi.</td></tr>
+<tr><td>Kurumsal Paket (Popüler)</td><td>1 Kurum / 10 Tanımlı Kullanıcı</td><td>3 Proje Geliştirme ve Yönetimi</td><td>Tüm Standart hakları, Yapay Zekâ Destekli Hibe Eşleştirme ve Ön Değerlendirme, Gelişmiş Raporlama Desteği, Bütçe-Kasa Entegrasyonu.</td></tr>
 </tbody>
 </table>
 

@@ -20,10 +20,11 @@ public interface IRegistrationRequestAppService : IApplicationService
     Task<Guid> CreateAsync(CreateRegistrationRequestDto input);
 
     /// <summary>
-    /// Sihirbazın paket kartlarındaki yıllık liste bedelleri (oturumsuz). Yalnız TANIMLI
-    /// bedeller döner; bedeli girilmemiş paket sözlükte YOKTUR — ekran rakam uydurmaz.
+    /// Sihirbazın paket kartlarındaki proje sayıları (oturumsuz): satıştaki her paketin
+    /// teknik paketindeki <c>MaxProjects</c> değeri. Host <c>/PackageManagement</c>'ta "Üst
+    /// Sınırlar"ı değiştirince kart da değişir. Bedel kartta GÖSTERİLMEZ, yalnız sözleşmede.
     /// </summary>
-    Task<Dictionary<SalesPlan, decimal>> GetPlanPricesAsync();
+    Task<Dictionary<SalesPlan, int>> GetPlanProjectLimitsAsync();
 
     /// <summary>Panel listesi (izin: RegistrationRequests.Default).</summary>
     Task<PagedResultDto<RegistrationRequestDto>> GetListAsync(RegistrationRequestListFilterDto input);
