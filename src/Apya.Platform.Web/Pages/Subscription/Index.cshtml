@@ -268,11 +268,7 @@ else
                     <dt class="col-sm-4">@L["Subscription:Agreement.Plan"]</dt>
                     <dd class="col-sm-8">@agreement.PlanName</dd>
 
-                    @if (agreement.Amount.HasValue)
-                    {
-                        <dt class="col-sm-4">@L["Subscription:Agreement.Amount"]</dt>
-                        <dd class="col-sm-8">@agreement.Amount.Value.ToString("N2") TL + KDV</dd>
-                    }
+                    @* Bedel kurum ekranlarında GÖSTERİLMEZ (2026-12-16 kararı, APL-1277). *@
 
                     <dt class="col-sm-4">@L["Subscription:Agreement.Term"]</dt>
                     <dd class="col-sm-8">
