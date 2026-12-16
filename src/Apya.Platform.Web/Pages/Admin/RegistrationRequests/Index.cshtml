@@ -272,7 +272,8 @@
                                                     <label class="form-label small" for="plan-@item.Id">Onaylanan paket</label>
                                                     <select class="form-select form-select-sm" id="plan-@item.Id" name="approvedPlan">
                                                         <option value="">Adayın seçtiği (@L["RegistrationRequest:Plan:" + item.RequestedPlan])</option>
-                                                        @foreach (var plan in Enum.GetValues<SalesPlan>())
+                                                        @* Satıştan kalkmış paket (Ortak) yalnız bu talepte zaten seçiliyse listelenir. *@
+                                                        @foreach (var plan in Enum.GetValues<SalesPlan>().Where(p => SalesPlanCatalog.Offered.Contains(p) || item.ApprovedPlan == p))
                                                         {
                                                             <option value="@plan" selected="@(item.ApprovedPlan == plan)">
                                                                 @L["RegistrationRequest:Plan:" + plan]

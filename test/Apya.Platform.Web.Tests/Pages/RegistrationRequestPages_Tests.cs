@@ -4,6 +4,7 @@ using System.Globalization;
 using System.Net;
 using System.Net.Http;
 using System.Threading.Tasks;
+using Apya.Platform.Features;
 using Apya.Platform.RegistrationRequests;
 using Apya.Platform.Tenants;
 using HtmlAgilityPack;
@@ -158,46 +159,54 @@ public class RegistrationRequestPages_Tests : PlatformWebTestBase
     }
 
     /// <summary>
-    /// Üç satış paketi de kartlarıyla görünmeli. Protokolün 3. maddesi bu üçünü
-    /// sayar; biri düşerse aday sözleşmede olmayan bir ürün seçmiş olur.
+    /// Yalnız satıştaki iki paket kart olarak görünmeli; Ortak Paket satıştan kalktı.
     /// </summary>
     [Fact]
-    public async Task Uc_paket_de_secenek_olarak_basilir()
+    public async Task Yalniz_satistaki_paketler_secenek_olarak_basilir()
     {
         var html = WebUtility.HtmlDecode(await GetResponseAsStringAsync("/Account/RegistrationRequest"));
 
         html.ShouldContain("Standart Paket");
         html.ShouldContain("Kurumsal Paket");
-        html.ShouldContain("Ortak Paket Sistemi");
+        html.ShouldNotContain("Ortak Paket");
 
         html.ShouldContain("value=\"Standard\"");
         html.ShouldContain("value=\"Corporate\"");
-        html.ShouldContain("value=\"Joint\"");
+        html.ShouldNotContain("value=\"Joint\"");
     }
 
     /// <summary>
-    /// Kart bedeli <c>/PackageManagement</c>'taki host ayarından okunur ve protokoldeki
-    /// biçimle (tr-TR, "+ KDV") basılır. Bedeli girilmemiş pakete rakam UYDURULMAZ.
+    /// Bedel kartta GÖSTERİLMEZ (yalnız sözleşmede); proje sayısı paketin
+    /// <c>/PackageManagement</c>'taki üst sınırından okunur, host değiştirince kart da değişir.
     /// </summary>
     [Fact]
-    public async Task Paket_kartlari_tanimli_bedeli_basar_tanimsiza_rakam_uydurmaz()
+    public async Task Paket_kartlari_bedel_gostermez_proje_sayisini_paketten_okur()
     {
         var packages = GetRequiredService<IPackageAppService>();
         var settings = await packages.GetSubscriptionSettingsAsync();
         settings.StandardPlanPrice = 24000m;
-        settings.CorporatePlanPrice = 48000.50m;
-        settings.JointPlanPrice = 0m;
+        settings.CorporatePlanPrice = 48000m;
         await packages.UpdateSubscriptionSettingsAsync(settings);
+
+        await packages.GetListAsync(); // varsayılan paketleri tohumlar
+        await packages.UpdateFeaturesAsync(new UpdatePackageFeaturesDto
+        {
+            Code = PackageCode.Standard,
+            Features = new Dictionary<string, string> { [PlatformFeatures.MaxProjects] = "1" }
+        });
+        await packages.UpdateFeaturesAsync(new UpdatePackageFeaturesDto
+        {
+            Code = PackageCode.Premium,
+            Features = new Dictionary<string, string> { [PlatformFeatures.MaxProjects] = "3" }
+        });
 
         var html = WebUtility.HtmlDecode(await GetResponseAsStringAsync("/Account/RegistrationRequest"));
 
-        // Kuruşsuz tutarda ondalık basılmaz; kuruşlu tutar tr-TR virgülüyle.
-        html.ShouldContain("24.000 TL + KDV / yıl", Case.Sensitive);
-        html.ShouldContain("48.000,50 TL + KDV / yıl", Case.Sensitive);
-        html.ShouldContain("Bedel görüşmede paylaşılır", Case.Sensitive);
-
-        // Bedeller artık kartta; "onay aşamasında paylaşılır" demek yalan olurdu.
-        html.ShouldNotContain("onay aşamasında paylaşılır");
+        html.ShouldContain("1 kurum · 2 kullanıcı · 1 proje", Case.Sensitive);
+        html.ShouldContain("1 kurum · 10 kullanıcı · 3 proje", Case.Sensitive);
+        html.ShouldNotContain("24.000");
+        html.ShouldNotContain("48.000");
+        html.ShouldNotContain("TL + KDV");
     }
 
     [Fact]

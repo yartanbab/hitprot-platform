@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+
 namespace Apya.Platform.Tenants;
 
 /// <summary>
@@ -10,6 +12,13 @@ namespace Apya.Platform.Tenants;
 /// </summary>
 public static class SalesPlanCatalog
 {
+    /// <summary>
+    /// Bugün SATIŞTA olan paketler: kayıt sihirbazı ve host'un "onaylanan paket" seçimi
+    /// yalnız bunları listeler. <see cref="SalesPlan.Joint"/> satıştan kalktı (2026-12-16);
+    /// enum değeri, o paketle gelmiş eski talep ve sözleşmeler okunabilsin diye duruyor.
+    /// </summary>
+    public static readonly IReadOnlyList<SalesPlan> Offered = [SalesPlan.Standard, SalesPlan.Corporate];
+
     public static string DisplayName(SalesPlan plan) => plan switch
     {
         SalesPlan.Standard => "Standart Paket",

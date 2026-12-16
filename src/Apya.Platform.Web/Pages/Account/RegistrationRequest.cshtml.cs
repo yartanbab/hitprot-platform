@@ -1,6 +1,5 @@
 using System;
 using System.Collections.Generic;
-using System.Globalization;
 using System.Threading.Tasks;
 using Apya.Platform.Consents;
 using Apya.Platform.Consents.Dtos;
@@ -61,7 +60,7 @@ public class RegistrationRequestModel : PlatformPageModel
 
     public async Task OnGetAsync()
     {
-        await LoadPlanPricesAsync();
+        await LoadPlanProjectLimitsAsync();
     }
 
     public async Task<IActionResult> OnPostAsync()
@@ -142,35 +141,25 @@ public class RegistrationRequestModel : PlatformPageModel
     }
 
     /// <summary>
-    /// Doğrulama hatasıyla form yeniden basılırken bedeller de yeniden yüklenir; aksi
-    /// halde kartlar tanımlı bedeli "görüşmede paylaşılır" diye gösterirdi.
+    /// Doğrulama hatasıyla form yeniden basılırken proje sayıları da yeniden yüklenir;
+    /// aksi halde kartlar sayısız basılırdı.
     /// </summary>
     private async Task<IActionResult> RedisplayAsync()
     {
-        await LoadPlanPricesAsync();
+        await LoadPlanProjectLimitsAsync();
         return Page();
     }
 
-    private async Task LoadPlanPricesAsync()
+    private async Task LoadPlanProjectLimitsAsync()
     {
-        PlanPrices = await _registrationRequestAppService.GetPlanPricesAsync();
+        PlanProjectLimits = await _registrationRequestAppService.GetPlanProjectLimitsAsync();
     }
 
-    /// <summary>Sihirbazın 1. adımındaki paket kartları.</summary>
-    public IEnumerable<SalesPlan> Plans => Enum.GetValues<SalesPlan>();
+    /// <summary>Sihirbazın 1. adımındaki paket kartları — yalnız satıştakiler.</summary>
+    public IEnumerable<SalesPlan> Plans => SalesPlanCatalog.Offered;
 
-    /// <summary>Tanımlı yıllık bedeller (<c>/PackageManagement</c>); bedeli girilmemiş paket burada yok.</summary>
-    public Dictionary<SalesPlan, decimal> PlanPrices { get; private set; } = new();
-
-    /// <summary>
-    /// "48.000" / "48.000,50" — kuruşsuz tutarda ondalık basılmaz. Kültür SABİT tr-TR:
-    /// tutar TL'dir ve protokoldeki biçimle aynı görünmeli; arayüz dili değişince
-    /// "48,000 TL" gibi karma bir yazım çıkmamalı.
-    /// </summary>
-    public string FormatPrice(decimal price)
-        => price.ToString(price == decimal.Truncate(price) ? "N0" : "N2", TrCulture);
-
-    private static readonly CultureInfo TrCulture = CultureInfo.GetCultureInfo("tr-TR");
+    /// <summary>Kartlardaki proje sayısı: paketin <c>/PackageManagement</c>'taki üst sınırı.</summary>
+    public Dictionary<SalesPlan, int> PlanProjectLimits { get; private set; } = new();
 
     public IEnumerable<CompanyType> CompanyTypes => Enum.GetValues<CompanyType>();
 

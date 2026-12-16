@@ -192,7 +192,7 @@ public class TenantPackageManager : ITransientDependency
     }
 
     /// <summary>Paketin feature setini DB'den okur; DB'de tanım yoksa kod registry'sine düşer.</summary>
-    private async Task<IReadOnlyDictionary<string, string>> GetFeatureValuesAsync(PackageCode code)
+    public async Task<IReadOnlyDictionary<string, string>> GetFeatureValuesAsync(PackageCode code)
     {
         var queryable = await _packageRepository.WithDetailsAsync(p => p.Features);
         var pkg = await _asyncExecuter.FirstOrDefaultAsync(queryable.Where(p => p.Code == code));

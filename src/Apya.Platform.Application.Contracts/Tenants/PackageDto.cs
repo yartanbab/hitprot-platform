@@ -114,7 +114,8 @@ public class SubscriptionSettingsDto
 
     public decimal CorporatePlanPrice { get; set; }
 
-    public decimal JointPlanPrice { get; set; }
+    // Ortak Paket satıştan kalktı: bedeli burada düzenlenmez. Kayıtlı ayar silinmez,
+    // eski Ortak talepler onaylanırken yine okunur (SalesPlanPricing).
 }
 
 public class UpdatePackagePermissionsDto
