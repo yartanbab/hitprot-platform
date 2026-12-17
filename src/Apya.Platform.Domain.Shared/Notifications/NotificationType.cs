@@ -128,5 +128,6 @@ public enum NotificationType
 
     // Kurum kararını artık firma da giriyor; danışman ancak dosyayı açarsa görürdü.
     GrantDecisionRecorded       = 68, // Firma kurum kararını kaydetti, onayınız bekleniyor (danışmana)
-    GrantProjectPlanApproved    = 69  // Firma sözleşme planını onayladı, proje kuruldu (danışmana)
+    GrantProjectPlanApproved    = 69, // Firma sözleşme planını onayladı, proje kuruldu (danışmana)
+    GrantInterestMessageReceived = 70 // Süreç açılmadan hibe dosyasına mesaj yazıldı (karşı tarafa)
 }

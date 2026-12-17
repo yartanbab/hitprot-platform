@@ -28,7 +28,11 @@ $(function () {
         var body = ($('#GfMessageBody').val() || '').trim();
         if (!body) { return; }
         var $btn = $('#GfMessageSend').prop('disabled', true);
-        wizard.sendMessage({ applicationId: $(this).data('application-id'), body: body })
+        var applicationId = $(this).data('application-id');
+        // Süreç açılmadan önce mesaj ilgi kaydına yazılır; açılınca başvurunun yazışmasına katılır.
+        (applicationId
+            ? wizard.sendMessage({ applicationId: applicationId, body: body })
+            : apya.platform.grants.grantFile.sendInterestMessage({ interestId: $(this).data('interest-id'), body: body }))
             .then(function () { location.reload(); }, function () { $btn.prop('disabled', false); });
     });
 

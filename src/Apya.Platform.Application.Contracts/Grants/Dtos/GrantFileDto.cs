@@ -130,8 +130,19 @@ public class GrantFileSummaryDto
     public List<GrantFileDateDto> Dates { get; set; } = new();
     public List<GrantDetailActivityDto> Activities { get; set; } = new();
 
-    /// <summary>Yazışma başvuru kaydına bağlıdır; süreç açılmadan mesaj yazılamaz.</summary>
+    /// <summary>Yazma izni var ve dosya açık: karara bağlanmış ilgide yazışma yalnız okunur.</summary>
     public bool CanSendMessage { get; set; }
+}
+
+/// <summary>Süreç açılmadan hibe dosyasına yazılan mesaj.</summary>
+public class SendGrantInterestMessageInput
+{
+    [Required(ErrorMessage = "İlgi kaydı zorunludur.")]
+    public Guid InterestId { get; set; }
+
+    [Required(ErrorMessage = "Mesaj boş olamaz.")]
+    [StringLength(1000, ErrorMessage = "Mesaj en fazla 1000 karakter olabilir.")]
+    public string Body { get; set; } = null!;
 }
 
 public enum GrantFileDateKind

@@ -137,5 +137,11 @@ public enum GrantNotificationTrigger
     DecisionRecorded = 25,
 
     /// <summary>Firma sözleşmeden hazırlanan planı onayladı ve proje kuruldu. Atanan danışmana (yoksa host ekibine) gider.</summary>
-    ProjectPlanApproved = 26
+    ProjectPlanApproved = 26,
+
+    /// <summary>
+    /// Süreç açılmadan hibe dosyasına mesaj yazıldı. Alıcı kuralı <see cref="MessageReceived"/> ile aynıdır;
+    /// ayrı tetikleyicidir çünkü ortada başvuru yoktur: bağlantı da metin de ilgi kaydına aittir.
+    /// </summary>
+    InterestMessageReceived = 27
 }

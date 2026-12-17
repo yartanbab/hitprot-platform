@@ -32,6 +32,9 @@
     }
     if (summary.ApprovedAmount.HasValue) { rows.Add(("ApprovedAmount", Money(summary.ApprovedAmount.Value, GrantCurrencies.Try))); }
 
+    // Süreç açılmadan önce tek hareket yazışmadır; kutu da öyle adlandırılır.
+    var feedTitle = Model.Header.ApplicationId.HasValue ? "Grants:File:Summary:Feed" : "Grants:File:Summary:Messages";
+
     string ActivityText(GrantDetailActivityDto a) => a.Channel switch
     {
         GrantDetailActivityChannel.Message => a.Text ?? string.Empty,
@@ -53,40 +56,38 @@
         {
             <partial name="_GrantFileMeeting" model="Model" />
         }
-        else
-        {
-            <section class="card mb-0">
-                <div class="card-body d-flex flex-column gap-3">
-                    <h2 class="apya-overline mb-0">@L["Grants:File:Summary:Feed"]</h2>
-                    <div class="apya-gf-feed">
-                        @if (summary.Activities.Count == 0)
-                        {
-                            <p class="apya-gf-hint mb-0">@L["Grants:File:Summary:Feed:Empty"]</p>
-                        }
-                        @foreach (var activity in summary.Activities)
-                        {
-                            <div class="apya-gf-activity">
-                                <div class="apya-gf-activity-head">
-                                    <span class="fw-semibold">@activity.ActorName</span>
-                                    <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + activity.ActorRole]</span>
-                                    <span class="apya-gf-hint apya-numeric">@activity.At.ToString("dd.MM.yyyy HH:mm")</span>
-                                </div>
-                                <div class="apya-gf-activity-text">@ActivityText(activity)</div>
-                            </div>
-                        }
-                    </div>
-                    @if (summary.CanSendMessage)
+
+        <section class="card mb-0">
+            <div class="card-body d-flex flex-column gap-3">
+                <h2 class="apya-overline mb-0">@L[feedTitle]</h2>
+                <div class="apya-gf-feed">
+                    @if (summary.Activities.Count == 0)
                     {
-                        var placeholder = S[Model.Header.IsConsultant ? "Grants:DetailHost:MessagePlaceholder" : "Grants:File:Summary:MessagePlaceholder"].Value;
-                        <form class="d-flex gap-2" id="GfMessageForm" data-application-id="@Model.Header.ApplicationId">
-                            <input type="text" class="form-control" id="GfMessageBody" maxlength="1000" required
-                                   placeholder="@placeholder" aria-label="@placeholder" />
-                            <button type="submit" class="btn btn-outline-primary text-nowrap" id="GfMessageSend">@L["Grants:DetailHost:Send"]</button>
-                        </form>
+                        <p class="apya-gf-hint mb-0">@L[feedTitle + ":Empty"]</p>
+                    }
+                    @foreach (var activity in summary.Activities)
+                    {
+                        <div class="apya-gf-activity">
+                            <div class="apya-gf-activity-head">
+                                <span class="fw-semibold">@activity.ActorName</span>
+                                <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + activity.ActorRole]</span>
+                                <span class="apya-gf-hint apya-numeric">@activity.At.ToString("dd.MM.yyyy HH:mm")</span>
+                            </div>
+                            <div class="apya-gf-activity-text">@ActivityText(activity)</div>
+                        </div>
                     }
                 </div>
-            </section>
-        }
+                @if (summary.CanSendMessage)
+                {
+                    var placeholder = S[Model.Header.IsConsultant ? "Grants:DetailHost:MessagePlaceholder" : "Grants:File:Summary:MessagePlaceholder"].Value;
+                    <form class="d-flex gap-2" id="GfMessageForm" data-application-id="@Model.Header.ApplicationId" data-interest-id="@Model.Header.InterestId">
+                        <input type="text" class="form-control" id="GfMessageBody" maxlength="1000" required
+                               placeholder="@placeholder" aria-label="@placeholder" />
+                        <button type="submit" class="btn btn-outline-primary text-nowrap" id="GfMessageSend">@L["Grants:DetailHost:Send"]</button>
+                    </form>
+                }
+            </div>
+        </section>
     </div>
 
     <div class="apya-gf-column">
