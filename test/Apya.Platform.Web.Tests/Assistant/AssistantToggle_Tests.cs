@@ -10,13 +10,13 @@ using Xunit;
 
 namespace Apya.Platform.Assistant;
 
-/// <summary>Asistan düğmesi yalnız kurum kullanıcısının üst çubuğuna basılır; panel betiği ona bağlıdır.</summary>
+/// <summary>Asistan düğmesi kurum kullanıcısının da danışmanın (host) da üst çubuğuna basılır; panel betiği ona bağlıdır.</summary>
 public class AssistantToggle_Tests : PlatformWebTestBase
 {
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
-    public async Task Dugme_yalniz_kurum_kullanicisina_gorunur(bool isTenantUser)
+    public async Task Dugme_kurum_kullanicisina_ve_danismana_gorunur(bool isTenantUser)
     {
         var claims = new List<Claim>
         {
@@ -31,7 +31,7 @@ public class AssistantToggle_Tests : PlatformWebTestBase
             using var client = CreateClient();
             var html = await client.GetStringAsync("/Calendars");
 
-            html.Contains("id=\"ApyaAssistantTrigger\"").ShouldBe(isTenantUser);
+            html.Contains("id=\"ApyaAssistantTrigger\"").ShouldBeTrue();
         }
     }
 
