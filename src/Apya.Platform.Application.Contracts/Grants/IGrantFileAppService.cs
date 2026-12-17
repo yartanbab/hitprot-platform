@@ -26,4 +26,10 @@ public interface IGrantFileAppService : IApplicationService
     Task<GrantFileRecordDto> GetRecordAsync(GrantFileKeyInput input);
 
     Task<List<GrantFileRequirementDto>> GetRequirementsAsync(GrantFileKeyInput input);
+
+    /// <summary>
+    /// Süreç açılmadan karşı tarafa yazar. Mesaj süreç açılınca başvurunun yazışmasında kalır; süreç bu arada
+    /// açıldıysa doğrudan oraya düşer.
+    /// </summary>
+    Task SendInterestMessageAsync(SendGrantInterestMessageInput input);
 }

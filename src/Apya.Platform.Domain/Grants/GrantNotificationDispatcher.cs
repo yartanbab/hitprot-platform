@@ -241,33 +241,53 @@ public class GrantNotificationDispatcher : DomainService
     /// danışman → atanan danışman, atanmamışsa host ekibi. Sihirbaz (mesaj, sıra devri) ve evrak konsolu
     /// (yükleme) aynı kuralı kullanır.
     /// </summary>
-    public async Task DispatchToPartyAsync(
+    public Task DispatchToPartyAsync(
         GrantApplication application,
         GrantPartyRole side,
         GrantNotificationTrigger trigger,
         IReadOnlyDictionary<string, string?> values)
+        => DispatchToPartyAsync(application.TenantId, application.AssignedUserId, side, trigger, values,
+            nameof(GrantApplication), application.Id);
+
+    /// <summary>Süreci açılmamış talebin bir tarafına duyuru; alıcı kuralı başvuruyla aynıdır.</summary>
+    public Task DispatchToPartyAsync(
+        GrantInterest interest,
+        GrantPartyRole side,
+        GrantNotificationTrigger trigger,
+        IReadOnlyDictionary<string, string?> values)
+        => DispatchToPartyAsync(interest.TenantId, interest.AssignedUserId, side, trigger, values,
+            nameof(GrantInterest), interest.Id);
+
+    private async Task DispatchToPartyAsync(
+        Guid? tenantId,
+        Guid? assignedUserId,
+        GrantPartyRole side,
+        GrantNotificationTrigger trigger,
+        IReadOnlyDictionary<string, string?> values,
+        string entityType,
+        Guid entityId)
     {
-        if (!application.TenantId.HasValue)
+        if (!tenantId.HasValue)
         {
             return;
         }
 
         if (side == GrantPartyRole.Firma)
         {
-            await DispatchToTenantAsync(trigger, application.TenantId, values, nameof(GrantApplication), application.Id);
+            await DispatchToTenantAsync(trigger, tenantId, values, entityType, entityId);
             return;
         }
 
-        if (application.AssignedUserId is { } consultantId)
+        if (assignedUserId is { } consultantId)
         {
             using (CurrentTenant.Change(null))
             {
-                await DispatchAsync(trigger, new[] { consultantId }, values, nameof(GrantApplication), application.Id);
+                await DispatchAsync(trigger, new[] { consultantId }, values, entityType, entityId);
             }
             return;
         }
 
-        await DispatchToTenantAsync(trigger, null, values, nameof(GrantApplication), application.Id);
+        await DispatchToTenantAsync(trigger, null, values, entityType, entityId);
     }
 
     /// <summary>

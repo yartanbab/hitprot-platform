@@ -88,6 +88,7 @@ public class GrantNotificationTemplateDataSeedContributor : IDataSeedContributor
                                 or GrantNotificationTrigger.DocumentDeadlineNear
                                 or GrantNotificationTrigger.ReportDeadlineNear
                                 or GrantNotificationTrigger.MessageReceived
+                                or GrantNotificationTrigger.InterestMessageReceived
                                 or GrantNotificationTrigger.HandedOver
                                 or GrantNotificationTrigger.ManagerDigest);
 

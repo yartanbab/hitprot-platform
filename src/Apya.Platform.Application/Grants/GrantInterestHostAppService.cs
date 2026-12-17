@@ -215,6 +215,12 @@ public class GrantInterestHostAppService : PlatformAppService, IGrantInterestHos
 
             interest.MarkApplicationStarted(application.Id, CurrentUser.Id, Clock.Now);
             await _interestRepo.UpdateAsync(interest, autoSave: true);
+
+            // K16b · İlgi aşamasındaki yazışma dosyada kalır: başvurunun mesajlarına katılır.
+            var messageRepo = LazyServiceProvider.LazyGetRequiredService<IRepository<GrantApplicationMessage, Guid>>();
+            var messages = await messageRepo.GetListAsync(m => m.GrantInterestId == interestId);
+            messages.ForEach(m => m.AttachToApplication(application.Id));
+            await messageRepo.UpdateManyAsync(messages, autoSave: true);
         }
 
         await NotifyAnsweredAsync(

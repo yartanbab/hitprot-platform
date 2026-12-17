@@ -7,8 +7,10 @@ using System.Text.Json;
 using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
+using Apya.Platform.Notifications;
 using Shouldly;
 using Volo.Abp;
+using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
@@ -309,18 +311,103 @@ public class GrantFile_Tests : PlatformWebTestBase
     }
 
     [Fact]
-    public async Task Ozet_Sayfasi_Surec_Acilmadan_Gorusmeyi_Acilinca_Mesaji_Gosterir()
+    public async Task Ozet_Sayfasi_Surec_Acilmadan_Gorusmeyi_Ve_Mesaji_Gosterir()
     {
         var (_, interestId, _) = await SetupAsync(withApplication: false);
         var html = await GetResponseAsStringAsync($"/Grants/File?interestId={interestId}&section=Ozet");
         html.ShouldContain("GfTasks");
         html.ShouldContain("/Grants/InterestReview?id=" + interestId);
-        html.ShouldNotContain("GfMessageForm");
+        html.ShouldContain($"data-interest-id=\"{interestId}\"");
 
         var (_, _, id) = await SetupAsync();
         // Düzenleme izni olan danışman kendi Özet'ine yönlenir; firma sayfası kiracı başlığıyla açılır.
         (await GetResponseAsync($"/Grants/File?id={id}&section=Ozet", HttpStatusCode.Redirect))
             .Headers.Location!.ToString().ShouldContain("/Grants/DetailHost");
+    }
+
+    // ── İlgi aşamasında mesaj (K16b) ─────────────────────────────────────────
+
+    private Task SendAsync(Guid interestId, string body)
+        => _files.SendInterestMessageAsync(new SendGrantInterestMessageInput { InterestId = interestId, Body = body });
+
+    private async Task<List<Notification>> MessageNotificationsAsync(Guid interestId)
+    {
+        using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+        using (GetRequiredService<IDataFilter>().Disable<IMultiTenant>())
+        {
+            return await GetRequiredService<IRepository<Notification, Guid>>()
+                .GetListAsync(n => n.EntityId == interestId && n.Type == NotificationType.GrantInterestMessageReceived);
+        }
+    }
+
+    [Fact]
+    public async Task Ilgi_Asamasinda_Iki_Taraf_Yazisir_Surec_Acilinca_Dosyada_Kalir()
+    {
+        var (tenantId, interestId, _) = await SetupAsync(withApplication: false);
+        using (_currentTenant.Change(tenantId)) { await SendAsync(interestId, "  Bütçe üst sınırı nedir?  "); }
+        await SendAsync(interestId, "En fazla 3 milyon.");
+
+        using (_currentTenant.Change(tenantId))
+        {
+            var summary = await _files.GetSummaryAsync(Interest(interestId));
+            summary.CanSendMessage.ShouldBeTrue();
+            summary.Activities.Select(a => (a.ActorRole, a.Text)).ShouldBe([
+                (GrantPartyRole.Danisman, "En fazla 3 milyon."), (GrantPartyRole.Firma, "Bütçe üst sınırı nedir?")]);
+        }
+
+        await GetRequiredService<IGrantInterestHostAppService>().StartApplicationAsync(interestId);
+
+        // Bildirim bağlantısı ilgi kimliğini taşır; aynı mesajlar artık başvurunun dosyasındadır.
+        var header = await _files.GetHeaderAsync(Interest(interestId));
+        header.ApplicationId.ShouldNotBeNull();
+        using (_currentTenant.Change(tenantId))
+        {
+            (await _files.GetSummaryAsync(App(header.ApplicationId))).Activities
+                .Count(a => a.Channel == GrantDetailActivityChannel.Message).ShouldBe(2);
+
+            // Sayfası açık kalan firma yazarsa mesaj kaybolmaz.
+            await SendAsync(interestId, "Teşekkürler.");
+            (await _wizard.GetAsync(header.ApplicationId!.Value)).Messages.Select(m => m.Body)
+                .ShouldBe(["Bütçe üst sınırı nedir?", "En fazla 3 milyon.", "Teşekkürler."], ignoreOrder: true);
+        }
+    }
+
+    [Fact]
+    public async Task Ilgi_Asamasindaki_Mesaj_Karsi_Tarafa_Bildirilir()
+    {
+        var (tenantId, interestId, _) = await SetupAsync(withApplication: false);
+        using (_currentTenant.Change(tenantId)) { await SendAsync(interestId, "Merhaba"); }
+
+        var toConsultant = await MessageNotificationsAsync(interestId);
+        toConsultant.ShouldNotBeEmpty("atama yokken danışman ekibine gider");
+        toConsultant.ShouldAllBe(n => n.TenantId == null && n.Body.Contains("Merhaba"));
+        NotificationTypeRegistry.BuildDeepLink(NotificationType.GrantInterestMessageReceived, interestId)
+            .ShouldBe($"/Grants/File?interestId={interestId}");
+    }
+
+    [Fact]
+    public async Task Baska_Firma_Ve_Kapanan_Ilgi_Mesaj_Alamaz()
+    {
+        var (tenantId, interestId, _) = await SetupAsync(withApplication: false);
+        var (otherTenantId, _, _) = await SetupAsync(withApplication: false);
+
+        using (_currentTenant.Change(otherTenantId))
+        {
+            await Should.ThrowAsync<EntityNotFoundException>(() => SendAsync(interestId, "x"));
+        }
+
+        using (_currentTenant.Change(tenantId)) { await SendAsync(interestId, "Kapanmadan önce"); }
+        await GetRequiredService<IGrantInterestHostAppService>().RejectAsync(
+            new RejectGrantInterestInput { InterestId = interestId, Reason = "Ölçek uygun değil" });
+
+        using (_currentTenant.Change(tenantId))
+        {
+            (await Should.ThrowAsync<BusinessException>(() => SendAsync(interestId, "x")))
+                .Code.ShouldBe(PlatformDomainErrorCodes.GrantInterestAlreadyAnswered);
+            var summary = await _files.GetSummaryAsync(Interest(interestId));
+            summary.CanSendMessage.ShouldBeFalse();
+            summary.Activities.ShouldHaveSingleItem("yazılmış mesaj okunur kalır").Text.ShouldBe("Kapanmadan önce");
+        }
     }
 
     /// <summary>Sayfa firma gözüyle çizilir; değer alan metinlerde "{0}" ham kalmaz.</summary>

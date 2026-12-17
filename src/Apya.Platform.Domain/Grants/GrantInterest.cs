@@ -302,6 +302,9 @@ public class GrantInterest : FullAuditedAggregateRoot<Guid>, IMultiTenant
         StartReview(userId, now);
     }
 
+    /// <summary>K16b · Yazışma yalnız bekleyen talepte sürer; karara bağlanmış talepte okunur, yazılmaz.</summary>
+    public void EnsureOpenForMessages() => EnsurePending();
+
     /// <summary>Başvuru ve görüşme bir çağrı için yürür; havuzdaki fikir önce çağrıyla ilişkilendirilmeli.</summary>
     public void EnsureLinked()
     {

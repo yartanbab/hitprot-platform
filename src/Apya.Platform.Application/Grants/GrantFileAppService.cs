@@ -8,6 +8,7 @@ using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
+using Volo.Abp.Users;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
 using Apya.Platform.Projects;
@@ -232,11 +233,45 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
             ApprovedAmount = application?.ApprovedAmount,
             Dates = await GetDatesAsync(application, interest, facts)
         };
-        if (application == null) { return dto; }
 
-        dto.Activities = await GetActivitiesAsync(application.Id);
-        dto.CanSendMessage = await GrantWritePermission.IsGrantedAsync(AuthorizationService, CurrentTenant);
+        dto.Activities = await GetActivitiesAsync(application?.Id, interest?.Id);
+        dto.CanSendMessage = (application != null || interest!.IsPending)
+                             && await GrantWritePermission.IsGrantedAsync(AuthorizationService, CurrentTenant);
         return dto;
+    }
+
+    public async Task SendInterestMessageAsync(SendGrantInterestMessageInput input)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        var (application, interest) = await GetFileAsync(new GrantFileKeyInput { InterestId = input.InterestId });
+        if (application != null)
+        {
+            // Sayfa açıkken süreç başladı: mesaj kaybolmaz, başvurunun yazışmasına yazılır.
+            await LazyServiceProvider.LazyGetRequiredService<IGrantApplicationWizardAppService>()
+                .SendMessageAsync(new SendWizardMessageInput { ApplicationId = application.Id, Body = input.Body });
+            return;
+        }
+
+        interest!.EnsureOpenForMessages();
+        var (_, grant) = await GetCatalogAsync(null, interest);
+        var senderName = CurrentUser.Name.IsNullOrWhiteSpace()
+            ? (CurrentUser.UserName ?? "?")
+            : $"{CurrentUser.Name} {CurrentUser.SurName}".Trim();
+
+        var message = GrantApplicationMessage.ForInterest(
+            GuidGenerator.Create(), interest.TenantId, interest.Id, CurrentUser.GetId(), senderName,
+            IsConsultant ? GrantPartyRole.Danisman : GrantPartyRole.Firma, input.Body.Trim());
+        await _messageRepo.InsertAsync(message, autoSave: true);
+
+        await LazyServiceProvider.LazyGetRequiredService<GrantNotificationDispatcher>().DispatchToPartyAsync(
+            interest, IsConsultant ? GrantPartyRole.Firma : GrantPartyRole.Danisman,
+            GrantNotificationTrigger.InterestMessageReceived,
+            new Dictionary<string, string?>
+            {
+                ["{gönderen}"] = senderName,
+                ["{çağrı_adı}"] = grant.Name,
+                ["{mesaj}"] = message.Body.Length > 200 ? message.Body[..200] + "…" : message.Body
+            });
     }
 
     public async Task<GrantFileIdeaDto> GetIdeaAsync(GrantFileKeyInput input)
@@ -362,10 +397,17 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
         return dates.OrderBy(d => d.Date).ToList();
     }
 
-    private async Task<List<GrantDetailActivityDto>> GetActivitiesAsync(Guid applicationId)
+    private async Task<List<GrantDetailActivityDto>> GetActivitiesAsync(Guid? applicationId, Guid? interestId)
     {
         using (ConsultantScope())
         {
+            // Süreç açılmadan önce dosyadaki tek hareket yazışmadır.
+            if (applicationId == null)
+            {
+                return GrantActivityFeed.Build([], [], await _messageRepo.GetListAsync(m => m.GrantInterestId == interestId), [])
+                    .Take(MaxActivityCount).ToList();
+            }
+
             var documents = await _docRepo.GetListAsync(d => d.GrantApplicationId == applicationId);
             var documentIds = documents.Select(d => d.Id).ToList();
             var versions = await _versionRepo.GetListAsync(v => documentIds.Contains(v.DocumentId));

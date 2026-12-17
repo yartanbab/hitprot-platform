@@ -41,7 +41,8 @@ public static class GrantNotificationTriggerRegistry
             [GrantNotificationTrigger.DocumentApproved]          = NotificationType.GrantDocumentApproved,
             [GrantNotificationTrigger.ManagerDigest]             = NotificationType.GrantManagerDigest,
             [GrantNotificationTrigger.DecisionRecorded]          = NotificationType.GrantDecisionRecorded,
-            [GrantNotificationTrigger.ProjectPlanApproved]       = NotificationType.GrantProjectPlanApproved
+            [GrantNotificationTrigger.ProjectPlanApproved]       = NotificationType.GrantProjectPlanApproved,
+            [GrantNotificationTrigger.InterestMessageReceived]   = NotificationType.GrantInterestMessageReceived
         };
 
     /// <summary>
@@ -134,6 +135,9 @@ public static class GrantNotificationTriggerRegistry
             [GrantNotificationTrigger.MessageReceived] =
                 ["{gönderen}", "{çağrı_adı}", "{mesaj}"],
 
+            [GrantNotificationTrigger.InterestMessageReceived] =
+                ["{gönderen}", "{çağrı_adı}", "{mesaj}"],
+
             [GrantNotificationTrigger.HandedOver] =
                 ["{devreden}", "{çağrı_adı}"],
 
@@ -173,6 +177,7 @@ public static class GrantNotificationTriggerRegistry
         GrantNotificationTrigger.DecisionIssued,
         GrantNotificationTrigger.SubmissionDeadlineNear,
         GrantNotificationTrigger.MessageReceived,
+        GrantNotificationTrigger.InterestMessageReceived,
         GrantNotificationTrigger.HandedOver,
         GrantNotificationTrigger.DocumentUploaded
     ];

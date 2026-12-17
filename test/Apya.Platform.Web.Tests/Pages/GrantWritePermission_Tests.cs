@@ -61,6 +61,8 @@ public class GrantWritePermission_Tests : PlatformWebTestBase
         await Should.ThrowAsync<AbpAuthorizationException>(() => wizard.DeleteTargetAsync(id, Guid.NewGuid()));
         // Adım başvurunun ortak durumudur: değiştirmek de yazmadır.
         await Should.ThrowAsync<AbpAuthorizationException>(() => wizard.SetStepAsync(id, 2));
+        await Should.ThrowAsync<AbpAuthorizationException>(() => GetRequiredService<IGrantFileAppService>()
+            .SendInterestMessageAsync(new SendGrantInterestMessageInput { InterestId = id, Body = "x" }));
     }
 
     [Fact]

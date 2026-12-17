@@ -291,6 +291,11 @@ public static class NotificationTypeRegistry
                 NotificationCategory.Grants, NotificationSeverity.Normal,
                 "fa fa-comments", "/Grants/Wizard?id={0}", GroupSimilar: true),
 
+            // Süreç açıldıktan sonra da çalışır: ilgi bağlantısı başvurunun dosyasına yönlenir.
+            [NotificationType.GrantInterestMessageReceived] = new(
+                NotificationCategory.Grants, NotificationSeverity.Normal,
+                "fa fa-comments", "/Grants/File?interestId={0}", GroupSimilar: true),
+
             [NotificationType.GrantHandedOver] = new(
                 NotificationCategory.Grants, NotificationSeverity.Normal,
                 "fa fa-right-left", "/Grants/Wizard?id={0}", GroupSimilar: false),

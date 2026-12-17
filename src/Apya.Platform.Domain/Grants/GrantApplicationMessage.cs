@@ -48,4 +48,26 @@ public class GrantApplicationMessage : CreationAuditedAggregateRoot<Guid>, IMult
         SenderRole = senderRole;
         Body = body;
     }
+
+    /// <summary>Süreç açılmadan, ilgi kaydına yazılan mesaj.</summary>
+    public static GrantApplicationMessage ForInterest(
+        Guid id,
+        Guid? tenantId,
+        Guid grantInterestId,
+        Guid senderUserId,
+        string senderName,
+        GrantPartyRole senderRole,
+        string body) => new()
+    {
+        Id = id,
+        TenantId = tenantId,
+        GrantInterestId = grantInterestId,
+        SenderUserId = senderUserId,
+        SenderName = senderName,
+        SenderRole = senderRole,
+        Body = body
+    };
+
+    /// <summary>Süreç açıldı: ilgi aşamasındaki mesaj başvurunun yazışmasına katılır, ilgi bağı durur.</summary>
+    public void AttachToApplication(Guid grantApplicationId) => GrantApplicationId ??= grantApplicationId;
 }
