@@ -1,10 +1,13 @@
 using System;
 using System.Net;
 using System.Threading.Tasks;
+using Apya.Platform.Localization;
 using Apya.Platform.Tenants;
+using Microsoft.Extensions.Localization;
 using Microsoft.Extensions.Logging;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Emailing;
+using Volo.Abp.Localization;
 
 namespace Apya.Platform.RegistrationRequests;
 
@@ -23,13 +26,16 @@ public class RegistrationInviteMailer : ITransientDependency
 {
     private readonly IEmailSender _emailSender;
     private readonly ILogger<RegistrationInviteMailer> _logger;
+    private readonly IStringLocalizer<PlatformResource> _l;
 
     public RegistrationInviteMailer(
         IEmailSender emailSender,
-        ILogger<RegistrationInviteMailer> logger)
+        ILogger<RegistrationInviteMailer> logger,
+        IStringLocalizer<PlatformResource> localizer)
     {
         _emailSender = emailSender;
         _logger = logger;
+        _l = localizer;
     }
 
     /// <summary>
@@ -45,10 +51,15 @@ public class RegistrationInviteMailer : ITransientDependency
         // yakalama devreye girer ve host "siz iletin" uyarısını görür.
         try
         {
-            await _emailSender.SendAsync(
-                request.Email,
-                "APYA Platformu — hizmet protokolü onayınız bekleniyor",
-                BuildBody(request, protocolUrl));
+            string subject, body;
+            // Posta adaya gider: dil, gönderen host'un arayüz dili değil Türkçe.
+            using (CultureHelper.Use("tr"))
+            {
+                subject = _l["RegistrationRequest:InviteMail:Subject"];
+                body = BuildBody(request, protocolUrl);
+            }
+
+            await _emailSender.SendAsync(request.Email, subject, body);
 
             return true;
         }
@@ -64,7 +75,7 @@ public class RegistrationInviteMailer : ITransientDependency
     /// 🔐 Adaydan gelen değerler (unvan, ad) HTML olarak kaçırılır: e-posta gövdesi HTML
     /// gönderiliyor ve bu metinler formdan geliyor.
     /// </summary>
-    private static string BuildBody(RegistrationRequest request, string protocolUrl)
+    private string BuildBody(RegistrationRequest request, string protocolUrl)
     {
         var company = WebUtility.HtmlEncode(request.CompanyName);
         var name = WebUtility.HtmlEncode(request.FullName);
@@ -74,16 +85,19 @@ public class RegistrationInviteMailer : ITransientDependency
         // HtmlEncode ile konuyor (jeton base64url — & veya < içermez, yine de kural aynı).
         var url = WebUtility.HtmlEncode(protocolUrl);
 
+        var expiry = request.InviteExpiresAt.HasValue
+            ? $"<p>{_l["RegistrationRequest:InviteMail:ExpiresAt", $"<strong>{request.InviteExpiresAt.Value:dd.MM.yyyy}</strong>"]}</p>"
+            : string.Empty;
+
         return $"""
-            <p>Sayın {name},</p>
-            <p><strong>{company}</strong> adına gönderdiğiniz kayıt talebi onaylandı.</p>
-            <p>Seçilen paket: <strong>{plan}</strong></p>
-            <p>Hesabınızın açılması için hizmet protokolünü okuyup onaylamanız ve
-            yönetici şifrenizi belirlemeniz gerekiyor:</p>
-            <p><a href="{url}">Protokolü görüntüle ve onayla</a></p>
-            <p>Bağlantı size özeldir ve tek kullanımlıktır. Onayınızın ardından hesabınız
-            hemen açılacaktır.</p>
-            <p>APYA Platformu · Pargetto</p>
+            <p>{_l["RegistrationRequest:InviteMail:Greeting", name]}</p>
+            <p>{_l["RegistrationRequest:InviteMail:Approved", $"<strong>{company}</strong>"]}</p>
+            <p>{_l["RegistrationRequest:InviteMail:Plan", $"<strong>{plan}</strong>"]}</p>
+            <p>{_l["RegistrationRequest:InviteMail:Action"]}</p>
+            <p><a href="{url}">{_l["RegistrationRequest:InviteMail:Link"]}</a></p>
+            {expiry}
+            <p>{_l["RegistrationRequest:InviteMail:SingleUse"]}</p>
+            <p>{_l["RegistrationRequest:InviteMail:Signature"]}</p>
             """;
     }
 }

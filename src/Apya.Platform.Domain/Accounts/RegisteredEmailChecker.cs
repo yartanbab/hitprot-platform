@@ -67,6 +67,45 @@ public class RegisteredEmailChecker : DomainService
     }
 
     /// <summary>
+    /// Verilen adreslerden bir kullanıcıya tanımlı olanlar (verildikleri yazımla). <see cref="IsRegisteredAsync"/>
+    /// ile aynı kural; liste ekranı satır başına sorgu atmasın diye toplu.
+    /// </summary>
+    [UnitOfWork]
+    public virtual async Task<HashSet<string>> FindRegisteredAsync(IEnumerable<string> emails)
+    {
+        var byNormalized = emails
+            .Where(e => !e.IsNullOrWhiteSpace())
+            .ToLookup(e => _lookupNormalizer.NormalizeEmail(e.Trim())!);
+        var candidates = byNormalized.Select(g => g.Key).ToList();
+        if (candidates.Count == 0)
+        {
+            return [];
+        }
+
+        using (_multiTenantFilter.Disable())
+        {
+            var queryable = await _userRepository.GetQueryableAsync();
+            var owners = await AsyncExecuter.ToListAsync(
+                queryable
+                    .Where(u => candidates.Contains(u.NormalizedEmail))
+                    .Select(u => new { u.NormalizedEmail, u.TenantId })
+                    .Distinct());
+
+            var registered = new HashSet<string>();
+            foreach (var tenant in owners.GroupBy(o => o.TenantId))
+            {
+                // Silinmiş kiracının kullanıcısı adresi rezerve etmez (FindOwnerTenantIdsAsync ile aynı).
+                if (tenant.Key == null || await _tenantRepository.FindAsync(tenant.Key.Value, includeDetails: false) != null)
+                {
+                    registered.UnionWith(tenant.SelectMany(o => byNormalized[o.NormalizedEmail]));
+                }
+            }
+
+            return registered;
+        }
+    }
+
+    /// <summary>
     /// Tanımlıysa iş kuralı hatası atar. Çağıranların hepsi aynı kodu üretsin diye burada;
     /// mesaj hem host'a (yeni müşteri / davet) hem adaya (protokol onayı) uyar.
     /// </summary>

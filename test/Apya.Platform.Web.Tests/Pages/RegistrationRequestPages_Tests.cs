@@ -475,7 +475,10 @@ public class RegistrationRequestPages_Tests : PlatformWebTestBase
     }
 
     /// <summary>Oturumsuz sihirbazı tek gönderimde doldurur (JS kapalı yolu).</summary>
-    private async Task<HttpResponseMessage> SubmitRegistrationFormAsync(string email)
+    private async Task<HttpResponseMessage> SubmitRegistrationFormAsync(
+        string email,
+        string companyType = nameof(Tenants.CompanyType.Association),
+        string? taxNumber = null)
     {
         var token = AntiforgeryToken(await GetResponseAsStringAsync("/Account/RegistrationRequest"));
 
@@ -485,8 +488,8 @@ public class RegistrationRequestPages_Tests : PlatformWebTestBase
             {
                 ["Input.RequestedPlan"] = nameof(SalesPlan.Standard),
                 ["Input.CompanyName"] = "Mükerrer Form Derneği",
-                ["Input.CompanyType"] = nameof(Tenants.CompanyType.Association),
-                ["Input.TaxNumber"] = Random.Shared.NextInt64(1_000_000_000L, 9_999_999_999L).ToString(),
+                ["Input.CompanyType"] = companyType,
+                ["Input.TaxNumber"] = taxNumber ?? Random.Shared.NextInt64(1_000_000_000L, 9_999_999_999L).ToString(),
                 ["Input.Address"] = "Merkez Mah. Atatürk Cad. No:1, İstanbul",
                 ["Input.FullName"] = "Ayşe Yılmaz",
                 ["Input.AuthorizedTitle"] = "Yönetim Kurulu Başkanı",
@@ -495,5 +498,108 @@ public class RegistrationRequestPages_Tests : PlatformWebTestBase
                 ["AcceptKvkk"] = "true",
                 ["__RequestVerificationToken"] = token
             }));
+    }
+
+    /// <summary>
+    /// K-03 · Şirketin yanlış yazılmış vergi numarası formda döner; derneğin kütük numarası (biçimi serbest) geçer.
+    /// </summary>
+    [Theory]
+    [InlineData(nameof(CompanyType.Company), "1234567891", false)]
+    [InlineData(nameof(CompanyType.Company), "1234567890", true)]
+    [InlineData(nameof(CompanyType.Association), "34-123-456", true)]
+    public async Task Sirketin_hatali_vergi_numarasi_formda_doner(string companyType, string taxNumber, bool accepted)
+    {
+        var response = await SubmitRegistrationFormAsync(
+            "vergi-" + Guid.NewGuid().ToString("N") + "@ornek.com", companyType, taxNumber);
+
+        response.StatusCode.ShouldBe(accepted ? HttpStatusCode.Redirect : HttpStatusCode.OK);
+        if (!accepted)
+        {
+            WebUtility.HtmlDecode(await response.Content.ReadAsStringAsync())
+                .ShouldContain("Vergi numarası hatalı görünüyor");
+        }
+    }
+
+    /// <summary>K-03 · Süresi dolan ve bitmek üzere olan davet listede görünür; erken davet uyarı vermez.</summary>
+    [Theory]
+    [InlineData(-1, "Davetin süresi doldu")]
+    [InlineData(3, "Davetin bitmesine 3 gün")]
+    [InlineData(20, null)]
+    public async Task Davetin_kalan_suresi_listede_uyarilir(int daysLeft, string? expected)
+    {
+        var company = "Davet Kurumu " + Guid.NewGuid().ToString("N");
+        var id = await CreateRegistrationRequestAsync("Davet Testi", company);
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            var repository = GetRequiredService<IRepository<RegistrationRequest, Guid>>();
+            var request = await repository.GetAsync(id);
+            request.SetStatus(RegistrationRequestStatus.Approved);
+            request.IssueInvite(new string('a', 64), DateTime.Now.AddDays(-10), DateTime.Now.AddDays(daysLeft));
+            await repository.UpdateAsync(request, autoSave: true);
+            await uow.CompleteAsync();
+        }
+
+        var html = WebUtility.HtmlDecode(await GetResponseAsStringAsync(
+            "/Admin/RegistrationRequests?Filter=" + Uri.EscapeDataString(company)));
+
+        html.ShouldContain(company);
+        if (expected != null)
+        {
+            html.ShouldContain(expected);
+        }
+        else
+        {
+            html.ShouldNotContain("Davetin süresi doldu");
+            html.ShouldNotContain("Davetin bitmesine");
+        }
+    }
+
+    /// <summary>
+    /// K-03 · Vergi numarası başka müşterideyse liste uyarır; yine de "Onayla ve davet gönder" denirse hata
+    /// sayfası değil, nedeni yazan uyarı çıkar ve karar kaybolmaz.
+    /// </summary>
+    [Fact]
+    public async Task Cakisan_vergi_numarasi_uyarilir_ve_davet_nedeniyle_durur()
+    {
+        var company = "Cakisan Kurum " + Guid.NewGuid().ToString("N");
+        var id = await CreateRegistrationRequestAsync("Cakisma Testi", company);
+        Guid profileId;
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            var profile = new TenantProfile(Guid.NewGuid(), Guid.NewGuid(), CompanyType.Company, "1234567890", "info@ornek.com");
+            profileId = profile.Id;
+            await GetRequiredService<IRepository<TenantProfile, Guid>>().InsertAsync(profile, autoSave: true);
+            await uow.CompleteAsync();
+        }
+
+        try
+        {
+            var url = "/Admin/RegistrationRequests?Filter=" + Uri.EscapeDataString(company);
+            var listHtml = WebUtility.HtmlDecode(await GetResponseAsStringAsync(url));
+            listHtml.ShouldContain("Vergi no başka müşteride");
+
+            var response = await Client.PostAsync(
+                "/Admin/RegistrationRequests?handler=ApproveAndInvite",
+                new FormUrlEncodedContent(new Dictionary<string, string>
+                {
+                    ["id"] = id.ToString(),
+                    ["adminNote"] = "Çakışma denemesi.",
+                    ["__RequestVerificationToken"] = AntiforgeryToken(listHtml)
+                }));
+
+            response.StatusCode.ShouldBe(HttpStatusCode.Redirect);
+            using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+            var saved = await GetRequiredService<IRepository<RegistrationRequest, Guid>>().GetAsync(id);
+            saved.Status.ShouldBe(RegistrationRequestStatus.Approved);
+            saved.AdminNote.ShouldBe("Çakışma denemesi.");
+            saved.InviteIssuedAt.ShouldBeNull();
+        }
+        finally
+        {
+            // Aynı numarayı kullanan diğer testlerin davetini engellemesin.
+            using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
+            await GetRequiredService<IRepository<TenantProfile, Guid>>().DeleteAsync(profileId, autoSave: true);
+            await uow.CompleteAsync();
+        }
     }
 }

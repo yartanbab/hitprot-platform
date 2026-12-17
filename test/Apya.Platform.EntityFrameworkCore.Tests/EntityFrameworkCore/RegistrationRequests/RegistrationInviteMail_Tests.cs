@@ -7,6 +7,11 @@ using Apya.Platform.Tenants;
 using Shouldly;
 using Volo.Abp.Domain.Repositories;
 using Xunit;
+using Apya.Platform.Localization;
+using Microsoft.Extensions.Localization;
+using Microsoft.Extensions.Logging.Abstractions;
+using NSubstitute;
+using Volo.Abp.Emailing;
 
 namespace Apya.Platform.EntityFrameworkCore.RegistrationRequests;
 
@@ -87,5 +92,33 @@ public class RegistrationInviteMail_Tests : PlatformEntityFrameworkCoreTestBase
         stored.Status.ShouldBe(RegistrationRequestStatus.AwaitingProtocol);
         stored.InviteTokenHash.ShouldBe(InviteToken.Hash(invite.Token));
         stored.InviteUsedAt.ShouldBeNull();
+    }
+
+    /// <summary>K-03 · Aday bağlantının ne zaman biteceğini postadan öğrenir; formdan gelen unvan HTML olarak kaçırılır.</summary>
+    [Fact]
+    public async Task Posta_son_gecerlilik_tarihini_yazar()
+    {
+        var id = await CreateApprovedRequestAsync();
+        await _requests.IssueInviteAsync(id);
+        var request = await _repository.GetAsync(id);
+        var sender = Substitute.For<IEmailSender>();
+        var mailer = new RegistrationInviteMailer(
+            sender,
+            NullLogger<RegistrationInviteMailer>.Instance,
+            GetRequiredService<IStringLocalizer<PlatformResource>>());
+
+        string subject = "", body = "";
+        await sender.SendAsync(
+            Arg.Any<string>(), Arg.Do<string>(s => subject = s), Arg.Do<string>(b => body = b),
+            Arg.Any<bool>(), Arg.Any<AdditionalEmailSendingArgs>());
+
+        (await mailer.TrySendAsync(request, "https://localhost/Account/Protokol?token=abc")).ShouldBeTrue();
+
+        subject.ShouldBe("APYA Platformu — hizmet protokolü onayınız bekleniyor");
+        body.ShouldContain(request.InviteExpiresAt!.Value.ToString("dd.MM.yyyy"));
+        body.ShouldContain("Sayın Ay");
+        body.ShouldContain("href=\"https://localhost/Account/Protokol?token=abc\"");
+        // Çevrilmemiş anahtar sızarsa aday "RegistrationRequest:InviteMail:…" okur.
+        body.ShouldNotContain("InviteMail:");
     }
 }

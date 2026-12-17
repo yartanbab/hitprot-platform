@@ -179,9 +179,36 @@ public class RegistrationRequestAppService : PlatformAppService, IRegistrationRe
                  .Skip(input.SkipCount)
                  .Take(input.MaxResultCount));
 
-        return new PagedResultDto<RegistrationRequestDto>(
-            totalCount,
-            ObjectMapper.Map<List<RegistrationRequest>, List<RegistrationRequestDto>>(items));
+        var dtos = ObjectMapper.Map<List<RegistrationRequest>, List<RegistrationRequestDto>>(items);
+        await MarkConflictsAsync(dtos);
+
+        return new PagedResultDto<RegistrationRequestDto>(totalCount, dtos);
+    }
+
+    /// <summary>
+    /// K-03 · Vergi no / e-posta çakışması eskiden ancak davet üretilirken ortaya çıkıyordu; host karar
+    /// verirken görsün. Hesabı açılmış talep kendi kaydıyla çakışır, kapanmış talepte uyarının işi yok.
+    /// </summary>
+    private async Task MarkConflictsAsync(List<RegistrationRequestDto> requests)
+    {
+        var open = requests
+            .Where(r => !r.InviteUsedAt.HasValue
+                        && r.Status is not (RegistrationRequestStatus.AccountCreated
+                            or RegistrationRequestStatus.Rejected or RegistrationRequestStatus.Closed))
+            .ToList();
+        if (open.Count == 0)
+        {
+            return;
+        }
+
+        var usedTaxNumbers = await _tenantProfileManager.FindUsedTaxNumbersAsync(open.Select(r => r.TaxNumber));
+        var usedEmails = await _registeredEmailChecker.FindRegisteredAsync(open.Select(r => r.Email));
+
+        foreach (var request in open)
+        {
+            request.TaxNumberInUse = usedTaxNumbers.Contains(request.TaxNumber);
+            request.EmailInUse = usedEmails.Contains(request.Email);
+        }
     }
 
     public async Task<RegistrationRequestDto> GetAsync(Guid id)
