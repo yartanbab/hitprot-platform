@@ -5716,7 +5716,7 @@
     "Macros:Admin:InvalidRoles": "Up to {0} roles; role names cannot contain commas.",
     "Macros:Admin:HostOnly": "This operation is only available in the host context.",
     "Macros:Admin:Back": "Back to list",
-    "Assistant:Name": "Apya Assistant",
+    "Assistant:Name": "APYA Assistant",
     "Assistant:Open": "Ask the assistant",
     "Assistant:Close": "Close",
     "Assistant:Clear": "Clear conversation",

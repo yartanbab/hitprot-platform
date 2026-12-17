@@ -9326,20 +9326,58 @@ tr.apya-budget-parent > td { background-color: var(--bs-tertiary-bg); }
 
 /* ── Apya Asistan paneli (apya-assistant.js) ─────────────────────────────
    Kipsiz: arka plan örtülmez, Bootstrap pencerelerinin altında kalır. */
-.lpx-topbar-content > .apya-asst-trigger { order: 93; }
-.apya-asst-trigger {
-    display: inline-flex;
+/* Düğme sağ altta yüzer. Sayfa açılınca işaret döner, ad yuvarlaktan sağa doğru açılıp toplanır;
+   üzerine gelince ad yeniden açılır. Belgeler penceresinin karartmasının (.apya-doc-overlay, 90) altında kalır. */
+.apya-asst-fab {
+    position: fixed;
+    right: 20px;
+    bottom: 20px;
+    z-index: 89;
+    display: none;
     align-items: center;
-    justify-content: center;
-    width: 34px;
-    height: 34px;
+    height: 52px;
+    padding: 0 12px;
     border: 0;
-    border-radius: var(--apya-radius-lg);
-    background: transparent;
+    border-radius: var(--apya-radius-full);
+    background: var(--apya-brand-mark);
+    color: var(--apya-surface-base);
+    box-shadow: var(--apya-shadow-lg);
+    font-weight: var(--apya-weight-semibold);
 }
-.apya-asst-trigger:hover,
-.apya-asst-trigger[aria-expanded="true"] { background: var(--apya-surface-hover); }
-.apya-asst-trigger:focus-visible { outline: none; box-shadow: var(--apya-shadow-focus); }
+body > .apya-asst-fab { display: inline-flex; }
+/* Sayfa sonundaki sağ düğmeler yüzen düğmenin altında kalmasın. Konsollar ekran boyunda kilitli, onlara eklenmez. */
+body:has(> .apya-asst-fab) .lpx-content:not(:has(> .apya-project-console, > .apya-task-console))::after {
+    content: "";
+    display: block;
+    flex: none;
+    height: 56px;
+}
+.apya-asst-fab:focus-visible { outline: 2px solid var(--apya-accent-500); outline-offset: 3px; }
+.apya-asst-fab .apya-mark { animation: apya-asst-spin 1.6s var(--apya-easing-standard) both; }
+.apya-asst-fab-label {
+    max-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    opacity: 0;
+    transition: max-width .35s ease, opacity .25s ease, margin .35s ease;
+    animation: apya-asst-label 5s ease .5s;
+}
+.apya-asst-fab:hover .apya-asst-fab-label,
+.apya-asst-fab:focus-visible .apya-asst-fab-label { max-width: 8em; margin: 0 6px 0 10px; opacity: 1; }
+@keyframes apya-asst-spin { from { transform: rotate(-720deg); } to { transform: none; } }
+@keyframes apya-asst-label {
+    0%, 100% { max-width: 0; margin: 0; opacity: 0; }
+    22%, 88% { max-width: 8em; margin: 0 6px 0 10px; opacity: 1; }
+}
+@media (max-width: 767.98px) {
+    .apya-asst-fab { --asst-tabs: 0px; --asst-page: 0px; right: 16px; bottom: calc(16px + var(--asst-tabs) + var(--asst-page) + env(safe-area-inset-bottom, 0px)); }
+    html[data-mobile-shell="tabs"] .apya-asst-fab { --asst-tabs: var(--apya-mobile-tabs-h, 65px); }
+    /* Sayfanın kendi sağ alt düğmesi varsa (Görevler "+", Belgeler "Belge yakala") onun üstünde durur. */
+    body:has(.apya-console-fab) .apya-asst-fab { --asst-page: calc(58px + 56px + 12px); }
+    body:has(.apya-doc-capture-btn) .apya-asst-fab { --asst-page: 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .apya-asst-fab .apya-mark, .apya-asst-fab-label { animation: none; } }
+@media print { body > .apya-asst-fab { display: none; } }
 
 .apya-asst {
     position: fixed;

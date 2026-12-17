@@ -1,13 +1,14 @@
 @*
-    Header Apya Asistan düğmesi. Paneli apya-assistant.js açar; bu düğme yoksa betik hiçbir şey yapmaz.
-    Mobil bar bu düğmeyi göstermez; betik oraya kendi düğmesini koyar ve buna tıklar.
+    Sağ altta yüzen Apya Asistan düğmesi. Toolbar'dan basılır (izin orada), apya-assistant.js sayfanın
+    sağ altına taşır ve paneli açar; bu düğme yoksa betik hiçbir şey yapmaz.
 *@
 @using Microsoft.AspNetCore.Mvc.Localization
 @using Apya.Platform.Localization
 @inject IHtmlLocalizer<PlatformResource> L
 
-<button type="button" id="ApyaAssistantTrigger" class="apya-asst-trigger"
+<button type="button" id="ApyaAssistantTrigger" class="apya-asst-fab"
         title="@L["Assistant:Open"]" aria-label="@L["Assistant:Open"]"
         aria-haspopup="dialog" aria-expanded="false">
-    <apya-mark size="20" />
+    <apya-mark size="28" />
+    <span class="apya-asst-fab-label">@L["Assistant:Name"]</span>
 </button>
