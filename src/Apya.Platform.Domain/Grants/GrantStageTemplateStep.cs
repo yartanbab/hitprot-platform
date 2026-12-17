@@ -44,6 +44,18 @@ public class GrantStageTemplateStep : FullAuditedAggregateRoot<Guid>, IMultiTena
     /// </summary>
     public GrantApplicationStage? Stage { get; set; }
 
+    /// <summary>
+    /// Hibe dosyasının altı aşamasından hangisinin işi. <c>null</c> = henüz seçilmedi; o zaman
+    /// <see cref="Stage"/>'in karşılığı geçerlidir (bkz. <see cref="FilePhase"/>).
+    /// </summary>
+    public GrantFilePhase? Phase { get; private set; }
+
+    /// <summary>İşin geçerli aşaması; hiçbir eşlemesi yoksa null.</summary>
+    public GrantFilePhase? FilePhase => Phase ?? GrantStageMapping.PhaseOf(Stage);
+
+    /// <summary>İşin yapıldığı kurum sistemi; adresi programdan ya da kurumdan okunur. null = kurum sistemi gerekmiyor.</summary>
+    public GrantSystemPurpose? SystemPurpose { get; set; }
+
     public string? RequiredDocumentsNote { get; set; }
 
     public string? CompletionCondition { get; set; }
@@ -58,6 +70,13 @@ public class GrantStageTemplateStep : FullAuditedAggregateRoot<Guid>, IMultiTena
         StageTemplateId = stageTemplateId;
         Order = order;
         SetName(name);
+    }
+
+    /// <summary>Aşama seçilince dört değerli <see cref="Stage"/> de onu izler; null yalnız seçimi kaldırır.</summary>
+    public void SetPhase(GrantFilePhase? phase)
+    {
+        Phase = phase;
+        if (phase.HasValue) { Stage = GrantStageMapping.StageOf(phase.Value); }
     }
 
     public void SetName(string name)

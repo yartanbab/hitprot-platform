@@ -59,6 +59,12 @@ public class GrantStageTemplateStepDto
     /// taşıma bu eşlemeden türetip yazar. null = eşlenmedi, taşıma aşamaya dokunmaz.
     /// </summary>
     public GrantApplicationStage? Stage { get; set; }
+
+    /// <summary>Hibe dosyasının altı aşamasından hangisi. Doluysa <see cref="Stage"/> ondan türetilir.</summary>
+    public GrantFilePhase? Phase { get; set; }
+
+    /// <summary>İşin yapıldığı kurum sistemi; null = gerekmiyor.</summary>
+    public GrantSystemPurpose? SystemPurpose { get; set; }
 }
 
 public class GrantStageTemplateCallDto

@@ -42,6 +42,10 @@ public class StageTemplatesModel : PlatformPageModel
         public string? CompletionCondition { get; set; }
         public int? ReminderDays { get; set; }
         public GrantApplicationStage? Stage { get; set; }
+
+        /// <summary>Eski dosyada yoktur; o zaman aşama <see cref="Stage"/>'den okunur.</summary>
+        public GrantFilePhase? Phase { get; set; }
+        public GrantSystemPurpose? SystemPurpose { get; set; }
     }
 
     public void OnGet()
@@ -58,7 +62,8 @@ public class StageTemplatesModel : PlatformPageModel
             Steps = t.Steps.OrderBy(s => s.Order).Select(s => new StageTemplateTransferStep
             {
                 Order = s.Order, Name = s.Name, Note = s.Note, Owner = s.Owner, RequiredDocumentsNote = s.RequiredDocumentsNote,
-                CompletionCondition = s.CompletionCondition, ReminderDays = s.ReminderDays, Stage = s.Stage
+                CompletionCondition = s.CompletionCondition, ReminderDays = s.ReminderDays, Stage = s.Stage,
+                Phase = s.Phase, SystemPurpose = s.SystemPurpose
             }).ToList()
         };
         return File(ConfigTransfer.Write(TransferFormat, data, Clock.Now), ConfigTransfer.ContentType,
@@ -73,7 +78,9 @@ public class StageTemplatesModel : PlatformPageModel
     {
         var (data, error) = await ConfigTransfer.ReadAsync<StageTemplateTransfer>(file, TransferFormat);
         error ??= data!.Name.Trim().Length == 0
-                  || data.Steps.Any(s => !Enum.IsDefined(s.Owner) || (s.Stage.HasValue && !Enum.IsDefined(s.Stage.Value)))
+                  || data.Steps.Any(s => !Enum.IsDefined(s.Owner) || (s.Stage.HasValue && !Enum.IsDefined(s.Stage.Value))
+                                          || (s.Phase.HasValue && !Enum.IsDefined(s.Phase.Value))
+                                          || (s.SystemPurpose.HasValue && !Enum.IsDefined(s.SystemPurpose.Value)))
             ? "Transfer:Error:NotJson"
             : null;
         if (error != null)
@@ -92,7 +99,8 @@ public class StageTemplatesModel : PlatformPageModel
                 Steps = data.Steps.OrderBy(s => s.Order).Select(s => new GrantStageTemplateStepDto
                 {
                     Order = s.Order, Name = s.Name, Note = s.Note, Owner = s.Owner, RequiredDocumentsNote = s.RequiredDocumentsNote,
-                    CompletionCondition = s.CompletionCondition, ReminderDays = s.ReminderDays, Stage = s.Stage
+                    CompletionCondition = s.CompletionCondition, ReminderDays = s.ReminderDays, Stage = s.Stage,
+                    Phase = s.Phase, SystemPurpose = s.SystemPurpose
                 }).ToList()
             });
             return new JsonResult(new { ok = true, id = created.Id, message = L["Transfer:Done", created.Name].Value });

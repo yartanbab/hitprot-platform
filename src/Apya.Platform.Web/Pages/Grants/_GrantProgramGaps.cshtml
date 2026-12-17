@@ -40,7 +40,7 @@
                     <a class="btn btn-sm btn-outline-secondary"
                        href="@(gap.Kind switch
                        {
-                           GrantProgramGapKind.NoTasksInPhase => "/Grants/StageTemplates",
+                           GrantProgramGapKind.NoTasksInPhase or GrantProgramGapKind.NoStageTemplate => $"/Grants/Program?id={Model.GrantId}&tab=tasks",
                            GrantProgramGapKind.NoSystem => $"/Grants/Program?id={Model.GrantId}&tab=systems",
                            _ => "/Grants/Parameters?id=" + Model.GrantId
                        })">@L["Grants:Program:Gap:Fix"]</a>

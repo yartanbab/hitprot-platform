@@ -54,8 +54,8 @@ public class GrantStageTemplateJsonTransfer_Tests : PlatformWebTestBase
             StepsCarryIds = true,
             Steps =
             [
-                new GrantStageTemplateStepDto { Order = 1, Name = "Ön inceleme", Owner = GrantPartyRole.Danisman, ReminderDays = 3 },
-                new GrantStageTemplateStepDto { Order = 2, Name = "Evrak toplama", Owner = GrantPartyRole.Firma, RequiredDocumentsNote = "Faaliyet belgesi" }
+                new GrantStageTemplateStepDto { Order = 1, Name = "Ön inceleme", Owner = GrantPartyRole.Danisman, ReminderDays = 3, Stage = GrantApplicationStage.Onay },
+                new GrantStageTemplateStepDto { Order = 2, Name = "Evrak toplama", Owner = GrantPartyRole.Firma, RequiredDocumentsNote = "Faaliyet belgesi", Phase = GrantFilePhase.Kapanis, SystemPurpose = GrantSystemPurpose.Raporlama }
             ]
         });
 
@@ -75,7 +75,12 @@ public class GrantStageTemplateJsonTransfer_Tests : PlatformWebTestBase
         steps.Select(s => s.Name).ShouldBe(new[] { "Ön inceleme", "Evrak toplama" });
         steps[0].Owner.ShouldBe(GrantPartyRole.Danisman);
         steps[0].ReminderDays.ShouldBe(3);
+        steps[0].Phase.ShouldBe(GrantFilePhase.Sozlesme, "aşaması seçilmemiş eski adım dört değerli aşamadan okunur");
+        steps[0].SystemPurpose.ShouldBeNull();
         steps[1].RequiredDocumentsNote.ShouldBe("Faaliyet belgesi");
+        steps[1].Phase.ShouldBe(GrantFilePhase.Kapanis);
+        steps[1].Stage.ShouldBe(GrantApplicationStage.Odeme);
+        steps[1].SystemPurpose.ShouldBe(GrantSystemPurpose.Raporlama);
         steps.Select(s => s.Id).ShouldNotContain(source.Steps[0].Id);
         (await service.GetAsync(source.Id)).IsDefault.ShouldBeTrue("kaynak varsayılan kalmalı");
     }

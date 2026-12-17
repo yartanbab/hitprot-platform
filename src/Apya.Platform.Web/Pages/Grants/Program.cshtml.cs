@@ -32,17 +32,20 @@ public class ProgramModel : PlatformPageModel
 
     private readonly IGrantProgramProfileAppService _programs;
     private readonly IGrantProgramFileAppService _files;
+    private readonly IGrantStageTemplateAppService _templates;
     private readonly IUploadedFileStorage _fileStorage;
     private readonly IUploadedFileRootFolderProvider _rootFolderProvider;
 
     public ProgramModel(
         IGrantProgramProfileAppService programs,
         IGrantProgramFileAppService files,
+        IGrantStageTemplateAppService templates,
         IUploadedFileStorage fileStorage,
         IUploadedFileRootFolderProvider rootFolderProvider)
     {
         _programs = programs;
         _files = files;
+        _templates = templates;
         _fileStorage = fileStorage;
         _rootFolderProvider = rootFolderProvider;
     }
@@ -55,6 +58,9 @@ public class ProgramModel : PlatformPageModel
 
     public GrantProgramProfileDto Program { get; private set; } = null!;
 
+    /// <summary>Seçilebilecek hazır şablonlar; yalnız düzenleyen ve programı şablonsuz olan kullanıcıda dolu.</summary>
+    public List<GrantStageTemplateDto> Templates { get; private set; } = new();
+
     public bool IsHost => CurrentTenant.Id == null;
 
     public async Task<IActionResult> OnGetAsync()
@@ -63,12 +69,13 @@ public class ProgramModel : PlatformPageModel
         try
         {
             Program = await _programs.GetAsync(Id);
-            return Page();
         }
         catch (EntityNotFoundException)
         {
             return NotFound();
         }
+        if (Program is { CanEdit: true, StageTemplateName: null }) { Templates = await _templates.GetListAsync(); }
+        return Page();
     }
 
     /// <summary>Program dosyası ya da var olanın yeni sürümü. Baytlar burada işlenir, servis yalnız saklanan adı tutar.</summary>

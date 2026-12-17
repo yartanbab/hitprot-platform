@@ -55,6 +55,7 @@ public class GrantIssuerAppService : PlatformAppService, IGrantIssuerAppService
         dto.Systems = ObjectMapper.Map<List<GrantIssuerSystem>, List<GrantSystemDto>>(
             (await _issuerSystemRepo.GetListAsync(s => s.IssuerId == id)).OrderBy(s => s.Purpose).ThenBy(s => s.Name).ToList());
         dto.Programs = (await _programs.GetListAsync()).Where(p => p.IssuerId == id).ToList();
+        dto.ProgramsWithoutTemplate = await _grantRepo.CountAsync(g => g.IssuerId == id && g.StageTemplateId == null);
         return dto;
     }
 

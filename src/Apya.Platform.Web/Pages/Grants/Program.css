@@ -111,3 +111,7 @@
 #ProgramSearch {
     width: 240px;
 }
+
+/* --- Yapılacaklar --- */
+.apya-gp-task-side { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: var(--apya-space-1) var(--apya-space-2); }
+.apya-gp-task-actions { white-space: nowrap; }

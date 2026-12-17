@@ -23,6 +23,9 @@ public class GrantIssuerDetailDto : GrantIssuerDto
     public bool CanEdit { get; set; }
     public List<GrantSystemDto> Systems { get; set; } = new();
     public List<GrantProgramListItemDto> Programs { get; set; } = new();
+
+    /// <summary>Aşama şablonu seçilmemiş program sayısı.</summary>
+    public int ProgramsWithoutTemplate { get; set; }
 }
 
 public class GrantSystemDto

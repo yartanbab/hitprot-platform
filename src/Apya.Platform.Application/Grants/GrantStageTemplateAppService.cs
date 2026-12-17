@@ -241,20 +241,24 @@ public class GrantStageTemplateAppService : ApplicationService, IGrantStageTempl
                 // 🔴 DOM-01: Eşleme boş geldiyse uydurma — ada/konuma göre varsayılan ver.
                 // Boş bırakılsaydı o adıma taşımak sabit aşamayı yazmaz ve eksen yine kayardı.
                 current.Stage = step.Stage ?? GrantStageMapping.Suggest(step.Name, order, incoming.Count);
+                current.SetPhase(step.Phase);
+                current.SystemPurpose = step.SystemPurpose;
                 await _stepRepo.UpdateAsync(current, autoSave: true);
                 continue;
             }
 
-            await _stepRepo.InsertAsync(new GrantStageTemplateStep(
-                GuidGenerator.Create(), templateId, order, step.Name)
+            var added = new GrantStageTemplateStep(GuidGenerator.Create(), templateId, order, step.Name)
             {
                 Note = step.Note,
                 Owner = step.Owner,
                 RequiredDocumentsNote = step.RequiredDocumentsNote,
                 CompletionCondition = step.CompletionCondition,
                 ReminderDays = step.ReminderDays,
+                SystemPurpose = step.SystemPurpose,
                 Stage = step.Stage ?? GrantStageMapping.Suggest(step.Name, order, incoming.Count)
-            }, autoSave: true);
+            };
+            added.SetPhase(step.Phase);
+            await _stepRepo.InsertAsync(added, autoSave: true);
         }
     }
 
@@ -342,7 +346,9 @@ public class GrantStageTemplateAppService : ApplicationService, IGrantStageTempl
                     RequiredDocumentsNote = s.RequiredDocumentsNote,
                     CompletionCondition = s.CompletionCondition,
                     ReminderDays = s.ReminderDays,
-                    Stage = s.Stage
+                    Stage = s.Stage,
+                    Phase = s.FilePhase,
+                    SystemPurpose = s.SystemPurpose
                 })
                 .ToList(),
             GrantCount = grants.Count,

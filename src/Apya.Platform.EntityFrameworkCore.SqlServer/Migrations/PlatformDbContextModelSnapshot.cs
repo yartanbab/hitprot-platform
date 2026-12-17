@@ -10277,6 +10277,9 @@ namespace Apya.Platform.Migrations
                     b.Property<int>("Owner")
                         .HasColumnType("int");
 
+                    b.Property<int?>("Phase")
+                        .HasColumnType("int");
+
                     b.Property<int?>("ReminderDays")
                         .HasColumnType("int");
 
@@ -10289,6 +10292,9 @@ namespace Apya.Platform.Migrations
 
                     b.Property<Guid>("StageTemplateId")
                         .HasColumnType("uniqueidentifier");
+
+                    b.Property<int?>("SystemPurpose")
+                        .HasColumnType("int");
 
                     b.Property<Guid?>("TenantId")
                         .HasColumnType("uniqueidentifier")

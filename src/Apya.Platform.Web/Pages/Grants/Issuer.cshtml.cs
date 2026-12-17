@@ -17,10 +17,12 @@ namespace Apya.Platform.Web.Pages.Grants;
 public class IssuerModel : PlatformPageModel
 {
     private readonly IGrantIssuerAppService _issuers;
+    private readonly IGrantStageTemplateAppService _templates;
 
-    public IssuerModel(IGrantIssuerAppService issuers)
+    public IssuerModel(IGrantIssuerAppService issuers, IGrantStageTemplateAppService templates)
     {
         _issuers = issuers;
+        _templates = templates;
     }
 
     [BindProperty(SupportsGet = true)]
@@ -30,6 +32,9 @@ public class IssuerModel : PlatformPageModel
 
     /// <summary>Birleştirilebilecek diğer kurumlar; düzenleme izni yoksa boş.</summary>
     public List<GrantIssuerDto> Others { get; private set; } = new();
+
+    /// <summary>Şablonsuz programlara bağlanabilecek şablonlar; düzenleme izni ya da şablonsuz program yoksa boş.</summary>
+    public List<GrantStageTemplateDto> Templates { get; private set; } = new();
 
     public async Task<IActionResult> OnGetAsync()
     {
@@ -42,6 +47,7 @@ public class IssuerModel : PlatformPageModel
             return NotFound();
         }
         if (Issuer.CanEdit) { Others = (await _issuers.GetListAsync()).Where(i => i.Id != Id).ToList(); }
+        if (Issuer is { CanEdit: true, ProgramsWithoutTemplate: > 0 }) { Templates = await _templates.GetListAsync(); }
         return Page();
     }
 }
