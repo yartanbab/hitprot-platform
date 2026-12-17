@@ -32,6 +32,7 @@
         var owner = [user.tenantId, user.id].join('/');
         var turns = load();
         var busy = false;
+        var starting = false; // hazır sorular yolda
         var panel, log, form, input;
 
         function esc(value) { return $('<i>').text(value == null ? '' : value).html().replace(/"/g, '&quot;'); }
@@ -208,9 +209,15 @@
                 '<div class="apya-asst-a">' + body + '</div></div>';
         }
 
+        /// Uygulama yeni açıldığında hazır sorular saniyelerce sürebilir; panel bu sırada boş görünmesin.
+        function startingHtml() {
+            return '<div class="apya-asst-a" role="status">' + apya.mark({ size: 24, state: 'thinking' }) +
+                '<p class="apya-asst-note">' + esc(l('Shell:Loading')) + '</p></div>';
+        }
+
         /// Yeni soru en alta; cevap gelince o turun BAŞI görünür kalır (uzun cevap sondan okunmasın).
         function render() {
-            log.innerHTML = turns.map(turnHtml).join('');
+            log.innerHTML = turns.map(turnHtml).join('') || (starting ? startingHtml() : '');
             var last = log.lastElementChild;
             if (last) { log.scrollTop = last.offsetTop - log.offsetTop; }
             form.querySelector('button').disabled = busy;
@@ -273,9 +280,12 @@
         }
 
         function start() {
+            if (turns.length || starting) { render(); return; }
+            starting = true;
             render();
-            if (turns.length) { return; }
-            service.getStart(location.pathname, { abpHandleError: false }).done(function (reply) {
+            service.getStart(location.pathname, { abpHandleError: false }).always(function () {
+                starting = false;
+            }).done(function (reply) {
                 if (!turns.length) { turns.push({ reply: reply }); render(); }
             }).fail(function () {
                 turns = [{ failed: true }];
@@ -296,25 +306,13 @@
         function close() {
             panel.hidden = true;
             trigger.setAttribute('aria-expanded', 'false');
-            (trigger.offsetParent ? trigger : mobileButton || trigger).focus();
+            trigger.focus();
         }
 
         function toggle() { if (panel && !panel.hidden) { close(); } else { open(); } }
 
+        // Toolbar mobilde gizli: düğme gövdeye taşınır, açılış hareketi de burada başlar (apya-shell.css).
+        document.body.appendChild(trigger);
         trigger.addEventListener('click', toggle);
-
-        // Mobil bar toolbar'ı göstermez; aramayla aynı desende kendi düğmesi (sidebar-toggle.js).
-        var mobileButton = null;
-        var mobileSearch = document.querySelector('.lpx-mobile-navbar .apya-mshell-search');
-        if (mobileSearch) {
-            mobileButton = document.createElement('button');
-            mobileButton.type = 'button';
-            mobileButton.className = 'apya-mshell-btn apya-mshell-asst';
-            mobileButton.title = trigger.title;
-            mobileButton.setAttribute('aria-label', trigger.title);
-            mobileButton.innerHTML = apya.mark({ size: 20 });
-            mobileButton.addEventListener('click', toggle);
-            mobileSearch.before(mobileButton);
-        }
     });
 })();

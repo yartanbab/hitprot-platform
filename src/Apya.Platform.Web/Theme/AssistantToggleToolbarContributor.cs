@@ -6,7 +6,7 @@ using Volo.Abp.Users;
 namespace Apya.Platform.Web.Theme;
 
 /// <summary>
-/// Apya Asistan düğmesini header toolbar'ına ekler (APL-1223). Yalnız kurum kullanıcısına: hazır cevaplar
+/// Apya Asistan düğmesini sayfaya ekler (APL-1223); betik sağ alta taşır. Yalnız kurum kullanıcısına: hazır cevaplar
 /// kurum ekranlarını anlatır, danışmanın (host) menüsü farklıdır.
 /// </summary>
 public class AssistantToggleToolbarContributor : IToolbarContributor

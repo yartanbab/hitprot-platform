@@ -6193,7 +6193,7 @@
         "Macros:Admin:InvalidRoles": "En fazla {0} rol yazılabilir; rol adında virgül olamaz.",
         "Macros:Admin:HostOnly": "Bu işlem yalnızca platform yönetim hesabında yapılabilir.",
         "Macros:Admin:Back": "Listeye dön",
-        "Assistant:Name": "Apya Asistan",
+        "Assistant:Name": "APYA Asistan",
         "Assistant:Open": "Asistana sor",
         "Assistant:Close": "Kapat",
         "Assistant:Clear": "Konuşmayı temizle",
