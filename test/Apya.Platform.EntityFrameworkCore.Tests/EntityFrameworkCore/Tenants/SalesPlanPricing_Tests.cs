@@ -27,13 +27,12 @@ public class SalesPlanPricing_Tests : PlatformEntityFrameworkCoreTestBase
         _requestRepository = GetRequiredService<IRepository<RegistrationRequest, Guid>>();
     }
 
-    private async Task SetPricesAsync(decimal standard, decimal corporate, decimal joint)
+    private async Task SetPricesAsync(decimal standard, decimal corporate)
     {
         var settings = await _packages.GetSubscriptionSettingsAsync();
 
         settings.StandardPlanPrice = standard;
         settings.CorporatePlanPrice = corporate;
-        settings.JointPlanPrice = joint;
 
         await _packages.UpdateSubscriptionSettingsAsync(settings);
     }
@@ -59,20 +58,19 @@ public class SalesPlanPricing_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Bedel_kesirli_haliyle_geri_okunur()
     {
-        await SetPricesAsync(12_000.50m, 24_000m, 36_000m);
+        await SetPricesAsync(12_000.50m, 24_000m);
 
         var settings = await _packages.GetSubscriptionSettingsAsync();
 
         settings.StandardPlanPrice.ShouldBe(12_000.50m);
         settings.CorporatePlanPrice.ShouldBe(24_000m);
-        settings.JointPlanPrice.ShouldBe(36_000m);
     }
 
     /// <summary>Onayda bedel boş bırakılırsa paketin liste bedeli yazılır.</summary>
     [Fact]
     public async Task Onayda_bos_birakilan_bedel_liste_bedelinden_gelir()
     {
-        await SetPricesAsync(12_000m, 24_000m, 36_000m);
+        await SetPricesAsync(12_000m, 24_000m);
 
         var id = await CreateRequestAsync(SalesPlan.Corporate);
 
@@ -89,25 +87,25 @@ public class SalesPlanPricing_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Paket_degistiyse_yeni_paketin_bedeli_gelir()
     {
-        await SetPricesAsync(12_000m, 24_000m, 36_000m);
+        await SetPricesAsync(12_000m, 24_000m);
 
         var id = await CreateRequestAsync(SalesPlan.Standard);
 
         var updated = await _requests.UpdateAsync(id, new UpdateRegistrationRequestDto
         {
             Status = RegistrationRequestStatus.Approved,
-            ApprovedPlan = SalesPlan.Joint,
+            ApprovedPlan = SalesPlan.Corporate,
             OfferedAmount = null
         });
 
-        updated.OfferedAmount.ShouldBe(36_000m);
+        updated.OfferedAmount.ShouldBe(24_000m);
     }
 
     /// <summary>Host bir bedel yazdıysa liste bedeli onu EZMEZ — pazarlık kaybolmamalı.</summary>
     [Fact]
     public async Task Elle_girilen_bedel_liste_bedelini_ezer()
     {
-        await SetPricesAsync(12_000m, 24_000m, 36_000m);
+        await SetPricesAsync(12_000m, 24_000m);
 
         var id = await CreateRequestAsync(SalesPlan.Corporate);
 
@@ -127,7 +125,7 @@ public class SalesPlanPricing_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Bedel_tanimli_degilse_alan_bos_kalir()
     {
-        await SetPricesAsync(0m, 0m, 0m);
+        await SetPricesAsync(0m, 0m);
 
         var id = await CreateRequestAsync(SalesPlan.Standard);
 
@@ -147,7 +145,7 @@ public class SalesPlanPricing_Tests : PlatformEntityFrameworkCoreTestBase
     [Fact]
     public async Task Negatif_bedel_tanimsiza_dusurulur()
     {
-        await SetPricesAsync(-100m, 0m, 0m);
+        await SetPricesAsync(-100m, 0m);
 
         var settings = await _packages.GetSubscriptionSettingsAsync();
 

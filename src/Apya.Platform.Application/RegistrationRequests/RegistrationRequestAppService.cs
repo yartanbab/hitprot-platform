@@ -4,6 +4,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Accounts;
 using Apya.Platform.Agreements;
+using Apya.Platform.Features;
 using Apya.Platform.Notifications;
 using Apya.Platform.Permissions;
 using Apya.Platform.RegistrationRequests.Dtos;
@@ -37,6 +38,7 @@ public class RegistrationRequestAppService : PlatformAppService, IRegistrationRe
     private readonly PermittedUserFinder _permittedUsers;
     private readonly NotificationManager _notificationManager;
     private readonly IClock _clock;
+    private readonly TenantPackageManager _packageManager;
 
     public RegistrationRequestAppService(
         IRepository<RegistrationRequest, Guid> repository,
@@ -48,8 +50,10 @@ public class RegistrationRequestAppService : PlatformAppService, IRegistrationRe
         IClock clock,
         RegistrationRequestMailer requestMailer,
         PermittedUserFinder permittedUsers,
-        NotificationManager notificationManager)
+        NotificationManager notificationManager,
+        TenantPackageManager packageManager)
     {
+        _packageManager = packageManager;
         _permittedUsers = permittedUsers;
         _notificationManager = notificationManager;
         _repository = repository;
@@ -129,20 +133,20 @@ public class RegistrationRequestAppService : PlatformAppService, IRegistrationRe
     /// yetkilendirmeyi her zaman geçirdiği için bunu YAKALAMAZ.
     /// </summary>
     [AllowAnonymous]
-    public async Task<Dictionary<SalesPlan, decimal>> GetPlanPricesAsync()
+    public async Task<Dictionary<SalesPlan, int>> GetPlanProjectLimitsAsync()
     {
-        var prices = new Dictionary<SalesPlan, decimal>();
+        var limits = new Dictionary<SalesPlan, int>();
 
-        foreach (var plan in Enum.GetValues<SalesPlan>())
+        foreach (var plan in SalesPlanCatalog.Offered)
         {
-            var price = await _pricing.GetPriceOrNullAsync(plan);
-            if (price.HasValue)
+            var values = await _packageManager.GetFeatureValuesAsync(SalesPlanCatalog.ToPackageCode(plan));
+            if (values.TryGetValue(PlatformFeatures.MaxProjects, out var raw) && int.TryParse(raw, out var max))
             {
-                prices[plan] = price.Value;
+                limits[plan] = max;
             }
         }
 
-        return prices;
+        return limits;
     }
 
     public async Task<PagedResultDto<RegistrationRequestDto>> GetListAsync(RegistrationRequestListFilterDto input)

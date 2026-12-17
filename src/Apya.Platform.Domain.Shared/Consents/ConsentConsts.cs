@@ -26,7 +26,7 @@ public static class ConsentConsts
     /// gösterir; sürüm sabit kalırsa eski onaylar yeni metne verilmiş görünür.
     /// Şablonun kendi sürümüyle aynı tutulur: <c>ServiceAgreementConsts.TemplateVersion</c>.
     /// </summary>
-    public const string ServiceAgreementPolicyVersion = "protokol-v1";
+    public const string ServiceAgreementPolicyVersion = "protokol-v2";
 
     /// <summary>
     /// Yapay zekâ geliştirme izni metninin (<see cref="ConsentType.AiTraining"/>) güncel sürümü.

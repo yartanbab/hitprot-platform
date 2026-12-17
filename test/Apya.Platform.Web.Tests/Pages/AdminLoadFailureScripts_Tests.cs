@@ -101,7 +101,7 @@ public class AdminLoadFailureScripts_Tests
             "$('#SubSettingsForm').prop('disabled', true)",
             "nextSub()",
             "getSubscriptionSettings({ abpHandleError: false })",
-            "setPrice('#PriceJoint'",
+            "setPrice('#PriceCorporate'",
             unlock,
             "'js-sub-retry', err)");
         Count(body, "if (!isLatest())").ShouldBe(2, "başarı ve hata dalı ikisi de bayat yanıtı yutmalı");

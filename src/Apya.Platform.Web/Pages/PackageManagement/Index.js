@@ -124,7 +124,11 @@ $(function () {
     });
 
     function askReapply(code) {
-        abp.message.confirm('Bu paketteki mevcut kiracılara şimdi yeniden uygulansın mı?', 'Yeniden uygula', function (ok) {
+        // Kayıt ekranındaki proje sayısı kaydedince hemen değişir; bu soru yalnız MEVCUT kiracıları ilgilendirir.
+        abp.message.confirm(
+            'Yeni sınırlar bundan sonra açılan kiracılara ve kayıt ekranına uygulanır. '
+            + 'Bu paketteki mevcut kiracılara da uygulansın mı? Sınır düşürüldüyse mevcut kiracılar yeni proje/kullanıcı açamayabilir; var olan kayıtları silinmez.',
+            'Mevcut kiracılar', function (ok) {
             if (ok) {
                 svc.reapplyToTenants(code).then(function (n) {
                     abp.notify.info(n + ' kiracı güncellendi.');
@@ -299,7 +303,6 @@ $(function () {
             // olarak tanımlanmış sanır ve sözleşmeye "0,00 TL" geçtiğini düşünürdü.
             setPrice('#PriceStandard', s.standardPlanPrice);
             setPrice('#PriceCorporate', s.corporatePlanPrice);
-            setPrice('#PriceJoint', s.jointPlanPrice);
 
             $('#SubLoadState').empty();
             $('#SubSettingsForm').prop('disabled', false);
@@ -338,8 +341,7 @@ $(function () {
             upgradeContactPhone: $('#SubUpgradePhone').val(),
             upgradeUrl: $('#SubUpgradeUrl').val(),
             standardPlanPrice: readPrice('#PriceStandard'),
-            corporatePlanPrice: readPrice('#PriceCorporate'),
-            jointPlanPrice: readPrice('#PriceJoint')
+            corporatePlanPrice: readPrice('#PriceCorporate')
         }).then(function () {
             abp.notify.success('Ayarlar kaydedildi.');
             // Sunucu değerleri normalize eder ("9, abc, 3" → "9,3"); ekrana kaydedileni bas.

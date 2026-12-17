@@ -72,7 +72,7 @@ public class SubscriptionSettingsPage_Tests : PlatformWebTestBase
                  {
                      "SubSaveBtn", "SubAutoDowngrade", "SubGraceDays", "SubWarningDays",
                      "SubUpgradeEmail", "SubUpgradePhone", "SubUpgradeUrl",
-                     "PriceStandard", "PriceCorporate", "PriceJoint"
+                     "PriceStandard", "PriceCorporate"
                  })
         {
             doc.DocumentNode
