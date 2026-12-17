@@ -273,8 +273,8 @@ public class ProjectBudgetAppService : ApplicationService, IProjectBudgetAppServ
 
     /// <summary>
     /// Portföy: her projenin özeti TEK geçişte. Proje başına GetOverviewAsync
-    /// çağırmak proje sayısı kadar sorgu üretirdi; burada beş liste bir kez okunur
-    /// ve bellekte gruplanır.
+    /// çağırmak proje sayısı kadar sorgu üretirdi; burada her kaynak bir kez, proje
+    /// başına toplanmış olarak okunur.
     ///
     /// PARA BİRİMİ: toplamlar para birimi BAŞINA hesaplanır. Farklı para birimindeki
     /// projeleri toplamak kur olmadan yanlış bir rakam üretirdi; ekran çapraz kur
@@ -287,46 +287,69 @@ public class ProjectBudgetAppService : ApplicationService, IProjectBudgetAppServ
     {
         using var scope = HostScope();
 
-        var projects = await _projectRepository.GetListAsync();
-        var lines = await _lineRepository.GetListAsync();
-        var tranches = await _trancheRepository.GetListAsync();
-        var expenses = await _expenseRepository.GetListAsync();
-        var incomes = await _incomeRepository.GetListAsync();
-        var deductions = await _deductionRepository.GetListAsync();
+        // Kalem, gider ve gelir tutarları VERİTABANINDA toplanır: kayıtların kendisi (açıklama,
+        // not, denetim kolonları) belleğe alınmaz. Dilimde itiraz durumu da gerektiği için satır
+        // başına yalnız okunan alanlar çekilir.
+        var projects = await AsyncExecuter.ToListAsync(
+            (await _projectRepository.GetQueryableAsync())
+                .Select(p => new { p.Id, p.Name, p.Currency, p.CategoryId, p.TotalBudget }));
+
+        var approvedByProject = (await AsyncExecuter.ToListAsync(
+                (await _lineRepository.GetQueryableAsync())
+                    .GroupBy(x => x.ProjectId)
+                    .Select(g => new { ProjectId = g.Key, Total = g.Sum(x => x.ApprovedAmount) })))
+            .ToDictionary(x => x.ProjectId, x => x.Total);
+
+        var tranchesByProject = (await AsyncExecuter.ToListAsync(
+                (await _trancheRepository.GetQueryableAsync())
+                    .Select(x => new { x.Id, x.ProjectId, x.ReceivedAmount, x.Status })))
+            .ToLookup(x => x.ProjectId);
+
+        var spentByProject = (await AsyncExecuter.ToListAsync(
+                (await _expenseRepository.GetQueryableAsync())
+                    .Where(x => x.ProjectId != null)
+                    .GroupBy(x => x.ProjectId!.Value)
+                    .Select(g => new { ProjectId = g.Key, Total = g.Sum(x => x.Amount) })))
+            .ToDictionary(x => x.ProjectId, x => x.Total);
+
+        var incomeByProject = (await AsyncExecuter.ToListAsync(
+                (await _incomeRepository.GetQueryableAsync())
+                    .Where(x => x.ProjectId != null)
+                    .GroupBy(x => x.ProjectId!.Value)
+                    .Select(g => new { ProjectId = g.Key, Total = g.Sum(x => x.Amount) })))
+            .ToDictionary(x => x.ProjectId, x => x.Total);
+
+        var unfundedByTranche = (await AsyncExecuter.ToListAsync(
+                (await _deductionRepository.GetQueryableAsync())
+                    .Where(x => x.Resolution == DeductionResolution.Unfunded)
+                    .GroupBy(x => x.TrancheId)
+                    .Select(g => new { TrancheId = g.Key, Total = g.Sum(x => x.Amount) })))
+            .ToDictionary(x => x.TrancheId, x => x.Total);
 
         // Sablon chip'i kategorinin davranis anahtarindan turer; kiracinin kendi
         // kategorisinde SystemKey null'dir ve chip basilmaz.
-        var categoryKeys = (await _categoryRepository.GetListAsync())
+        var categoryKeys = (await AsyncExecuter.ToListAsync(
+                (await _categoryRepository.GetQueryableAsync())
+                    .Select(c => new { c.Id, c.SystemKey })))
             .ToDictionary(c => c.Id, c => c.SystemKey);
-
-        var linesByProject = lines.GroupBy(x => x.ProjectId).ToDictionary(g => g.Key, g => g.ToList());
-        var tranchesByProject = tranches.GroupBy(x => x.ProjectId).ToDictionary(g => g.Key, g => g.ToList());
-        var expensesByProject = expenses.Where(x => x.ProjectId != null)
-            .GroupBy(x => x.ProjectId!.Value).ToDictionary(g => g.Key, g => g.ToList());
-        var incomesByProject = incomes.Where(x => x.ProjectId != null)
-            .GroupBy(x => x.ProjectId!.Value).ToDictionary(g => g.Key, g => g.ToList());
-        var unfundedByTranche = deductions
-            .Where(x => x.Resolution == DeductionResolution.Unfunded)
-            .GroupBy(x => x.TrancheId).ToDictionary(g => g.Key, g => g.Sum(x => x.Amount));
 
         var dto = new ProjectPortfolioDto();
 
         foreach (var project in projects)
         {
-            var projectLines = linesByProject.GetValueOrDefault(project.Id) ?? new List<ProjectBudgetLine>();
-            var projectTranches = tranchesByProject.GetValueOrDefault(project.Id) ?? new List<FundingTranche>();
-            var projectExpenses = expensesByProject.GetValueOrDefault(project.Id) ?? new List<Expense>();
-            var projectIncomes = incomesByProject.GetValueOrDefault(project.Id) ?? new List<IncomeEntry>();
+            var projectTranches = tranchesByProject[project.Id].ToList();
 
-            var hasLines = projectLines.Count > 0;
-            var approved = hasLines ? projectLines.Sum(x => x.ApprovedAmount) : project.TotalBudget;
-            var spent = projectExpenses.Sum(x => x.Amount);
+            // Kalem varsa onaylanan kalemlerden, yoksa proje alanından gelir.
+            var approved = approvedByProject.TryGetValue(project.Id, out var lineTotal)
+                ? lineTotal
+                : project.TotalBudget;
+            var spent = spentByProject.GetValueOrDefault(project.Id);
 
             // Tek proje özetiyle AYNI kural: dilim varsa gelen para tahsilattır,
             // yoksa gelir kayıtlarıdır. İkisi toplanmaz — aynı para iki kez sayılırdı.
             var moneyIn = projectTranches.Count > 0
                 ? projectTranches.Sum(x => x.ReceivedAmount)
-                : projectIncomes.Sum(x => x.Amount);
+                : incomeByProject.GetValueOrDefault(project.Id);
 
             if (approved <= 0 && spent <= 0 && moneyIn <= 0)
             {

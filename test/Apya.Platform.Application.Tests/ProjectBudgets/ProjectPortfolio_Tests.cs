@@ -16,6 +16,7 @@ using Volo.Abp.Data;
 using Volo.Abp.DependencyInjection;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Guids;
+using Volo.Abp.Linq;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Timing;
 using Xunit;
@@ -63,6 +64,9 @@ public class ProjectPortfolio_Tests
 
         var services = new ServiceCollection();
         services.AddSingleton<IGuidGenerator>(SimpleGuidGenerator.Instance);
+        // Sağlayıcısız yürütücü bellekteki sorguyu doğrudan çalıştırır.
+        services.AddSingleton<IAsyncQueryableExecuter>(
+            new AsyncQueryableExecuter(Array.Empty<IAsyncQueryableProvider>()));
 
         // Kiracı bağlamı: CurrentTenant.Id dolu → HostScope filtreye DOKUNMAZ.
         var tenant = Substitute.For<ICurrentTenant>();
@@ -90,13 +94,13 @@ public class ProjectPortfolio_Tests
         List<IncomeEntry>? incomes = null,
         List<TrancheDeduction>? deductions = null)
     {
-        _projectRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(projects ?? new List<Project>());
-        _lineRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(lines ?? new List<ProjectBudgetLine>());
-        _trancheRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(tranches ?? new List<FundingTranche>());
-        _expenseRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(expenses ?? new List<Expense>());
-        _incomeRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(incomes ?? new List<IncomeEntry>());
-        _deductionRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(deductions ?? new List<TrancheDeduction>());
-        _categoryRepo.GetListAsync(Arg.Any<bool>(), Arg.Any<CancellationToken>()).Returns(new List<ProjectCategoryDefinition>());
+        _projectRepo.GetQueryableAsync().Returns((projects ?? new List<Project>()).AsQueryable());
+        _lineRepo.GetQueryableAsync().Returns((lines ?? new List<ProjectBudgetLine>()).AsQueryable());
+        _trancheRepo.GetQueryableAsync().Returns((tranches ?? new List<FundingTranche>()).AsQueryable());
+        _expenseRepo.GetQueryableAsync().Returns((expenses ?? new List<Expense>()).AsQueryable());
+        _incomeRepo.GetQueryableAsync().Returns((incomes ?? new List<IncomeEntry>()).AsQueryable());
+        _deductionRepo.GetQueryableAsync().Returns((deductions ?? new List<TrancheDeduction>()).AsQueryable());
+        _categoryRepo.GetQueryableAsync().Returns(new List<ProjectCategoryDefinition>().AsQueryable());
     }
 
     private static Project Proje(string name, decimal budget, string currency = "TRY")
