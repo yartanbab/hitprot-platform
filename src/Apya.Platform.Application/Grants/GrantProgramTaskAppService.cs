@@ -22,10 +22,10 @@ public class GrantProgramTaskAppService : PlatformAppService, IGrantProgramTaskA
     }
 
     public async Task AddAsync(Guid grantId, GrantProgramTaskInput input) => await _templates.AddStepAsync(
-        await GetGrantAsync(grantId), input.Name, input.Phase, input.Owner, input.SystemPurpose);
+        await GetGrantAsync(grantId), input.Name, input.Phase, input.Owner, input.SystemPurpose, input.RequiresEvidence);
 
     public async Task UpdateAsync(Guid grantId, Guid stepId, GrantProgramTaskInput input) => await _templates.UpdateStepAsync(
-        await GetGrantAsync(grantId), stepId, input.Name, input.Phase, input.Owner, input.SystemPurpose);
+        await GetGrantAsync(grantId), stepId, input.Name, input.Phase, input.Owner, input.SystemPurpose, input.RequiresEvidence);
 
     public async Task MoveAsync(Guid grantId, Guid stepId, bool up) =>
         await _templates.MoveStepAsync(await GetGrantAsync(grantId), stepId, up);

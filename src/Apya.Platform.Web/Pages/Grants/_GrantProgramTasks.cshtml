@@ -48,10 +48,15 @@
             </span>
             <span class="apya-gp-task-side">
                 <span class="apya-chip apya-chip-neutral">@L["Grants:Party:" + step.Owner]</span>
+                @if (step.RequiresEvidence)
+                {
+                    <span class="apya-chip apya-chip-warning">@L["Grants:Program:Tasks:Approval"]</span>
+                }
                 @if (Model.Program.CanEdit)
                 {
                     <span class="apya-gp-task-actions" data-step="@step.Id" data-name="@step.Name" data-phase="@((int?)step.Phase)"
-                          data-owner="@((int)step.Owner)" data-system="@((int?)step.SystemPurpose)">
+                          data-owner="@((int)step.Owner)" data-system="@((int?)step.SystemPurpose)"
+                          data-evidence="@(step.RequiresEvidence ? 1 : 0)">
                         <button type="button" class="btn btn-sm btn-link" data-move-step="up" disabled="@isFirst"
                                 aria-label="@L["Grants:Program:Tasks:MoveUp", step.Name]"><i class="fa fa-arrow-up" aria-hidden="true"></i></button>
                         <button type="button" class="btn btn-sm btn-link" data-move-step="down" disabled="@isLast"
@@ -173,6 +178,14 @@
                             <option value="@((int)party)">@L["Grants:Party:" + party]</option>
                         }
                     </select>
+                </div>
+                <div>
+                    <label class="form-label" for="TaskClose">@L["Grants:Program:Tasks:Close"]</label>
+                    <select class="form-select form-select-sm" id="TaskClose" aria-describedby="TaskCloseWarning">
+                        <option value="0">@L["Grants:Program:Tasks:Close:Declare"]</option>
+                        <option value="1">@L["Grants:Program:Tasks:Close:Approval"]</option>
+                    </select>
+                    <small class="form-text text-warning" id="TaskCloseWarning" hidden>@L["Grants:Program:Tasks:ApprovalWarning"]</small>
                 </div>
                 <button type="submit" class="btn btn-sm btn-primary" id="TaskSubmit">@L["Grants:Program:Tasks:Add"]</button>
                 <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="TaskCancel">@L["Grants:Program:Fields:Cancel"]</button>

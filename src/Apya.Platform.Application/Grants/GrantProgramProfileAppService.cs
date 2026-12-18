@@ -204,6 +204,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                         SystemPurpose = s.SystemPurpose,
                         SystemName = system?.Name,
                         SystemUrl = system?.Url,
+                        RequiresEvidence = s.RequiresEvidence,
                         RequiredDocumentsNote = s.RequiredDocumentsNote,
                         CompletionCondition = s.CompletionCondition
                     };

@@ -45,7 +45,8 @@ public class GrantStageTemplateManager : DomainService
 
     /// <summary>Yeni iş aşamasının sonuna eklenir.</summary>
     public async Task AddStepAsync(
-        Grant grant, string name, GrantFilePhase phase, GrantPartyRole owner, GrantSystemPurpose? systemPurpose)
+        Grant grant, string name, GrantFilePhase phase, GrantPartyRole owner, GrantSystemPurpose? systemPurpose,
+        bool requiresEvidence)
     {
         if (grant.StageTemplateId == null) { await OpenTemplateAsync(grant, description: null); }
 
@@ -53,7 +54,8 @@ public class GrantStageTemplateManager : DomainService
         var step = new GrantStageTemplateStep(GuidGenerator.Create(), grant.StageTemplateId.Value, steps.Count, name)
         {
             Owner = owner,
-            SystemPurpose = systemPurpose
+            SystemPurpose = systemPurpose,
+            RequiresEvidence = requiresEvidence
         };
         step.SetPhase(phase);
         await _stepRepo.InsertAsync(step, autoSave: true);
@@ -65,13 +67,15 @@ public class GrantStageTemplateManager : DomainService
 
     /// <summary>Aşaması değişen iş, yeni aşamasının sonuna geçer.</summary>
     public async Task UpdateStepAsync(
-        Grant grant, Guid stepId, string name, GrantFilePhase phase, GrantPartyRole owner, GrantSystemPurpose? systemPurpose)
+        Grant grant, Guid stepId, string name, GrantFilePhase phase, GrantPartyRole owner, GrantSystemPurpose? systemPurpose,
+        bool requiresEvidence)
     {
         var (steps, step) = await GetStepAsync(grant, stepId);
         var moved = step.FilePhase != phase;
         step.SetName(name);
         step.Owner = owner;
         step.SystemPurpose = systemPurpose;
+        step.RequiresEvidence = requiresEvidence;
         step.SetPhase(phase);
         await _stepRepo.UpdateAsync(step, autoSave: true);
         if (!moved) { return; }
@@ -133,6 +137,7 @@ public class GrantStageTemplateManager : DomainService
                 Owner = s.Owner,
                 Stage = s.Stage,
                 SystemPurpose = s.SystemPurpose,
+                RequiresEvidence = s.RequiresEvidence,
                 RequiredDocumentsNote = s.RequiredDocumentsNote,
                 CompletionCondition = s.CompletionCondition,
                 ReminderDays = s.ReminderDays

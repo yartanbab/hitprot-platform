@@ -110,4 +110,23 @@ public class GrantProgramTasks_Tests : PlatformWebTestBase
             await Should.ThrowAsync<AbpAuthorizationException>(() => Tasks.AddAsync(grantIds[0], Input("X", GrantFilePhase.Basvuru)));
         }
     }
+
+    [Fact]
+    public async Task Danisman_onayi_yalniz_isaretlenen_iste_istenir()
+    {
+        var (_, grantIds) = await SetupAsync(1);
+        var withApproval = Input("Onayla kapanir", GrantFilePhase.Basvuru);
+        withApproval.RequiresEvidence = true;
+        await Tasks.AddAsync(grantIds[0], Input("Beyanla kapanir", GrantFilePhase.Basvuru));
+        await Tasks.AddAsync(grantIds[0], withApproval);
+
+        var program = await Programs.GetAsync(grantIds[0]);
+        program.Steps.Select(s => s.RequiresEvidence).ShouldBe([false, true]);
+        var page = await PageAsync($"/Grants/Program?id={grantIds[0]}&tab=tasks");
+        page.SelectNodes("//div[@id='GpPane-tasks']//span[contains(@class,'apya-chip-warning')]")!.Count.ShouldBe(1);
+        page.SelectSingleNode("//select[@id='TaskClose']/option[1]")!.GetAttributeValue("value", "").ShouldBe("0", "varsayılan beyan yeter");
+
+        await Tasks.UpdateAsync(grantIds[0], program.Steps[1].Id, Input("Onayla kapanir", GrantFilePhase.Basvuru));
+        (await Programs.GetAsync(grantIds[0])).Steps.ShouldAllBe(s => !s.RequiresEvidence);
+    }
 }

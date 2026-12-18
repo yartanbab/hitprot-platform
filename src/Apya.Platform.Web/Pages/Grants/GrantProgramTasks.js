@@ -26,13 +26,19 @@ $(function () {
             name: $('#TaskName').val(),
             phase: Number($('#TaskPhase').val()),
             owner: Number($('#TaskOwner').val()),
-            systemPurpose: system === '' ? null : Number(system)
+            systemPurpose: system === '' ? null : Number(system),
+            requiresEvidence: $('#TaskClose').val() === '1'
         };
         run($('#TaskSubmit'), editedId ? service.update(grantId, editedId, input) : service.add(grantId, input), reload);
     });
 
+    // K6c: danışman onayı varsayılan değil; seçilince iş yükü uyarısı görünür.
+    function syncClose() { $('#TaskCloseWarning').prop('hidden', $('#TaskClose').val() !== '1'); }
+    $('#TaskClose').on('change', syncClose);
+
     $('#TaskCancel').on('click', function () {
         $('#TaskForm')[0].reset();
+        syncClose();
         setEdited(null);
     });
 
@@ -43,6 +49,8 @@ $(function () {
         $('#TaskPhase').val(step.phase === undefined ? 0 : step.phase);
         $('#TaskOwner').val(step.owner);
         $('#TaskSystem').val(step.system === undefined ? '' : step.system);
+        $('#TaskClose').val(step.evidence ? '1' : '0');
+        syncClose();
         setEdited(step.step);
         $('#TaskName').trigger('focus');
     });

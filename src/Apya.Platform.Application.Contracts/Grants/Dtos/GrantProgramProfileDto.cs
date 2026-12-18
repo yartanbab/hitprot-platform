@@ -112,6 +112,9 @@ public class GrantProgramStepDto
     /// <summary>O amaçla programda geçerli sistemin adı; adres tanımlı değilse null.</summary>
     public string? SystemName { get; set; }
     public string? SystemUrl { get; set; }
+
+    /// <summary>true = kanıt ve danışman onayı; false = beyan yeter.</summary>
+    public bool RequiresEvidence { get; set; }
     public string? RequiredDocumentsNote { get; set; }
     public string? CompletionCondition { get; set; }
 }
