@@ -18,4 +18,7 @@ public class GrantProgramTaskInput
     /// <summary>null = kurum sistemi gerekmiyor.</summary>
     [EnumDataType(typeof(GrantSystemPurpose), ErrorMessage = "Sistem geçersiz.")]
     public GrantSystemPurpose? SystemPurpose { get; set; }
+
+    /// <summary>true = kanıt ve danışman onayı; false = beyan yeter.</summary>
+    public bool RequiresEvidence { get; set; }
 }

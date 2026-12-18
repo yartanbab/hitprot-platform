@@ -56,6 +56,12 @@ public class GrantStageTemplateStep : FullAuditedAggregateRoot<Guid>, IMultiTena
     /// <summary>İşin yapıldığı kurum sistemi; adresi programdan ya da kurumdan okunur. null = kurum sistemi gerekmiyor.</summary>
     public GrantSystemPurpose? SystemPurpose { get; set; }
 
+    /// <summary>
+    /// K6c-A: false (varsayılan) = beyan yeter, iş "Yaptım"la kapanır. true = firma kanıt yükler,
+    /// iş danışman onaylayana kadar açık kalır.
+    /// </summary>
+    public bool RequiresEvidence { get; set; }
+
     public string? RequiredDocumentsNote { get; set; }
 
     public string? CompletionCondition { get; set; }

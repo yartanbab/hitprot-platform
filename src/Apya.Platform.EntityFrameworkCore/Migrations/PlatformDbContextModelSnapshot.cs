@@ -10365,6 +10365,9 @@ namespace Apya.Platform.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("character varying(128)");
 
+                    b.Property<bool>("RequiresEvidence")
+                        .HasColumnType("boolean");
+
                     b.Property<int?>("Stage")
                         .HasColumnType("integer");
 

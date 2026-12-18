@@ -10371,6 +10371,9 @@ namespace Apya.Platform.Migrations
                         .HasMaxLength(128)
                         .HasColumnType("nvarchar(128)");
 
+                    b.Property<bool>("RequiresEvidence")
+                        .HasColumnType("bit");
+
                     b.Property<int?>("Stage")
                         .HasColumnType("int");
 

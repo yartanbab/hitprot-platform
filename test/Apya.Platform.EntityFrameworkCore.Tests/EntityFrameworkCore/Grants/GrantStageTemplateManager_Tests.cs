@@ -25,7 +25,7 @@ public class GrantStageTemplateManager_Tests : PlatformEntityFrameworkCoreTestBa
         await action(GetRequiredService<GrantStageTemplateManager>(), await Grants.GetAsync(grantId)));
 
     private Task AddAsync(Guid grantId, string name, GrantFilePhase phase) =>
-        RunAsync(grantId, (m, g) => m.AddStepAsync(g, name, phase, GrantPartyRole.Firma, null));
+        RunAsync(grantId, (m, g) => m.AddStepAsync(g, name, phase, GrantPartyRole.Firma, null, requiresEvidence: false));
 
     private Task<List<GrantStageTemplateStep>> StepsAsync(Guid grantId) => WithUnitOfWorkAsync(async () =>
     {
@@ -94,6 +94,8 @@ public class GrantStageTemplateManager_Tests : PlatformEntityFrameworkCoreTestBa
         var first = await InsertGrantAsync();
         await AddAsync(first, "Hazirla", GrantFilePhase.Basvuru);
         await AddAsync(first, "Gonder", GrantFilePhase.Basvuru);
+        await RunAsync(first, async (m, g) => await m.UpdateStepAsync(
+            g, await StepIdAsync(first, "Gonder"), "Gonder", GrantFilePhase.Basvuru, GrantPartyRole.Firma, null, requiresEvidence: true));
         var templateId = (await WithUnitOfWorkAsync(() => Grants.GetAsync(first))).StageTemplateId;
         var second = await InsertGrantAsync(templateId);
         var sharedStepId = await StepIdAsync(second, "Gonder");
@@ -105,6 +107,7 @@ public class GrantStageTemplateManager_Tests : PlatformEntityFrameworkCoreTestBa
 
         (await StepsAsync(first)).Select(s => s.Name).ShouldBe(["Hazirla", "Gonder"]);
         (await StepsAsync(second)).Select(s => s.Name).ShouldBe(["Hazirla", "Gonder", "Yalniz ikinci program"]);
+        (await StepsAsync(second)).Select(s => s.RequiresEvidence).ShouldBe([false, true, false], "kopya danışman onayını da taşır");
         (await ApplicationAsync(ownApplication)).CurrentStepId.ShouldBe(await StepIdAsync(second, "Gonder"));
         (await ApplicationAsync(otherApplication)).CurrentStepId.ShouldBe(sharedStepId);
     }
@@ -124,11 +127,12 @@ public class GrantStageTemplateManager_Tests : PlatformEntityFrameworkCoreTestBa
         // Başvuru aşamasında iş kalmayınca yetim kimlik de kalmaz; aşama değişmez.
         var lastId = await StepIdAsync(grantId, "Hazirla");
         await RunAsync(grantId, (m, g) => m.UpdateStepAsync(
-            g, lastId, "Kapanis yazisi", GrantFilePhase.Kapanis, GrantPartyRole.Danisman, GrantSystemPurpose.Raporlama));
+            g, lastId, "Kapanis yazisi", GrantFilePhase.Kapanis, GrantPartyRole.Danisman, GrantSystemPurpose.Raporlama, requiresEvidence: true));
         var application = await ApplicationAsync(applicationId);
         application.CurrentStepId.ShouldBeNull();
         application.Stage.ShouldBe(GrantApplicationStage.Basvuru);
         (await StepsAsync(grantId)).Select(s => s.Name).ShouldBe(["Imzala", "Kapanis yazisi"]);
+        (await StepsAsync(grantId)).Select(s => s.RequiresEvidence).ShouldBe([false, true]);
     }
 
     [Fact]
