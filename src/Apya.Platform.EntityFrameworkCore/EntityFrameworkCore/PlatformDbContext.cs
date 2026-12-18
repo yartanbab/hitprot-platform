@@ -126,6 +126,7 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<GrantIssuerSystem> GrantIssuerSystems { get; set; }
         public DbSet<GrantProgramSystem> GrantProgramSystems { get; set; }
         public DbSet<GrantProgramFile> GrantProgramFiles { get; set; }
+        public DbSet<GrantReportRule> GrantReportRules { get; set; }
         public DbSet<GrantCriteriaTag> GrantCriteriaTags { get; set; }
         public DbSet<GrantEligibleCostItem> GrantEligibleCostItems { get; set; }
         public DbSet<GrantDocumentRequirement> GrantDocumentRequirements { get; set; }
@@ -835,6 +836,15 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
                 // Aynı anda yüklenen iki yeni sürümden biri burada düşer; serinin tek güncel satırı kalır.
                 b.HasIndex(x => new { x.GrantId, x.SeriesId, x.VersionNo }).IsUnique();
+            });
+
+            builder.Entity<GrantReportRule>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantReportRules", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.Name).IsRequired().HasMaxLength(GrantReportRuleConsts.MaxNameLength);
+                b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
+                b.HasIndex(x => new { x.GrantId, x.Order });
             });
 
             builder.Entity<GrantCall>(b =>

@@ -38,6 +38,7 @@
     <abp-script src="/Pages/Grants/GrantSystems.js" />
     <abp-script src="/Pages/Grants/GrantProgramFiles.js" />
     <abp-script src="/Pages/Grants/GrantProgramTasks.js" />
+    <abp-script src="/Pages/Grants/GrantReportRules.js" />
 }
 
 <div data-page-description="@L["Grants:Program:Description"]" class="apya-page apya-grant-scope">
@@ -237,9 +238,12 @@
             <partial name="_GrantProgramFiles" model="program" />
         </div>
 
-        @* ---------------------------------------------------------------- Yapılacaklar *@
+        @* ---------------------------------------------------------------- Yapılacaklar ve raporlar *@
         <div class="@PaneClass("tasks")" id="GpPane-tasks" role="tabpanel" aria-labelledby="GpTab-tasks" tabindex="0">
-            <partial name="_GrantProgramTasks" model="new GrantProgramTasksViewModel(program, Model.Templates)" />
+            <div class="apya-gp-stack">
+                <partial name="_GrantProgramTasks" model="new GrantProgramTasksViewModel(program, Model.Templates)" />
+                <partial name="_GrantReportRules" model="program" />
+            </div>
         </div>
 
         @* ---------------------------------------------------------------- Evrak ve bütçe *@

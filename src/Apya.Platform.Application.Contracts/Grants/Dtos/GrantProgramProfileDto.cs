@@ -63,6 +63,7 @@ public class GrantProgramProfileDto
     /// <summary>Aynı şablonu kullanan program sayısı (bu program dahil); firmada 0.</summary>
     public int StageTemplateProgramCount { get; set; }
     public List<GrantProgramStepDto> Steps { get; set; } = new();
+    public List<GrantReportRuleDto> ReportRules { get; set; } = new();
 
     // --- Evrak ve bütçe ---
     public List<GrantDocumentRequirementDto> Documents { get; set; } = new();
@@ -90,6 +91,9 @@ public class GrantProgramGapDto
 
     /// <summary>Adresi olmayan amaç; yalnız <see cref="GrantProgramGapKind.NoSystem"/>.</summary>
     public GrantSystemPurpose? Purpose { get; set; }
+
+    /// <summary>Şablonu olmayan rapor; yalnız <see cref="GrantProgramGapKind.NoReportTemplate"/>.</summary>
+    public string? ReportName { get; set; }
 }
 
 public class GrantProgramStepDto

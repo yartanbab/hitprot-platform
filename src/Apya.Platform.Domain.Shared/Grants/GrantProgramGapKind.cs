@@ -19,5 +19,8 @@ public enum GrantProgramGapKind
     NoCostItems = 4,
 
     /// <summary>Başvuru, yürütme ya da raporlama için adres yok: danışan işi nerede yapacağını göremez.</summary>
-    NoSystem = 5
+    NoSystem = 5,
+
+    /// <summary>Rapor kuralının şablonu yok ya da şablon dosyası künyeden kaldırılmış.</summary>
+    NoReportTemplate = 6
 }

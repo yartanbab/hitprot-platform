@@ -27,6 +27,9 @@
                         case GrantProgramGapKind.NoTasksInPhase:
                             @L["Grants:Program:Gap:NoTasksInPhase", L["Grants:File:Phase:" + gap.Phase].Value]
                             break;
+                        case GrantProgramGapKind.NoReportTemplate:
+                            @L["Grants:Program:Gap:NoReportTemplate", gap.ReportName!]
+                            break;
                         case GrantProgramGapKind.NoSystem:
                             @L["Grants:Program:Gap:NoSystem", L["Grants:SystemPurpose:" + gap.Purpose].Value]
                             break;
@@ -40,7 +43,7 @@
                     <a class="btn btn-sm btn-outline-secondary"
                        href="@(gap.Kind switch
                        {
-                           GrantProgramGapKind.NoTasksInPhase or GrantProgramGapKind.NoStageTemplate => $"/Grants/Program?id={Model.GrantId}&tab=tasks",
+                           GrantProgramGapKind.NoTasksInPhase or GrantProgramGapKind.NoStageTemplate or GrantProgramGapKind.NoReportTemplate => $"/Grants/Program?id={Model.GrantId}&tab=tasks",
                            GrantProgramGapKind.NoSystem => $"/Grants/Program?id={Model.GrantId}&tab=systems",
                            _ => "/Grants/Parameters?id=" + Model.GrantId
                        })">@L["Grants:Program:Gap:Fix"]</a>
