@@ -36,6 +36,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
     private readonly IRepository<GrantIssuerSystem, Guid> _issuerSystemRepo;
     private readonly IRepository<GrantProgramSystem, Guid> _programSystemRepo;
     private readonly IRepository<GrantProgramFile, Guid> _programFileRepo;
+    private readonly IRepository<GrantReportRule, Guid> _reportRuleRepo;
     private readonly TenantDisplayNameResolver _displayNames;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
 
@@ -52,6 +53,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         IRepository<GrantIssuerSystem, Guid> issuerSystemRepo,
         IRepository<GrantProgramSystem, Guid> programSystemRepo,
         IRepository<GrantProgramFile, Guid> programFileRepo,
+        IRepository<GrantReportRule, Guid> reportRuleRepo,
         TenantDisplayNameResolver displayNames,
         IDataFilter<IMultiTenant> mtFilter)
     {
@@ -67,6 +69,7 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         _issuerSystemRepo = issuerSystemRepo;
         _programSystemRepo = programSystemRepo;
         _programFileRepo = programFileRepo;
+        _reportRuleRepo = reportRuleRepo;
         _displayNames = displayNames;
         _mtFilter = mtFilter;
     }
@@ -163,6 +166,26 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                 (await _programFileRepo.GetListAsync(f => f.GrantId == id && f.TenantId == null && f.IsCurrent))
                     .OrderBy(f => f.Phase).ThenBy(f => f.Name, TurkishOrder).ToList());
 
+            var fileBySeries = dto.Files.ToDictionary(f => f.SeriesId);
+            dto.ReportRules = (await _reportRuleRepo.GetListAsync(r => r.GrantId == id && r.TenantId == null))
+                .OrderBy(r => r.Order)
+                .Select(r =>
+                {
+                    var template = r.TemplateFileSeriesId is { } series ? fileBySeries.GetValueOrDefault(series) : null;
+                    return new GrantReportRuleDto
+                    {
+                        Id = r.Id,
+                        Name = r.Name,
+                        Anchor = r.Anchor,
+                        OffsetMonths = r.OffsetMonths,
+                        OffsetDays = r.OffsetDays,
+                        RepeatMonths = r.RepeatMonths,
+                        TemplateFileSeriesId = r.TemplateFileSeriesId,
+                        TemplateFileId = template?.Id,
+                        TemplateName = template?.Name
+                    };
+                }).ToList();
+
             var steps = new List<GrantStageTemplateStep>();
             if (grant.StageTemplateId is { } templateId)
             {
@@ -195,8 +218,11 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
             {
                 dto.Gaps = GrantProgramGapFinder
                     .Find(grant, tags.Count, steps.Select(s => s.FilePhase), dto.Documents.Count, dto.CostItems.Count,
-                        systems.Select(s => s.Purpose))
-                    .Select(g => new GrantProgramGapDto { Kind = g.Kind, Field = g.Field, Phase = g.Phase, Purpose = g.Purpose })
+                        systems.Select(s => s.Purpose), dto.ReportRules.Where(r => r.TemplateFileId == null).Select(r => r.Name))
+                    .Select(g => new GrantProgramGapDto
+                    {
+                        Kind = g.Kind, Field = g.Field, Phase = g.Phase, Purpose = g.Purpose, ReportName = g.ReportName
+                    })
                     .ToList();
             }
         }
@@ -227,6 +253,11 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
         var issuerSystems = (await _issuerSystemRepo.GetListAsync()).ToLookup(s => s.IssuerId, s => s.Purpose);
         var programSystems = (await _programSystemRepo.GetListAsync()).ToLookup(s => s.GrantId, s => s.Purpose);
         var phasesByTemplate = (await _stepRepo.GetListAsync()).ToLookup(s => s.StageTemplateId, s => s.FilePhase);
+        var currentFiles = (await _programFileRepo.GetListAsync(f => f.TenantId == null && f.IsCurrent))
+            .Select(f => (f.GrantId, f.SeriesId)).ToHashSet();
+        var untemplatedReports = (await _reportRuleRepo.GetListAsync(r => r.TenantId == null))
+            .Where(r => r.TemplateFileSeriesId is not { } series || !currentFiles.Contains((r.GrantId, series)))
+            .ToLookup(r => r.GrantId, r => r.Name);
 
         return grants.Select(grant =>
             {
@@ -245,7 +276,8 @@ public class GrantProgramProfileAppService : PlatformAppService, IGrantProgramPr
                         phasesByTemplate[grant.StageTemplateId ?? Guid.Empty],
                         documentCounts.GetValueOrDefault(grant.Id),
                         costCounts.GetValueOrDefault(grant.Id),
-                        issuerSystems[grant.IssuerId ?? Guid.Empty].Concat(programSystems[grant.Id])).Count
+                        issuerSystems[grant.IssuerId ?? Guid.Empty].Concat(programSystems[grant.Id]),
+                        untemplatedReports[grant.Id]).Count
                 };
             })
             .OrderBy(p => p.Issuer, TurkishOrder)

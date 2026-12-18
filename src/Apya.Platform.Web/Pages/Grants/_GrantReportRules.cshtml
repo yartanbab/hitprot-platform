@@ -1,0 +1,140 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Grants.Dtos
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Grants.Dtos.GrantProgramProfileDto
+@{
+    var templates = Model.Files.Where(f => f.Kind == GrantProgramFileKind.RaporSablonu).ToList();
+    var delivery = Model.Systems.FirstOrDefault(s => s.Purpose == GrantSystemPurpose.Raporlama);
+}
+@* Program künyesi · Raporlar: tarih değil kural. Cümle GrantReportRules.js'teki önizlemeyle aynı kurulur. *@
+@functions {
+    private string Sentence(GrantReportRuleDto rule)
+    {
+        var parts = new List<string>();
+        // HTML yerelleştiricide L[...].Value biçimlenmemiş metindir; GetString biçimler.
+        if (rule.OffsetMonths > 0) { parts.Add(L.GetString("Grants:Program:Reports:Months", rule.OffsetMonths)); }
+        if (rule.OffsetDays > 0) { parts.Add(L.GetString("Grants:Program:Reports:Days", rule.OffsetDays)); }
+        var text = L.GetString("Grants:Program:Reports:Anchor:" + rule.Anchor, string.Join(" ", parts)).Value;
+        return rule.RepeatMonths is { } repeat ? text + L.GetString("Grants:Program:Reports:Repeat", repeat).Value : text;
+    }
+}
+<section class="card mb-0" id="GrantReportRules">
+    <div class="card-body">
+        <h2 class="apya-overline mb-1">@L["Grants:Program:Reports:Title"]</h2>
+        <p class="apya-gf-hint mb-2">@L["Grants:Program:Reports:Hint"]</p>
+        <p class="mb-2">
+            @L["Grants:Program:Reports:Delivery"]
+            @if (delivery == null)
+            {
+                <span class="apya-gf-hint">@L["Grants:Program:Reports:NoDelivery"]</span>
+            }
+            else if (delivery.Url == null)
+            {
+                @delivery.Name
+            }
+            else
+            {
+                <a href="@delivery.Url" target="_blank" rel="noopener noreferrer">@delivery.Name<i class="fa fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+            }
+        </p>
+        @if (Model.ReportRules.Count == 0)
+        {
+            <div class="apya-src-empty">@L["Grants:Program:Reports:Empty"]</div>
+        }
+        @for (var i = 0; i < Model.ReportRules.Count; i++)
+        {
+            var rule = Model.ReportRules[i];
+            <div class="apya-gf-row">
+                <span>
+                    <span class="apya-gp-value">@rule.Name</span>
+                    <span class="d-block apya-gf-hint">@Sentence(rule)</span>
+                    <span class="d-block apya-gf-hint">
+                        @if (rule.TemplateFileId == null)
+                        {
+                            <i class="fa fa-triangle-exclamation me-1" aria-hidden="true"></i>@L["Grants:Program:Reports:NoTemplate"]
+                        }
+                        else
+                        {
+                            @L["Grants:Program:Reports:Template"]
+                            <a href="/Grants/Program?handler=File&amp;fileId=@rule.TemplateFileId"
+                               aria-label="@L["Grants:ProgramFiles:DownloadLabel", rule.TemplateName!]">@rule.TemplateName</a>
+                        }
+                    </span>
+                </span>
+                @if (Model.CanEdit)
+                {
+                    <span class="apya-gp-task-actions" data-rule="@rule.Id" data-name="@rule.Name" data-anchor="@((int)rule.Anchor)"
+                          data-months="@rule.OffsetMonths" data-days="@rule.OffsetDays" data-repeat="@rule.RepeatMonths"
+                          data-template="@rule.TemplateFileSeriesId">
+                        <button type="button" class="btn btn-sm btn-link" data-move-rule="up" disabled="@(i == 0)"
+                                aria-label="@L["Grants:Program:Tasks:MoveUp", rule.Name]"><i class="fa fa-arrow-up" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-link" data-move-rule="down" disabled="@(i == Model.ReportRules.Count - 1)"
+                                aria-label="@L["Grants:Program:Tasks:MoveDown", rule.Name]"><i class="fa fa-arrow-down" aria-hidden="true"></i></button>
+                        <button type="button" class="btn btn-sm btn-link" data-edit-rule
+                                aria-label="@L["Grants:Program:Fields:EditLabel", rule.Name]">@L["Grants:Program:Fields:Edit"]</button>
+                        <button type="button" class="btn btn-sm btn-link" data-remove-rule
+                                aria-label="@L["Grants:Systems:RemoveLabel", rule.Name]">@L["Grants:Systems:Remove"]</button>
+                    </span>
+                }
+            </div>
+        }
+        @if (Model.CanEdit)
+        {
+            <form class="apya-gp-add" id="ReportRuleForm">
+                <div class="apya-gp-add-wide">
+                    <label class="form-label" for="ReportRuleName">@L["Grants:Program:Reports:Name"]</label>
+                    <input type="text" class="form-control form-control-sm" id="ReportRuleName" required
+                           maxlength="@GrantReportRuleConsts.MaxNameLength" placeholder="@L["Grants:Program:Reports:NamePlaceholder"]" />
+                </div>
+                <div>
+                    <label class="form-label" for="ReportRuleAnchor">@L["Grants:Program:Reports:AnchorLabel"]</label>
+                    <select class="form-select form-select-sm" id="ReportRuleAnchor">
+                        @foreach (var anchor in Enum.GetValues<GrantReportAnchor>())
+                        {
+                            <option value="@((int)anchor)">@L["Grants:Program:Reports:AnchorOption:" + anchor]</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="ReportRuleMonths">@L["Grants:Program:Reports:MonthsLabel"]</label>
+                    <input type="number" class="form-control form-control-sm" id="ReportRuleMonths" min="0"
+                           max="@GrantReportRuleConsts.MaxOffsetMonths" value="6" />
+                </div>
+                <div>
+                    <label class="form-label" for="ReportRuleDays">@L["Grants:Program:Reports:DaysLabel"]</label>
+                    <input type="number" class="form-control form-control-sm" id="ReportRuleDays" min="0"
+                           max="@GrantReportRuleConsts.MaxOffsetDays" value="0" />
+                </div>
+                <div>
+                    <label class="form-label" for="ReportRuleRepeat">@L["Grants:Program:Reports:RepeatLabel"]</label>
+                    <select class="form-select form-select-sm" id="ReportRuleRepeat">
+                        <option value="">@L["Grants:Program:Reports:NoRepeat"]</option>
+                        @foreach (var months in new[] { 3, 6, 12 })
+                        {
+                            <option value="@months">@L["Grants:Program:Reports:RepeatOption", months]</option>
+                        }
+                    </select>
+                </div>
+                <div>
+                    <label class="form-label" for="ReportRuleTemplate">@L["Grants:Program:Reports:TemplateLabel"]</label>
+                    <select class="form-select form-select-sm" id="ReportRuleTemplate">
+                        <option value="">@L["Grants:Program:Reports:NoTemplateOption"]</option>
+                        @foreach (var file in templates)
+                        {
+                            <option value="@file.SeriesId">@file.Name</option>
+                        }
+                    </select>
+                </div>
+                <p class="apya-gf-hint mb-0 w-100" id="ReportRulePreview" aria-live="polite"></p>
+                <button type="submit" class="btn btn-sm btn-primary" id="ReportRuleSubmit">@L["Grants:Program:Reports:Add"]</button>
+                <button type="button" class="btn btn-sm btn-outline-secondary d-none" id="ReportRuleCancel">@L["Grants:Program:Fields:Cancel"]</button>
+            </form>
+            @if (templates.Count == 0)
+            {
+                <p class="apya-gf-hint mt-2 mb-0">@L["Grants:Program:Reports:UploadTemplate"]</p>
+            }
+        }
+    </div>
+</section>

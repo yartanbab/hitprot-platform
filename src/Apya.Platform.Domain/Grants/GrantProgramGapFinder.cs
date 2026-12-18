@@ -3,9 +3,10 @@ using System.Linq;
 
 namespace Apya.Platform.Grants;
 
-/// <summary>Bir künye eksiği; <see cref="Field"/>, <see cref="Phase"/> ve <see cref="Purpose"/> yalnız ilgili türde dolu.</summary>
+/// <summary>Bir künye eksiği; <see cref="Field"/>, <see cref="Phase"/>, <see cref="Purpose"/> ve <see cref="ReportName"/> yalnız ilgili türde dolu.</summary>
 public record GrantProgramGap(
-    GrantProgramGapKind Kind, string? Field = null, GrantFilePhase? Phase = null, GrantSystemPurpose? Purpose = null);
+    GrantProgramGapKind Kind, string? Field = null, GrantFilePhase? Phase = null, GrantSystemPurpose? Purpose = null,
+    string? ReportName = null);
 
 /// <summary>
 /// Program künyesinin eksikleri. Programlar listesi ve künyenin kendisi bu TEK kuralı kullanır;
@@ -28,7 +29,7 @@ public static class GrantProgramGapFinder
 
     public static List<GrantProgramGap> Find(
         Grant grant, int criteriaTagCount, IEnumerable<GrantFilePhase?> stepPhases, int documentCount, int costItemCount,
-        IEnumerable<GrantSystemPurpose> systemPurposes)
+        IEnumerable<GrantSystemPurpose> systemPurposes, IEnumerable<string> reportsWithoutTemplate)
     {
         var gaps = GrantPublishRequirements.FindMissing(grant, criteriaTagCount)
             .Select(field => new GrantProgramGap(GrantProgramGapKind.MissingField, Field: field))
@@ -49,6 +50,8 @@ public static class GrantProgramGapFinder
         if (costItemCount == 0) { gaps.Add(new GrantProgramGap(GrantProgramGapKind.NoCostItems)); }
         gaps.AddRange(RequiredSystems.Except(systemPurposes)
             .Select(p => new GrantProgramGap(GrantProgramGapKind.NoSystem, Purpose: p)));
+        gaps.AddRange(reportsWithoutTemplate
+            .Select(name => new GrantProgramGap(GrantProgramGapKind.NoReportTemplate, ReportName: name)));
         return gaps;
     }
 }

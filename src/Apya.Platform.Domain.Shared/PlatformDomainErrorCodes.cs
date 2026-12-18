@@ -122,6 +122,8 @@ public static class PlatformDomainErrorCodes
     public const string GrantSystemUrlInvalid = "Platform:Grant:SystemUrlInvalid";
     public const string GrantProgramFileUnchanged = "Platform:Grant:ProgramFileUnchanged";
     public const string GrantProgramFileNotCurrent = "Platform:Grant:ProgramFileNotCurrent";
+    public const string GrantReportRuleOffsetInvalid = "Platform:Grant:ReportRuleOffsetInvalid";
+    public const string GrantReportRuleRepeatInvalid = "Platform:Grant:ReportRuleRepeatInvalid";
 
     // 2a · Başvuru sihirbazı
     public const string GrantBudgetAmountNegative = "Platform:Grant:BudgetAmountNegative";

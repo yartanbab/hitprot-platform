@@ -7,6 +7,9 @@ namespace Apya.Platform.Grants.Dtos;
 public class GrantProgramFileDto
 {
     public Guid Id { get; set; }
+
+    /// <summary>Bütün sürümlerde ortak; rapor kuralı dosyaya bununla bağlanır.</summary>
+    public Guid SeriesId { get; set; }
     public string Name { get; set; } = string.Empty;
     public GrantProgramFileKind Kind { get; set; }
 
