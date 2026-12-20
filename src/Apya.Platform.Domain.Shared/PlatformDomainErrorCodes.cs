@@ -119,6 +119,8 @@ public static class PlatformDomainErrorCodes
     public const string GrantIssuerNameDuplicate = "Platform:Grant:IssuerNameDuplicate";
     public const string GrantIssuerHasPrograms = "Platform:Grant:IssuerHasPrograms";
     public const string GrantIssuerMergeSelf = "Platform:Grant:IssuerMergeSelf";
+    public const string GrantHistoryFileInvalid = "Platform:Grant:HistoryFileInvalid";
+    public const string GrantHistoryFileUnchanged = "Platform:Grant:HistoryFileUnchanged";
     public const string GrantSystemUrlInvalid = "Platform:Grant:SystemUrlInvalid";
     public const string GrantProgramFileUnchanged = "Platform:Grant:ProgramFileUnchanged";
     public const string GrantProgramFileNotCurrent = "Platform:Grant:ProgramFileNotCurrent";

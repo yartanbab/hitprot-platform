@@ -115,7 +115,7 @@ public static class TransferCatalog
             ExportUrl: "/Grants?handler=CallsExcel&all=true", ImportUrl: "/Grants/CallImportModal"),
         // Yalnız sistem yöneticisi: programların bütün parametreleri; dolu çıktı düzenlenip geri yüklenir.
         new(M("grant-programs"), "Menu:Grants:Group", "fa fa-sliders", "/Grants", Table,
-            [Out("/Grants/ProgramImportModal", "Export"), .. Modal("/Grants/ProgramImportModal")],
+            [Out("/Grants/ProgramImportModal", "Export"), .. Modal("/Grants/ProgramImportModal"), In("/Grants/History", "Import")],
             ExportUrl: "/Grants/ProgramImportModal?handler=Export", ImportUrl: "/Grants/ProgramImportModal"),
         // Yalnız sistem yöneticisi: kurumların Kurumsal Veriler'i; kayıt listeleri ayrı sayfalarda olduğu için yalnız Excel.
         new(M("firm-data-full"), "Menu:Grants:Group", "fa fa-building", "/Grants/FirmParameters", [Xlsx],

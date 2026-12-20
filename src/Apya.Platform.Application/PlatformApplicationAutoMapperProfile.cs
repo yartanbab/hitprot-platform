@@ -62,6 +62,7 @@ namespace Apya.Platform
             CreateMap<GrantIssuerSystem, GrantSystemDto>().IncludeBase<GrantSystem, GrantSystemDto>();
             CreateMap<GrantProgramSystem, GrantSystemDto>().IncludeBase<GrantSystem, GrantSystemDto>();
             CreateMap<GrantProgramFile, GrantProgramFileDto>();
+            CreateMap<GrantHistoryImport, GrantHistoryImportDto>();
 
             // Sözleşme ve proje planı taslağı
             CreateMap<GrantContract, GrantContractDto>()

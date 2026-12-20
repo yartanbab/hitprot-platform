@@ -127,6 +127,11 @@ namespace Apya.Platform.EntityFrameworkCore
         public DbSet<GrantProgramSystem> GrantProgramSystems { get; set; }
         public DbSet<GrantProgramFile> GrantProgramFiles { get; set; }
         public DbSet<GrantReportRule> GrantReportRules { get; set; }
+        public DbSet<GrantHistoryImport> GrantHistoryImports { get; set; }
+        public DbSet<GrantHistoryProgram> GrantHistoryPrograms { get; set; }
+        public DbSet<GrantHistoryPeriod> GrantHistoryPeriods { get; set; }
+        public DbSet<GrantHistoryTypeCount> GrantHistoryTypeCounts { get; set; }
+        public DbSet<GrantHistoryLink> GrantHistoryLinks { get; set; }
         public DbSet<GrantCriteriaTag> GrantCriteriaTags { get; set; }
         public DbSet<GrantEligibleCostItem> GrantEligibleCostItems { get; set; }
         public DbSet<GrantDocumentRequirement> GrantDocumentRequirements { get; set; }
@@ -845,6 +850,58 @@ namespace Apya.Platform.EntityFrameworkCore
                 b.Property(x => x.Name).IsRequired().HasMaxLength(GrantReportRuleConsts.MaxNameLength);
                 b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
                 b.HasIndex(x => new { x.GrantId, x.Order });
+            });
+
+            builder.Entity<GrantHistoryImport>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantHistoryImports", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.FileName).IsRequired().HasMaxLength(GrantHistoryConsts.MaxFileNameLength);
+                b.Property(x => x.ContentHash).IsRequired().HasMaxLength(GrantHistoryConsts.SourceKeyLength);
+            });
+
+            builder.Entity<GrantHistoryProgram>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantHistoryPrograms", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.SourceKey).IsRequired().HasMaxLength(GrantHistoryConsts.SourceKeyLength);
+                b.Property(x => x.Funder).IsRequired().HasMaxLength(GrantHistoryConsts.MaxFunderLength);
+                b.Property(x => x.Name).IsRequired().HasMaxLength(GrantHistoryConsts.MaxNameLength);
+                b.Property(x => x.PartnershipNote).HasMaxLength(GrantHistoryConsts.MaxPartnershipNoteLength);
+                b.Property(x => x.MinAmount).HasPrecision(18, 2);
+                b.Property(x => x.MaxAmount).HasPrecision(18, 2);
+                b.Property(x => x.Currency).HasMaxLength(GrantCurrencies.MaxLength);
+                b.Property(x => x.SourceUrl).HasMaxLength(GrantHistoryConsts.MaxUrlLength);
+                // Yeni sürüm aynı programı bu anahtarla bulur; iki satır eşlemeyi belirsizleştirirdi.
+                b.HasIndex(x => x.SourceKey).IsUnique();
+            });
+
+            builder.Entity<GrantHistoryPeriod>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantHistoryPeriods", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.Label).IsRequired().HasMaxLength(GrantHistoryConsts.MaxPeriodLabelLength);
+                b.Property(x => x.AwardedAmount).HasPrecision(18, 2);
+                b.Property(x => x.SourceUrl).HasMaxLength(GrantHistoryConsts.MaxUrlLength);
+                b.HasOne<GrantHistoryProgram>().WithMany().HasForeignKey(x => x.ProgramId).OnDelete(DeleteBehavior.Cascade);
+            });
+
+            builder.Entity<GrantHistoryTypeCount>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantHistoryTypeCounts", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.HasOne<GrantHistoryPeriod>().WithMany().HasForeignKey(x => x.PeriodId).OnDelete(DeleteBehavior.Cascade);
+                b.HasIndex(x => new { x.PeriodId, x.Type }).IsUnique();
+            });
+
+            builder.Entity<GrantHistoryLink>(b =>
+            {
+                b.ToTable(PlatformConsts.DbTablePrefix + "GrantHistoryLinks", PlatformConsts.DbSchema);
+                b.ConfigureByConvention();
+                b.Property(x => x.DismissedFields).IsRequired().HasMaxLength(GrantHistoryConsts.MaxDismissedFieldsLength);
+                b.HasOne<Grant>().WithMany().HasForeignKey(x => x.GrantId).OnDelete(DeleteBehavior.Cascade);
+                b.HasOne<GrantHistoryProgram>().WithMany().HasForeignKey(x => x.HistoryProgramId).OnDelete(DeleteBehavior.Restrict);
+                b.HasIndex(x => x.GrantId).IsUnique();
             });
 
             builder.Entity<GrantCall>(b =>

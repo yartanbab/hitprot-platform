@@ -112,6 +112,15 @@
     width: 240px;
 }
 
+/* --- Geçmiş verisi eşleme tablosu --- */
+.apya-gh-table { table-layout: fixed; min-width: 760px; }
+.apya-gh-table th:nth-child(2) { width: 170px; }
+.apya-gh-table th:nth-child(3) { width: 55%; }
+.apya-gh-table td { overflow-wrap: anywhere; }
+.apya-gh-pick { display: flex; align-items: center; gap: var(--apya-space-2); }
+.apya-gh-pick .form-control { flex: 1 1 auto; min-width: 0; text-overflow: ellipsis; }
+.apya-gh-pick .btn { flex: none; }
+
 /* --- Yapılacaklar --- */
 .apya-gp-task-side { display: flex; align-items: center; flex-wrap: wrap; justify-content: flex-end; gap: var(--apya-space-1) var(--apya-space-2); }
 .apya-gp-task-actions { white-space: nowrap; }

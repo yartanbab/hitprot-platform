@@ -1,0 +1,76 @@
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@model Apya.Platform.Web.Pages.Grants.ProgramModel
+@{
+    var history = Model.History;
+    var tr = System.Globalization.CultureInfo.GetCultureInfo("tr-TR");
+    string Amount(decimal value, string? currency) => value.ToString("N0", tr) + " " + currency;
+    string Value(Apya.Platform.Grants.Dtos.GrantHistorySuggestionDto s) => s.Field switch
+    {
+        GrantHistoryField.MinAmount or GrantHistoryField.MaxAmount => Amount(s.Number!.Value, s.Currency),
+        GrantHistoryField.SupportRate => "%" + s.Number!.Value.ToString("0", tr),
+        GrantHistoryField.ProjectDuration => string.Format(L["Grants:File:Summary:Months"].Value, (int)s.Number!.Value),
+        GrantHistoryField.Consortium => L["Grants:History:Partnership:Required"].Value,
+        _ => string.Join(", ", s.TypeKeys.Select(k => L[k].Value))
+    };
+}
+@* Program künyesi · Geçmiş verisi. Yalnız merkezde çizilir; öneriyi her zaman kullanıcı uygular. *@
+<section class="card mb-0" id="GrantProgramHistory">
+    <div class="card-body">
+        <h2 class="apya-overline mb-1">@L["Grants:History:Title"]</h2>
+        @if (history == null)
+        {
+            <p class="apya-gf-hint mb-0">@L["Grants:History:NotLinked"] <a href="/Grants/History">@L["Grants:History:Open"]</a></p>
+        }
+        else
+        {
+            var summary = history.Summary;
+            <p class="mb-1">@history.ProgramName <span class="apya-gf-hint">· @history.Funder</span></p>
+            @if (summary.WinnerCount > 0)
+            {
+                <p class="mb-1">
+                    @L["Grants:History:Winners", summary.WinnerCount]:
+                    @string.Join(", ", summary.Shares.Select(s => L["Grants:History:Group:" + s.Group].Value + " %" + s.Percent))
+                </p>
+            }
+            <p class="apya-gf-hint mb-0">
+                @L["Grants:History:Evidence:" + summary.Evidence] ·
+                @L[history.IsShownToFirms ? "Grants:History:Shown" : "Grants:History:Hidden", GrantHistoryConsts.MinWinnersToShow]
+            </p>
+
+            @foreach (var suggestion in history.Suggestions)
+            {
+                <div class="apya-gf-row" data-suggestion="@((int)suggestion.Field)">
+                    <span>
+                        <strong>@L["Grants:History:Field:" + suggestion.Field]:</strong> @Value(suggestion)
+                        @if (suggestion.Note != null)
+                        {
+                            <span class="apya-gf-hint d-block">@suggestion.Note</span>
+                        }
+                        @if (suggestion.Field is GrantHistoryField.ApplicantTypes or GrantHistoryField.Consortium)
+                        {
+                            <span class="apya-gf-hint d-block">@L["Grants:History:Effect:" + suggestion.Field]</span>
+                        }
+                    </span>
+                    @if (Model.Program.CanEdit)
+                    {
+                        <button type="button" class="btn btn-sm btn-outline-primary" data-apply>@L["Grants:History:Apply"]</button>
+                        <button type="button" class="btn btn-sm btn-link" data-dismiss-suggestion>@L["Grants:History:Dismiss"]</button>
+                    }
+                </div>
+            }
+            @if (history.Suggestions.Count > 0 && summary.SourceUrls.Count > 0)
+            {
+                <p class="apya-gf-hint mt-2 mb-0">
+                    @L["Grants:History:CheckSource"]
+                    @foreach (var url in summary.SourceUrls.Take(3))
+                    {
+                        <a class="me-2" href="@url" target="_blank" rel="noopener noreferrer">@(new Uri(url).Host)<i class="fa fa-arrow-up-right-from-square ms-1" aria-hidden="true"></i></a>
+                    }
+                </p>
+            }
+        }
+    </div>
+</section>

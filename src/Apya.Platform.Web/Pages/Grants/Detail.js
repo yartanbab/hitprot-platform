@@ -386,6 +386,38 @@ $(function () {
         $('#SimilarEmpty').toggleClass('d-none', (d.similar || []).length > 0);
     }
 
+    // ---------- Kimler kazandı? ----------
+    // GrantHistoryEvidence enum sırasıyla birebir.
+    var evidenceKeys = ['TamListe', 'Istatistik', 'YalnizKural', 'Sinirli'];
+
+    function paintWinners(d) {
+        var h = d.winnerHistory;
+        $('#WinnerCard').toggleClass('d-none', !h);
+        if (!h) { return; }
+
+        var count = h.winnerCount.toLocaleString('tr-TR');
+        var years = h.firstYear === h.lastYear ? h.firstYear : h.firstYear + '–' + h.lastYear;
+        $('#WinnerIntro').text(h.firstYear
+            ? l('Grants:Winners:Intro', years, count)
+            : l('Grants:Winners:IntroNoYear', count));
+
+        // Tek türün başvurabildiği programda %100 pay kuralın sonucudur; çubuk başarı gibi okunurdu.
+        $('#WinnerShares').html(h.isSingleTypeRule
+            ? '<div class="small">' + esc(l('Grants:Winners:SingleType', l('Grants:History:Group:' + h.shares[0].group))) + '</div>'
+            : h.shares.map(function (s) {
+                return '<div><div class="apya-dim-row"><span>' + esc(l('Grants:History:Group:' + s.group)) +
+                    '</span><span class="apya-cat-num">%' + s.percent + '</span></div>' +
+                    '<div class="apya-winner-bar" aria-hidden="true"><span style="width:' + s.percent + '%"></span></div></div>';
+            }).join(''));
+
+        $('#WinnerAmount').toggleClass('d-none', !h.averageAmount)
+            .text(h.averageAmount ? l('Grants:Winners:Average', money(h.averageAmount, h.currency)) : '');
+        $('#WinnerEvidence').text(l('Grants:History:Evidence:' + evidenceKeys[h.evidence]) + '.');
+        $('#WinnerSources').empty().append(h.sourceUrls.slice(0, 3).map(function (url) {
+            return $('<a target="_blank" rel="noopener noreferrer" class="me-2">').attr('href', url).text(new URL(url).hostname);
+        }));
+    }
+
     // ---------- Eylemler ----------
     $('#BookmarkBtn').on('click', function () {
         var $btn = $(this).prop('disabled', true);
@@ -547,6 +579,7 @@ $(function () {
             paintBudget(d);
             paintProcess(d);
             paintSide(d);
+            paintWinners(d);
             paintHostRecommendation(d);
             paintDismissal(d);
         }, function (err) {

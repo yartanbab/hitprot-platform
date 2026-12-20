@@ -47,6 +47,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
     private readonly IDataFilter<IMultiTenant> _mtFilter;
     private readonly GrantParameterCriterionManager _parameterCriteria;
     private readonly IRepository<FirmParameterDefinition, Guid> _parameterDefinitionRepo;
+    private readonly GrantHistoryManager _history;
 
     public GrantRecommendationAppService(
         IRepository<GrantCall, Guid> callRepo,
@@ -68,8 +69,10 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
         IDataFilter<IMultiTenant> mtFilter,
         GrantParameterCriterionManager parameterCriteria,
         IRepository<FirmParameterDefinition, Guid> parameterDefinitionRepo,
-        IRepository<GrantRecommendationEvent, Guid> eventRepo)
+        IRepository<GrantRecommendationEvent, Guid> eventRepo,
+        GrantHistoryManager history)
     {
+        _history = history;
         _eventRepo = eventRepo;
         _parameterCriteria = parameterCriteria;
         _parameterDefinitionRepo = parameterDefinitionRepo;
@@ -299,6 +302,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
             var breakdown = _matcher.Explain(signals, grant, tags, weights);
             var eligibility = _matcher.Evaluate(signals, grant, tags, today, await _parameterCriteria.ResolveAsync(grant.Id));
             var parameterRules = await MapParameterRulesAsync(eligibility, signals);
+            var history = await _history.FindSummaryAsync(grant.Id);
             var days = DaysRemaining(call, today);
             var difficulty = _difficulty.Calculate(
                 grant, documents.Count, documents.Any(d => d.RequiresESignature), steps.Count, days);
@@ -373,6 +377,7 @@ public class GrantRecommendationAppService : ApplicationService, IGrantRecommend
                         RequiresESignature = d.RequiresESignature
                     })
                     .ToList(),
+                WinnerHistory = history is { IsPresentable: true } ? GrantHistoryAppService.ToDto(history) : null,
                 Score = breakdown.Total,
                 IsDesiredProgram = breakdown.IsDesiredProgram,
                 SimilarLikedProgram = breakdown.SimilarLikedProgram,

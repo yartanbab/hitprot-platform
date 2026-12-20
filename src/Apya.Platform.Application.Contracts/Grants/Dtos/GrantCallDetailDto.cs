@@ -82,6 +82,9 @@ public class GrantCallDetailDto
 
     public List<GrantSimilarCallDto> Similar { get; set; } = new();
 
+    /// <summary>Programı geçmişte hangi türde kurumların kazandığı; eşlenmemiş ya da yetersiz veride null. Skora girmez.</summary>
+    public GrantWinnerHistoryDto? WinnerHistory { get; set; }
+
     public bool AlreadyApplied { get; set; }
     public bool IsBookmarked { get; set; }
 
