@@ -689,6 +689,10 @@
     color: var(--apya-text-secondary);
 }
 
+/* Hibe detayı · "Kimler kazandı?" payları. */
+.apya-winner-bar { height: 6px; margin-top: 2px; border-radius: var(--apya-radius-full); background: var(--apya-surface-sunken); overflow: hidden; }
+.apya-winner-bar > span { display: block; height: 100%; border-radius: inherit; background: var(--apya-accent-500); }
+
 [data-theme="dark"] .apya-feed-bookmark > i,
 [data-theme="dark"] .apya-cat-bookmark.is-on {
     color: var(--apya-accent-300);

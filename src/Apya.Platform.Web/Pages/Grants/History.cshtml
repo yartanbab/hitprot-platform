@@ -1,0 +1,175 @@
+@page
+@using Apya.Platform.Grants
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@inject Apya.Platform.Web.Transfer.TransferAccess TransferAccess
+@model Apya.Platform.Web.Pages.Grants.HistoryModel
+@{
+    ViewBag.Title = L["Grants:History:Title"].Value;
+    var board = Model.Board;
+    var current = board.Imports.FirstOrDefault();
+    var labels = board.Programs.ToDictionary(p => p.Id, Model.Label);
+    string Tone(GrantHistoryLinkState state) => state switch
+    {
+        GrantHistoryLinkState.Eslendi => "positive",
+        GrantHistoryLinkState.KarsiligiYok => "neutral",
+        _ => "warning"
+    };
+}
+
+@section styles {
+    <abp-style src="/Pages/Grants/Shared.css" />
+    <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/Program.css" />
+}
+
+@section scripts {
+    <abp-script src="/Pages/Grants/History.js" />
+}
+
+<div data-page-description="@L["Grants:History:Description"]" class="apya-page apya-grant-scope">
+    <div class="apya-req-bar">
+        <partial name="_CallTabs" model='"programs"' />
+        <div class="apya-req-filters">
+            <a class="btn btn-sm btn-outline-secondary" href="/Grants/Programs"><i class="fa fa-arrow-left me-1" aria-hidden="true"></i>@L["Grants:Parameters:BackToPrograms"]</a>
+        </div>
+    </div>
+
+    <div class="apya-gp-stack">
+        <section class="card mb-0">
+            <div class="card-body">
+                <h2 class="apya-overline mb-1">@L["Grants:History:Dataset"]</h2>
+                @if (current == null)
+                {
+                    <p class="apya-gf-hint mb-0">@L["Grants:History:Dataset:None"]</p>
+                }
+                else
+                {
+                    <p class="mb-1">@L["Grants:History:Dataset:Current", current.DatasetDate.ToString("dd.MM.yyyy"), current.ProgramCount, current.PeriodCount]</p>
+                }
+                <p class="apya-gf-hint mb-0">@L["Grants:History:Dataset:Hint"]</p>
+
+                @if (Model.CanManage && await TransferAccess.CanAsync(Apya.Platform.Web.Transfer.TransferDirection.Import))
+                {
+                    <form class="apya-gp-add" id="HistoryImportForm" method="post">
+                        <div class="apya-gp-add-wide">
+                            <label class="form-label" for="HistoryFile">@L["Grants:History:Import:File"]</label>
+                            <input type="file" class="form-control form-control-sm" id="HistoryFile" accept=".json,application/json" required />
+                        </div>
+                        <button type="submit" class="btn btn-sm btn-primary">@L["Grants:History:Import"]</button>
+                    </form>
+                }
+
+                @if (board.Imports.Count > 0)
+                {
+                    <details class="mt-3">
+                        <summary class="apya-gf-hint">@L["Grants:History:Versions", board.Imports.Count]</summary>
+                        <div class="table-responsive">
+                            <table class="table table-sm align-middle mb-0 apya-gp-table">
+                                <thead>
+                                    <tr>
+                                        <th scope="Column">@L["Grants:History:Versions:File"]</th>
+                                        <th scope="Column">@L["Grants:History:Versions:ImportedAt"]</th>
+                                        <th scope="Column">@L["Grants:History:Versions:Programs"]</th>
+                                        <th scope="Column">@L["Grants:History:Versions:Added"]</th>
+                                        <th scope="Column">@L["Grants:History:Versions:Removed"]</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var import in board.Imports)
+                                    {
+                                        <tr>
+                                            <td>@import.FileName</td>
+                                            <td class="apya-numeric">@import.CreationTime.ToString("dd.MM.yyyy HH:mm")</td>
+                                            <td class="apya-numeric">@import.ProgramCount</td>
+                                            <td class="apya-numeric">@import.AddedCount</td>
+                                            <td class="apya-numeric">@import.RemovedCount</td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+                    </details>
+                }
+            </div>
+        </section>
+
+        @if (board.Programs.Count > 0)
+        {
+            <section class="card mb-0">
+                <div class="card-body">
+                    <h2 class="apya-overline mb-1">@L["Grants:History:Match"]</h2>
+                    <p class="apya-gf-hint mb-2">@L["Grants:History:Match:Hint"]</p>
+                    <div class="apya-req-filters mb-2">
+                        <input type="search" class="form-control form-control-sm" id="ProgramSearch"
+                               placeholder="@L["Grants:Programs:Search"]" aria-label="@L["Grants:Programs:Search"]" />
+                        <select class="form-select form-select-sm w-auto" id="HistoryStateFilter" aria-label="@L["Grants:History:Col:State"]">
+                            <option value="">@L["Grants:History:State:All"]</option>
+                            @foreach (var state in Enum.GetValues<GrantHistoryLinkState>())
+                            {
+                                <option value="@state">@L["Grants:History:State:" + state] (@board.Matches.Count(m => m.State == state))</option>
+                            }
+                        </select>
+                    </div>
+
+                    @* Aday listesi bir kez basılır; satırlardaki kutular ortak kullanır. *@
+                    <datalist id="HistoryPrograms">
+                        @foreach (var program in board.Programs)
+                        {
+                            <option value="@labels[program.Id]" data-id="@program.Id"></option>
+                        }
+                    </datalist>
+
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0 apya-gp-table apya-gh-table">
+                            <thead>
+                                <tr>
+                                    <th scope="Column">@L["Grants:Programs:Col:Program"]</th>
+                                    <th scope="Column">@L["Grants:History:Col:State"]</th>
+                                    <th scope="Column">@L["Grants:History:Col:Source"]</th>
+                                </tr>
+                            </thead>
+                            <tbody id="HistoryMatches">
+                                @foreach (var match in board.Matches)
+                                {
+                                    var selected = match.HistoryProgramId is { } id ? labels[id] : null;
+                                    <tr data-grant="@match.GrantId" data-search="@match.Name @match.Issuer" data-state="@match.State">
+                                        <td>
+                                            <a href="/Grants/Program?id=@match.GrantId">@match.Name</a>
+                                            <div class="apya-gf-hint">@match.Issuer</div>
+                                        </td>
+                                        <td>
+                                            <span class="apya-chip apya-chip-@Tone(match.State)" data-chip>@L["Grants:History:State:" + match.State]</span>
+                                            @if (match.SuggestionCount > 0)
+                                            {
+                                                <div class="apya-gf-hint">@L["Grants:History:SuggestionCount", match.SuggestionCount]</div>
+                                            }
+                                        </td>
+                                        <td>
+                                            @if (Model.CanManage)
+                                            {
+                                                <form class="apya-gh-pick" data-link novalidate>
+                                                    <input type="text" class="form-control form-control-sm" list="HistoryPrograms" value="@selected" title="@selected"
+                                                           placeholder="@L["Grants:History:Pick"]" aria-label="@L["Grants:History:PickLabel", match.Name]" />
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">@L["Grants:History:Link"]</button>
+                                                    <button type="button" class="btn btn-sm btn-link" data-no-match>@L["Grants:History:NoMatch"]</button>
+                                                    <button type="button" class="btn btn-sm btn-link @(match.State == GrantHistoryLinkState.Bekliyor ? "d-none" : null)" data-unlink>@L["Grants:History:Unlink"]</button>
+                                                </form>
+                                            }
+                                            else
+                                            {
+                                                @(match.State == GrantHistoryLinkState.Eslendi ? selected : "—")
+                                            }
+                                        </td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                    <div id="HistoryEmpty" class="apya-src-empty d-none">@L["Grants:Programs:Empty"]</div>
+                </div>
+            </section>
+        }
+    </div>
+</div>

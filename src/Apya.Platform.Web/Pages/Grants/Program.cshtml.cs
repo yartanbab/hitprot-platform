@@ -33,6 +33,7 @@ public class ProgramModel : PlatformPageModel
     private readonly IGrantProgramProfileAppService _programs;
     private readonly IGrantProgramFileAppService _files;
     private readonly IGrantStageTemplateAppService _templates;
+    private readonly IGrantHistoryAppService _history;
     private readonly IUploadedFileStorage _fileStorage;
     private readonly IUploadedFileRootFolderProvider _rootFolderProvider;
 
@@ -40,12 +41,14 @@ public class ProgramModel : PlatformPageModel
         IGrantProgramProfileAppService programs,
         IGrantProgramFileAppService files,
         IGrantStageTemplateAppService templates,
+        IGrantHistoryAppService history,
         IUploadedFileStorage fileStorage,
         IUploadedFileRootFolderProvider rootFolderProvider)
     {
         _programs = programs;
         _files = files;
         _templates = templates;
+        _history = history;
         _fileStorage = fileStorage;
         _rootFolderProvider = rootFolderProvider;
     }
@@ -61,6 +64,11 @@ public class ProgramModel : PlatformPageModel
     /// <summary>Seçilebilecek hazır şablonlar; yalnız düzenleyen ve programı şablonsuz olan kullanıcıda dolu.</summary>
     public List<GrantStageTemplateDto> Templates { get; private set; } = new();
 
+    /// <summary>Programın eşlendiği geçmiş; eşlenmemişse null.</summary>
+    public GrantProgramHistoryDto? History { get; private set; }
+
+    public bool ShowHistory { get; private set; }
+
     public bool IsHost => CurrentTenant.Id == null;
 
     public async Task<IActionResult> OnGetAsync()
@@ -75,6 +83,8 @@ public class ProgramModel : PlatformPageModel
             return NotFound();
         }
         if (Program is { CanEdit: true, StageTemplateName: null }) { Templates = await _templates.GetListAsync(); }
+        ShowHistory = IsHost && await AuthorizationService.IsGrantedAsync(PlatformPermissions.Grants.Edit);
+        if (ShowHistory) { History = await _history.FindForProgramAsync(Id); }
         return Page();
     }
 

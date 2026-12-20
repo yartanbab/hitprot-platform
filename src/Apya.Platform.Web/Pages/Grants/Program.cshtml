@@ -107,6 +107,10 @@
                 {
                     <partial name="_GrantProgramGaps" model="program" />
                 }
+                @if (Model.ShowHistory)
+                {
+                    <partial name="_GrantProgramHistory" model="Model" />
+                }
 
                 <section class="card mb-0">
                     <div class="card-body">

@@ -7,6 +7,18 @@ $(function () {
         history.replaceState(null, '', this.href);
     });
 
+    $('#GrantProgramHistory').on('click', '[data-apply], [data-dismiss-suggestion]', function () {
+        var $row = $(this).closest('[data-suggestion]');
+        var $buttons = $row.find('button').prop('disabled', true);
+        var winnerHistory = apya.platform.grants.grantHistory;
+        var call = $(this).is('[data-apply]') ? winnerHistory.applySuggestion : winnerHistory.dismissSuggestion;
+        call(grantId, $row.data('suggestion')).then(function () {
+            location.reload();
+        }, function () {
+            $buttons.prop('disabled', false);
+        });
+    });
+
     function toggle($field, editing) {
         $field.find('[data-view]').toggleClass('d-none', editing);
         $field.find('[data-form]').toggleClass('d-none', !editing);

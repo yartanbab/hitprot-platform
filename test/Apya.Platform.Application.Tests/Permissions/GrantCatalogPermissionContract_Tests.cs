@@ -42,6 +42,7 @@ public class GrantCatalogPermissionContract_Tests
     [InlineData(typeof(GrantDraftAppService))]
     [InlineData(typeof(GrantIssuerAppService), "GetListAsync", "GetAsync")]
     [InlineData(typeof(GrantProgramFileAppService), "GetFileRefAsync")]
+    [InlineData(typeof(GrantHistoryAppService), "GetBoardAsync", "FindForProgramAsync")]
     [InlineData(typeof(GrantProgramTaskAppService))]
     [InlineData(typeof(GrantReportRuleAppService))]
     public void Katalog_servisinin_her_yazma_ucu_kunye_izni_ister(Type service, params string[] readOnly)
@@ -69,7 +70,8 @@ public class GrantCatalogPermissionContract_Tests
             typeof(GrantParameterAppService), typeof(GrantParameterCriterionAppService),
             typeof(GrantMatchWeightAppService), typeof(GrantSourceAppService),
             typeof(GrantStageTemplateAppService), typeof(GrantDraftAppService), typeof(GrantIssuerAppService),
-            typeof(GrantProgramFileAppService), typeof(GrantProgramTaskAppService), typeof(GrantReportRuleAppService)
+            typeof(GrantProgramFileAppService), typeof(GrantProgramTaskAppService), typeof(GrantReportRuleAppService),
+            typeof(GrantHistoryAppService)
         };
 
         var others = typeof(GrantAppService).Assembly.GetTypes()
