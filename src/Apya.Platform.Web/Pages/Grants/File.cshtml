@@ -14,6 +14,7 @@
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
     <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/GrantFileViewer.css" />
     <abp-style src="/Pages/Grants/Wizard.css" />
     <abp-style src="/Pages/Grants/GrantPlan.css" />
 }
@@ -21,6 +22,7 @@
 @section scripts {
     <abp-script src="/Pages/Grants/GrantFileText.js" />
     <abp-script src="/Pages/Grants/GrantFileHeader.js" />
+    <abp-script src="/Pages/Grants/GrantFileViewer.js" />
     <abp-script src="/Pages/Grants/GrantInterestActions.js" />
     <abp-script src="/Pages/Grants/File.js" />
     <abp-script src="/Pages/Grants/GrantPlan.js" />
@@ -29,6 +31,7 @@
 <div data-page-description="@L["Grants:File:Description"]" class="apya-page apya-grant-scope">
 
     <partial name="_GrantFileHeader" model="header" />
+    <partial name="_GrantFileViewer" />
 
     @switch (Model.Section)
     {

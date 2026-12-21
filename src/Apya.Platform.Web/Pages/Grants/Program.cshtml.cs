@@ -127,8 +127,8 @@ public class ProgramModel : PlatformPageModel
         }
     }
 
-    /// <summary>Programın güncel dosyasını indirir; firma yalnız künyesini okuyabildiği programdan indirebilir.</summary>
-    public async Task<IActionResult> OnGetFileAsync(Guid fileId)
+    /// <summary>Programın güncel dosyasını indirir ya da gösterir; firma yalnız künyesini okuyabildiği programdan indirebilir.</summary>
+    public async Task<IActionResult> OnGetFileAsync(Guid fileId, bool inline = false)
     {
         GrantDocumentFileRefDto reference;
         try
@@ -140,11 +140,7 @@ public class ProgramModel : PlatformPageModel
             return NotFound();
         }
 
-        var path = _rootFolderProvider.ResolveSafePath(reference.StoredFileName);
-        if (path == null || !System.IO.File.Exists(path)) { return NotFound(); }
-
-        // İçerik türü tahmin edilmez: tarayıcı dosyayı çalıştırmasın, indirsin.
-        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
+        return this.StoredFile(_rootFolderProvider, reference, inline);
     }
 
     /// <summary>İsterler tablosunun satırları. Null değer ekranda "Girilmemiş" yazılır.</summary>

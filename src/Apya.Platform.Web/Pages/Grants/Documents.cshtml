@@ -10,6 +10,7 @@
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
     <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/GrantFileViewer.css" />
     <abp-style src="/Pages/Grants/Tenant.css" />
     <abp-style src="/Pages/Grants/Docs.css" />
 }
@@ -19,6 +20,7 @@
     <partial name="_StatusMap" />
     <abp-script src="/Pages/Grants/GrantFileText.js" />
     <abp-script src="/Pages/Grants/GrantFileHeader.js" />
+    <abp-script src="/Pages/Grants/GrantFileViewer.js" />
     <abp-script src="/Pages/Grants/Documents.js" />
     <abp-script src="/Pages/Grants/DocumentsProgramFiles.js" />
 }
@@ -26,6 +28,7 @@
 <div data-page-description="@L["Grants:Documents:Description"]" class="apya-page apya-grant-scope" data-application-id="@Model.Id">
 
     <partial name="_GrantFileHeader" model="new Apya.Platform.Web.Pages.Grants.GrantFileHeaderViewModel(Model.Id, null, Apya.Platform.Grants.GrantFileSection.Belgeler)" />
+    <partial name="_GrantFileViewer" />
 
     @* ---------- Beşli sayaç (tasarım 2b) ---------- *@
     <div class="apya-doc-kpis">
@@ -140,6 +143,8 @@
                     <button type="button" class="btn btn-sm btn-primary" id="CreatePackageBtn" disabled>
                         <i class="fa fa-file-zipper me-1"></i>@L["Grants:Documents:CreatePackage"]
                     </button>
+                    <a class="d-none" id="PackageFileLink" data-file-view
+                       href="/Grants/Documents?handler=DownloadPackage&amp;applicationId=@Model.Id&amp;inline=true">@L["Grants:File:Record:Package"]</a>
                     <a class="btn btn-sm btn-outline-secondary d-none" id="DownloadPackageBtn"
                        href="?handler=DownloadPackage&amp;applicationId=@Model.Id">
                         <i class="fa fa-download me-1"></i>@L["Grants:Documents:DownloadPackage"]

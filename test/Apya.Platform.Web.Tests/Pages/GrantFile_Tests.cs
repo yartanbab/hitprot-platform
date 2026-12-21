@@ -527,9 +527,18 @@ public class GrantFile_Tests : PlatformWebTestBase
             saved.Content.Headers.ContentDisposition!.ToString().ShouldContain("basvuru-dosyasi.pdf");
             (await saved.Content.ReadAsByteArrayAsync()).ShouldBe([1, 2, 3]);
 
+            // Pencere türü HEAD ile sorar, sonra aynı adresi çizer.
+            var head = await client.SendAsync(new HttpRequestMessage(HttpMethod.Head, download + "&inline=true"));
+            head.Content.Headers.ContentType!.MediaType.ShouldBe("application/pdf");
+            var shown = await client.GetAsync(download + "&inline=true");
+            shown.Content.Headers.ContentDisposition!.DispositionType.ShouldBe("inline");
+            (await shown.Content.ReadAsByteArrayAsync()).ShouldBe([1, 2, 3]);
+
             var filled = await client.GetStringAsync(url);
             filled.ShouldContain("handler=DownloadPackage");
             filled.ShouldContain("data-replace=\"true\"");
+            filled.ShouldContain("data-file-view");
+            filled.ShouldContain("id=\"FileViewer\"");
         });
 
         // Kurumun verdiği çıktı gönderimden sonra alınır: beyan yüklemeyi kapatmaz.
@@ -543,6 +552,11 @@ public class GrantFile_Tests : PlatformWebTestBase
             var saved = await client.GetAsync(download);
             saved.Content.Headers.ContentDisposition!.ToString().ShouldContain("basvuru-dosyasi.docx");
             (await saved.Content.ReadAsByteArrayAsync()).ShouldBe([4, 5]);
+
+            // Tarayıcının açamadığı tür görüntüleme istense de indirilir.
+            var word = await client.GetAsync(download + "&inline=true");
+            word.Content.Headers.ContentType!.MediaType.ShouldBe("application/octet-stream");
+            word.Content.Headers.ContentDisposition!.DispositionType.ShouldBe("attachment");
         });
 
         await WithTenantClientAsync(otherTenant, async client =>

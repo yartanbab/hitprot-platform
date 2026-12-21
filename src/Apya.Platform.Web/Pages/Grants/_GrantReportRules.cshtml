@@ -58,8 +58,7 @@
                         else
                         {
                             @L["Grants:Program:Reports:Template"]
-                            <a href="/Grants/Program?handler=File&amp;fileId=@rule.TemplateFileId"
-                               aria-label="@L["Grants:ProgramFiles:DownloadLabel", rule.TemplateName!]">@rule.TemplateName</a>
+                            <a data-file-view href="/Grants/Program?handler=File&amp;fileId=@rule.TemplateFileId&amp;inline=true">@rule.TemplateName</a>
                         }
                     </span>
                 </span>

@@ -35,6 +35,16 @@ $(function () {
         }).join('');
     }
 
+    // Dosya adı pencerede açılır (GrantFileViewer.js).
+    function fileLink(v, css) {
+        return '<a data-file-view data-version-id="' + v.id + '" class="' + css + '" href="/Grants/Documents?handler=Download&versionId=' +
+            v.id + '&inline=true">' + esc(v.originalFileName) + '</a>';
+    }
+
+    // Başvuru gönderilmiş (sonradan eklenen ek evrak hariç) ya da görüntüleyenin yazma izni yok.
+    function isLocked(d) { return (!!model.isReadOnly && !d.addedAfterSubmission) || model.canWrite === false; }
+    function canReview(d) { return model.canReview && !isLocked(d) && d.latestVersionNo > 0 && d.status !== 2; }
+
     function tagsHtml(d) {
         var tags = [];
         if (d.obligation !== 0) { tags.push(['neutral', 'Grants:Documents:Optional']); }
@@ -64,10 +74,8 @@ $(function () {
             : d.status === 1 ? 'fa-clock text-warning'
             : 'fa-circle-dot text-muted';
 
-        // Yazma kapalı: başvuru gönderilmiş (sonradan eklenen ek evrak hariç) ya da görüntüleyenin yazma izni yok.
-        var locked = (!!model.isReadOnly && !d.addedAfterSubmission) || model.canWrite === false;
         var actions = '';
-        if (!locked) {
+        if (!isLocked(d)) {
             actions += '<button type="button" class="btn btn-sm btn-outline-secondary apya-doc-upload" ' +
                 'data-id="' + d.id + '" title="' + esc(l('Grants:Documents:Upload')) + '">' +
                 '<i class="fa fa-upload"></i></button>';
@@ -76,7 +84,7 @@ $(function () {
             actions += '<a class="btn btn-sm btn-outline-secondary" title="' + esc(l('Grants:Documents:Download')) +
                 '" href="?handler=Download&versionId=' + d.latestVersion.id + '"><i class="fa fa-download"></i></a>';
         }
-        if (model.canReview && !locked && d.latestVersionNo > 0 && d.status !== 2) {
+        if (canReview(d)) {
             actions += '<button type="button" class="btn btn-sm btn-outline-success apya-doc-approve" data-id="' + d.id +
                 '" title="' + esc(l('Grants:Documents:Approve')) + '"><i class="fa fa-check"></i></button>' +
                 '<button type="button" class="btn btn-sm btn-outline-warning apya-doc-revise" data-id="' + d.id +
@@ -91,7 +99,7 @@ $(function () {
             // (katalogdaki evrak adları uzun; "ıslak imza / kaşe" hiç görünmüyordu).
             tagsHtml(d) +
             (d.latestVersion
-                ? '<span class="apya-doc-file">' + esc(d.latestVersion.originalFileName) + ' · ' +
+                ? '<span class="apya-doc-file">' + fileLink(d.latestVersion, '') + ' · ' +
                   size(d.latestVersion.sizeBytes) + '</span>'
                 : '') +
             // Onaylanmış evrakta uyarı gürültüdür: danışman bakıp kabul etmiş.
@@ -155,7 +163,7 @@ $(function () {
             ? doc.versions.map(function (v, i) {
                 return '<div class="apya-doc-history">' +
                     '<span class="apya-doc-history-no">v' + v.versionNo + '</span>' +
-                    '<span class="flex-fill">' + esc(v.note || v.originalFileName) +
+                    '<span class="flex-fill">' + fileLink(v, '') + (v.note ? '<br />' + esc(v.note) : '') +
                     '<br /><span class="apya-doc-history-meta">' + esc(date(v.creationTime)) + ' · ' +
                     esc(v.uploaderName) + (i === 0 ? ' · ' + esc(l('Grants:Documents:Current')) : '') +
                     '</span>' + preCheckHtml(v) + '</span>' +
@@ -221,6 +229,44 @@ $(function () {
             });
         });
     });
+
+    // Pencerede inceleme: danışman belgeyi okurken karar verir, sıradaki incelenecek evrak açılır.
+    // Karar en yeni sürüme verilir; eski sürüm açıkken düğme çıkmaz.
+    $(document).on('apya:file-view', function (e, link, $actions) {
+        var id = $(link).data('version-id');
+        var doc = ((model && model.documents) || []).filter(function (d) { return d.latestVersion && d.latestVersion.id === id; })[0];
+        if (!doc) { return; }
+        $('#FileViewerMeta').text(doc.name + ' · v' + doc.latestVersionNo);
+        if (!canReview(doc)) { return; }
+
+        var $note = $('<textarea class="form-control apya-fv-note d-none" rows="2" maxlength="512">')
+            .attr({ 'aria-label': l('Grants:Documents:RevisionPrompt'), placeholder: l('Grants:Documents:RevisionPrompt') });
+        var $revise = $('<button type="button" class="btn btn-outline-warning">').text(l('Grants:Documents:RequestRevision'));
+        var $approve = $('<button type="button" class="btn btn-primary">').text(l('Grants:Documents:Approve'));
+
+        function decide(request, done) {
+            $revise.add($approve).prop('disabled', true);
+            request.then(function (dto) {
+                model = dto; paint();
+                abp.notify.success(l(done));
+                openNext(doc.id);
+            }, function () { $revise.add($approve).prop('disabled', false); });
+        }
+
+        $approve.on('click', function () { decide(service.approve({ documentId: doc.id }), 'Grants:Documents:Approved'); });
+        // İlk tık not alanını açar, ikincisi gönderir: notsuz revizyon isteği firmaya bir şey söylemez.
+        $revise.on('click', function () {
+            var note = ($note.val() || '').trim();
+            if (!note) { $note.removeClass('d-none').trigger('focus'); return; }
+            decide(service.requestRevision({ documentId: doc.id, note: note }), 'Grants:Documents:RevisionRequested');
+        });
+        $actions.append($('<div class="apya-fv-review">').append($note, $revise, $approve)).removeClass('d-none');
+    });
+
+    function openNext(currentId) {
+        var next = model.documents.filter(function (d) { return d.id !== currentId && d.status === 1 && canReview(d); })[0];
+        if (next) { apyaFileViewer.open($(fileLink(next.latestVersion, ''))[0]); } else { apyaFileViewer.close(); }
+    }
 
     // ---------- Evrak ekle / hatırlat ----------
     $('#AddDocBtn').on('click', function () {
@@ -302,7 +348,7 @@ $(function () {
         $('#PackageWarning').toggleClass('d-none', missing <= 0);
         $('#PackageWarningText').text(l('Grants:Documents:PackageMissing', missing));
         $('#CreatePackageBtn').prop('disabled', model.approvedCount === 0 || model.canWrite === false);
-        $('#DownloadPackageBtn').toggleClass('d-none', !model.hasPackage);
+        $('#DownloadPackageBtn, #PackageFileLink').toggleClass('d-none', !model.hasPackage);
 
         $('#LastActivity').text(model.lastActivityAt
             ? l('Grants:Documents:LastActivity', date(model.lastActivityAt)) : '');

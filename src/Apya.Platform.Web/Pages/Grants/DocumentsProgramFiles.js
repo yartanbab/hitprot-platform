@@ -11,7 +11,8 @@ $(function () {
         var phase = file.phase == null
             ? l('Grants:ProgramFiles:AnyPhase') : l('Grants:File:Phase:' + phaseKeys[file.phase]);
         return '<div class="d-flex align-items-center gap-2"><span class="flex-fill">' +
-            '<span class="apya-doc-program-file">' + esc(file.name) + '</span>' +
+            '<a class="apya-doc-program-file" data-file-view href="/Grants/Program?handler=File&fileId=' + file.id +
+            '&inline=true">' + esc(file.name) + '</a>' +
             '<span class="apya-doc-hint">' + esc(phase) +
             (isNow ? ' · ' + esc(l('Grants:ProgramFiles:Now')) : '') + '</span></span>' +
             '<a class="btn btn-sm btn-outline-secondary" href="/Grants/Program?handler=File&fileId=' + file.id +

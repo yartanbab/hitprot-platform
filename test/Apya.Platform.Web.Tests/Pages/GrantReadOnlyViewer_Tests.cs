@@ -193,7 +193,7 @@ public class GrantReadOnlyViewer_Tests : PlatformWebTestBase
         wizard.ShouldContain("$('#SubmittedChip').toggleClass('d-none', !model.isReadOnly)", Case.Sensitive);
 
         var documents = ReadScript("Documents.js");
-        documents.ShouldContain("var locked = (!!model.isReadOnly && !d.addedAfterSubmission) || model.canWrite === false;", Case.Sensitive);
+        documents.ShouldContain("function isLocked(d) { return (!!model.isReadOnly && !d.addedAfterSubmission) || model.canWrite === false; }", Case.Sensitive);
         documents.ShouldContain("model.approvedCount === 0 || model.canWrite === false", Case.Sensitive);
 
         ReadScript("Appeal.js").ShouldContain("model.appealedCount === 0 || model.canWrite === false", Case.Sensitive);

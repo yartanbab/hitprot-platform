@@ -1,0 +1,25 @@
+@using Apya.Platform.Localization
+@using Microsoft.AspNetCore.Mvc.Localization
+@inject IHtmlLocalizer<PlatformResource> L
+@* Dosya penceresi (GrantFileViewer.js). data-file-view taşıyan her bağlantı burada açılır. *@
+<div class="modal fade apya-grant-scope" id="FileViewer" tabindex="-1" aria-hidden="true" aria-labelledby="FileViewerTitle">
+    <div class="modal-dialog modal-dialog-centered modal-xl apya-fv-dialog">
+        <div class="modal-content">
+            <div class="modal-header gap-2">
+                <div class="flex-fill apya-fv-head">
+                    <h5 class="modal-title" id="FileViewerTitle"></h5>
+                    <div class="apya-gf-hint" id="FileViewerMeta"></div>
+                </div>
+                <a class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" id="FileViewerTab" target="_blank" rel="noopener">
+                    <i class="fa fa-arrow-up-right-from-square me-1" aria-hidden="true"></i>@L["Grants:FileViewer:NewTab"]
+                </a>
+                <a class="btn btn-sm btn-outline-secondary d-inline-flex align-items-center" id="FileViewerDownload">
+                    <i class="fa fa-download me-1" aria-hidden="true"></i>@L["Grants:FileViewer:Download"]
+                </a>
+                <button type="button" class="btn-close ms-0" data-bs-dismiss="modal" aria-label="@L["Grants:FileViewer:Close"]"></button>
+            </div>
+            <div class="modal-body apya-fv-body" id="FileViewerBody"></div>
+            <div class="modal-footer d-none" id="FileViewerActions"></div>
+        </div>
+    </div>
+</div>

@@ -148,18 +148,8 @@ public class FileModel : PlatformPageModel
         }
     }
 
-    public async Task<IActionResult> OnGetContractFileAsync(Guid fileId)
-    {
-        var reference = await _contracts.GetFileRefAsync(fileId);
-        var path = _rootFolderProvider.ResolveSafePath(reference.StoredFileName);
-        if (path == null || !System.IO.File.Exists(path))
-        {
-            return NotFound();
-        }
-
-        // İçerik türü tahmin edilmez: tarayıcı dosyayı çalıştırmasın, indirsin.
-        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
-    }
+    public async Task<IActionResult> OnGetContractFileAsync(Guid fileId, bool inline = false)
+        => this.StoredFile(_rootFolderProvider, await _contracts.GetFileRefAsync(fileId), inline);
 
     public async Task<IActionResult> OnPostRemoveContractFileAsync(Guid fileId, string? concurrencyStamp)
     {
