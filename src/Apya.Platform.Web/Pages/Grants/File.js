@@ -1,4 +1,4 @@
-/* Hibe dosyası · Özet'teki yapılacaklar ve mesaj, "Kuruma gönderdim" beyanı. */
+/* Hibe dosyası · Özet'teki yapılacaklar ve mesaj, başvuru dosyası, "Kuruma gönderdim" beyanı. */
 $(function () {
     var wizard = apya.platform.grants.grantApplicationWizard;
     var l = abp.localization.getResource('Platform');
@@ -34,6 +34,40 @@ $(function () {
             ? wizard.sendMessage({ applicationId: applicationId, body: body })
             : apya.platform.grants.grantFile.sendInterestMessage({ interestId: $(this).data('interest-id'), body: body }))
             .then(function () { location.reload(); }, function () { $btn.prop('disabled', false); });
+    });
+
+    // ---------- Başvuru dosyası ----------
+    var $package = $('#PackageForm');
+
+    function postPackage(handler, file, failText) {
+        var form = new FormData();
+        form.append('applicationId', $package.data('application-id'));
+        if (file) { form.append('file', file); }
+        form.append('__RequestVerificationToken', $package.find('input[name="__RequestVerificationToken"]').val());
+
+        var $buttons = $('#PackageUploadBtn, #PackageBuildBtn').prop('disabled', true);
+        $.ajax({
+            url: '/Grants/Documents?handler=' + handler,
+            type: 'POST', data: form, processData: false, contentType: false
+        }).done(function () { location.reload(); }).fail(function (xhr) {
+            $buttons.prop('disabled', false);
+            // Ham gövde basılmaz; oturum hatasında merkezi pencere (null).
+            var message = apya.ajaxErrors.message(xhr, l(failText));
+            if (message) { abp.message.error(message); }
+        });
+    }
+
+    $('#PackageUploadBtn').on('click', function () { $('#PackageFile').val('').trigger('click'); });
+    $('#PackageBuildBtn').on('click', function () { postPackage('CreatePackage', null, 'Grants:Documents:PackageFailed'); });
+    $('#PackageFile').on('change', function () {
+        var file = this.files[0];
+        if (!file) { return; }
+        // Tek dosya tutulur; eskisi geri gelmez.
+        ($package.data('replace')
+            ? abp.message.confirm(l('Grants:File:Record:ReplaceConfirm', file.name))
+            : Promise.resolve(true)).then(function (confirmed) {
+            if (confirmed) { postPackage('UploadPackage', file, 'Grants:Documents:UploadFailed'); }
+        });
     });
 
     // "Kuruma gönderdim" geri alınamadığı için onay ister.

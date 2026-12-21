@@ -3,11 +3,13 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Net;
+using System.Net.Http;
 using System.Text.Json;
 using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Notifications;
+using Apya.Platform.Storage;
 using Apya.Platform.Web.Pages.Grants;
 using Shouldly;
 using Volo.Abp;
@@ -496,6 +498,88 @@ public class GrantFile_Tests : PlatformWebTestBase
                 ApplicationId = applicationId, AppliedOn = appliedOn
             });
         }
+    }
+
+    /// <summary>Başvuru dosyası evrak listesine uğramadan yüklenir; tek dosya tutulur, gönderimden sonra da değişir.</summary>
+    [Fact]
+    public async Task Basvuru_Dosyasi_Dogrudan_Yuklenir_Indirilir_Degistirilir()
+    {
+        var (tenantId, _, id) = await SetupAsync();
+        var (otherTenant, _, _) = await SetupAsync(withApplication: false);
+        var uploads = Path.GetDirectoryName(GetRequiredService<IUploadedFileRootFolderProvider>().ResolveSafePath("x.pdf"))!;
+        int Count() => Directory.Exists(uploads) ? Directory.GetFiles(uploads).Length : 0;
+        var before = Count();
+        var url = $"/Grants/File?id={id}&section=BasvuruKaydi";
+        var download = $"/Grants/Documents?handler=DownloadPackage&applicationId={id}";
+
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            var empty = await client.GetStringAsync(url);
+            empty.ShouldContain("id=\"PackageUploadBtn\"");
+            empty.ShouldContain("data-replace=\"false\"");
+            empty.ShouldNotContain("PackageBuildBtn", customMessage: "onaylı evrak yokken evraklardan oluşturulamaz");
+            empty.ShouldNotContain("Grants:File:");
+
+            (await UploadPackageAsync(client, id!.Value, "form.pdf", [1, 2, 3])).StatusCode.ShouldBe(HttpStatusCode.OK);
+            Count().ShouldBe(before + 1);
+
+            var saved = await client.GetAsync(download);
+            saved.Content.Headers.ContentDisposition!.ToString().ShouldContain("basvuru-dosyasi.pdf");
+            (await saved.Content.ReadAsByteArrayAsync()).ShouldBe([1, 2, 3]);
+
+            var filled = await client.GetStringAsync(url);
+            filled.ShouldContain("handler=DownloadPackage");
+            filled.ShouldContain("data-replace=\"true\"");
+        });
+
+        // Kurumun verdiği çıktı gönderimden sonra alınır: beyan yüklemeyi kapatmaz.
+        await DeclareAsync(tenantId, id!.Value, DateTime.Now.Date);
+        await WithTenantClientAsync(tenantId, async client =>
+        {
+            (await client.GetStringAsync(url)).ShouldContain("id=\"PackageUploadBtn\"");
+            (await UploadPackageAsync(client, id.Value, "cikti.docx", [4, 5])).StatusCode.ShouldBe(HttpStatusCode.OK);
+            Count().ShouldBe(before + 1, "yerini yenisine bırakan dosya diskte kalmaz");
+
+            var saved = await client.GetAsync(download);
+            saved.Content.Headers.ContentDisposition!.ToString().ShouldContain("basvuru-dosyasi.docx");
+            (await saved.Content.ReadAsByteArrayAsync()).ShouldBe([4, 5]);
+        });
+
+        await WithTenantClientAsync(otherTenant, async client =>
+        {
+            (await UploadPackageAsync(client, id.Value, "baska.pdf", [9])).IsSuccessStatusCode.ShouldBeFalse();
+            (await client.GetAsync(download)).IsSuccessStatusCode.ShouldBeFalse();
+            Count().ShouldBe(before + 1, "bağlanamayan yükleme sahipsiz dosya bırakmaz");
+        });
+    }
+
+    [Fact]
+    public async Task Onayli_Evrak_Varsa_Dosya_Evraklardan_Da_Olusturulur()
+    {
+        var (tenantId, _, id) = await SetupAsync();
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            var document = new GrantApplicationDocument(Guid.NewGuid(), tenantId, id!.Value, null, "Bütçe",
+                GrantDocumentObligation.Kosullu, GrantPartyRole.Firma, requiresESignature: false, order: 0);
+            document.RegisterUpload(DateTime.Now);
+            document.Approve(null, DateTime.Now);
+            await GetRequiredService<IRepository<GrantApplicationDocument, Guid>>().InsertAsync(document, autoSave: true);
+            await uow.CompleteAsync();
+        }
+
+        (await GetResponseAsStringAsync($"/Grants/File?id={id}&section=BasvuruKaydi")).ShouldContain("id=\"PackageBuildBtn\"");
+    }
+
+    private static async Task<HttpResponseMessage> UploadPackageAsync(
+        HttpClient client, Guid applicationId, string fileName, byte[] bytes)
+    {
+        using var form = new MultipartFormDataContent
+        {
+            { new StringContent(applicationId.ToString()), "applicationId" },
+            { new StringContent(await GrantProgramFile_Tests.TokenAsync(client)), "__RequestVerificationToken" },
+            { new ByteArrayContent(bytes), "file", fileName }
+        };
+        return await client.PostAsync("/Grants/Documents?handler=UploadPackage", form);
     }
 
     [Fact]

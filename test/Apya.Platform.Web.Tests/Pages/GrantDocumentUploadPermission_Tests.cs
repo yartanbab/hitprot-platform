@@ -89,4 +89,17 @@ public class GrantDocumentUploadPermission_Tests : PlatformWebTestBase
 
         storage.Calls.ShouldBeEmpty();
     }
+
+    [Fact]
+    public async Task Yazma_izni_olmayan_kullanicinin_basvuru_dosyasi_depoya_yazilmaz()
+    {
+        var storage = new RecordingStorage();
+        using var stream = new MemoryStream(new byte[] { 1, 2, 3 });
+        var file = new FormFile(stream, 0, stream.Length, "file", "basvuru.pdf");
+
+        await Should.ThrowAsync<AbpAuthorizationException>(
+            () => Page(storage).OnPostUploadPackageAsync(Guid.NewGuid(), file));
+
+        storage.Calls.ShouldBeEmpty();
+    }
 }

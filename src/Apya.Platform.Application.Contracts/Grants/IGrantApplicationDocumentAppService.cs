@@ -31,9 +31,12 @@ public interface IGrantApplicationDocumentAppService : IApplicationService
     /// <summary>Gönderim paketine girecek onaylı sürümlerin dosya listesi.</summary>
     Task<GrantDocumentPackageContentDto> GetPackageContentAsync(Guid applicationId);
 
-    /// <summary>Üretilmiş paketin diskteki adı; paket yoksa hata verir.</summary>
+    /// <summary>Başvuru dosyasının (yüklenen ya da evraklardan üretilen) diskteki adı; dosya yoksa hata verir.</summary>
     Task<GrantDocumentFileRefDto> GetPackageRefAsync(Guid applicationId);
 
-    /// <summary>Üretilen paketi başvuruya bağlar (Web katmanı zip'i yazdıktan sonra çağırır).</summary>
-    Task<GrantDocumentConsoleDto> RegisterPackageAsync(RegisterGrantDocumentPackageInput input);
+    /// <summary>
+    /// Başvuru dosyasını başvuruya bağlar (Web katmanı dosyayı yazdıktan sonra çağırır).
+    /// Yerini aldığı dosyanın diskteki adını döner; önceki dosya yoksa null.
+    /// </summary>
+    Task<string?> RegisterPackageAsync(RegisterGrantDocumentPackageInput input);
 }

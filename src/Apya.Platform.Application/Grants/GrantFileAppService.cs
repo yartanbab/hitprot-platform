@@ -314,6 +314,14 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
         if (application == null) { return new GrantFileRecordDto { CallDeadline = call.Deadline }; }
 
         var documents = await GetMandatoryDocumentsAsync(application.Id, call.GrantId);
+        var canWrite = await GrantWritePermission.IsGrantedAsync(AuthorizationService, CurrentTenant);
+        bool hasApprovedDocument;
+        using (ConsultantScope())
+        {
+            hasApprovedDocument = await _docRepo.AnyAsync(d =>
+                d.GrantApplicationId == application.Id && d.Status == GrantDocumentStatus.Onaylandi);
+        }
+
         return new GrantFileRecordDto
         {
             SubmittedAt = application.SubmittedAt,
@@ -321,8 +329,9 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
             HasPackage = !application.PackageStoredFileName.IsNullOrWhiteSpace(),
             PackageCreatedAt = application.PackageCreatedAt,
             MissingDocumentCount = documents.Count(d => d.Status != GrantDocumentStatus.Onaylandi),
-            CanDeclare = application.SubmittedAt == null
-                         && await GrantWritePermission.IsGrantedAsync(AuthorizationService, CurrentTenant)
+            CanDeclare = application.SubmittedAt == null && canWrite,
+            CanWrite = canWrite,
+            HasApprovedDocument = hasApprovedDocument
         };
     }
 
