@@ -248,7 +248,8 @@
     .apya-gf-next { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
     .apya-gf-next-what { grid-column: 1 / -1; }
     .apya-gf-tabs { flex-wrap: nowrap; overflow: auto hidden; scrollbar-width: none; }
-    .apya-gf-tab { flex: none; }
+    /* Gizli ekran okuyucu metni şeridin içinde kırpılsın; yoksa sayfayı genişletir. */
+    .apya-gf-tab { position: relative; flex: none; }
 }
 
 /* Ortak koyu tema kuralı yalnız .modal içindeki alanları kapsıyor. */
