@@ -8,6 +8,7 @@ using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Notifications;
+using Apya.Platform.Web.Pages.Grants;
 using Shouldly;
 using Volo.Abp;
 using Volo.Abp.Data;
@@ -146,6 +147,35 @@ public class GrantFile_Tests : PlatformWebTestBase
             JsonSerializer.Serialize(idea).ShouldNotContain("GIZLI-IC-NOT");
         }
     }
+
+    // ── Aşama şeridinde gezinme ──────────────────────────────────────────────
+
+    [Fact]
+    public async Task Seritteki_Her_Asama_Kendi_Bolumune_Baglanir()
+    {
+        var (_, interestId, id) = await SetupAsync();
+        var html = WebUtility.HtmlDecode(await GetResponseAsStringAsync($"/Grants/File?id={id}&section=ProjePlani&phase=Sozlesme"));
+
+        html.ShouldContain($"/Grants/File?id={id}&section=BasvuruKaydi&phase=Basvuru");
+        html.ShouldContain($"/Grants/Appeal?id={id}&phase=Degerlendirme");
+        html.ShouldContain($"/Grants/File?id={id}&section=ProjePlani&phase=Sozlesme");
+        html.ShouldContain($"/Grants/Implementation?id={id}&phase=Uygulama");
+        html.ShouldContain($"/Grants/Implementation?id={id}&phase=Kapanis");
+        html.ShouldContain("data-viewed-phase=\"Sozlesme\"");
+
+        GrantFileHeaderViewModel.UrlOf(GrantFilePhase.Basvuru, null, interestId)
+            .ShouldBe($"/Grants/File?interestId={interestId}&section=FikirVeGorusme&phase=Basvuru");
+    }
+
+    [Theory]
+    [InlineData(GrantFileSection.Belgeler, "Basvuru", GrantFilePhase.Basvuru)]
+    [InlineData(GrantFileSection.Karar, null, GrantFilePhase.Degerlendirme)]
+    [InlineData(GrantFileSection.BasvuruKaydi, "olmayan", GrantFilePhase.Basvuru)]
+    [InlineData(GrantFileSection.Raporlar, "99", null)]
+    [InlineData(GrantFileSection.Ozet, null, null)]
+    public void Bakilan_Asama_Adresten_Yoksa_Bolumden_Bulunur(
+        GrantFileSection section, string? requested, GrantFilePhase? expected)
+        => new GrantFileHeaderViewModel(Guid.NewGuid(), null, section).ViewedPhase(requested).ShouldBe(expected);
 
     // ── Liste ────────────────────────────────────────────────────────────────
 

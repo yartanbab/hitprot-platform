@@ -10,7 +10,9 @@
     Sayfa ayrıca GrantFile.css, GrantFileText.js ve GrantFileHeader.js'i yüklemelidir.
 *@
 <div id="GrantFileHeader" class="apya-gf" data-application-id="@Model.ApplicationId" data-interest-id="@Model.InterestId"
-     data-section="@Model.Section" data-keys="@GrantFileHeaderViewModel.Keys">
+     data-section="@Model.Section" data-viewed-phase="@Model.ViewedPhase(Context.Request.Query["phase"])"
+     data-documents-url="@(Model.ApplicationId.HasValue ? $"/Grants/Documents?id={Model.ApplicationId}&phase={GrantFilePhase.Basvuru}" : null)"
+     data-keys="@GrantFileHeaderViewModel.Keys">
     <div class="card mb-0">
         <div class="card-body d-flex flex-column gap-3">
             <div id="GfLoadState"></div>
@@ -29,14 +31,28 @@
                     @foreach (var phase in Enum.GetValues<GrantFilePhase>())
                     {
                         <li class="apya-gf-step" data-phase="@((int)phase)">
-                            <span class="apya-gf-step-dot" aria-hidden="true">@((int)phase + 1)</span>
-                            <span class="apya-gf-step-name">@L["Grants:File:Phase:" + phase]</span>
-                            <span class="visually-hidden" data-step-state></span>
+                            @* Her aşama gezilebilir; bakılan aşama dosyanın aşamasını değiştirmez. *@
+                            <a class="apya-gf-step-link" href="@GrantFileHeaderViewModel.UrlOf(phase, Model.ApplicationId, Model.InterestId)">
+                                <span class="apya-gf-step-dot" aria-hidden="true">@((int)phase + 1)</span>
+                                <span class="apya-gf-step-name">@L["Grants:File:Phase:" + phase]</span>
+                                <span class="visually-hidden" data-step-state></span>
+                            </a>
                         </li>
                     }
                 </ol>
 
                 <div id="GfNext"></div>
+
+                @* Dosyanın bulunduğu aşamadan başkasına bakılıyorsa yumuşak uyarı; işlemi engellemez. *@
+                <div class="apya-side-note d-none" id="GfViewedNote" role="status">
+                    <i class="fa fa-circle-info mt-1" aria-hidden="true"></i>
+                    <span><span id="GfViewedText"></span>
+                        <span class="apya-gf-viewed-links">
+                            <a class="d-none" id="GfViewedDocuments" href="#">@L["Grants:File:Viewed:Documents"]</a>
+                            <a id="GfViewedBack" href="#"></a>
+                        </span>
+                    </span>
+                </div>
 
                 <div class="apya-gf-guide d-none" id="GfGuide">
                     <i class="fa fa-circle-info" aria-hidden="true"></i>
