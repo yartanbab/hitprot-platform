@@ -67,8 +67,9 @@ public class AssistantLists_Tests : AssistantRecordTestBase
         var recent = new Invoice(Guid.NewGuid(), tenantId, small, "FTR-2", DateTime.Today, DateTime.Today.AddDays(20), 20, "TRY", default, null, null);
         await InsertAsync(old);
         await InsertAsync(recent);
-        var cheap = new Expense(Guid.NewGuid(), "Kırtasiye", 100, null, DateTime.Today, tenantId: tenantId);
-        var dear = new Expense(Guid.NewGuid(), "Salon", 5000, null, DateTime.Today.AddDays(-3), tenantId: tenantId);
+        // Sıra ₺ karşılığına (BookAmount) göredir; onu gider servisi doldurur, burada kayıt doğrudan eklenir.
+        var cheap = new Expense(Guid.NewGuid(), "Kırtasiye", 100, null, DateTime.Today, tenantId: tenantId) { BookAmount = 100 };
+        var dear = new Expense(Guid.NewGuid(), "Salon", 5000, null, DateTime.Today.AddDays(-3), tenantId: tenantId) { BookAmount = 5000 };
         await InsertAsync(cheap);
         await InsertAsync(dear);
         using var session = As(tenantId, userId);

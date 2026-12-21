@@ -3,6 +3,7 @@ using System.Linq;
 using System.Threading.Tasks;
 using Apya.Platform.Assistant.Dtos;
 using Apya.Platform.Grants;
+using Apya.Platform.Pages;
 using Apya.Platform.Invoices;
 using Apya.Platform.Permissions;
 using Apya.Platform.ProjectBudgets;
@@ -126,7 +127,7 @@ public class AssistantRecords_Tests : AssistantRecordTestBase
         await InsertAsync(new Invoice(Guid.NewGuid(), tenantId, projectId, "FTR-2026-014", DateTime.Today, DateTime.Today.AddDays(7), 20, "TRY", default, null, null));
         using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
         {
-            var call = (await GetRequiredService<IRepository<GrantCall, Guid>>().GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
+            var call = await GrantTestCalls.InsertOpenCallAsync(Server.Services);
             await GetRequiredService<IRepository<GrantApplication, Guid>>().InsertAsync(new GrantApplication(Guid.NewGuid(), tenantId, call.Id), autoSave: true);
             await uow.CompleteAsync();
         }

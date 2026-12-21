@@ -124,6 +124,7 @@ public static class PlatformDomainErrorCodes
     public const string GrantSystemUrlInvalid = "Platform:Grant:SystemUrlInvalid";
     public const string GrantProgramFileUnchanged = "Platform:Grant:ProgramFileUnchanged";
     public const string GrantProgramFileNotCurrent = "Platform:Grant:ProgramFileNotCurrent";
+    public const string GrantReportRuleAnchorInvalid = "Platform:Grant:ReportRuleAnchorInvalid";
     public const string GrantReportRuleOffsetInvalid = "Platform:Grant:ReportRuleOffsetInvalid";
     public const string GrantReportRuleRepeatInvalid = "Platform:Grant:ReportRuleRepeatInvalid";
 
