@@ -224,7 +224,8 @@ $(function () {
 
     // ---------- Evrak ekle / hatırlat ----------
     $('#AddDocBtn').on('click', function () {
-        abp.message.prompt(l('Grants:Documents:AddPrompt')).then(function (name) {
+        // Gönderilmiş başvuruda yumuşak uyarı: ekleme açık, ama gönderilen pakete girmez.
+        abp.message.prompt(l(model.isReadOnly ? 'Grants:Documents:AddAdditionalPrompt' : 'Grants:Documents:AddPrompt')).then(function (name) {
             if (!name) { return; }
             service.add({
                 applicationId: appId,

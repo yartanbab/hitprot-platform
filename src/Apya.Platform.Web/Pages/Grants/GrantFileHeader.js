@@ -8,6 +8,8 @@ $(function () {
     var l = abp.localization.getResource('Platform');
     var keys = $root.data('keys');
     var current = $root.data('section');
+    // Şeritten ya da sekmeden bakılan aşama; hiçbirine özel olmayan bölümde -1.
+    var viewed = keys.phase.indexOf($root.data('viewed-phase'));
     var fileKey = {
         applicationId: $root.data('application-id') || null,
         interestId: $root.data('interest-id') || null
@@ -42,16 +44,39 @@ $(function () {
             var index = $(this).data('phase');
             var state = index < model.phase ? 'Done' : (index === model.phase ? 'Current' : 'Upcoming');
             $(this).toggleClass('is-done', state === 'Done').toggleClass('is-current', state === 'Current')
+                .toggleClass('is-viewed', index === viewed && index !== model.phase)
                 .attr('aria-current', state === 'Current' ? 'step' : null);
             $(this).find('.apya-gf-step-dot').html(state === 'Done'
                 ? '<i class="fa fa-check"></i>' : String(index + 1));
-            $(this).find('[data-step-state]').text(l('Grants:File:Step:' + state));
+            $(this).find('[data-step-state]').text(l('Grants:File:Step:' + state) +
+                (index === viewed ? ', ' + l('Grants:File:Step:Viewed') : ''));
         });
     }
 
+    function phaseName(index) { return l('Grants:File:Phase:' + keys.phase[index]); }
+
+    // Başka aşamaya bakılıyorsa söyler ve dosyanın aşamasına dönüş verir; hiçbir işlemi kapatmaz.
+    function paintViewed() {
+        var isOther = viewed >= 0 && viewed !== model.phase;
+        $('#GfViewedNote').toggleClass('d-none', !isOther);
+        if (!isOther) { return; }
+
+        var isPast = viewed < model.phase;
+        $('#GfViewedText').text(l('Grants:File:Viewed:' + (isPast ? 'Past' : 'Upcoming'),
+            phaseName(viewed), phaseName(model.phase)) +
+            (isPast ? ' ' + l('Grants:File:Viewed:Past:' + keys.phase[viewed]) : ''));
+        var documentsUrl = $root.data('documents-url');
+        $('#GfViewedDocuments').attr('href', documentsUrl || '#')
+            .toggleClass('d-none', !(isPast && documentsUrl && keys.phase[viewed] === 'Basvuru' && current !== 'Belgeler'));
+        $('#GfViewedBack').text(l('Grants:File:Viewed:Back', phaseName(model.phase)))
+            .attr('href', $root.find('.apya-gf-step[data-phase="' + model.phase + '"] a').attr('href'));
+    }
+
     function paintGuide() {
-        var key = 'Grants:File:Guide:' + text.role + ':' + keys.phase[model.phase];
-        $('#GfGuideText').text(l(key));
+        // Adımlar bakılan aşamanındır; giriş cümlesi "şimdi" diye konuştuğu için yalnız dosyanın aşamasında yazılır.
+        var phase = viewed >= 0 ? viewed : model.phase;
+        var key = 'Grants:File:Guide:' + text.role + ':' + keys.phase[phase];
+        $('#GfGuideText').text(phase === model.phase ? l(key) : l('Grants:File:Guide:Viewed', phaseName(phase)));
         // Adımlar tek metinde satır sonuyla ayrılır.
         $('#GfGuideSteps').html(l(key + ':Steps').split('\n').map(function (s) {
             return '<li>' + esc(s) + '</li>';
@@ -93,6 +118,7 @@ $(function () {
 
         paintSteps();
         paintNext();
+        paintViewed();
         paintGuide();
         paintSections();
         $(document).trigger('apya:grant-file', [model]);

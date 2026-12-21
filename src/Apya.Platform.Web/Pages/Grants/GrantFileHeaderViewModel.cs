@@ -38,4 +38,36 @@ public record GrantFileHeaderViewModel(Guid? ApplicationId, Guid? InterestId, Gr
             _ => $"/Grants/File?id={applicationId}&section={section}"
         };
     }
+
+    /// <summary>
+    /// Aşama şeridindeki noktanın adresi: aşamanın işinin yapıldığı bölüm. Birden çok aşama aynı
+    /// bölümü kullandığı için hangisine bakıldığı <c>phase</c> ile taşınır.
+    /// </summary>
+    public static string UrlOf(GrantFilePhase phase, Guid? applicationId, Guid? interestId)
+    {
+        var section = phase switch
+        {
+            GrantFilePhase.Basvuru => applicationId == null ? GrantFileSection.FikirVeGorusme : GrantFileSection.BasvuruKaydi,
+            GrantFilePhase.Degerlendirme => GrantFileSection.Karar,
+            GrantFilePhase.Sozlesme => GrantFileSection.ProjePlani,
+            _ => GrantFileSection.Raporlar
+        };
+        return $"{UrlOf(section, applicationId, interestId, canOpenHostDetail: false)}&phase={phase}";
+    }
+
+    /// <summary>
+    /// Bakılan aşama: şeritten gelindiyse adresteki, sekmeden gelindiyse yalnız tek aşamaya ait
+    /// bölümlerde o aşama. Diğer bölümler her aşamada kullanılır; null döner.
+    /// </summary>
+    public GrantFilePhase? ViewedPhase(string? requested)
+    {
+        if (Enum.TryParse<GrantFilePhase>(requested, out var phase) && Enum.IsDefined(phase)) { return phase; }
+
+        return Section switch
+        {
+            GrantFileSection.FikirVeGorusme or GrantFileSection.BasvuruKaydi => GrantFilePhase.Basvuru,
+            GrantFileSection.Karar => GrantFilePhase.Degerlendirme,
+            _ => null
+        };
+    }
 }
