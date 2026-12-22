@@ -64,13 +64,11 @@
     line-height: 1.5;
 }
 
-/* Evrak satırı. Tasarımda son sütun 34px (tek eylem); burada dört eylem var
-   (yükle · indir · onayla · revizyon) ve 34px'e sıkışınca düğmeler alt alta
-   düşüp satırı üç katına çıkarıyordu. Eylem sütunu 118px'e açıldı, durum
-   sütunu 250 → 200px'e çekildi; toplam genişlik korunuyor. */
+/* Evrak satırı. Eylem sütunu dört düğmeyi (32px) tek satırda tutar; dar kalırsa düğmeler
+   sürüm sütununun üstüne biner. */
 .apya-doc-row {
     display: grid;
-    grid-template-columns: 20px minmax(0, 1fr) 92px 200px 60px 118px;
+    grid-template-columns: 20px minmax(0, 1fr) 92px 168px 60px 150px;
     align-items: center;
     gap: var(--apya-space-2);
     padding: 10px var(--apya-space-3);
@@ -126,9 +124,37 @@
     line-height: 1.4;
 }
 
-.apya-doc-actions { display: flex; align-items: center; justify-content: flex-end; gap: 3px; }
+.apya-doc-actions { display: flex; align-items: center; justify-content: flex-end; gap: 6px; }
 
-.apya-doc-actions .btn { padding: 2px 6px; line-height: 1.2; }
+/* Eşit kareler; çerçevesiz durur, üzerine gelince belirir. Onay ve revizyon kendi tonunda. */
+.apya-doc-actions .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 32px;
+    height: 32px;
+    min-height: 0;
+    min-width: 0;
+    padding: 0;
+    border-color: transparent;
+    font-size: 14px;
+    line-height: 1;
+}
+.apya-doc-actions .btn i { margin: 0; }
+.apya-doc-actions .btn-outline-secondary:hover,
+.apya-doc-actions .btn-outline-secondary:focus-visible {
+    background: var(--apya-surface-raised);
+    border-color: var(--apya-border-subtle);
+    color: var(--apya-text-primary);
+}
+.apya-doc-actions .btn-outline-success:not(:hover) { background: color-mix(in srgb, var(--apya-positive-500) 12%, transparent); }
+.apya-doc-actions .btn-outline-warning:not(:hover) { background: color-mix(in srgb, var(--apya-warning-500) 12%, transparent); }
+
+@media (pointer: coarse) {
+    .apya-doc-actions .btn { width: 40px; height: 40px; }
+    .apya-doc-row { grid-template-columns: 20px minmax(0, 1fr) 92px 136px 60px 182px; }
+}
 
 .apya-doc-version {
     font-family: var(--apya-font-mono);
