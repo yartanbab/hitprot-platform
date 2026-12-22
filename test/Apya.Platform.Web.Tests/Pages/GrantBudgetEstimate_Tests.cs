@@ -31,12 +31,11 @@ public class GrantBudgetEstimate_Tests : PlatformWebTestBase
     /// <summary>Açık çağrının programı: %50 destek, Personel limitsiz, Makine toplam bütçenin %40'ı.</summary>
     private async Task<Guid> ArrangeCallAsync(decimal maxAmount)
     {
+        var call = await GrantTestCalls.InsertOpenCallAsync(Server.Services);
         using var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true);
-        var callRepo = GetRequiredService<IRepository<GrantCall, Guid>>();
         var grantRepo = GetRequiredService<IRepository<Grant, Guid>>();
         var costRepo = GetRequiredService<IRepository<GrantEligibleCostItem, Guid>>();
 
-        var call = (await callRepo.GetListAsync(c => c.Status == GrantCallStatus.Acik && c.TenantId == null)).First();
         var grant = await grantRepo.GetAsync(call.GrantId);
         grant.SupportRatePercent = 50;
         grant.MaxAmount = maxAmount;

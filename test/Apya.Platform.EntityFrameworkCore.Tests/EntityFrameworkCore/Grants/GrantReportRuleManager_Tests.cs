@@ -62,6 +62,16 @@ public class GrantReportRuleManager_Tests : PlatformEntityFrameworkCoreTestBase
             .Code.ShouldBe(PlatformDomainErrorCodes.GrantReportRuleOffsetInvalid);
     }
 
+    /// <summary>JSON'dan gelen sayı tanımlı olmayan bir dayanağa çevrilebilir; şemada böyle bir satır kalmamalı.</summary>
+    [Fact]
+    public async Task Tanimsiz_dayanak_reddedilir()
+    {
+        var grantId = await InsertGrantAsync();
+        (await Should.ThrowAsync<BusinessException>(() => WithUnitOfWorkAsync(() =>
+                Manager.AddAsync(grantId, Values(anchor: (GrantReportAnchor)99)))))
+            .Code.ShouldBe(PlatformDomainErrorCodes.GrantReportRuleAnchorInvalid);
+    }
+
     [Fact]
     public async Task Tekrar_yalniz_baslangictan_ve_sinir_icinde_olur()
     {

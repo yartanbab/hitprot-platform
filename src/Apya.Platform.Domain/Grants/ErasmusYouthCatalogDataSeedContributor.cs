@@ -20,6 +20,10 @@ namespace Apya.Platform.Grants;
 /// <para>Yeniden çalıştırılabilir: program sabit Id'siyle, çağrı da (program, dönem) çiftiyle
 /// aranır. Var olan kayda DOKUNULMAZ — host ekranda düzenlediyse tohumlama onu geri almaz.
 /// Yeni bir başvuru dönemi eklemek için ilgili programın <c>Calls</c> dizisine satır ekle.</para>
+///
+/// <para>Son başvurusu tohumlama anında geçmiş çağrı <see cref="GrantCallStatus.Kapandi"/> yazılır
+/// (<see cref="GrantAnnouncementCatalogDataSeedContributor"/> ile aynı kural): tarihler sabittir ve
+/// yeni kurulan sistemde süresi dolmuş çağrı "Açık" görünmemelidir.</para>
 /// </summary>
 public class ErasmusYouthCatalogDataSeedContributor : IDataSeedContributor, ITransientDependency
 {
@@ -99,7 +103,8 @@ public class ErasmusYouthCatalogDataSeedContributor : IDataSeedContributor, ITra
                     continue;
                 }
 
-                var call = new GrantCall(_guidGenerator.Create(), program.Id, callSeed.Period, callSeed.Status);
+                var status = callSeed.Deadline < DateTime.UtcNow ? GrantCallStatus.Kapandi : callSeed.Status;
+                var call = new GrantCall(_guidGenerator.Create(), program.Id, callSeed.Period, status);
                 call.SetSchedule(openDate: null, deadline: callSeed.Deadline);
                 call.Reference = program.Code;
                 await _callRepository.InsertAsync(call, autoSave: true);

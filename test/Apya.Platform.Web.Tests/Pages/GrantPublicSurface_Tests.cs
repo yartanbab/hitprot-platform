@@ -35,11 +35,7 @@ public class GrantPublicSurface_Tests : PlatformWebTestBase
         _currentTenant = GetRequiredService<ICurrentTenant>();
     }
 
-    private async Task<GrantCall> OpenCallAsync()
-    {
-        var repo = GetRequiredService<IRepository<GrantCall, Guid>>();
-        return (await repo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
-    }
+    private Task<GrantCall> OpenCallAsync() => GrantTestCalls.InsertOpenCallAsync(Server.Services);
 
     // ─────────────────────────────────────────── 1f
 
