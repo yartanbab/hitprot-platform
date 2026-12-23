@@ -19,6 +19,9 @@ public static class GrantContractConsts
     /// <summary>Sözleşme · Bütçe kalemleri · İş adımları ve görevler · Onay.</summary>
     public const int StepCount = 4;
 
+    /// <summary>Bu kadar dakikadır süren okuma yarıda kalmış sayılır ve yeniden istenebilir.</summary>
+    public const int ReadTimeoutMinutes = 10;
+
     public const int MaxBudgetLines = 300;
     public const int MaxWorkSteps = 100;
     public const int MaxTasks = 500;

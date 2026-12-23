@@ -193,6 +193,16 @@ public static class PlatformDomainErrorCodes
     public const string GrantContractPlanInvalid = "Platform:Grant:ContractPlanInvalid";
     public const string GrantContractTooManyRows = "Platform:Grant:ContractTooManyRows";
 
+    // Sözleşmenin yapay zekâyla okunması.
+    public const string GrantContractReadUnavailable = "Platform:Grant:ContractReadUnavailable";
+    public const string GrantContractReadNotAllowed = "Platform:Grant:ContractReadNotAllowed";
+    public const string GrantContractReadFileType = "Platform:Grant:ContractReadFileType";
+    public const string GrantContractReadNoText = "Platform:Grant:ContractReadNoText";
+    public const string GrantContractReadFailed = "Platform:Grant:ContractReadFailed";
+    public const string GrantContractProposalDecided = "Platform:Grant:ContractProposalDecided";
+    /// <summary>Görev önerileri, bekleyen bütçe kalemi önerileri karara bağlanmadan onaylanamaz.</summary>
+    public const string GrantContractBudgetProposalFirst = "Platform:Grant:ContractBudgetProposalFirst";
+
     // 6b · Red ve itiraz
     public const string GrantAppealOnlyForRejection = "Platform:Grant:AppealOnlyForRejection";
     public const string GrantAppealAlreadySubmitted = "Platform:Grant:AppealAlreadySubmitted";

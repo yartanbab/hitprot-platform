@@ -23,7 +23,19 @@ public interface IGrantContractAppService : IApplicationService
     /// <summary>Planı onaylar ve projeyi kurar; ikisi tek işlemdir.</summary>
     Task<GrantContractApprovalResultDto> ApproveAsync(ApproveGrantContractInput input);
 
-    /// <summary>Diske yazılmış dosyayı sözleşmeye ekler.</summary>
+    /// <summary>Yüklenmiş belgeyi yapay zekâya okutur; okuma arka planda sürer, sonucu dosyanın kaydında belirir.</summary>
+    Task<GrantContractDto> RequestReadAsync(RequestGrantContractReadInput input);
+
+    /// <summary>
+    /// Belgeden okunan önerinin bir bölümünü karara bağlar: seçilenler taslağa eklenir. Görevler, bütçe
+    /// kalemleri karara bağlanmadan onaylanamaz.
+    /// </summary>
+    Task<GrantContractDto> DecideProposalAsync(DecideGrantContractProposalInput input);
+
+    /// <summary>
+    /// Diske yazılmış dosyayı sözleşmeye ekler. Sözleşme, bütçe eki ve iş planı, kurumda yapay zekâ açıksa
+    /// kendiliğinden okunmaya başlar.
+    /// </summary>
     Task<GrantContractDto> RegisterFileAsync(RegisterGrantContractFileInput input);
 
     /// <summary>İndirilecek dosya.</summary>
