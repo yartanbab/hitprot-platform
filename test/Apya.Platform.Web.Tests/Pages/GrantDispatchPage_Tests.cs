@@ -20,15 +20,7 @@ namespace Apya.Platform.Pages;
 /// </summary>
 public class GrantDispatchPage_Tests : PlatformWebTestBase
 {
-    private async Task<Guid> OpenCallIdAsync()
-    {
-        var uowManager = GetRequiredService<IUnitOfWorkManager>();
-        using var uow = uowManager.Begin();
-        var repo = GetRequiredService<IRepository<GrantCall, Guid>>();
-        var call = (await repo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).FirstOrDefault();
-        call.ShouldNotBeNull("tohum verisinde en az bir açık çağrı olmalı");
-        return call!.Id;
-    }
+    private async Task<Guid> OpenCallIdAsync() => (await GrantTestCalls.InsertOpenCallAsync(Server.Services)).Id;
 
     /// <summary>Bir kiracı oluşturur; adaylar kiracılardan üretilir.</summary>
     private async Task<Guid> CreateFirmAsync(string label)

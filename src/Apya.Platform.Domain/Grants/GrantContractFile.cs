@@ -46,4 +46,44 @@ public class GrantContractFile : CreationAuditedEntity<Guid>, IMultiTenant
         SizeBytes = sizeBytes;
         UploaderName = Check.NotNullOrWhiteSpace(uploaderName, nameof(uploaderName), GrantContractConsts.MaxUserNameLength);
     }
+
+    /// <summary>Belgeden okunan öneriler; okunmadıysa null.</summary>
+    public GrantContractProposal? GetProposal()
+        => ReadStatus == GrantContractFileReadStatus.Okundu ? GrantContractProposal.Parse(ProposalJson) : null;
+
+    /// <summary>Okuma istenebilir mi: okunmuş belge yeniden okunmaz, süren okuma ancak yarıda kaldıysa.</summary>
+    public bool CanRequestRead(DateTime now)
+        => ReadStatus != GrantContractFileReadStatus.Okundu
+           && (ReadStatus != GrantContractFileReadStatus.Okunuyor
+               || ReadRequestedAt < now.AddMinutes(-GrantContractConsts.ReadTimeoutMinutes));
+
+    internal void RequestRead(Guid userId, DateTime now)
+    {
+        if (!CanRequestRead(now))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantContractReadNotAllowed);
+        }
+        ReadStatus = GrantContractFileReadStatus.Okunuyor;
+        ReadRequestedAt = now;
+        ReadRequestedByUserId = userId;
+        ReadError = null;
+    }
+
+    public void CompleteRead(GrantContractProposal proposal, int? pageCount, bool isTruncated)
+    {
+        ReadStatus = GrantContractFileReadStatus.Okundu;
+        PageCount = pageCount;
+        IsTruncated = isTruncated;
+        ReadError = null;
+        SetProposal(proposal);
+    }
+
+    /// <summary>Okuma sonuçsuz bitti. Metin değil hata KODU saklanır; ekranda kullanıcının dilinde yazılır.</summary>
+    public void FailRead(GrantContractFileReadStatus status, string errorCode)
+    {
+        ReadStatus = status;
+        ReadError = errorCode;
+    }
+
+    internal void SetProposal(GrantContractProposal proposal) => ProposalJson = proposal.ToJson();
 }

@@ -59,7 +59,8 @@ public class DecimalInputBinding_Tests
                     continue;
                 }
 
-                var nameMatch = Regex.Match(input, "name=\"([^\"]+)\"");
+                // Öznitelik adı boşlukla başlar: "data-name" form alanı adı değildir, sunucuya gitmez.
+                var nameMatch = Regex.Match(input, "\\sname=\"([^\"]+)\"");
                 if (!nameMatch.Success || nameMatch.Groups[1].Value == "__Invariant")
                 {
                     continue;

@@ -40,6 +40,10 @@ public class GrantReportRule : FullAuditedAggregateRoot<Guid>, IMultiTenant
 
     internal void Set(GrantReportRuleValues values)
     {
+        if (!Enum.IsDefined(values.Anchor))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantReportRuleAnchorInvalid);
+        }
         if (values.OffsetMonths is < 0 or > GrantReportRuleConsts.MaxOffsetMonths
             || values.OffsetDays is < 0 or > GrantReportRuleConsts.MaxOffsetDays
             || values.OffsetMonths + values.OffsetDays == 0)

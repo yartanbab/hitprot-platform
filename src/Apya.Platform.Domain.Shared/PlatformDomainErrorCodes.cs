@@ -124,6 +124,7 @@ public static class PlatformDomainErrorCodes
     public const string GrantSystemUrlInvalid = "Platform:Grant:SystemUrlInvalid";
     public const string GrantProgramFileUnchanged = "Platform:Grant:ProgramFileUnchanged";
     public const string GrantProgramFileNotCurrent = "Platform:Grant:ProgramFileNotCurrent";
+    public const string GrantReportRuleAnchorInvalid = "Platform:Grant:ReportRuleAnchorInvalid";
     public const string GrantReportRuleOffsetInvalid = "Platform:Grant:ReportRuleOffsetInvalid";
     public const string GrantReportRuleRepeatInvalid = "Platform:Grant:ReportRuleRepeatInvalid";
 
@@ -191,6 +192,16 @@ public static class PlatformDomainErrorCodes
     /// <summary>Taslakta satır anahtarı yineleniyor ya da bağ olmayan bir satırı gösteriyor.</summary>
     public const string GrantContractPlanInvalid = "Platform:Grant:ContractPlanInvalid";
     public const string GrantContractTooManyRows = "Platform:Grant:ContractTooManyRows";
+
+    // Sözleşmenin yapay zekâyla okunması.
+    public const string GrantContractReadUnavailable = "Platform:Grant:ContractReadUnavailable";
+    public const string GrantContractReadNotAllowed = "Platform:Grant:ContractReadNotAllowed";
+    public const string GrantContractReadFileType = "Platform:Grant:ContractReadFileType";
+    public const string GrantContractReadNoText = "Platform:Grant:ContractReadNoText";
+    public const string GrantContractReadFailed = "Platform:Grant:ContractReadFailed";
+    public const string GrantContractProposalDecided = "Platform:Grant:ContractProposalDecided";
+    /// <summary>Görev önerileri, bekleyen bütçe kalemi önerileri karara bağlanmadan onaylanamaz.</summary>
+    public const string GrantContractBudgetProposalFirst = "Platform:Grant:ContractBudgetProposalFirst";
 
     // 6b · Red ve itiraz
     public const string GrantAppealOnlyForRejection = "Platform:Grant:AppealOnlyForRejection";

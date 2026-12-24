@@ -29,12 +29,11 @@ public class GrantDetailHostPage_Tests : PlatformWebTestBase
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         using var uow = uowManager.Begin(requiresNew: true);
 
-        var callRepo = GetRequiredService<IRepository<GrantCall, Guid>>();
         var grantRepo = GetRequiredService<IRepository<Grant, Guid>>();
         var templateRepo = GetRequiredService<IRepository<GrantStageTemplate, Guid>>();
         var appRepo = GetRequiredService<IRepository<GrantApplication, Guid>>();
 
-        var call = (await callRepo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
+        var call = await GrantTestCalls.InsertOpenCallAsync(Server.Services);
         var grant = await grantRepo.GetAsync(call.GrantId);
         grant.StageTemplateId = withTemplate
             ? (await templateRepo.GetListAsync()).First().Id

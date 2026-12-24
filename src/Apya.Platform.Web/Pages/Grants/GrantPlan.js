@@ -70,8 +70,8 @@ $(function () {
 
     /* ---------- Kayıt ---------- */
     function busy(isBusy) {
-        $root.attr('aria-busy', isBusy ? 'true' : 'false').find('.apya-gpl-actions .btn, [data-go], [data-pick], #GplExcel button').prop('disabled', isBusy);
-        if (!isBusy) { paintActions(); paintExcel(); }
+        $root.attr('aria-busy', isBusy ? 'true' : 'false').find('.apya-gpl-actions .btn, [data-go], [data-pick], [data-read-file], #GplExcel button, .apya-gpl-ai button').prop('disabled', isBusy);
+        if (!isBusy) { paintActions(); paintExcel(); paintAi(); }
     }
 
     // Değişiklik yoksa yalnız kalınan adım yazılır; hiç açılmamış taslak boşuna açılmaz.
@@ -115,12 +115,190 @@ $(function () {
         $root.find('[data-files]').each(function () {
             var kind = $(this).data('files');
             $(this).html(model.files.filter(function (f) { return f.kind === kind; }).map(function (f) {
-                return '<span class="apya-gpl-file"><a data-file-view href="/Grants/File?handler=ContractFile&amp;fileId=' + f.id + '&amp;inline=true">' +
+                return '<span><span class="apya-gpl-file"><a data-file-view href="/Grants/File?handler=ContractFile&amp;fileId=' + f.id + '&amp;inline=true">' +
                     esc(f.originalFileName) + '</a>' + (model.canWrite
                         ? '<button type="button" class="btn btn-sm btn-link" data-remove-file="' + f.id + '" aria-label="' +
-                          esc(l('Grants:Plan:RemoveLabel', f.originalFileName)) + '"><i class="fa fa-xmark"></i></button>' : '') + '</span>';
+                          esc(l('Grants:Plan:RemoveLabel', f.originalFileName)) + '"><i class="fa fa-xmark"></i></button>' : '') + '</span>' +
+                    readState(f) + '</span>';
             }).join('') || '<span class="apya-gf-hint">—</span>');
         });
+    }
+
+    /* ---------- Yapay zekâ önerileri ----------
+       Yüklenen belge arka planda okunur. Öneri taslağa kendiliğinden geçmez; bölüm bölüm onaylanır:
+       önce bütçe kalemleri (2. adım), sonra iş adımları ve görevler (3. adım). Sırayı sunucu da uygular. */
+    var READING = 1, READ = 2; // GrantContractFileReadStatus
+    var TERMS = 0, BUDGET = 1, WORK = 2; // GrantContractProposalSection
+    var POLL_MS = 4000;
+    var MIN_CONFIDENCE = 50;
+    var TERM_LABELS = {
+        contractNo: 'ContractNo', signedOn: 'SignedOn', startDate: 'StartDate', endDate: 'EndDate', currency: 'Currency',
+        totalBudget: 'TotalBudget', grantAmount: 'GrantAmount', supportRatePercent: 'SupportRate'
+    };
+    var ticks = {}; // dosya + satır anahtarı → kullanıcının verdiği işaret
+
+    function hint(text, cls) { return '<span class="d-block ' + (cls || 'apya-gf-hint') + '">' + text + '</span>'; }
+
+    function readState(f) {
+        var parts = [];
+        if (f.readStatus === READING && !f.canRequestRead) {
+            parts.push(hint('<i class="fa fa-spinner fa-spin me-1" aria-hidden="true"></i>' + esc(l('Grants:Plan:Ai:Reading'))));
+        }
+        if (f.readStatus === READ) {
+            var p = f.proposal;
+            parts.push(hint(esc(p.budgetLines.length + p.workSteps.length + p.tasks.length
+                ? l('Grants:Plan:Ai:Found', p.budgetLines.length, p.workSteps.length, p.tasks.length) : l('Grants:Plan:Ai:NothingFound'))));
+            if (f.isTruncated) { parts.push(hint(esc(l('Grants:Plan:Ai:Truncated')), 'apya-gpl-warn')); }
+        }
+        if (f.readError) { parts.push(hint(esc(f.readError), 'apya-gpl-warn')); }
+        if (f.canRequestRead) {
+            parts.push('<button type="button" class="btn btn-sm btn-outline-primary" data-read-file="' + f.id + '" aria-label="' +
+                esc(l('Grants:Plan:Ai:ReadLabel', f.originalFileName)) + '"><i class="apya-ai-icon me-1" aria-hidden="true"></i>' +
+                esc(l(f.readStatus ? 'Grants:Plan:Ai:Retry' : 'Grants:Plan:Ai:Read')) + '</button>');
+        }
+        return parts.join('');
+    }
+
+    function pendingFiles(section) {
+        return model.canWrite ? model.files.filter(function (f) { return f.proposal && f.proposal.pending.indexOf(section) >= 0; }) : [];
+    }
+
+    function evidence(source) {
+        if (!source || !source.excerpt) { return hint(esc(l('Grants:Plan:Ai:Unverified')), 'apya-gpl-warn'); }
+        return hint((source.page ? esc(l('Grants:Plan:Ai:Page', source.page)) + ' · ' : '') + '“' + esc(source.excerpt) + '”');
+    }
+
+    function isTicked(f, x) {
+        var chosen = ticks[f.id + x.key];
+        return chosen === undefined ? !!x.source && x.source.confidence >= MIN_CONFIDENCE : chosen;
+    }
+
+    function aiRow(f, x, name, detail, depth) {
+        return '<li class="apya-gpl-ai-row" style="--depth:' + (depth || 0) + '"><label><input type="checkbox" class="form-check-input" data-ai-key="' +
+            esc(x.key) + '"' + (isTicked(f, x) ? ' checked' : '') + ' aria-label="' + esc(l('Grants:Plan:Ai:SelectLabel', name)) + '"><span>' +
+            '<span class="fw-semibold">' + esc(name) + '</span>' + (detail ? hint(detail, 'apya-gpl-ai-detail') : '') + evidence(x.source) + '</span></label></li>';
+    }
+
+    function aiMoney(x, currency) {
+        return apya.money.format(x, currency || model.currency);
+    }
+
+    function aiRows(f, section) {
+        var p = f.proposal;
+        if (section === BUDGET) {
+            return treeOrder(p.budgetLines, null, 0).map(function (x) {
+                var isGroup = !x.amount && p.budgetLines.some(function (c) { return c.parentKey === x.key; });
+                return aiRow(f, x, x.name, esc(isGroup ? l('Grants:Plan:Ai:SubtotalOnly') : aiMoney(x.amount, p.terms.currency)) +
+                    (x.grantAmount == null ? '' : ' · ' + esc(l('Grants:Plan:Col:Grant') + ': ' + aiMoney(x.grantAmount, p.terms.currency))), x.depth);
+            });
+        }
+        return p.workSteps.map(function (x) {
+            return aiRow(f, x, x.name, [esc(l('Grants:Plan:Ai:StepTag')), x.startDate || x.endDate
+                ? (shownDay(x.startDate) || '—') + ' – ' + (shownDay(x.endDate) || '—') : null].filter(Boolean).join(' · '));
+        }).concat(p.tasks.map(function (x) {
+            var parent = find(p.workSteps, x.workStepKey);
+            var line = find(model.plan.budgetLines, x.budgetLineKey);
+            return aiRow(f, x, x.title, [l('Grants:Plan:Ai:TaskTag'), shownDay(x.dueDate), parent && parent.name, line && line.name]
+                .filter(Boolean).map(esc).join(' · '));
+        }));
+    }
+
+    function aiTerms(p) {
+        return '<div class="apya-gpl-facts">' + Object.keys(TERM_LABELS).filter(function (k) { return p.terms[k] != null; }).map(function (k) {
+            var v = p.terms[k];
+            var shown = /On$|Date$/.test(k) ? shownDay(v) : k === 'totalBudget' || k === 'grantAmount' ? aiMoney(v, p.terms.currency)
+                : k === 'supportRatePercent' ? '%' + v.toLocaleString('tr-TR') : v;
+            return '<div class="apya-gf-fact"><span>' + esc(l('Grants:Plan:' + TERM_LABELS[k])) + '</span><span class="apya-numeric">' + esc(shown) + '</span></div>';
+        }).join('') + '</div>';
+    }
+
+    function paintAi() {
+        $('#GplAiLead').text(model.aiUnavailableReason || l('Grants:Plan:Ai:Lead'));
+        $root.find('[data-ai]').each(function () {
+            var section = $(this).data('ai');
+            var files = pendingFiles(section);
+            if (section === WORK && files.length && pendingFiles(BUDGET).length) {
+                $(this).html('<div class="apya-gpl-ai"><p class="mb-2">' + esc(l('Grants:Plan:Ai:BudgetFirst')) +
+                    '</p><button type="button" class="btn btn-sm btn-primary" data-go="2">' + esc(l('Grants:Plan:Ai:GoBudget')) + '</button></div>');
+                return;
+            }
+            $(this).html(files.map(function (f) {
+                var count = section === TERMS ? 0 : (section === BUDGET ? f.proposal.budgetLines : f.proposal.workSteps.concat(f.proposal.tasks))
+                    .filter(function (x) { return isTicked(f, x); }).length;
+                return '<div class="apya-gpl-ai" data-ai-file="' + f.id + '" data-ai-section="' + section + '">' +
+                    '<h4 class="apya-overline mb-0"><i class="apya-ai-icon me-1" aria-hidden="true"></i>' + esc(l('Grants:Plan:Ai:Section:' + section)) + '</h4>' +
+                    '<p class="apya-gf-hint mb-0">' + esc(f.originalFileName) + ' · ' + esc(l(section === TERMS ? 'Grants:Plan:Ai:TermsHint' : 'Grants:Plan:Ai:RowsHint')) + '</p>' +
+                    (f.isTruncated ? '<p class="apya-gpl-warn mb-0">' + esc(l('Grants:Plan:Ai:Truncated')) + '</p>' : '') +
+                    (section === TERMS ? aiTerms(f.proposal) : '<ul class="apya-gpl-ai-list">' + aiRows(f, section).join('') + '</ul>') +
+                    '<div class="apya-gpl-ai-buttons"><button type="button" class="btn btn-sm btn-outline-secondary" data-ai-dismiss>' + esc(l('Grants:Plan:Ai:Dismiss')) +
+                    '</button><button type="button" class="btn btn-sm btn-primary" data-ai-accept' + (section !== TERMS && !count ? ' disabled' : '') + '>' +
+                    esc(section === TERMS ? l('Grants:Plan:Ai:Fill') : l('Grants:Plan:Ai:Accept', count)) + '</button></div></div>';
+            }).join(''));
+        });
+    }
+
+    // Öneri taslağın sunucudaki hâline eklenir: ekrandaki değişiklik önce kaydedilir.
+    function decide($panel, keys) {
+        var fileId = $panel.data('ai-file');
+        var section = $panel.data('ai-section');
+        save(step).then(function () {
+            busy(true);
+            return Promise.resolve(service.decideProposal({
+                applicationId: applicationId, fileId: fileId, section: section, acceptedKeys: keys, concurrencyStamp: model.concurrencyStamp
+            })).then(function (dto) {
+                accept(dto);
+                apya.dirtyGuard.reset($root[0]);
+                busy(false);
+                paint();
+                if (section !== TERMS && keys.length) {
+                    abp.notify.success([l('Grants:Plan:Ai:Accepted', keys.length),
+                        section === BUDGET && !pendingFiles(BUDGET).length && pendingFiles(WORK).length ? l('Grants:Plan:Ai:WorkNext') : null].filter(Boolean).join(' '));
+                }
+                $root.find('[data-step="' + step + '"] .apya-gpl-heading').trigger('focus');
+            }, function () { busy(false); });
+        }).catch(ignore);
+    }
+
+    $root.on('change', '[data-ai-key]', function () {
+        var $panel = $(this).closest('[data-ai-file]');
+        ticks[$panel.data('ai-file') + $(this).attr('data-ai-key')] = this.checked;
+        var count = $panel.find('[data-ai-key]:checked').length;
+        $panel.find('[data-ai-accept]').prop('disabled', !count).text(l('Grants:Plan:Ai:Accept', count));
+    }).on('click', '[data-ai-accept]', function () {
+        var $panel = $(this).closest('[data-ai-file]');
+        decide($panel, $panel.data('ai-section') === TERMS ? ['terms'] : $panel.find('[data-ai-key]:checked').map(function () {
+            return $(this).attr('data-ai-key');
+        }).get());
+    }).on('click', '[data-ai-dismiss]', function () {
+        var $panel = $(this).closest('[data-ai-file]');
+        abp.message.confirm(l('Grants:Plan:Ai:DismissConfirm')).then(function (confirmed) { if (confirmed) { decide($panel, []); } });
+    }).on('click', '[data-read-file]', function () {
+        busy(true);
+        Promise.resolve(service.requestRead({
+            applicationId: applicationId, fileId: $(this).data('read-file'), concurrencyStamp: model.concurrencyStamp
+        })).then(acceptFiles, ignore).then(function () { busy(false); });
+    });
+
+    // Okuma sözleşme kaydına dokunmaz: yalnız dosyalar yenilenir. Damga ALINMAZ, yoksa arada başkasının
+    // kaydettiği taslak fark edilmeden ezilirdi.
+    var pollTimer = null;
+    function watchReads() {
+        clearTimeout(pollTimer);
+        if (!model.files.some(function (f) { return f.readStatus === READING && !f.canRequestRead; })) { return; }
+        pollTimer = setTimeout(function () {
+            Promise.resolve(service.get(applicationId, { abpHandleError: false })).then(function (dto) {
+                var fresh = {};
+                dto.files.forEach(function (f) { fresh[f.id] = f; });
+                var isChanged = model.files.some(function (f) { return fresh[f.id] && fresh[f.id].readStatus !== f.readStatus; });
+                model.files = model.files.map(function (f) { return fresh[f.id] || f; });
+                if (isChanged) {
+                    paintFiles();
+                    paintAi();
+                    if (step === STEP_COUNT) { paintReview(); }
+                }
+                watchReads();
+            }, watchReads);
+        }, POLL_MS);
     }
 
     function grantCheck() {
@@ -169,6 +347,8 @@ $(function () {
         model.files = dto.files;
         model.concurrencyStamp = dto.concurrencyStamp;
         paintFiles();
+        paintAi();
+        watchReads();
     }
 
     function post(handler, fields, done, failText) {
@@ -485,9 +665,9 @@ $(function () {
                 [check === null ? null : l(check ? 'Grants:Plan:GrantMatches' : 'Grants:Plan:GrantDiffers', money(model.approvedAmount)),
                     model.currency === 'TRY' ? null : l('Grants:Plan:CurrencyWarning', model.currency)]) +
             row(2, l('Grants:Plan:Step:Budget'), l('Grants:Plan:BudgetSummary', plan.budgetLines.length, money(lineTotal())),
-                [plan.budgetLines.length ? differenceText() : null]) +
+                [plan.budgetLines.length ? differenceText() : null, pendingFiles(BUDGET).length ? l('Grants:Plan:Ai:Pending') : null]) +
             row(3, l('Grants:Plan:Step:Work'), l('Grants:Plan:WorkSummary', plan.workSteps.length, plan.tasks.length),
-                [unlinked ? l('Grants:Plan:TasksWithoutLine', unlinked) : null]));
+                [unlinked ? l('Grants:Plan:TasksWithoutLine', unlinked) : null, pendingFiles(WORK).length ? l('Grants:Plan:Ai:Pending') : null]));
 
         $('#GplReasonBox').toggleClass('d-none', difference() === 0);
         if (!$('#GplProjectName').val()) { $('#GplProjectName').val(model.suggestedProjectName); }
@@ -532,6 +712,7 @@ $(function () {
         if (step === 2) { paintLines(); }
         if (step === 3) { paintWork(); }
         if (step === 4) { paintReview(); }
+        paintAi();
         paintExcel();
         paintActions();
     }
@@ -554,6 +735,7 @@ $(function () {
             $('#GplLoadState').empty();
             $root.removeClass('d-none');
             paint();
+            watchReads();
             // Koruma taslağa bakar: proje adı ve gerekçe onay anının alanlarıdır.
             apya.dirtyGuard.watch($root[0], { snapshot: draft });
         }, function (err) {

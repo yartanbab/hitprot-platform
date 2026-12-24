@@ -59,6 +59,9 @@ public class GrantContractDto : GrantContractTermsDto
 
     /// <summary>Taslak düzenlenebilir mi: yazma izni var, plan onaylanmamış, proje kurulmamış.</summary>
     public bool CanWrite { get; set; }
+
+    /// <summary>Belge neden yapay zekâyla okunamıyor (paket, izin, rıza); okunabiliyorsa null.</summary>
+    public string? AiUnavailableReason { get; set; }
 }
 
 public class GrantContractFileDto
@@ -69,6 +72,65 @@ public class GrantContractFileDto
     public long SizeBytes { get; set; }
     public string UploaderName { get; set; } = string.Empty;
     public DateTime CreationTime { get; set; }
+
+    public GrantContractFileReadStatus ReadStatus { get; set; }
+
+    /// <summary>Okuma neden sonuçsuz kaldı; kullanıcının dilinde.</summary>
+    public string? ReadError { get; set; }
+
+    /// <summary>Belge okuma sınırından uzundu; kalanı okunmadı.</summary>
+    public bool IsTruncated { get; set; }
+
+    /// <summary>Okuma şimdi istenebilir mi: türü okunabiliyor, okunmamış ve süren okuması yok.</summary>
+    public bool CanRequestRead { get; set; }
+
+    /// <summary>Belgeden okunan öneriler; okunmadıysa null.</summary>
+    public GrantContractProposalDto? Proposal { get; set; }
+}
+
+/// <summary>Belgeden okunan öneri. Taslağa kendiliğinden geçmez, bölüm bölüm onaylanır.</summary>
+public class GrantContractProposalDto
+{
+    public GrantContractProposalTermsDto Terms { get; set; } = new();
+    public List<GrantContractPlanBudgetLineDto> BudgetLines { get; set; } = [];
+    public List<GrantContractPlanWorkStepDto> WorkSteps { get; set; } = [];
+    public List<GrantContractPlanTaskDto> Tasks { get; set; } = [];
+
+    /// <summary>Karar bekleyen bölümler.</summary>
+    public List<GrantContractProposalSection> Pending { get; set; } = [];
+}
+
+public class GrantContractProposalTermsDto
+{
+    public string? ContractNo { get; set; }
+    public DateTime? SignedOn { get; set; }
+    public DateTime? StartDate { get; set; }
+    public DateTime? EndDate { get; set; }
+    public string? Currency { get; set; }
+    public decimal? TotalBudget { get; set; }
+    public decimal? GrantAmount { get; set; }
+    public decimal? SupportRatePercent { get; set; }
+}
+
+public class RequestGrantContractReadInput
+{
+    public Guid ApplicationId { get; set; }
+    public Guid FileId { get; set; }
+    public string? ConcurrencyStamp { get; set; }
+}
+
+public class DecideGrantContractProposalInput
+{
+    public Guid ApplicationId { get; set; }
+    public Guid FileId { get; set; }
+
+    [EnumDataType(typeof(GrantContractProposalSection), ErrorMessage = "Öneri bölümü geçersiz.")]
+    public GrantContractProposalSection Section { get; set; }
+
+    /// <summary>Taslağa alınacak satırların anahtarları; boşsa bölümün hiçbir önerisi alınmaz.</summary>
+    public List<string> AcceptedKeys { get; set; } = [];
+
+    public string? ConcurrencyStamp { get; set; }
 }
 
 public class GrantContractPlanDto

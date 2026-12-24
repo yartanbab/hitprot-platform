@@ -15,16 +15,8 @@ namespace Apya.Platform.Pages;
 /// </summary>
 public class GrantTenantSurface_Tests : PlatformWebTestBase
 {
-    /// <summary>Açık (yayında) bir çağrı bulur; katalog yüzeyleri yalnız bunları gösterir.</summary>
-    private async Task<Guid> OpenCallIdAsync()
-    {
-        var uowManager = GetRequiredService<IUnitOfWorkManager>();
-        using var uow = uowManager.Begin();
-        var repo = GetRequiredService<IRepository<GrantCall, Guid>>();
-        var call = (await repo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).FirstOrDefault();
-        call.ShouldNotBeNull("tohum verisinde en az bir açık çağrı olmalı");
-        return call!.Id;
-    }
+    /// <summary>Açık (yayında) bir çağrı kurar; katalog yüzeyleri yalnız bunları gösterir.</summary>
+    private async Task<Guid> OpenCallIdAsync() => (await GrantTestCalls.InsertOpenCallAsync(Server.Services)).Id;
 
     [Fact]
     public async Task Katalog_Sayfasi_Render_Oluyor()
