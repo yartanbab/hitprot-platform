@@ -30,16 +30,20 @@
 @section styles {
     <abp-style src="/Pages/Grants/Shared.css" />
     <abp-style src="/Pages/Grants/GrantFile.css" />
+    <abp-style src="/Pages/Grants/GrantFileViewer.css" />
     <abp-style src="/Pages/Grants/Program.css" />
 }
 
 @section scripts {
     <abp-script src="/Pages/Grants/Program.js" />
+    <abp-script src="/Pages/Grants/GrantFileViewer.js" />
     <abp-script src="/Pages/Grants/GrantSystems.js" />
     <abp-script src="/Pages/Grants/GrantProgramFiles.js" />
     <abp-script src="/Pages/Grants/GrantProgramTasks.js" />
     <abp-script src="/Pages/Grants/GrantReportRules.js" />
 }
+
+<partial name="_GrantFileViewer" />
 
 <div data-page-description="@L["Grants:Program:Description"]" class="apya-page apya-grant-scope">
     <div class="apya-gf" id="GrantProgram" data-id="@program.GrantId">

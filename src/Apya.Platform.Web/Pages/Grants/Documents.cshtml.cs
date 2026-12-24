@@ -101,19 +101,9 @@ public class DocumentsModel : PlatformPageModel
         });
     }
 
-    /// <summary>Bir sürümü indirir.</summary>
-    public async Task<IActionResult> OnGetDownloadAsync(Guid versionId)
-    {
-        var reference = await _documents.GetFileRefAsync(versionId);
-        var path = _rootFolderProvider.ResolveSafePath(reference.StoredFileName);
-        if (path == null || !System.IO.File.Exists(path))
-        {
-            return NotFound();
-        }
-
-        // İçerik türü tahmin edilmez: tarayıcı dosyayı çalıştırmasın, indirsin.
-        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
-    }
+    /// <summary>Bir sürümü indirir ya da (<paramref name="inline"/>) tarayıcıda gösterir.</summary>
+    public async Task<IActionResult> OnGetDownloadAsync(Guid versionId, bool inline = false)
+        => this.StoredFile(_rootFolderProvider, await _documents.GetFileRefAsync(versionId), inline);
 
     /// <summary>Onaylı evrakları tek zip'te paketler ve başvuruya bağlar.</summary>
     public async Task<IActionResult> OnPostCreatePackageAsync(Guid applicationId)
@@ -192,16 +182,7 @@ public class DocumentsModel : PlatformPageModel
         });
     }
 
-    /// <summary>Başvuru dosyasını indirir.</summary>
-    public async Task<IActionResult> OnGetDownloadPackageAsync(Guid applicationId)
-    {
-        var reference = await _documents.GetPackageRefAsync(applicationId);
-        var path = _rootFolderProvider.ResolveSafePath(reference.StoredFileName);
-        if (path == null || !System.IO.File.Exists(path))
-        {
-            return NotFound();
-        }
-
-        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
-    }
+    /// <summary>Başvuru dosyasını indirir ya da (<paramref name="inline"/>) tarayıcıda gösterir.</summary>
+    public async Task<IActionResult> OnGetDownloadPackageAsync(Guid applicationId, bool inline = false)
+        => this.StoredFile(_rootFolderProvider, await _documents.GetPackageRefAsync(applicationId), inline);
 }

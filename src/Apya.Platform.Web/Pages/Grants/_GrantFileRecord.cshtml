@@ -17,7 +17,15 @@
             <span class="apya-numeric">@(record.SubmittedAt?.ToString("dd.MM.yyyy") ?? L["Grants:File:Record:NotDeclared"].Value)</span>
         </div>
         <div class="apya-gf-row">
-            <span>@L["Grants:File:Record:Package"]
+            <span>
+                @if (record.HasPackage)
+                {
+                    <a data-file-view href="/Grants/Documents?handler=DownloadPackage&amp;applicationId=@Model.Header.ApplicationId&amp;inline=true">@L["Grants:File:Record:Package"]</a>
+                }
+                else
+                {
+                    @L["Grants:File:Record:Package"]
+                }
                 <span class="d-block apya-gf-hint">@(record.HasPackage
                     ? L["Grants:File:Record:PackageCreated", record.PackageCreatedAt?.ToString("dd.MM.yyyy") ?? "—"]
                     : L[!record.CanWrite ? "Grants:File:Record:NoPackage"

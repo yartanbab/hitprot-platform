@@ -115,7 +115,7 @@ $(function () {
         $root.find('[data-files]').each(function () {
             var kind = $(this).data('files');
             $(this).html(model.files.filter(function (f) { return f.kind === kind; }).map(function (f) {
-                return '<span><span class="apya-gpl-file"><a href="/Grants/File?handler=ContractFile&amp;fileId=' + f.id + '">' +
+                return '<span><span class="apya-gpl-file"><a data-file-view href="/Grants/File?handler=ContractFile&amp;fileId=' + f.id + '&amp;inline=true">' +
                     esc(f.originalFileName) + '</a>' + (model.canWrite
                         ? '<button type="button" class="btn btn-sm btn-link" data-remove-file="' + f.id + '" aria-label="' +
                           esc(l('Grants:Plan:RemoveLabel', f.originalFileName)) + '"><i class="fa fa-xmark"></i></button>' : '') + '</span>' +

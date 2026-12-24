@@ -34,7 +34,7 @@
         @foreach (var file in Model.Files)
         {
             <div class="apya-gf-row">
-                <span>@file.OriginalFileName
+                <span><a data-file-view href="/Grants/File?handler=ContractFile&amp;fileId=@file.Id&amp;inline=true">@file.OriginalFileName</a>
                     <span class="d-block apya-gf-hint">@L["Grants:Plan:FileKind:" + file.Kind] · @file.CreationTime.ToString("dd.MM.yyyy") · @file.UploaderName</span></span>
                 <a class="btn btn-sm btn-outline-secondary" href="/Grants/File?handler=ContractFile&amp;fileId=@file.Id"
                    aria-label="@L["Grants:ProgramFiles:DownloadLabel", file.OriginalFileName]">@L["Grants:ProgramFiles:Download"]</a>

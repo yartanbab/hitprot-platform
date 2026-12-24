@@ -746,3 +746,11 @@
 @media (max-width: 575.98px) {
     .apya-interest-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Bağlantı düğmesi: en az yüksekliği içeriğinden büyük; <button> içeriğini kendisi ortalar,
+   <a> ortalamaz ve yazı ile simge tepede kalır. */
+.apya-grant-scope a.btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
