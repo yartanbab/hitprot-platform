@@ -9,6 +9,9 @@
      Para Hareketleri, Giderler- onu geçer; çoklu döviz gizli ekranlar TRY alır.)
    • Geçersiz/eksik değer -> '—'.
 
+   apya.money.symbol(currency) -> '₺' | '€' | '$' | '£' | kodun kendisi
+   (boşsa '₺'). Kısa tutar gösteren ekranlar (hibe) birimi buradan alır.
+
    Global script bundle'a kayıtlı (PlatformWebModule.ConfigureBundles) → her
    sayfada hazır. Server-render için karşılığı: Finance/Index.cshtml @Money.
    ============================================================================= */
@@ -23,5 +26,11 @@
             + ' ' + (currency || 'TRY');
     }
 
-    apya.money = { format: format };
+    var SYMBOLS = { TRY: '₺', EUR: '€', USD: '$', GBP: '£' };
+
+    function symbol(currency) {
+        return SYMBOLS[currency] || currency || '₺';
+    }
+
+    apya.money = { format: format, symbol: symbol };
 })();

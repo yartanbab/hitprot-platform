@@ -174,6 +174,32 @@
             load();
         },
 
+        /* ---------------------------------------------------------------
+           bindProjectCurrency(opts) — para birimi projeninkine geçer.
+           Gider proje bütçesine kur çevrilmeden yazılır; TRY varsayılanı
+           euro projede liralık tutarı euro sayıp bütçeyi %192 gösteriyordu.
+           Kullanıcı sonra yine değiştirebilir.
+           opts = { formSelector, projectSelector, currencySelector,
+                    projectDates: { '<projectId>': { c: 'EUR', ... } },
+                    applyNow: önden seçili projenin birimi hemen uygulanır }
+           --------------------------------------------------------------- */
+        bindProjectCurrency: function (opts) {
+            var $form = $(opts.formSelector);
+            if (!$form.length) { return; }
+            var $proj = $form.find(opts.projectSelector);
+            var $cur = $form.find(opts.currencySelector);
+            if (!$proj.length || !$cur.length) { return; }
+            var dates = opts.projectDates || {};
+
+            function apply() {
+                var i = dates[$proj.val()];
+                var has = i && i.c && $cur.find('option').filter(function () { return this.value === i.c; }).length;
+                if (has) { $cur.val(i.c).trigger('change'); }
+            }
+            $proj.on('change', apply);
+            if (opts.applyNow) { apply(); }
+        },
+
         /* ABP'nin urettigi JS proxy'si. Uc nokta ADI tek noktada tutulur;
            servis imzasi degisirse duzeltilecek tek yer burasi.
            REST'e elle dusen bir yedek YOK: proxy script layout'ta her sayfada

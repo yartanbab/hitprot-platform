@@ -257,7 +257,8 @@ $(function () {
                 model.referenceNo ? l('Grants:Appeal:Reference', model.referenceNo) : null,
                 outcome !== 'Reddedildi' && model.approvedAmount != null
                     ? l('Grants:Decision:Meta:ApprovedAmount',
-                        model.approvedAmount.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ₺') : null]
+                        model.approvedAmount.toLocaleString('tr-TR', { maximumFractionDigits: 2 }) + ' ' +
+                        apya.money.symbol(model.currency)) : null]
                 .filter(Boolean).join(' · '));
 
             $('#WindowBox').toggleClass('d-none', outcome !== 'Reddedildi');

@@ -16,7 +16,11 @@ public class GrantMyApplicationsDto
     /// <summary>Firmadan beklenen iş sayısı: evrak + doldurulmamış form bölümü.</summary>
     public int WaitingOnYouCount { get; set; }
 
-    public decimal CollectedAmount { get; set; }
+    /// <summary>
+    /// Onaylanan başvurularda tahsil edilen tutar, para birimi başına (programın para birimi).
+    /// Farklı para birimleri toplanmaz: kur çevrimi yok.
+    /// </summary>
+    public List<GrantCurrencyAmountDto> CollectedAmounts { get; set; } = new();
 
     /// <summary>En yakın son başvuru tarihine kalan gün; açık başvuru yoksa null.</summary>
     public int? NearestDeadlineDays { get; set; }
@@ -43,6 +47,12 @@ public class GrantMyApplicationRowDto
     public decimal? Amount { get; set; }
     public bool IsApprovedAmount { get; set; }
 
+    /// <summary>
+    /// <see cref="Amount"/> para birimi: onaylıysa programınki (<see cref="Currency"/>); talep edilen
+    /// destek başvuru bütçesinden hesaplanır, o bütçe TL girilir.
+    /// </summary>
+    public string AmountCurrency { get; set; } = GrantCurrencies.Try;
+
     public DateTime? Deadline { get; set; }
     public int? DaysRemaining { get; set; }
     public DateTime? SubmittedAt { get; set; }
@@ -60,6 +70,10 @@ public class GrantMyApplicationRowDto
     public Guid? ProjectId { get; set; }
 
     public decimal CollectedAmount { get; set; }
+
+    /// <summary>Programın para birimi: onaylanan ve tahsil edilen tutar bu birimdedir (kur çevrimi yok).</summary>
+    public string Currency { get; set; } = GrantCurrencies.Try;
+
     public bool IsClosed { get; set; }
 
     /// <summary>6b · Kurum kararı red mi — satır uyarı zeminiyle gösterilir.</summary>
@@ -76,6 +90,13 @@ public class GrantMyApplicationRowDto
 
     /// <summary>H-03 · Son mesaj danışmandan geldi; firma yanıt vermeli (açık başvurularda).</summary>
     public bool AwaitingReply { get; set; }
+}
+
+/// <summary>Tek para birimindeki tutar.</summary>
+public class GrantCurrencyAmountDto
+{
+    public string Currency { get; set; } = GrantCurrencies.Try;
+    public decimal Amount { get; set; }
 }
 
 /// <summary>

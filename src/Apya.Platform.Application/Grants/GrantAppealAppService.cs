@@ -561,6 +561,7 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
         dto.GrantName = grant.Name;
         dto.Issuer = grant.Issuer;
         dto.Period = call.Period;
+        dto.Currency = grant.Currency;
 
         var decision = await FindDecisionAsync(application.Id);
         if (decision == null)

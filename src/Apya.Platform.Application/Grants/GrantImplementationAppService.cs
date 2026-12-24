@@ -336,6 +336,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
             dto.GrantName = grant.Name;
             dto.Issuer = grant.Issuer;
             dto.Period = call.Period;
+            dto.Currency = grant.Currency;
             dto.ContractEnd = grant.ProjectDurationMonths.HasValue
                 ? dto.ContractStart?.AddMonths(grant.ProjectDurationMonths.Value)
                 : null;

@@ -25,7 +25,8 @@ public static class FinanceLookupShared
             p => new ProjectDateRange
             {
                 s = p.StartDate?.ToString("yyyy-MM-dd"),
-                e = p.EndDate?.ToString("yyyy-MM-dd")
+                e = p.EndDate?.ToString("yyyy-MM-dd"),
+                c = p.Currency
             });
         return JsonSerializer.Serialize(map);
     }
@@ -78,5 +79,8 @@ public static class FinanceLookupShared
     {
         public string? s { get; set; }
         public string? e { get; set; }
+
+        /// <summary>Projenin para birimi; gider penceresi bunu varsayılan yapar (apya-finance-modal.js).</summary>
+        public string? c { get; set; }
     }
 }

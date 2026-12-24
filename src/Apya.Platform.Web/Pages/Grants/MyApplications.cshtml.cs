@@ -40,6 +40,7 @@ public class MyApplicationsModel : PlatformPageModel
             new(L["Grants:File:Who"], f => GrantFileExport.Party(f, L)),
             new(L["Export:Col:DueDate"], f => f.Next.DueDate, "dd.MM.yyyy"),
             new(L["Export:Col:Amount"], f => Application(f)?.Amount),
+            new(L["Export:Col:Currency"], f => Application(f)?.AmountCurrency),
             new(L["Export:Col:SubmittedAt"], f => f.SubmittedAt, "dd.MM.yyyy"),
             new(L["Export:Col:Collected"], f => Application(f)?.CollectedAmount),
             new(L["Export:Col:Consultant"], f => Application(f)?.AssignedUserName),

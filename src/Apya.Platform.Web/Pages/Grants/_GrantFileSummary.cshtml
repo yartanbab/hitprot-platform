@@ -30,7 +30,7 @@
     {
         rows.Add(("Decision", S["Grants:Decision:Outcome:" + summary.DecisionOutcome].Value + " · " + Day(summary.DecidedOn!.Value)));
     }
-    if (summary.ApprovedAmount.HasValue) { rows.Add(("ApprovedAmount", Money(summary.ApprovedAmount.Value, GrantCurrencies.Try))); }
+    if (summary.ApprovedAmount.HasValue) { rows.Add(("ApprovedAmount", Money(summary.ApprovedAmount.Value, summary.Currency))); }
 
     // Süreç açılmadan önce tek hareket yazışmadır; kutu da öyle adlandırılır.
     var feedTitle = Model.Header.ApplicationId.HasValue ? "Grants:File:Summary:Feed" : "Grants:File:Summary:Messages";

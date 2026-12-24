@@ -28,6 +28,9 @@ public class GrantAppealConsoleDto
 
     public decimal? ApprovedAmount { get; set; }
 
+    /// <summary>Onaylanan tutarın para birimi: programınki (sözleşme ekranıyla aynı kural; kur çevrimi yok).</summary>
+    public string Currency { get; set; } = GrantCurrencies.Try;
+
     /// <summary>Kararı son kaydeden ya da düzelten; akışta izi olmayan eski kararda null.</summary>
     public string? RecordedByName { get; set; }
     public GrantPartyRole? RecordedByRole { get; set; }
