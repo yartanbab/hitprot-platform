@@ -55,6 +55,8 @@ public class TaskPrivacyCoverage_Tests
             "Yalnız görev OLUŞTURUR; var olan görevi okumaz.",
         ["src/Apya.Platform.Application/Agentic/AiAssistantAppService.cs"] =
             "Depoyu yalnız TasksPlugin'e verir; kuralı eklenti uygular.",
+        ["src/Apya.Platform.Application/Assistant/AssistantRecords.cs"] =
+            "Depodan yalnız görev numarasının KİMLİĞİNİ bulur; içerik ITaskAppService.GetAsync'ten okunur, gizli görev \"bulunamadı\" döner.",
         ["src/Apya.Platform.Application/Calendars/CalendarAppService.cs"] =
             "Depodan yalnız hesabın SAHİBİNE atanmış görevleri okur (dış takvim eşitlemesi); öteki yollar ITaskAppService'ten geçer.",
         ["src/Apya.Platform.Application/Incomes/IncomeEntryAppService.cs"] =

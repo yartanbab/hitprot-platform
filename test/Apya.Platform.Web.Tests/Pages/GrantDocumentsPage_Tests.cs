@@ -31,19 +31,10 @@ public class GrantDocumentsPage_Tests : PlatformWebTestBase
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         using var uow = uowManager.Begin(requiresNew: true);
 
-        var callRepo = GetRequiredService<IRepository<GrantCall, Guid>>();
         var reqRepo = GetRequiredService<IRepository<GrantDocumentRequirement, Guid>>();
         var appRepo = GetRequiredService<IRepository<GrantApplication, Guid>>();
 
-        var call = (await callRepo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
-
-        // "Açık çağrı" tarihiyle birlikte açık olmalı: tohumlanan çağrıların son başvuru tarihi
-        // takvimle birlikte geçer ve gönderim kapısı tarihe de bakar (LIF-05).
-        if (call.IsPastDeadline(DateTime.Now))
-        {
-            call.SetSchedule(call.OpenDate, DateTime.Now.Date.AddDays(30));
-            await callRepo.UpdateAsync(call, autoSave: true);
-        }
+        var call = await GrantTestCalls.InsertOpenCallAsync(Server.Services);
         var existing = await reqRepo.GetListAsync(r => r.GrantId == call.GrantId);
 
         if (existing.All(r => r.Name != "Proje öneri formu"))
@@ -83,7 +74,7 @@ public class GrantDocumentsPage_Tests : PlatformWebTestBase
     /// </summary>
     private async Task<Guid> CreateTenantApplicationAsync()
     {
-        await CreateApplicationAsync(); // çağrının evrak şartlarını kurar
+        var hostApplicationId = await CreateApplicationAsync(); // çağrının evrak şartlarını kurar
 
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         using var uow = uowManager.Begin(requiresNew: true);
@@ -91,10 +82,10 @@ public class GrantDocumentsPage_Tests : PlatformWebTestBase
         var tenant = await GetRequiredService<ITenantManager>().CreateAsync("Evrak-" + Guid.NewGuid().ToString("N")[..6]);
         await GetRequiredService<ITenantRepository>().InsertAsync(tenant, autoSave: true);
 
-        var call = (await GetRequiredService<IRepository<GrantCall, Guid>>()
-            .GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
-        var application = new GrantApplication(Guid.NewGuid(), tenant.Id, call.Id);
-        await GetRequiredService<IRepository<GrantApplication, Guid>>().InsertAsync(application, autoSave: true);
+        var applications = GetRequiredService<IRepository<GrantApplication, Guid>>();
+        var callId = (await applications.GetAsync(hostApplicationId)).GrantCallId;
+        var application = new GrantApplication(Guid.NewGuid(), tenant.Id, callId);
+        await applications.InsertAsync(application, autoSave: true);
 
         await uow.CompleteAsync();
         return application.Id;

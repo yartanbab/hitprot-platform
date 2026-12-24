@@ -117,11 +117,70 @@ public class GrantContract : FullAuditedAggregateRoot<Guid>, IMultiTenant
     public GrantContractFile RemoveFile(Guid fileId)
     {
         EnsureEditable();
-        var file = Files.FirstOrDefault(f => f.Id == fileId)
-                   ?? throw new EntityNotFoundException(typeof(GrantContractFile), fileId);
+        var file = GetFile(fileId);
         Files.Remove(file);
         return file;
     }
+
+    /// <summary>Dosyayı yapay zekâ okumasına alır; okumayı arka plan işi yapar.</summary>
+    public void RequestFileRead(Guid fileId, Guid userId, DateTime now)
+    {
+        EnsureEditable();
+        GetFile(fileId).RequestRead(userId, now);
+    }
+
+    /// <summary>
+    /// Belgeden okunan önerinin bir bölümünü karara bağlar: seçilen satırlar taslağa EKLENİR (elle girilenler
+    /// korunur), seçilmeyenler atılır. Bölüm bir kez karara bağlanır; boş seçim "hiçbirini alma" demektir.
+    ///
+    /// <para>🔴 Sıra: önce bütçe kalemleri, sonra görevler. Görev kalemine bağlandığı için hiçbir dosyada
+    /// bekleyen kalem önerisi kalmadan görev önerisi onaylanamaz.</para>
+    /// </summary>
+    public void DecideProposal(Guid fileId, GrantContractProposalSection section, IReadOnlyCollection<string> acceptedKeys)
+    {
+        EnsureEditable();
+        var file = GetFile(fileId);
+        var proposal = file.GetProposal();
+        if (proposal == null || proposal.IsDecided(section))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantContractProposalDecided);
+        }
+        if (section == GrantContractProposalSection.Gorevler
+            && Files.Any(f => f.GetProposal()?.IsPending(GrantContractProposalSection.Butce) == true))
+        {
+            throw new BusinessException(PlatformDomainErrorCodes.GrantContractBudgetProposalFirst);
+        }
+
+        if (acceptedKeys.Count > 0)
+        {
+            if (section == GrantContractProposalSection.Bilgiler)
+            {
+                FillEmptyTerms(proposal.Terms);
+            }
+            else
+            {
+                SetPlan(proposal.AddTo(GetPlan(), section, acceptedKeys));
+            }
+        }
+        file.SetProposal(proposal.Decide(section));
+    }
+
+    /// <summary>Yalnız boş alanlar dolar: kullanıcının yazdığı değer belgeden okunanla ezilmez.</summary>
+    private void FillEmptyTerms(GrantContractProposalTerms terms)
+        => SetTerms(
+            string.IsNullOrWhiteSpace(ContractNo) ? terms.ContractNo : ContractNo,
+            SignedOn ?? terms.SignedOn,
+            StartDate ?? terms.StartDate,
+            EndDate ?? terms.EndDate,
+            // Para birimi hiç boş olmaz (programınkiyle açılır); tutar girilmediyse belgedeki geçerlidir.
+            TotalBudget == null && GrantAmount == null ? terms.Currency ?? Currency : Currency,
+            TotalBudget ?? terms.TotalBudget,
+            GrantAmount ?? terms.GrantAmount,
+            SupportRatePercent ?? terms.SupportRatePercent);
+
+    private GrantContractFile GetFile(Guid fileId)
+        => Files.FirstOrDefault(f => f.Id == fileId)
+           ?? throw new EntityNotFoundException(typeof(GrantContractFile), fileId);
 
     /// <summary>
     /// Planı onaylar; <see cref="Files"/> yüklenmiş olmalı. Eksik sözleşme bilgisi onayı durdurur; kalem

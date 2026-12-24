@@ -92,12 +92,8 @@ public class GrantParametersPage_Tests : PlatformWebTestBase
     /// <summary>Açık çağrısı olan bir program: afişin kiracı akışına taşındığını görmek için.</summary>
     private async Task<(Guid GrantId, Guid CallId)> OpenCallGrantAsync()
     {
-        var uowManager = GetRequiredService<IUnitOfWorkManager>();
-        using var uow = uowManager.Begin();
-        var repo = GetRequiredService<IRepository<GrantCall, Guid>>();
-        var call = (await repo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).FirstOrDefault();
-        call.ShouldNotBeNull("tohum verisinde en az bir açık çağrı olmalı");
-        return (call!.GrantId, call.Id);
+        var call = await GrantTestCalls.InsertOpenCallAsync(Server.Services);
+        return (call.GrantId, call.Id);
     }
 
     /// <summary>

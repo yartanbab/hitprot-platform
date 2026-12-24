@@ -81,12 +81,7 @@ public class GrantDispatchEmail_Tests : PlatformWebTestBase
         var tenantId = await ArrangeFirmAsync();
         var service = GetRequiredService<IGrantHostDispatchAppService>();
 
-        Guid callId;
-        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin())
-        {
-            callId = (await GetRequiredService<IRepository<GrantCall, Guid>>()
-                .GetListAsync(c => c.Status == GrantCallStatus.Acik)).First().Id;
-        }
+        var callId = (await GrantTestCalls.InsertOpenCallAsync(Server.Services)).Id;
 
         var result = await service.SendAsync(new SendHostRecommendationInput
         {

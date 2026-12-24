@@ -1,5 +1,8 @@
 using System;
 using System.Linq;
+using System.Net.Http;
+using System.Text;
+using System.Text.RegularExpressions;
 using System.Threading.Tasks;
 using Apya.Platform.Grants;
 using Apya.Platform.Grants.Dtos;
@@ -77,6 +80,36 @@ public class GrantReportRules_Tests : PlatformWebTestBase
         (await Programs.GetListAsync()).Single(p => p.GrantId == grantId).GapCount.ShouldBe(program.Gaps.Count);
         (await PageAsync(grantId)).SelectSingleNode($".//a[contains(@href,'handler=File') and contains(@href,'fileId={file.Id}')]")
             .ShouldNotBeNull();
+    }
+
+    /// <summary>Sınır dışı değerde alan adı ve ileti yerelleştirme dosyasından, Türkçe gelir.</summary>
+    [Fact]
+    public async Task Sinir_disi_deger_turkce_iletiyle_reddedilir()
+    {
+        var grantId = await InsertGrantAsync();
+        var form = GrantIssuerPage_Tests.Parse(await GetResponseAsStringAsync("/Admin/Billing"));
+        var token = form.SelectSingleNode("//input[@name='__RequestVerificationToken']")!.GetAttributeValue("value", "");
+
+        async Task<string> PostAsync(string json)
+        {
+            using var request = new HttpRequestMessage(HttpMethod.Post, $"/api/app/grant-report-rule?grantId={grantId}")
+            {
+                Content = new StringContent(json, Encoding.UTF8, "application/json")
+            };
+            request.Headers.Add("RequestVerificationToken", token);
+            request.Headers.Add("X-Requested-With", "XMLHttpRequest");
+            var response = await Client.SendAsync(request);
+            response.IsSuccessStatusCode.ShouldBeFalse();
+            return Regex.Unescape(await response.Content.ReadAsStringAsync());
+        }
+
+        var limits = await PostAsync("{\"name\":\"\",\"anchor\":0,\"offsetMonths\":121,\"offsetDays\":366,\"repeatMonths\":25}");
+        limits.ShouldContain("Rapor adı boş bırakılamaz.");
+        limits.ShouldContain("Ay 0 ile 120 arasında olmalıdır.");
+        limits.ShouldContain("Gün 0 ile 365 arasında olmalıdır.");
+        limits.ShouldContain("Tekrar aralığı (ay) 1 ile 24 arasında olmalıdır.");
+
+        (await PostAsync("{\"name\":\"Ara rapor\",\"anchor\":99,\"offsetMonths\":6}")).ShouldContain("Raporun dayanağı geçersiz");
     }
 
     /// <summary>Uçların adresleri ayrı olmalı; çakışırsa istek 500 döner. Firma kural yazamaz.</summary>

@@ -5,6 +5,7 @@ using System.Security.Claims;
 using System.Threading.Tasks;
 using Apya.Platform.Assistant.Dtos;
 using Apya.Platform.Grants;
+using Apya.Platform.Pages;
 using Apya.Platform.Permissions;
 using Apya.Platform.Projects;
 using Apya.Platform.Tasks;
@@ -140,7 +141,7 @@ public class AssistantLiveAnswers_Tests : AssistantLiveTestBase
         var (tenantId, userId, _) = await CreateFirmAsync();
         using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
         {
-            var call = (await GetRequiredService<IRepository<GrantCall, Guid>>().GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
+            var call = await GrantTestCalls.InsertOpenCallAsync(Server.Services);
             await GetRequiredService<IRepository<GrantApplication, Guid>>()
                 .InsertAsync(new GrantApplication(Guid.NewGuid(), tenantId, call.Id), autoSave: true);
             await uow.CompleteAsync();
