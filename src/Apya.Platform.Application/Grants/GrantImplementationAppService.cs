@@ -186,7 +186,8 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         if (!wasPaid)
         {
             await _activity.RecordAsync(tranche.TenantId, tranche.GrantApplicationId, GrantActivityKind.TranchePaid,
-                GrantActivityRecorder.Tranche(tranche.SequenceNo, GrantActivityRecorder.Money(tranche.Amount)));
+                GrantActivityRecorder.Tranche(tranche.SequenceNo,
+                    GrantActivityRecorder.Money(tranche.Amount, await _activity.GetCurrencyAsync(application.Id))));
         }
 
         return await BuildAsync(application);

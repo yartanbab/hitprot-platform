@@ -32,6 +32,7 @@ public class ApplicationsModel : PlatformPageModel
             new(L["Export:Col:DueDate"], f => f.Next.DueDate, "dd.MM.yyyy"),
             new(L["Export:Col:AppliedDate"], f => f.AppliedDate, "dd.MM.yyyy"),
             new(L["Export:Col:ApprovedAmount"], f => f.ApprovedAmount),
+            new(L["Export:Col:Currency"], f => f.ApprovedAmount.HasValue ? f.Currency : null),
         };
 
         var name = L["Export:GrantApplications:Name"].Value;

@@ -124,6 +124,10 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
 
         (await _impl.GetAsync(id)).Currency.ShouldBe(GrantCurrencies.Eur,
             "onaylanan, tahsil edilen tutar ve dilimler programın para birimindedir");
+        (await GetRequiredService<IGrantApplicationHostAppService>().GetListAsync()).Single(a => a.Id == id)
+            .Currency.ShouldBe(GrantCurrencies.Eur, "danışman dilimi programın para birimiyle girer");
+        (await GetRequiredService<IGrantFileAppService>().GetListAsync()).Single(f => f.ApplicationId == id)
+            .Currency.ShouldBe(GrantCurrencies.Eur, "danışmanın Excel çıktısı");
     }
 
     [Fact]

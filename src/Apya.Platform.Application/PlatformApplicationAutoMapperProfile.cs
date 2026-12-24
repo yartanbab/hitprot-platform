@@ -91,11 +91,12 @@ namespace Apya.Platform
                 .ForMember(d => d.GrantName, o => o.Ignore())
                 .ForMember(d => d.ClosingSummary, o => o.Ignore());
 
-            // Hibe Başvurusu (B1) — Period/GrantName AppService'te (filtre-kapalı) doldurulur.
+            // Hibe Başvurusu (B1) — Period/GrantName/Currency AppService'te (filtre-kapalı) doldurulur.
             // TenantName/Tranches/Milestones (Faz C) da AppService'te elle doldurulur.
             CreateMap<GrantApplication, GrantApplicationDto>()
                 .ForMember(d => d.Period, o => o.Ignore())
                 .ForMember(d => d.GrantName, o => o.Ignore())
+                .ForMember(d => d.Currency, o => o.Ignore())
                 .ForMember(d => d.TenantName, o => o.Ignore())
                 .ForMember(d => d.Tranches, o => o.Ignore())
                 .ForMember(d => d.Milestones, o => o.Ignore());

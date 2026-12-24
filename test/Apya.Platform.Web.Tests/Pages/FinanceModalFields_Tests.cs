@@ -3,6 +3,8 @@ using System.Threading.Tasks;
 using Apya.Platform.CashAccounts;
 using Apya.Platform.Expenses;
 using Apya.Platform.Incomes;
+using Apya.Platform.Invoices;
+using Apya.Platform.Projects;
 using Shouldly;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.Uow;
@@ -62,5 +64,26 @@ public class FinanceModalFields_Tests : PlatformWebTestBase
             html.ShouldNotContain(">Cari", Case.Insensitive, $"{url}: cari etiketi formda.");
             html.ShouldNotContain(cashId.ToString(), Case.Insensitive, $"{url}: eski kasa bağı sayfada.");
         }
+    }
+
+    [Fact]
+    public async Task Yeni_gider_projenin_para_birimine_gecer_faturadan_acilan_gecmez()
+    {
+        const string binding = "bindProjectCurrency(";
+        var invoiceId = Guid.NewGuid();
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            var projectId = Guid.NewGuid();
+            await GetRequiredService<IRepository<Project, Guid>>().InsertAsync(
+                new Project(projectId, null, null, "Avro projesi", "AVR-" + projectId.ToString("N")[..5], "Para birimi testi"), autoSave: true);
+            await GetRequiredService<IRepository<Invoice, Guid>>().InsertAsync(
+                new Invoice(invoiceId, null, projectId, "FTR-" + projectId.ToString("N")[..5], DateTime.Today, DateTime.Today,
+                    20m, "USD", InvoiceDirection.Purchase, null, null), autoSave: true);
+            await uow.CompleteAsync();
+        }
+
+        (await GetResponseAsStringAsync("/Expenses/CreateModal")).ShouldContain(binding);
+        (await GetResponseAsStringAsync("/Expenses/CreateModal?FromInvoiceId=" + invoiceId)).ShouldNotContain(binding,
+            Case.Sensitive, "tutar faturanındır; proje seçmek birimini değiştirmemeli");
     }
 }

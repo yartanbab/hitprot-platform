@@ -21,10 +21,12 @@ $(function () {
             : (v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ' + sym;
     }
 
-    // Farklı para birimleri toplanmaz (kur çevrimi yok): "60.000 € + 20.000 ₺".
+    // Farklı para birimleri toplanmaz (kur çevrimi yok): "60.000 € + 20.000 ₺". Tahsilatı olmayan
+    // birim yazılmaz; hiç tahsilat yoksa tek sıfır kalır.
     function collectedText(amounts) {
-        return (amounts || []).map(function (a) { return shortMoney(a.amount, a.currency); }).join(' + ')
-            || shortMoney(0);
+        var paid = (amounts || []).filter(function (a) { return a.amount > 0; });
+        return (paid.length ? paid : (amounts || []).slice(0, 1))
+            .map(function (a) { return shortMoney(a.amount, a.currency); }).join(' + ') || shortMoney(0);
     }
 
     var list = window.apyaGrantFileList(function (i) {

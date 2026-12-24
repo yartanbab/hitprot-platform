@@ -271,8 +271,9 @@ public class GrantAppealAppService : PlatformAppService, IGrantAppealAppService
 
         if (application.ApprovedAmount == previousAmount) { return false; }
 
+        var currency = await _activity.GetCurrencyAsync(application.Id);
         await _activity.RecordAsync(application.TenantId, application.Id, GrantActivityKind.ApprovedAmountChanged,
-            $"{GrantActivityRecorder.Money(previousAmount)} → {GrantActivityRecorder.Money(application.ApprovedAmount)}",
+            $"{GrantActivityRecorder.Money(previousAmount, currency)} → {GrantActivityRecorder.Money(application.ApprovedAmount, currency)}",
             IsConsultant ? GrantPartyRole.Danisman : GrantPartyRole.Firma);
         return true;
     }

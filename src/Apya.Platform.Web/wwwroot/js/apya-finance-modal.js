@@ -180,8 +180,7 @@
            euro projede liralık tutarı euro sayıp bütçeyi %192 gösteriyordu.
            Kullanıcı sonra yine değiştirebilir.
            opts = { formSelector, projectSelector, currencySelector,
-                    projectDates: { '<projectId>': { c: 'EUR', ... } },
-                    applyNow: önden seçili projenin birimi hemen uygulanır }
+                    projectDates: { '<projectId>': { c: 'EUR', ... } } }
            --------------------------------------------------------------- */
         bindProjectCurrency: function (opts) {
             var $form = $(opts.formSelector);
@@ -197,7 +196,7 @@
                 if (has) { $cur.val(i.c).trigger('change'); }
             }
             $proj.on('change', apply);
-            if (opts.applyNow) { apply(); }
+            apply(); // önden seçili proje
         },
 
         /* ABP'nin urettigi JS proxy'si. Uc nokta ADI tek noktada tutulur;
