@@ -4,11 +4,14 @@ using System.Linq;
 using System.Threading.Tasks;
 using Microsoft.AspNetCore.Authorization;
 using Volo.Abp;
+using Volo.Abp.BackgroundJobs;
 using Volo.Abp.Data;
 using Volo.Abp.Domain.Entities;
 using Volo.Abp.Domain.Repositories;
 using Volo.Abp.MultiTenancy;
 using Volo.Abp.Users;
+using Apya.Platform.Consents;
+using Apya.Platform.Features;
 using Apya.Platform.Grants.Dtos;
 using Apya.Platform.Permissions;
 using Apya.Platform.Projects;
@@ -36,6 +39,8 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
     private readonly GrantNotificationDispatcher _notifyDispatcher;
     private readonly TenantDisplayNameResolver _displayNames;
     private readonly IDataFilter<IMultiTenant> _mtFilter;
+    private readonly AiTransferConsentChecker _aiConsent;
+    private readonly IBackgroundJobManager _jobs;
 
     public GrantContractAppService(
         IRepository<GrantApplication, Guid> appRepo,
@@ -47,7 +52,9 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
         GrantProjectLinker linker,
         GrantNotificationDispatcher notifyDispatcher,
         TenantDisplayNameResolver displayNames,
-        IDataFilter<IMultiTenant> mtFilter)
+        IDataFilter<IMultiTenant> mtFilter,
+        AiTransferConsentChecker aiConsent,
+        IBackgroundJobManager jobs)
     {
         _appRepo = appRepo;
         _contractRepo = contractRepo;
@@ -59,6 +66,8 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
         _notifyDispatcher = notifyDispatcher;
         _displayNames = displayNames;
         _mtFilter = mtFilter;
+        _aiConsent = aiConsent;
+        _jobs = jobs;
     }
 
     private GrantPartyRole ViewerRole => CurrentTenant.Id == null ? GrantPartyRole.Danisman : GrantPartyRole.Firma;
@@ -78,10 +87,11 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
     {
         var canWrite = await GrantWritePermission.IsGrantedAsync(AuthorizationService, CurrentTenant);
         var application = await GetApplicationAsync(applicationId);
+        var aiBlock = await GetAiBlockAsync(application.TenantId);
         using (CurrentTenant.Change(application.TenantId))
         {
             var contract = await _contractRepo.FindAsync(c => c.GrantApplicationId == application.Id);
-            return await BuildAsync(application, contract, canWrite);
+            return await BuildAsync(application, contract, canWrite, aiBlock);
         }
     }
 
@@ -154,8 +164,54 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var application = await GetApplicationAsync(input.ApplicationId);
-        return await ChangeAsync(application, input.ConcurrencyStamp, contract => contract.AddFile(
-            GuidGenerator.Create(), input.Kind, input.StoredFileName, input.OriginalFileName, input.SizeBytes, ViewerName));
+        var fileId = GuidGenerator.Create();
+        var isRead = input.Kind != GrantContractFileKind.Diger
+                     && FirmDocumentTextReader.IsSupported(input.OriginalFileName)
+                     && await GetAiBlockAsync(application.TenantId) == null;
+
+        var result = await ChangeAsync(application, input.ConcurrencyStamp, contract =>
+        {
+            contract.AddFile(fileId, input.Kind, input.StoredFileName, input.OriginalFileName, input.SizeBytes, ViewerName);
+            if (isRead)
+            {
+                contract.RequestFileRead(fileId, CurrentUser.GetId(), Clock.Now);
+            }
+        });
+        if (isRead)
+        {
+            await EnqueueReadAsync(application, fileId);
+        }
+        return result;
+    }
+
+    public async Task<GrantContractDto> RequestReadAsync(RequestGrantContractReadInput input)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        var application = await GetApplicationAsync(input.ApplicationId);
+        if (await GetAiBlockAsync(application.TenantId) is { } block)
+        {
+            throw new BusinessException(block);
+        }
+
+        var result = await ChangeAsync(application, input.ConcurrencyStamp, contract =>
+        {
+            if (contract.Files.FirstOrDefault(f => f.Id == input.FileId) is { } file
+                && !FirmDocumentTextReader.IsSupported(file.OriginalFileName))
+            {
+                throw new BusinessException(PlatformDomainErrorCodes.GrantContractReadFileType);
+            }
+            contract.RequestFileRead(input.FileId, CurrentUser.GetId(), Clock.Now);
+        });
+        await EnqueueReadAsync(application, input.FileId);
+        return result;
+    }
+
+    public async Task<GrantContractDto> DecideProposalAsync(DecideGrantContractProposalInput input)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        var application = await GetApplicationAsync(input.ApplicationId);
+        return await ChangeAsync(application, input.ConcurrencyStamp,
+            contract => contract.DecideProposal(input.FileId, input.Section, input.AcceptedKeys));
     }
 
     // Diskteki adı döndürür: uzaktan çağrılmaz, dosyayı hibe dosyası sayfası sunar.
@@ -197,21 +253,48 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
         return contract;
     }
 
+    private Task EnqueueReadAsync(GrantApplication application, Guid fileId)
+        => _jobs.EnqueueAsync(new GrantContractReadJobArgs { FileId = fileId, TenantId = application.TenantId });
+
+    /// <summary>
+    /// Belge yapay zekâyla neden okunamaz (hata kodu); okunabiliyorsa null. İzin okutan kişinin, paket ve
+    /// aktarım rızası KURUMUNDUR: danışman okutunca da kurumun izni aranır.
+    /// </summary>
+    private async Task<string?> GetAiBlockAsync(Guid? firmTenantId)
+    {
+        if (LazyServiceProvider.LazyGetService<IGrantContractPlanAi>() == null
+            || !await AuthorizationService.IsGrantedAsync(PlatformPermissions.Projects.UseAiFeatures))
+        {
+            return PlatformDomainErrorCodes.GrantContractReadUnavailable;
+        }
+        using (CurrentTenant.Change(firmTenantId))
+        {
+            if (!await FeatureChecker.IsEnabledAsync(PlatformFeatures.AiAssist))
+            {
+                return PlatformDomainErrorCodes.GrantContractReadUnavailable;
+            }
+        }
+        return firmTenantId is { } id && !await _aiConsent.IsGrantedAsync(id)
+            ? PlatformDomainErrorCodes.AiTransferConsentRequired
+            : null;
+    }
+
     /// <summary>Kaydı (yoksa açarak) kurumun bağlamında değiştirir.</summary>
     private async Task<GrantContractDto> ChangeAsync(
         GrantApplication application, string? concurrencyStamp, Action<GrantContract> change)
     {
         var (_, grant) = await GetCatalogAsync(application);
+        var aiBlock = await GetAiBlockAsync(application.TenantId);
         using (CurrentTenant.Change(application.TenantId))
         {
             var contract = await OpenAsync(application, grant, concurrencyStamp);
             change(contract);
             await _contractRepo.UpdateAsync(contract, autoSave: true);
-            return await BuildAsync(application, contract, canWrite: true);
+            return await BuildAsync(application, contract, canWrite: true, aiBlock);
         }
     }
 
-    private async Task<GrantContractDto> BuildAsync(GrantApplication application, GrantContract? contract, bool canWrite)
+    private async Task<GrantContractDto> BuildAsync(GrantApplication application, GrantContract? contract, bool canWrite, string? aiBlock)
     {
         var (_, grant) = await GetCatalogAsync(application);
         var dto = contract == null
@@ -219,6 +302,13 @@ public class GrantContractAppService : PlatformAppService, IGrantContractAppServ
             : ObjectMapper.Map<GrantContract, GrantContractDto>(contract);
 
         dto.CanWrite = canWrite && dto.Status == GrantContractStatus.Taslak && application.ProjectId == null;
+        dto.AiUnavailableReason = aiBlock == null ? null : L[aiBlock];
+        foreach (var file in dto.Files)
+        {
+            file.CanRequestRead = dto.CanWrite && aiBlock == null && FirmDocumentTextReader.IsSupported(file.OriginalFileName)
+                                  && contract!.Files.First(f => f.Id == file.Id).CanRequestRead(Clock.Now);
+            file.ReadError = file.ReadError == null ? null : L[file.ReadError];
+        }
         dto.ProjectId = application.ProjectId;
         dto.ApprovedAmount = application.ApprovedAmount;
         dto.ApprovedCurrency = grant.Currency;

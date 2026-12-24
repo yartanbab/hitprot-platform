@@ -30,3 +30,11 @@ public enum GrantContractFileReadStatus
     /// <summary>Yapay zekâ hatası; yeniden denenebilir.</summary>
     Hata = 4
 }
+
+/// <summary>Belgeden okunan önerinin ayrı ayrı onaylanan bölümleri. Görevler bütçe kalemlerinden sonra onaylanır.</summary>
+public enum GrantContractProposalSection
+{
+    Bilgiler = 0,
+    Butce = 1,
+    Gorevler = 2
+}
