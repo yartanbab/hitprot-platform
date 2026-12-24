@@ -26,6 +26,21 @@ public static class ReleaseNoteCatalog
     public static IReadOnlyList<ReleaseNote> All { get; } = new List<ReleaseNote>
     {
         new ReleaseNote(
+            version: "2026.12.24",
+            date: "24 Aralık 2026",
+            title: "Sözleşmenizden bütçe kalemi ve görev önerileri",
+
+            new ReleaseNoteItem(ReleaseNoteCategory.Feature,
+                "Sözleşmenizi yükleyin, bütçe kalemleri ve görevler önerilsin",
+                "Hibe dosyasının Proje planı sekmesine imzalı sözleşmenizi, bütçe ekinizi ya da iş planınızı yüklediğinizde yapay " +
+                "zekâ belgeyi okur ve bulduklarını size önerir. Önce bütçe kalemlerini, sonra iş adımlarını ve görevleri " +
+                "onaylarsınız; istemediklerinizin işaretini kaldırırsınız. Her önerinin yanında belgede geçtiği sayfa ve metin " +
+                "yazar. Seçtikleriniz taslağa eklenir, planın tamamını onaylayana kadar projeye hiçbir şey yazılmaz. Belge PDF " +
+                "ya da Word olmalıdır; taranmış (resim hâlindeki) belgeler okunamaz. Özellik, paketinizde yapay zekâ varsa ve " +
+                "kurum yöneticiniz yapay zekâ aktarım iznini verdiyse çalışır.")
+        ),
+
+        new ReleaseNote(
             version: "2026.12.13",
             date: "13 Aralık 2026",
             title: "Apya Asistan, görev listesinde No kolonu, sadeleşen finans ekranları ve kalkan Excel aktarımı",
