@@ -7,7 +7,8 @@
 
 | Kural | Açıklama |
 |---|---|
-| **Hiçbiri çalıştırılmadı** | Bu belgedeki sorguların hiçbiri hiçbir veritabanında koşturulmadı. Söz dizimi hatası çıkabilir; ilk koşu bir denemedir |
+| **Yalnız kuru deneme yapıldı** | 2026-12-25'te SQL Server metinlerinin 17 bloğu **yerel geliştirme veritabanında** (SQL Server 2025, 128 migration) koşturuldu; amaç yalnız söz dizimi ve ad doğrulamasıydı. Tek hata çıktı ve düzeltildi (aşağıdaki "`ai` şeması" satırı). Sonuçlar yerel deneme verisidir, **canlıyı göstermez** ve bu belgeye yazılmadı. PostgreSQL metinleri (S0, S1, S3) **denenmedi**. Canlı kopyada hiçbir sorgu koşulmadı |
+| **`ai` şeması** | 14 `Ai*` tablosu varsayılan şemada değil, **`ai`** şemasındadır (`AiPlatformConsts.DbSchema`; yerelde ölçüldü: `dbo` 214, `ai` 14 tablo). Sorgularda `ai.AiRequests` biçiminde yazılır; şemasız ad "Invalid object name" verir. S3'ün bağ listesine `Ai*` tablosu eklenecekse üretici `QUOTENAME` ile yalnız tablo adını sardığı için şema ayrı ele alınmalıdır |
 | **Canlıda koşulmaz** | Sorgular canlı veritabanında değil, **geri yüklenmiş yedek kopyada** koşulur (Hamle 0, veri olayı G0) |
 | **Hepsi salt okunur** | Yalnız `SELECT`. S3 dinamik SQL üretir ama yalnız `SELECT` çalıştırır. Hiçbir sorgu veri ya da şema değiştirmez |
 | **Kişisel veri** | Sonuçlar kullanıcı adı, e-posta, vergi numarası, IP adresi içerebilir. KVKK gereği kopya **şifreli diskte** tutulur, sonuç dosyaları **üçüncü tarafa yüklenmez**, iş bitince kopya imha edilir |
@@ -373,7 +374,7 @@ UNION ALL SELECT 'CustomerId dolu fatura', COUNT(*) FROM AppInvoices WHERE Custo
 UNION ALL SELECT 'CustomerId dolu gider', COUNT(*) FROM AppExpenses WHERE CustomerId IS NOT NULL
 UNION ALL SELECT 'CustomerId dolu gelir', COUNT(*) FROM AppIncomeEntries WHERE CustomerId IS NOT NULL
 UNION ALL SELECT 'CustomerId dolu proje', COUNT(*) FROM AppProjects WHERE CustomerId IS NOT NULL
-UNION ALL SELECT 'AiProviderConfigs', COUNT(*) FROM AiProviderConfigs
+UNION ALL SELECT 'AiProviderConfigs', COUNT(*) FROM ai.AiProviderConfigs
 UNION ALL SELECT 'ExternalCalendarAccounts', COUNT(*) FROM AppExternalCalendarAccounts
 UNION ALL SELECT 'CalendarFeedTokens', COUNT(*) FROM AppCalendarFeedTokens
 UNION ALL SELECT 'AbpTenantConnectionStrings', COUNT(*) FROM AbpTenantConnectionStrings
@@ -620,10 +621,10 @@ WHERE TenantId IS NULL AND IsDeleted = 0 GROUP BY Type, Variant HAVING COUNT(*) 
 
 -- S40
 SELECT CASE WHEN TenantId IS NULL THEN 'host' ELSE 'kiraci' END AS kapsam, IsDeleted, IsEnabled, COUNT(*) AS adet
-FROM AiProviderConfigs GROUP BY CASE WHEN TenantId IS NULL THEN 'host' ELSE 'kiraci' END, IsDeleted, IsEnabled;
+FROM ai.AiProviderConfigs GROUP BY CASE WHEN TenantId IS NULL THEN 'host' ELSE 'kiraci' END, IsDeleted, IsEnabled;
 
 -- S41
-SELECT 'AiDraftBatches' AS tablo, COUNT(*) AS satir FROM AiDraftBatches
+SELECT 'AiDraftBatches' AS tablo, COUNT(*) AS satir FROM ai.AiDraftBatches
 UNION ALL SELECT 'AppDocumentRules', COUNT(*) FROM AppDocumentRules
 UNION ALL SELECT 'AppDocumentRuleConditions', COUNT(*) FROM AppDocumentRuleConditions
 UNION ALL SELECT 'AppDocumentRuleActions', COUNT(*) FROM AppDocumentRuleActions
@@ -639,15 +640,15 @@ UNION ALL SELECT 'AppGrantLearningEvents', COUNT(*) FROM AppGrantLearningEvents
 UNION ALL SELECT 'AppIcalSubscriptions', COUNT(*) FROM AppIcalSubscriptions;
 
 -- S42
-SELECT IsApproved, IsDeleted, COUNT(*) AS adet FROM AiDraftTasks GROUP BY IsApproved, IsDeleted;
-SELECT PromptId, COUNT(*) AS yayimli FROM AiPromptVersions WHERE Status = 1 GROUP BY PromptId HAVING COUNT(*) > 1;
+SELECT IsApproved, IsDeleted, COUNT(*) AS adet FROM ai.AiDraftTasks GROUP BY IsApproved, IsDeleted;
+SELECT PromptId, COUNT(*) AS yayimli FROM ai.AiPromptVersions WHERE Status = 1 GROUP BY PromptId HAVING COUNT(*) > 1;
 
 -- S43
 SELECT COUNT(*) AS webhook_gunlugu FROM AppWebhookDeliveryLogs;
 SELECT Status, IsDeleted, COUNT(*) AS adet FROM AppGrantLeads GROUP BY Status, IsDeleted;
 SELECT Status, COUNT(*) AS adet FROM AppResponses GROUP BY Status;
 SELECT Type, SubjectKind, Granted, COUNT(*) AS adet FROM AppConsentRecords GROUP BY Type, SubjectKind, Granted;
-SELECT COUNT(*) AS iz, MIN(PromptedAt) AS en_eski FROM AiDecisionTraces;
+SELECT COUNT(*) AS iz, MIN(PromptedAt) AS en_eski FROM ai.AiDecisionTraces;
 SELECT IsActive, COUNT(*) AS cihaz FROM AppNotificationDevices GROUP BY IsActive;
 
 -- S44
