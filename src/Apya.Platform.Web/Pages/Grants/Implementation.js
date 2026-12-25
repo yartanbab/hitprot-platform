@@ -34,7 +34,7 @@ $(function () {
 
         var tranche = c.trancheId
             ? '<span class="apya-im-tranche">' +
-              '<span class="apya-im-amount">' + money(c.trancheAmount) + ' ₺</span>' +
+              '<span class="apya-im-amount">' + money(c.trancheAmount) + ' ' + apya.money.symbol(model.currency) + '</span>' +
               '<span class="apya-chip apya-chip-' + apyaGrantStatus.tranche.tones[c.trancheStatus] + '">' +
               esc(l('Grants:Tranche:' + trancheKeys[c.trancheStatus])) + '</span>' +
               // CNV-01: dönüşüm dilimi projeye KOPYALAR; iki kayıt ayrı yaşar. Hibe tarafı
@@ -227,9 +227,11 @@ $(function () {
         $('#ContractMeta').text(model.contractStart && model.contractEnd
             ? date(model.contractStart) + ' — ' + date(model.contractEnd) : '');
 
-        $('#Approved').text(money(model.approvedAmount) + ' ₺');
-        $('#Collected').text(money(model.collectedAmount) + ' ₺');
-        $('#Remaining').text(money(model.remainingAmount) + ' ₺');
+        // Tutarlar programın para birimindedir (karar o birimle girilir); kur çevrimi yok.
+        var cur = ' ' + apya.money.symbol(model.currency);
+        $('#Approved').text(money(model.approvedAmount) + cur);
+        $('#Collected').text(money(model.collectedAmount) + cur);
+        $('#Remaining').text(money(model.remainingAmount) + cur);
         $('#CollectedBar').css('width', model.collectedPercent + '%');
         $('#CollectedPercent').text('%' + model.collectedPercent);
 

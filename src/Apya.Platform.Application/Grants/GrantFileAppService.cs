@@ -148,6 +148,7 @@ public class GrantFileAppService : PlatformAppService, IGrantFileAppService
                 GrantName = grant.Name,
                 Issuer = grant.Issuer,
                 Period = call.Period,
+                Currency = grant.Currency,
                 Phase = phase,
                 Detail = detail,
                 Group = GrantFilePhaseResolver.GroupOf(detail),

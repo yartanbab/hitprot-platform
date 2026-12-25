@@ -2389,7 +2389,7 @@
         "Grants:Decision:ReferenceNoHint": "Kurumun yazısındaki sayı; isteğe bağlı.",
         "Grants:Decision:AppealDeadline": "İtiraz son tarihi",
         "Grants:Decision:AppealDeadlineHint": "Karar yazısında belirtilen son gün. Firma itirazını bu tarihe kadar gönderebilir.",
-        "Grants:Decision:ApprovedAmount": "Onaylanan tutar (₺)",
+        "Grants:Decision:ApprovedAmount": "Onaylanan tutar ({0})",
         "Grants:Decision:ApprovedAmountHint": "Kurumun onayladığı destek tutarı. Henüz belli değilse boş bırakın, sonra ekleyebilirsiniz.",
         "Grants:Decision:NotifyNote": "Yeni karar ve sonucu ya da itiraz tarihini değiştiren düzeltme hem firmaya hem danışmana bildirilir.",
         "Grants:Decision:Save": "Kararı kaydet",

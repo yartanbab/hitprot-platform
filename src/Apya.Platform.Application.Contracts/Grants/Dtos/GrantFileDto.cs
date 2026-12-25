@@ -103,6 +103,9 @@ public class GrantFileListItemDto
     public DateTime? AppliedDate { get; set; }
     public DateTime? SubmittedAt { get; set; }
     public decimal? ApprovedAmount { get; set; }
+
+    /// <summary>Onaylanan tutarın para birimi: programınki.</summary>
+    public string Currency { get; set; } = GrantCurrencies.Try;
 }
 
 /// <summary>

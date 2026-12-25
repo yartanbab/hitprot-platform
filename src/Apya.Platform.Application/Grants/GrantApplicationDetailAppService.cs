@@ -334,6 +334,7 @@ public class GrantApplicationDetailAppService : ApplicationService, IGrantApplic
             dto.Sections = BuildSections(application, budgetLines, costItems, documents);
             dto.Activities = GrantActivityFeed.Build(documents, versions, messages, activities);
 
+            dto.Currency = grant.Currency;
             dto.Tranches = (await _trancheRepo.GetListAsync(t => t.GrantApplicationId == application.Id))
                 .OrderBy(t => t.SequenceNo)
                 .Select(t => new GrantDisbursementTrancheDto
@@ -386,6 +387,7 @@ public class GrantApplicationDetailAppService : ApplicationService, IGrantApplic
             if (application.SuccessFeePercent.HasValue && baseAmount.HasValue)
             {
                 dto.EstimatedRevenue = Math.Round(baseAmount.Value * application.SuccessFeePercent.Value / 100m, 2);
+                dto.EstimatedRevenueCurrency = application.ApprovedAmount.HasValue ? grant.Currency : GrantCurrencies.Try;
             }
 
             dto.MatchScore = await CalculateMatchScoreAsync(application, grant);

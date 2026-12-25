@@ -128,7 +128,7 @@ $(function () {
         $('#Tranches').html((model.tranches || []).length
             ? model.tranches.map(function (t) {
                 return '<div class="apya-dh-row"><span class="apya-numeric">#' + t.sequenceNo + '</span>' +
-                    '<span class="apya-numeric fw-semibold">' + money(t.amount) + ' ₺</span>' +
+                    '<span class="apya-numeric fw-semibold">' + money(t.amount) + ' ' + apya.money.symbol(model.currency) + '</span>' +
                     '<span class="apya-chip apya-chip-' + trancheTone[t.status] + '">' +
                     esc(l('Grants:Tranche:' + trancheStatus[t.status])) + '</span>' +
                     '<span class="apya-dh-item-time">' + esc(date(t.dueDate)) + '</span></div>';
@@ -157,7 +157,8 @@ $(function () {
 
         $('#TotalHours').text(hours(model.totalHours) + ' sa');
         $('#SuccessFee').text(model.successFeePercent != null ? '%' + model.successFeePercent : '—');
-        $('#Revenue').text(model.estimatedRevenue != null ? money(model.estimatedRevenue) + ' ₺' : '—');
+        $('#Revenue').text(model.estimatedRevenue != null
+            ? money(model.estimatedRevenue) + ' ' + apya.money.symbol(model.estimatedRevenueCurrency) : '—');
 
         $('#Logs').html((model.consultingLogs || []).slice(0, 6).map(function (g) {
             return '<div class="apya-dh-row"><span class="apya-dh-section-note">' +
@@ -240,7 +241,7 @@ $(function () {
             l('Grants:Decision:Meta:DecidedOn', date(decision.decidedOn)),
             decision.referenceNo ? l('Grants:Appeal:Reference', decision.referenceNo) : null,
             !rejected && decision.approvedAmount != null
-                ? l('Grants:Decision:Meta:ApprovedAmount', money(decision.approvedAmount) + ' ₺') : null,
+                ? l('Grants:Decision:Meta:ApprovedAmount', money(decision.approvedAmount) + ' ' + apya.money.symbol(decision.currency)) : null,
             rejected && decision.appealDeadline
                 ? l('Grants:Decision:Meta:AppealUntil', date(decision.appealDeadline)) : null
         ].filter(Boolean).join(' · ') : '');

@@ -104,8 +104,9 @@ public class GrantApplicationHostAppService : PlatformAppService, IGrantApplicat
 
             if (input.ApprovedAmount.HasValue && input.ApprovedAmount != previousAmount)
             {
+                var currency = await _activity.GetCurrencyAsync(app.Id);
                 await _activity.RecordAsync(tenantId, app.Id, GrantActivityKind.ApprovedAmountChanged,
-                    $"{GrantActivityRecorder.Money(previousAmount)} → {GrantActivityRecorder.Money(input.ApprovedAmount)}");
+                    $"{GrantActivityRecorder.Money(previousAmount, currency)} → {GrantActivityRecorder.Money(input.ApprovedAmount, currency)}");
             }
 
             // Panodan sürüklemeyle aynı iz: gerçek aşama değişimi süreç akışına düşer.
@@ -163,7 +164,8 @@ public class GrantApplicationHostAppService : PlatformAppService, IGrantApplicat
             await _trancheRepo.InsertAsync(tranche, autoSave: true);
 
             await _activity.RecordAsync(tenantId, applicationId, GrantActivityKind.TrancheAdded,
-                GrantActivityRecorder.Tranche(tranche.SequenceNo, GrantActivityRecorder.Money(tranche.Amount)));
+                GrantActivityRecorder.Tranche(tranche.SequenceNo,
+                    GrantActivityRecorder.Money(tranche.Amount, await _activity.GetCurrencyAsync(applicationId))));
             if (tranche.Status == GrantDisbursementTrancheStatus.Odendi)
             {
                 await RecordPaidAsync(tranche);
@@ -188,9 +190,10 @@ public class GrantApplicationHostAppService : PlatformAppService, IGrantApplicat
 
             if (tranche.Amount != previousAmount)
             {
+                var currency = await _activity.GetCurrencyAsync(tranche.GrantApplicationId);
                 await _activity.RecordAsync(tenantId, tranche.GrantApplicationId, GrantActivityKind.TrancheAmountChanged,
                     GrantActivityRecorder.Tranche(tranche.SequenceNo,
-                        $"{GrantActivityRecorder.Money(previousAmount)} → {GrantActivityRecorder.Money(tranche.Amount)}"));
+                        $"{GrantActivityRecorder.Money(previousAmount, currency)} → {GrantActivityRecorder.Money(tranche.Amount, currency)}"));
             }
             if (!wasPaid && tranche.Status == GrantDisbursementTrancheStatus.Odendi)
             {
@@ -199,9 +202,10 @@ public class GrantApplicationHostAppService : PlatformAppService, IGrantApplicat
         }
     }
 
-    private Task RecordPaidAsync(GrantDisbursementTranche tranche) =>
-        _activity.RecordAsync(tranche.TenantId, tranche.GrantApplicationId, GrantActivityKind.TranchePaid,
-            GrantActivityRecorder.Tranche(tranche.SequenceNo, GrantActivityRecorder.Money(tranche.Amount)));
+    private async Task RecordPaidAsync(GrantDisbursementTranche tranche) =>
+        await _activity.RecordAsync(tranche.TenantId, tranche.GrantApplicationId, GrantActivityKind.TranchePaid,
+            GrantActivityRecorder.Tranche(tranche.SequenceNo,
+                GrantActivityRecorder.Money(tranche.Amount, await _activity.GetCurrencyAsync(tranche.GrantApplicationId))));
 
     /// <summary>Pencere dilimi Ödendi'ye taşıyorsa rapor kapısından geçer; diğer durum değişiklikleri serbesttir.</summary>
     private async Task EnsurePaymentAllowedAsync(GrantDisbursementTranche tranche, GrantDisbursementTrancheStatus target)
@@ -223,7 +227,8 @@ public class GrantApplicationHostAppService : PlatformAppService, IGrantApplicat
             await _trancheRepo.DeleteAsync(tranche, autoSave: true);
 
             await _activity.RecordAsync(tenantId, tranche.GrantApplicationId, GrantActivityKind.TrancheRemoved,
-                GrantActivityRecorder.Tranche(tranche.SequenceNo, GrantActivityRecorder.Money(tranche.Amount)));
+                GrantActivityRecorder.Tranche(tranche.SequenceNo,
+                    GrantActivityRecorder.Money(tranche.Amount, await _activity.GetCurrencyAsync(tranche.GrantApplicationId))));
         }
     }
 
@@ -325,6 +330,7 @@ public class GrantApplicationHostAppService : PlatformAppService, IGrantApplicat
             if (grants.TryGetValue(call.GrantId, out var grant))
             {
                 dto.GrantName = grant.Name;
+                dto.Currency = grant.Currency;
             }
         }
 

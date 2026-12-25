@@ -83,6 +83,18 @@
                 dateSelector: '#Expense_ExpenseDate',
                 projectDates: dates
             });
+            @* Faturadan açılınca tutar faturanındır; proje değişse de birim faturanınki kalır. *@
+            @if (!Model.FromInvoiceId.HasValue)
+            {
+                <text>
+            apya.financeModal.bindProjectCurrency({
+                formSelector: 'form[action$="/Expenses/CreateModal"]',
+                projectSelector: '#Expense_ProjectId',
+                currencySelector: '#Expense_Currency',
+                projectDates: dates
+            });
+                </text>
+            }
             apya.financeModal.bindBudgetContext({
                 formSelector: 'form[action$="/Expenses/CreateModal"]',
                 projectSelector: '#Expense_ProjectId',

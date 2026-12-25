@@ -106,6 +106,7 @@ public class GrantApplicationAppService : ApplicationService, IGrantApplicationA
             {
                 var grant = await _grantRepo.FindAsync(call.GrantId);
                 dto.GrantName = grant?.Name;
+                dto.Currency = grant?.Currency ?? GrantCurrencies.Try;
             }
         }
 

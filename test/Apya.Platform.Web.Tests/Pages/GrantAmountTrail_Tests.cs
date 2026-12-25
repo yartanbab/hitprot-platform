@@ -32,7 +32,7 @@ public class GrantAmountTrail_Tests : PlatformWebTestBase
     }
 
     /// <summary>Kiracı + ödeme aşamasında, 1.000.000 onaylı, 400.000'lik 1. dilimi olan başvuru.</summary>
-    private async Task<(Guid ApplicationId, Guid TrancheId)> ArrangeAsync()
+    private async Task<(Guid ApplicationId, Guid TrancheId)> ArrangeAsync(string currency = GrantCurrencies.Try)
     {
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         Guid tenantId;
@@ -48,6 +48,10 @@ public class GrantAmountTrail_Tests : PlatformWebTestBase
         {
             var call = (await GetRequiredService<IRepository<GrantCall, Guid>>()
                 .GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
+            var grantRepo = GetRequiredService<IRepository<Grant, Guid>>();
+            var grant = await grantRepo.GetAsync(call.GrantId);
+            grant.Currency = currency;
+            await grantRepo.UpdateAsync(grant, autoSave: true);
             var application = new GrantApplication(Guid.NewGuid(), tenantId, call.Id);
             application.AdvanceStage(GrantApplicationStage.Odeme, 1_000_000m);
             await GetRequiredService<IRepository<GrantApplication, Guid>>().InsertAsync(application, autoSave: true);
@@ -99,6 +103,21 @@ public class GrantAmountTrail_Tests : PlatformWebTestBase
         (await TrailAsync(id, GrantActivityKind.TrancheAmountChanged)).Single().Text.ShouldBe("#2 · 250.000 ₺ → 300.000 ₺");
         (await TrailAsync(id, GrantActivityKind.TranchePaid)).Single().Text.ShouldBe("#1 · 400.000 ₺");
         (await TrailAsync(id, GrantActivityKind.TrancheRemoved)).Single().Text.ShouldBe("#2 · 300.000 ₺");
+    }
+
+    [Fact]
+    public async Task Doviz_Programinda_Iz_Programin_Para_Birimiyle_Yazilir()
+    {
+        var (id, firstId) = await ArrangeAsync(GrantCurrencies.Eur);
+
+        await _host.AdvanceStageAsync(new AdvanceApplicationStageInput
+        {
+            ApplicationId = id, Stage = GrantApplicationStage.Odeme, ApprovedAmount = 60_000m
+        });
+        await _impl.MarkTranchePaidAsync(firstId);
+
+        (await TrailAsync(id, GrantActivityKind.ApprovedAmountChanged)).Single().Text.ShouldBe("1.000.000 € → 60.000 €");
+        (await TrailAsync(id, GrantActivityKind.TranchePaid)).Single().Text.ShouldBe("#1 · 400.000 €");
     }
 
     [Fact]

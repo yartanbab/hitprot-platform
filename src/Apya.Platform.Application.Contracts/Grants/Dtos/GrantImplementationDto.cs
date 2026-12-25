@@ -18,6 +18,12 @@ public class GrantImplementationDto
 
     // --- Üst bar ---
     public decimal ApprovedAmount { get; set; }
+
+    /// <summary>
+    /// Onaylanan, tahsil edilen, kalan tutarın ve dilimlerin para birimi: programınki (karar tutarı
+    /// onunla girilir). Bütçe gerçekleşmesi projenin kayıtlarından gelir, bu alana bağlı değildir.
+    /// </summary>
+    public string Currency { get; set; } = GrantCurrencies.Try;
     public decimal CollectedAmount { get; set; }
     public decimal RemainingAmount { get; set; }
     public int CollectedPercent { get; set; }

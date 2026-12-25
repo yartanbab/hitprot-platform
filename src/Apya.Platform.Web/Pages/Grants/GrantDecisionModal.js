@@ -52,6 +52,8 @@ window.apyaGrantDecision = function (appId, onSaved) {
             $('#DecisionReference').val(has ? (model.referenceNo || '') : '');
             $('#DecisionAppealDeadline').val(has ? day(model.appealDeadline) : '');
             apya.moneyInput.setValue(amount, model.approvedAmount);
+            // Tutar programın para biriminde girilir; etiket onu söyler.
+            $('label[for="DecisionAmount"]').text(l('Grants:Decision:ApprovedAmount', apya.money.symbol(model.currency)));
             toggleFields();
             modal.show();
         }

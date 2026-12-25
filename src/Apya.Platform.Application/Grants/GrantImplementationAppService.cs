@@ -186,7 +186,8 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
         if (!wasPaid)
         {
             await _activity.RecordAsync(tranche.TenantId, tranche.GrantApplicationId, GrantActivityKind.TranchePaid,
-                GrantActivityRecorder.Tranche(tranche.SequenceNo, GrantActivityRecorder.Money(tranche.Amount)));
+                GrantActivityRecorder.Tranche(tranche.SequenceNo,
+                    GrantActivityRecorder.Money(tranche.Amount, await _activity.GetCurrencyAsync(application.Id))));
         }
 
         return await BuildAsync(application);
@@ -336,6 +337,7 @@ public class GrantImplementationAppService : ApplicationService, IGrantImplement
             dto.GrantName = grant.Name;
             dto.Issuer = grant.Issuer;
             dto.Period = call.Period;
+            dto.Currency = grant.Currency;
             dto.ContractEnd = grant.ProjectDurationMonths.HasValue
                 ? dto.ContractStart?.AddMonths(grant.ProjectDurationMonths.Value)
                 : null;

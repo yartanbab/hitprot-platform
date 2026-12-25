@@ -16,7 +16,8 @@ $(function () {
     var milestoneModal = new bootstrap.Modal(document.getElementById('MilestoneModal'));
 
     function esc(t) { return $('<div>').text(t == null ? '' : t).html(); }
-    function money(v) { return v != null ? Math.round(v).toLocaleString('tr-TR') + ' ₺' : '—'; }
+    // Onaylanan tutar ve dilimler programın para birimindedir.
+    function money(v, currency) { return v != null ? Math.round(v).toLocaleString('tr-TR') + ' ' + apya.money.symbol(currency) : '—'; }
     function fmtDate(v) { return v ? new Date(v).toLocaleDateString('tr-TR') : '—'; }
 
     var apps = {};
@@ -34,7 +35,7 @@ $(function () {
 
     function trancheRow(a, t) {
         return '<div class="d-flex align-items-center justify-content-between gap-2 py-1 border-top small" data-tranche-id="' + t.id + '">' +
-            '<span>#' + t.sequenceNo + ' · ' + money(t.amount) + ' · <span class="apya-chip apya-chip-neutral">' + trancheStatusLabels[t.status] + '</span> · ' + fmtDate(t.dueDate) + '</span>' +
+            '<span>#' + t.sequenceNo + ' · ' + money(t.amount, a.currency) + ' · <span class="apya-chip apya-chip-neutral">' + trancheStatusLabels[t.status] + '</span> · ' + fmtDate(t.dueDate) + '</span>' +
             '<span class="apya-touch-actions"><button type="button" class="btn btn-sm btn-link apya-tranche-edit" title="Düzenle" aria-label="Dilimi düzenle"><i class="fa fa-pen"></i></button>' +
             '<button type="button" class="btn btn-sm btn-link text-danger apya-tranche-del" title="Sil" aria-label="Dilimi sil"><i class="fa fa-trash"></i></button></span>' +
             '</div>';
@@ -54,7 +55,7 @@ $(function () {
         var a = apps[i.applicationId];
         if (!a) { return {}; }
         return {
-            amount: a.approvedAmount != null ? money(a.approvedAmount) : null,
+            amount: a.approvedAmount != null ? money(a.approvedAmount, a.currency) : null,
             strong: true,
             badge: assignButton(i),
             actions: '<button type="button" class="btn btn-sm btn-link apya-toggle-detail" aria-expanded="false">Detay ' +
@@ -192,6 +193,7 @@ $(function () {
         $('#TrancheId').val('');
         $('#TrancheAppId').val(a.id);
         $('#TrancheSeq').val(((a.tranches || []).length) + 1);
+        $('#TrancheCurrency').text(apya.money.symbol(a.currency));
         $('#TrancheModalTitle').text('Yeni Dilim');
         trancheModal.show();
     });
@@ -206,6 +208,7 @@ $(function () {
         apya.moneyInput.setValue($('#TrancheAmount')[0], t.amount);
         $('#TrancheStatus').val(t.status);
         $('#TrancheDueDate').val(t.dueDate ? t.dueDate.substring(0, 10) : '');
+        $('#TrancheCurrency').text(apya.money.symbol(a.currency));
         $('#TrancheModalTitle').text('Dilim Düzenle');
         trancheModal.show();
     });

@@ -106,6 +106,31 @@ public class GrantImplementationPage_Tests : PlatformWebTestBase
     }
 
     [Fact]
+    public async Task Tutarlar_Programin_Para_Birimiyle_Doner()
+    {
+        var (_, id, _) = await SetupAsync();
+
+        // SetupAsync'in seçtiği çağrı (ilk açık çağrı) döviz programına çevrilir.
+        using (var uow = GetRequiredService<IUnitOfWorkManager>().Begin(requiresNew: true))
+        {
+            var call = (await GetRequiredService<IRepository<GrantCall, Guid>>()
+                .GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
+            var grantRepo = GetRequiredService<IRepository<Grant, Guid>>();
+            var grant = await grantRepo.GetAsync(call.GrantId);
+            grant.Currency = GrantCurrencies.Eur;
+            await grantRepo.UpdateAsync(grant, autoSave: true);
+            await uow.CompleteAsync();
+        }
+
+        (await _impl.GetAsync(id)).Currency.ShouldBe(GrantCurrencies.Eur,
+            "onaylanan, tahsil edilen tutar ve dilimler programın para birimindedir");
+        (await GetRequiredService<IGrantApplicationHostAppService>().GetListAsync()).Single(a => a.Id == id)
+            .Currency.ShouldBe(GrantCurrencies.Eur, "danışman dilimi programın para birimiyle girer");
+        (await GetRequiredService<IGrantFileAppService>().GetListAsync()).Single(f => f.ApplicationId == id)
+            .Currency.ShouldBe(GrantCurrencies.Eur, "danışmanın Excel çıktısı");
+    }
+
+    [Fact]
     public async Task Rapora_Bagli_Dilim_Rapor_Onaylanmadan_Odenemez()
     {
         var (_, id, trancheId) = await SetupAsync(withProject: true);

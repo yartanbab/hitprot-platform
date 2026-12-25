@@ -37,6 +37,9 @@ public class GrantApplicationDetailDto
     public List<GrantDetailSectionDto> Sections { get; set; } = new();
     public List<GrantDetailActivityDto> Activities { get; set; } = new();
     public List<GrantDisbursementTrancheDto> Tranches { get; set; } = new();
+
+    /// <summary>Onaylanan tutarın ve dilimlerin para birimi: programınki (kur çevrimi yok).</summary>
+    public string Currency { get; set; } = GrantCurrencies.Try;
     public List<GrantMilestoneDto> Milestones { get; set; } = new();
     public List<GrantApplicationTargetDto> Targets { get; set; } = new();
 
@@ -46,6 +49,12 @@ public class GrantApplicationDetailDto
 
     /// <summary>Başarı primi × (onaylı tutar, yoksa talep edilen destek).</summary>
     public decimal? EstimatedRevenue { get; set; }
+
+    /// <summary>
+    /// Tahmini gelirin para birimi: onaylı tutardan hesaplandıysa programınki, talep edilen
+    /// destekten hesaplandıysa TRY (başvuru bütçesi TL girilir).
+    /// </summary>
+    public string EstimatedRevenueCurrency { get; set; } = GrantCurrencies.Try;
 
     public List<GrantConsultingLogDto> ConsultingLogs { get; set; } = new();
 }

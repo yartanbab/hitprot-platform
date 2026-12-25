@@ -134,6 +134,7 @@ public class GrantMyApplicationsAppService : PlatformAppService, IGrantMyApplica
                 SubmittedAt = application.SubmittedAt,
                 PendingParty = application.PendingParty,
                 ProjectId = application.ProjectId,
+                Currency = grant?.Currency ?? GrantCurrencies.Try,
                 CollectedAmount = tranches.GetValueOrDefault(application.Id, new())
                     .Where(t => t.Status == GrantDisbursementTrancheStatus.Odendi)
                     .Sum(t => t.Amount)
@@ -153,6 +154,7 @@ public class GrantMyApplicationsAppService : PlatformAppService, IGrantMyApplica
             {
                 row.Amount = application.ApprovedAmount;
                 row.IsApprovedAmount = true;
+                row.AmountCurrency = row.Currency;
             }
             else if (budgetLines.TryGetValue(application.Id, out var lines) && grant != null)
             {
@@ -208,7 +210,12 @@ public class GrantMyApplicationsAppService : PlatformAppService, IGrantMyApplica
         dto.WaitingOnYouCount = dto.Items
             .Where(i => i.NextAction is GrantNextAction.CompleteForm or GrantNextAction.UploadDocuments)
             .Sum(i => Math.Max(1, i.NextActionValue));
-        dto.CollectedAmount = dto.Items.Sum(i => i.CollectedAmount);
+        dto.CollectedAmounts = dto.Items
+            .Where(i => i.IsApprovedAmount || i.CollectedAmount > 0)
+            .GroupBy(i => i.Currency)
+            .Select(g => new GrantCurrencyAmountDto { Currency = g.Key, Amount = g.Sum(i => i.CollectedAmount) })
+            .OrderByDescending(c => c.Amount)
+            .ToList();
         dto.NearestDeadlineDays = dto.Items
             .Where(i => !i.IsClosed && i.DaysRemaining is >= 0)
             .Select(i => i.DaysRemaining!.Value)

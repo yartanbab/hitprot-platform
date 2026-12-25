@@ -29,7 +29,7 @@ public class GrantMyApplicationsPage_Tests : PlatformWebTestBase
     }
 
     private async Task<(Guid TenantId, Guid ApplicationId)> SetupAsync(
-        bool submitted = false, decimal? approved = null, bool withProject = false)
+        bool submitted = false, decimal? approved = null, bool withProject = false, string? currency = null)
     {
         var uowManager = GetRequiredService<IUnitOfWorkManager>();
         var tenantManager = GetRequiredService<ITenantManager>();
@@ -52,6 +52,13 @@ public class GrantMyApplicationsPage_Tests : PlatformWebTestBase
             var trancheRepo = GetRequiredService<IRepository<GrantDisbursementTranche, Guid>>();
 
             var call = (await callRepo.GetListAsync(c => c.Status == GrantCallStatus.Acik)).First();
+            if (currency != null)
+            {
+                var grantRepo = GetRequiredService<IRepository<Grant, Guid>>();
+                var grant = await grantRepo.GetAsync(call.GrantId);
+                grant.Currency = currency;
+                await grantRepo.UpdateAsync(grant, autoSave: true);
+            }
             var application = new GrantApplication(Guid.NewGuid(), tenantId, call.Id);
             if (approved.HasValue) { application.AdvanceStage(GrantApplicationStage.Onay, approved); }
             if (submitted) { application.Submit(DateTime.Now); }
@@ -106,11 +113,28 @@ public class GrantMyApplicationsPage_Tests : PlatformWebTestBase
     [Fact]
     public async Task Tahsil_Edilen_Tutar_Toplanir()
     {
-        var (tenantId, _) = await SetupAsync();
+        var (tenantId, _) = await SetupAsync(currency: GrantCurrencies.Try);
 
         var dto = await ReadAsAsync(tenantId);
 
-        dto.CollectedAmount.ShouldBe(250_000m, "yalnız ödenmiş dilimler sayılır");
+        var collected = dto.CollectedAmounts.ShouldHaveSingleItem();
+        collected.Amount.ShouldBe(250_000m, "yalnız ödenmiş dilimler sayılır");
+        collected.Currency.ShouldBe(GrantCurrencies.Try);
+    }
+
+    [Fact]
+    public async Task Doviz_Programinda_Tutarlar_Programin_Para_Birimindedir()
+    {
+        var (tenantId, _) = await SetupAsync(approved: 60_000m, currency: GrantCurrencies.Eur);
+
+        var dto = await ReadAsAsync(tenantId);
+
+        var row = dto.Items.Single();
+        row.Currency.ShouldBe(GrantCurrencies.Eur);
+        row.AmountCurrency.ShouldBe(GrantCurrencies.Eur, "onaylanan tutar programın para birimiyle girilir");
+        var collected = dto.CollectedAmounts.ShouldHaveSingleItem();
+        collected.Currency.ShouldBe(GrantCurrencies.Eur, "tahsilat TL sayılmamalı");
+        collected.Amount.ShouldBe(250_000m);
     }
 
     [Fact]

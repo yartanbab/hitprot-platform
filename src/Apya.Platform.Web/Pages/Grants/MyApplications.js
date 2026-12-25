@@ -14,17 +14,26 @@ $(function () {
     var applications = {};
 
     function esc(t) { return $('<div>').text(t == null ? '' : t).html(); }
-    function shortMoney(v) {
+    function shortMoney(v, currency) {
+        var sym = apya.money.symbol(currency);
         return v >= 1000000
-            ? (v / 1000000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'M ₺'
-            : (v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ₺';
+            ? (v / 1000000).toLocaleString('tr-TR', { maximumFractionDigits: 1 }) + 'M ' + sym
+            : (v || 0).toLocaleString('tr-TR', { maximumFractionDigits: 0 }) + ' ' + sym;
+    }
+
+    // Farklı para birimleri toplanmaz (kur çevrimi yok): "60.000 € + 20.000 ₺". Tahsilatı olmayan
+    // birim yazılmaz; hiç tahsilat yoksa tek sıfır kalır.
+    function collectedText(amounts) {
+        var paid = (amounts || []).filter(function (a) { return a.amount > 0; });
+        return (paid.length ? paid : (amounts || []).slice(0, 1))
+            .map(function (a) { return shortMoney(a.amount, a.currency); }).join(' + ') || shortMoney(0);
     }
 
     var list = window.apyaGrantFileList(function (i) {
         var r = applications[i.applicationId];
         if (!r) { return {}; }
         return {
-            amount: r.amount != null ? shortMoney(r.amount) : null,
+            amount: r.amount != null ? shortMoney(r.amount, r.amountCurrency) : null,
             strong: r.isApprovedAmount,
             // H-03 · Danışmanın mesajı yanıt bekliyor: rozet dosyanın mesaj kutusuna götürür.
             badge: (r.awaitingReply
@@ -38,7 +47,7 @@ $(function () {
     function paintSummary(model, files) {
         var open = files.filter(function (i) { return i.group !== CLOSED; });
         $('#MineSummary').removeClass('apya-skel-num').text(model.approvedCount > 0
-            ? l('Grants:Mine:Summary:Won', model.approvedCount, shortMoney(model.collectedAmount))
+            ? l('Grants:Mine:Summary:Won', model.approvedCount, collectedText(model.collectedAmounts))
             : open.length ? l('Grants:Mine:Summary:Open', open.length) : l('Grants:Mine:Summary:None'));
 
         var mine = open.filter(function (i) { return list.text.isMine(i.next); });
