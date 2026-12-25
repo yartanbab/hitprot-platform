@@ -77,6 +77,8 @@ Sıra 07 §2.2'deki alan sırasıdır.
 
 ### 2.2 Yapay zekâ (Ai)
 
+> **Şema:** Bu 14 tablo varsayılan şemada değil, **`ai`** şemasındadır (`AiPlatformConsts.DbSchema`; yerel SQL Server'da ölçüldü 2026-12-25). Kopyalama, sayım ve mutabakat araçları tabloyu **şema + ad** ile tanımalıdır; yalnız ada bakan araç bu 14 tabloyu ya bulamaz ya da atlar.
+
 | Tablo | Varlık | MT | SD | Hüküm | Dönüşüm kuralı ya da not | Doğrulama ölçütü | Veri olayı (türetilmiş) |
 |---|---|---|---|---|---|---|---|
 | AiDecisionTraces | AiDecisionTrace | hayır | — | **ARŞİVLE** | **ÇELİŞKİ:** 07 ARŞİVLE · 06 §7.1 "metinler taşınmaz" · KARAR K-13 hukuk görüşüne kadar silinmez. `SystemPrompt`, `UserMessage`, `Response` kişisel veri içerebilir; `AiTraceRetention` işçisi metni boşaltır (`Platform.Ai.TraceRetentionDays`, varsayılan 90). `TenantId` yok (AiRequests üzerinden). Saatler `datetimeoffset`. | Sayı ve en eski tarih (S43) | G2 (+arşiv) |
