@@ -20,14 +20,32 @@
             <span>@L["Grants:File:Record:Package"]
                 <span class="d-block apya-gf-hint">@(record.HasPackage
                     ? L["Grants:File:Record:PackageCreated", record.PackageCreatedAt?.ToString("dd.MM.yyyy") ?? "—"]
-                    : L["Grants:File:Record:NoPackage"])</span></span>
-            <a class="btn btn-sm btn-outline-secondary"
-               href="@(record.HasPackage
-                   ? $"/Grants/Documents?handler=DownloadPackage&applicationId={Model.Header.ApplicationId}"
-                   : $"/Grants/Documents?id={Model.Header.ApplicationId}")">
-                @L[record.HasPackage ? "Grants:File:Record:Download" : "Grants:File:Record:OpenDocuments"]
-            </a>
+                    : L[!record.CanWrite ? "Grants:File:Record:NoPackage"
+                        : record.HasApprovedDocument ? "Grants:File:Record:NoPackage:Both"
+                        : "Grants:File:Record:NoPackage:UploadOnly"])</span></span>
+            @if (record.HasPackage)
+            {
+                <a class="btn btn-sm btn-outline-secondary"
+                   href="/Grants/Documents?handler=DownloadPackage&amp;applicationId=@Model.Header.ApplicationId">@L["Grants:File:Record:Download"]</a>
+            }
+            @if (record.CanWrite)
+            {
+                <button type="button" class="btn btn-sm @(record.HasPackage ? "btn-outline-secondary" : "btn-primary")" id="PackageUploadBtn">
+                    @L[record.HasPackage ? "Grants:File:Record:Replace" : "Grants:File:Record:Upload"]
+                </button>
+                @if (!record.HasPackage && record.HasApprovedDocument)
+                {
+                    <button type="button" class="btn btn-sm btn-outline-secondary" id="PackageBuildBtn">@L["Grants:File:Record:Build"]</button>
+                }
+            }
         </div>
+        @if (record.CanWrite)
+        {
+            <form class="d-none" id="PackageForm" data-application-id="@Model.Header.ApplicationId" data-replace="@(record.HasPackage ? "true" : "false")">
+                @Html.AntiForgeryToken()
+                <input type="file" id="PackageFile" accept=".pdf,.doc,.docx,.xls,.xlsx,.zip,.rar" aria-label="@L["Grants:File:Record:Package"]" />
+            </form>
+        }
     </div>
 </section>
 
@@ -55,6 +73,13 @@
                 <div class="apya-side-note">
                     <i class="fa fa-triangle-exclamation mt-1" aria-hidden="true"></i>
                     <span>@L["Grants:File:Declare:MissingDocuments", record.MissingDocumentCount]</span>
+                </div>
+            }
+            @if (!record.HasPackage)
+            {
+                <div class="apya-side-note">
+                    <i class="fa fa-triangle-exclamation mt-1" aria-hidden="true"></i>
+                    <span>@L["Grants:File:Declare:NoPackage"]</span>
                 </div>
             }
             <div>

@@ -103,8 +103,8 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>Başvurunun kuruma gönderildiği an; doluysa sihirbaz kilitlenir.</summary>
     public DateTime? SubmittedAt { get; private set; }
 
-    // --- 2b · Gönderim paketi ---
-    // Paket TEK dosyadır ve yenisi üretildiğinde eskisinin yerini alır; sürüm
+    // --- 2b · Başvuru dosyası ---
+    // Elle yüklenir ya da onaylı evraktan zip olarak üretilir. TEK dosyadır ve yenisi üretildiğinde eskisinin yerini alır; sürüm
     // geçmişi evrakların kendisinde tutulur, paketin geçmişine gerek yok.
     public string? PackageStoredFileName { get; private set; }
     public DateTime? PackageCreatedAt { get; private set; }
@@ -198,7 +198,7 @@ public class GrantApplication : FullAuditedAggregateRoot<Guid>, IMultiTenant
     /// <summary>Sırayı karşı tarafa devreder ("Danışmana devret" / "Firmaya geri ver").</summary>
     public void HandOverTo(GrantPartyRole party) => PendingParty = party;
 
-    /// <summary>Üretilen gönderim paketini başvuruya bağlar.</summary>
+    /// <summary>Başvuru dosyasını başvuruya bağlar. Gönderimden sonra da açıktır: kurumun verdiği çıktı o zaman alınır.</summary>
     public void SetPackage(string storedFileName, DateTime now)
     {
         PackageStoredFileName = storedFileName;

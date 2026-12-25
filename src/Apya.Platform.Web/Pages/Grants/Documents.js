@@ -249,7 +249,15 @@ $(function () {
 
     // ---------- Paket ----------
     $('#CreatePackageBtn').on('click', function () {
-        var $btn = $(this).prop('disabled', true);
+        if (!model.hasPackage) { createPackage(); return; }
+        // Elle yüklenmiş başvuru dosyası olabilir; paket onun yerine geçer.
+        abp.message.confirm(l('Grants:Documents:PackageReplaceConfirm')).then(function (confirmed) {
+            if (confirmed) { createPackage(); }
+        });
+    });
+
+    function createPackage() {
+        var $btn = $('#CreatePackageBtn').prop('disabled', true);
         $.ajax({
             url: '?handler=CreatePackage',
             type: 'POST',
@@ -264,7 +272,7 @@ $(function () {
             var m = apya.ajaxErrors.message(x, l('Grants:Documents:PackageFailed'));
             if (m) { abp.message.error(m); }
         }).always(function () { $btn.prop('disabled', false); });
-    });
+    }
 
     // ---------- Çizim ----------
     function paint() {

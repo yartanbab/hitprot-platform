@@ -324,19 +324,22 @@ public class GrantApplicationDocumentAppService : ApplicationService, IGrantAppl
         return new GrantDocumentFileRefDto
         {
             StoredFileName = application.PackageStoredFileName!,
-            OriginalFileName = $"{Sanitize(grant.Name)}-basvuru-paketi.zip"
+            // Dosya elle de yüklenebilir: uzantı saklanan addan gelir, zip varsayılmaz.
+            OriginalFileName = $"{Sanitize(grant.Name)}-basvuru-dosyasi" +
+                               System.IO.Path.GetExtension(application.PackageStoredFileName)
         };
     }
 
     // Saklanan dosya adını çağırandan alır: yalnız süreç içinden (dosyayı yazan sayfa) çağrılır.
     [RemoteService(IsEnabled = false)]
-    public async Task<GrantDocumentConsoleDto> RegisterPackageAsync(RegisterGrantDocumentPackageInput input)
+    public async Task<string?> RegisterPackageAsync(RegisterGrantDocumentPackageInput input)
     {
         await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
         var application = await GetApplicationAsync(input.ApplicationId);
+        var replaced = application.PackageStoredFileName;
         application.SetPackage(input.StoredFileName, Clock.Now);
         await _appRepo.UpdateAsync(application, autoSave: true);
-        return await BuildAsync(application);
+        return replaced;
     }
 
     // ------------------------------------------------------------------ yardımcılar

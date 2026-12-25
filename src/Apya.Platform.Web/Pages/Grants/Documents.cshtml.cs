@@ -146,10 +146,29 @@ public class DocumentsModel : PlatformPageModel
             bytes = buffer.ToArray();
         }
 
-        var storedFileName = await _fileStorage.StoreGeneratedAsync(bytes, ".zip");
+        await AttachPackageAsync(applicationId, await _fileStorage.StoreGeneratedAsync(bytes, ".zip"));
+        return new JsonResult(new { ok = true, entryCount = content.Entries.Count, isComplete = content.IsComplete });
+    }
+
+    /// <summary>Kullanıcının hazırladığı başvuru dosyasını doğrudan bağlar; evrak listesine satır açmaz.</summary>
+    public async Task<IActionResult> OnPostUploadPackageAsync(Guid applicationId, IFormFile? file)
+    {
+        await GrantWritePermission.CheckAsync(AuthorizationService, CurrentTenant);
+        if (file == null || file.Length == 0)
+        {
+            return BadRequest(L["Grants:Documents:NoFile"].Value);
+        }
+
+        await AttachPackageAsync(applicationId, await _fileStorage.StoreAsync(file));
+        return new JsonResult(new { ok = true });
+    }
+
+    private async Task AttachPackageAsync(Guid applicationId, string storedFileName)
+    {
+        string? replaced;
         try
         {
-            await _documents.RegisterPackageAsync(new RegisterGrantDocumentPackageInput
+            replaced = await _documents.RegisterPackageAsync(new RegisterGrantDocumentPackageInput
             {
                 ApplicationId = applicationId,
                 StoredFileName = storedFileName
@@ -157,16 +176,23 @@ public class DocumentsModel : PlatformPageModel
         }
         catch
         {
-            // Zip yazıldı ama başvuruya bağlanamadı: temizlenmezse hiçbir kayda bağlı olmadan kalır
+            // Dosya yazıldı ama başvuruya bağlanamadı: temizlenmezse hiçbir kayda bağlı olmadan kalır
             // (yükleme işleyicisiyle aynı kural).
             _fileStorage.TryDelete(storedFileName);
             throw;
         }
 
-        return new JsonResult(new { ok = true, entryCount = content.Entries.Count, isComplete = content.IsComplete });
+        if (replaced == null) { return; }
+
+        // Eski dosya ancak kayıt kesinleşince silinir: işlem geri alınırsa başvuru hâlâ onu gösterir.
+        CurrentUnitOfWork!.OnCompleted(() =>
+        {
+            _fileStorage.TryDelete(replaced);
+            return Task.CompletedTask;
+        });
     }
 
-    /// <summary>Üretilmiş paketi indirir.</summary>
+    /// <summary>Başvuru dosyasını indirir.</summary>
     public async Task<IActionResult> OnGetDownloadPackageAsync(Guid applicationId)
     {
         var reference = await _documents.GetPackageRefAsync(applicationId);
@@ -176,6 +202,6 @@ public class DocumentsModel : PlatformPageModel
             return NotFound();
         }
 
-        return PhysicalFile(path, "application/zip", reference.OriginalFileName);
+        return PhysicalFile(path, "application/octet-stream", reference.OriginalFileName);
     }
 }

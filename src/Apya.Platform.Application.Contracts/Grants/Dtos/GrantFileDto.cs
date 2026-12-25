@@ -208,6 +208,12 @@ public class GrantFileRecordDto
     public int MissingDocumentCount { get; set; }
 
     public bool CanDeclare { get; set; }
+
+    /// <summary>Başvuru dosyasını yükleyebilir mi; gönderimden sonra da açık kalır.</summary>
+    public bool CanWrite { get; set; }
+
+    /// <summary>Onaylı evrak yoksa dosya evraklardan üretilemez.</summary>
+    public bool HasApprovedDocument { get; set; }
 }
 
 /// <summary>Programın istediği evrak; başvuru kaydı doğmadan Belgeler sekmesinde salt okunur gösterilir.</summary>
